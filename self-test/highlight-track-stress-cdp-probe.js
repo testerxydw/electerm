@@ -2402,11 +2402,15 @@ const bundleInfo = () => {
   let newestJs = null
   try {
     const dir = path.join(root, 'assets', 'js')
-    for (const f of fs.readdirSync(dir)) {
-      if (!f.endsWith('.js')) continue
+    const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'))
+    // 优先取主 bundle（electerm-*.js）；拿不到再退回「最新改动的 js」。
+    // 只按 mtime 取最大会选到 worker/split chunk，溯源意义变弱。
+    const main = files.find(f => /^electerm-.*\.js$/.test(f))
+    const cands = main ? [main] : files
+    for (const f of cands) {
       const st = fs.statSync(path.join(dir, f))
       if (!newestJs || st.mtimeMs > newestJs.mtimeMs) {
-        newestJs = { file: `work/app/assets/js/${f}`, mtime: st.mtime.toISOString(), mtimeMs: st.mtimeMs }
+        newestJs = { file: `work/app/assets/js/${f}`, mtime: st.mtime.toISOString(), mtimeMs: st.mtimeMs, isMainBundle: !!main }
       }
     }
   } catch (e) {}

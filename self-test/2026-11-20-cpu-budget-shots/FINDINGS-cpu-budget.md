@@ -1,8 +1,21 @@
 # 进程树 CPU 预算：WebGL 的「省」是不是搬到 gpu-process
 
-日期：2026-11-21 00:07–00:15（独占窗口，单实例）
-机器：16 核 Linux / xvfb 1600×1000×24 / bundle `work/app`（已含 a1e74154 + eng-stream-opt 未提交改动，默认全关）
-产物：`stress-{dom,webgl}-full-{off,stream,deco}.json`（6 份，全部 `foreignMax=0`）、`cpu-budget-table.md`
+日期：2026-11-21 00:07–00:15（r1）、00:18–00:27（r2 复测），独占窗口，单实例
+机器：16 核 Linux / xvfb 1600×1000×24
+产物：`stress-{dom,webgl}-full-{off,stream,deco}.json`（r1，6 份）、`repeat-r2/stress-*.json`（r2，6 份），全部 `foreignMax=0`
+
+## 0. bundle 溯源（结论必须可追溯）
+
+| 轮次 | 实际使用的是哪个 bundle | 构建时间 | 与 `a1e74154`（2026-11-20 22:24:00 +0800）的关系 |
+|---|---|---|---|
+| r1 | `work/app/assets/js/electerm-5.11.8.js` | **2026-11-20 23:14**（另：`work/app/app.js` 主进程入口 18:16，不随前端改动） | 晚 50 分钟 → **包含** |
+| r2 | 同上路径，被重新构建 | **2026-11-21 00:11:31** | 晚 1 小时 47 分 → **包含** |
+
+「包含 a1e74154」不是只看时间：r1 的 bundle 里能 grep 到 eng-stream-opt 未提交的
+`__STREAM_OPT_FLAGS__`，而该改动是在 `HEAD=f4d43b33`（`a1e74154` 的后代）之上做的，
+所以 23:14 那次构建必然已经含 `a1e74154`。
+本轮之后探针会把 `meta.bundle.{appJs,newestBundleJs,refCommit,bundleAfterRef}` 写进每份报告，
+并在启动 3s 内做**采样自检闸**（见 §5），自检不过直接判该轮无效、退出码 3，不产出空壳 JSON。
 
 ## 为什么原来那套数不能用
 
@@ -24,14 +37,29 @@ deco 9.33s 比 DOM 便宜 4 倍」这句话，量的是「渲染主线程有多�
 
 ## S1 主表（200 行/s × 60s，scrollback=10000）
 
-| renderer | track | 页内 Task | **全树 CPU** | 其中 gpu | renderer | xvfb | 峰值 RSS | 帧数 | fps | 掉帧% | 帧 p95 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| DOM | off | 27.6s | **116.15** | 28.27 | 84.03 | 2.42 | 1324.7MB | 3595 | 59.9 | 0.14 | 16.7ms |
-| DOM | stream | 42.53s | **135.82** | 26.85 | 104.60 | 3.26 | 1425.9MB | 3563 | 59.3 | 0.98 | 16.7ms |
-| WebGL | off | 3.49s | **602.93** | 595.31 | 4.80 | 2.37 | 1399.0MB | 742 | 12.4 | **98.11** | 100.1ms |
-| WebGL | stream | 3.81s | **556.41** | 548.42 | 5.06 | 2.47 | 1414.2MB | 710 | 11.8 | **98.87** | 133.3ms |
+| renderer | track | 页内 Task | **electron 树** | **含 Xvfb 全树** | 其中 gpu-process | renderer | xvfb | 峰值 RSS | 帧数 | fps | 掉帧% | 帧 p95 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| DOM | off | 27.6s | 113.7 | **116.15** | 28.27 | 84.03 | 2.42 | 1324.7MB | 3595 | 59.9 | 0.14 | 16.7ms |
+| DOM | stream | 42.53s | 132.3 | **135.82** | 26.85 | 104.60 | 3.26 | 1425.9MB | 3563 | 59.3 | 0.98 | 16.7ms |
+| WebGL | off | 3.49s | 600.6 | **602.93** | 595.31 | 4.80 | 2.37 | 1399.0MB | 742 | 12.4 | **98.11** | 100.1ms |
+| WebGL | stream | 3.81s | 553.9 | **556.41** | 548.42 | 5.06 | 2.47 | 1414.2MB | 710 | 11.8 | **98.87** | 133.3ms |
 
-（全树 CPU 单位 CPU-seconds；60s 窗口 → 除以 60 即「持续占用几个核」）
+两套汇总都给：**electron 树** = browser+renderer+gpu+utility+zygote+app-node（做对比用这个）；
+**含 Xvfb 全树** = 再加 Xvfb 与终端里 `bash --login -s`（绝对占用参考；pty-shell 本轮实测 0 CPU-s）。
+单位 CPU-seconds；60s 窗口 → 除以 60 即「持续占用几个核」。GPU 列是**单独一列**，不是总和的一部分之外再算的。
+
+### 1.1 重复性（r2：同机同参数，bundle 00:11:31，S1 独立第二次 launch）
+
+| renderer | track | r1 全树 | r2 全树 | 偏差 | r1 gpu | r2 gpu |
+|---|---|---|---|---|---|---|
+| DOM | off | 116.15 | 109.74 | −5.5% | 28.27 | 26.17 |
+| DOM | stream | 135.82 | 138.15 | +1.7% | 26.85 | 25.48 |
+| WebGL | off | 602.93 | 502.24 | −16.7% | 595.31 | 494.52 |
+| WebGL | stream | 556.41 | 496.32 | −10.8% | 548.42 | 488.06 |
+
+DOM 档重复性 ±6%，结论稳；WebGL 档 ±17%（SwiftShader 对线程调度/频率敏感），
+但两轮方向与量级一致：r2 下 WebGL/off 仍是 DOM/off 的 **4.58×**（r1 为 5.19×），
+gpu-process 仍占 WebGL 全树 **98.5%**。「搬家而非省」这个判断不依赖某一轮的具体数值。
 
 ## 三个问题的回答
 
@@ -75,6 +103,18 @@ deco 9.33s 比 DOM 便宜 4 倍」这句话，量的是「渲染主线程有多�
 | DOM `decoOnly` 净高亮增量（全树） | — | **11.00×** |
 | WebGL 页内 Task 早期→满 | 148.5 → 443.5ms（2.99×） | 201 → 455.8ms（2.27×） |
 
+### 3.1 r2 复测（bundle 00:11:31，S4-only 独立 launch）
+
+| renderer | 页内 Task 早期→满 | 页内倍数 | 全树 早期→满 | 按秒率 | C4-3 判据（full ≤ 2× early） |
+|---|---|---|---|---|---|
+| DOM/deco | 195.0 → 749.5ms | **3.84×** | 0.79 → 2.16 CPU-s | 0.60→1.14/s（1.9×） | **FAIL**（749.5 > 390） |
+| WebGL/deco | 191.9 → 382.7ms | 1.99× | 7.76 → 11.42 CPU-s | 4.97→6.84/s（1.4×） | PASS（382.7 ≤ 383.8，压线） |
+
+两轮（23:14 / 00:11 两个 bundle）DOM 档分别是 4.43× 与 3.84×，都在 4 倍量级，
+**deco 满足「退化仍在」且在 r2 上依然触发 C4-3 门禁失败**。
+WebGL 档 r2 的页内倍数掉到 1.99× 但绝对值仍在涨，且它压线通过 —— 说明**该门禁在 WebGL 上几乎无判别力**，
+这一点和「deco 的成本主要是 renderer 侧的 Layout/Recalc，被 gpu 的巨量基线稀释」一致。
+
 结论：a1e74154 修的是「已 trim 的 marker 回收」，**没有触到满缓冲 churn 的成本本体**；
 deco 在满缓冲追加时仍然是 4~5 倍的页内 Task、11 倍的净高亮增量。
 另外两个可对照的事实：同一场景 `off` 是 0.72×、`stream` 是 0.65×（满缓冲反而更省），
@@ -95,6 +135,20 @@ WebGL 上 deco 的全树增量被 gpu 的巨量基线淹没（5.33→5.81/s，1.
    这属于**运行间波动**（本轮每 combo 单独 launch、旧报告一次 launch 跑 6 个场景），
    判定「deco 退化是否仍在」时用的倍数（4.43× vs 4.63×、decoOnly 7.77× vs 7.49×）
    在波动范围内一致。
+
+## 采样自检闸（防止「空壳 procTree」蒙混过关）
+
+探针在 `main()` 里启动后 3s 内做一次硬自检，写进 `meta.samplerSelfCheck`：
+
+- 必须 `enabled === true`（拿到 PGID）、窗口 `ok === true`、`samples > 0`；
+- 进程数 ≥ 2，且必须同时出现 `browser` 与 `renderer`；
+- **WebGL 轮必须出现 `gpu-process`**；
+- 任一条不满足 → 该轮判无效：写一份 `invalid: true` 的最小 JSON（含 `invalidReason`、
+  `selfCheck.problems`、bundle mtime）后**退出码 3**，绝不产出「场景跑完、但没有进程树数据」的假报告。
+
+DOM 轮（`--disable-gpu`）若确实没有 gpu-process，则 `meta.samplerSelfCheck.gpuProcessNote`
+写明原因、表里 gpu 列记 `n/a`；本轮实测 DOM 轮**有** gpu-process（软件合成/Skia，28.27 CPU-s），
+所以这一列在四个格子里都有值。
 
 ## 局限（必须一起读）
 

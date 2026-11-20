@@ -170,18 +170,28 @@ md.push('')
 // ---- 溯源表：bundle mtime + 采样自检（结论必须能追溯到哪个 bundle） ----
 md.push('## 溯源：bundle mtime 与采样自检闸')
 md.push('')
-md.push('| renderer | track | bundle newest js | mtime | bundle 晚于 a1e74154 | 自检 | samples | 进程数 | gpu-process |')
-md.push('|---|---|---|---|---|---|---|---|---|')
+md.push('| renderer | track | 来源 | bundle newest js | mtime | 晚于 a1e74154 | 自检 | samples | 进程数 | gpu-process |')
+md.push('|---|---|---|---|---|---|---|---|---|---|')
 for (const r of RENDERERS) {
   for (const t of TRACKS) {
-    const rep = load(r, t)
+    let src = 'r1'
+    let rep = load(r, t)
+    let rp = null
+    const rf = path.join(REPEAT_DIR, `stress-${r}-full-${t}.json`)
+    if (fs.existsSync(rf)) { try { rp = JSON.parse(fs.readFileSync(rf, 'utf8')) } catch (e) {} }
+    // r1 报告可能是「加字段之前」产出的：那样就看重复轮的溯源信息，并标明来源
+    if ((!rep || !rep.meta || !rep.meta.bundle) && rp) { rep = rp; src = 'r2' }
     if (!rep) continue
-    const b = rep.meta.bundle || {}
-    const sc = rep.meta.samplerSelfCheck || {}
+    const b = (rep.meta && rep.meta.bundle) || {}
+    const sc = (rep.meta && rep.meta.samplerSelfCheck) || {}
     const nb = b.newestBundleJs || {}
-    md.push(`| ${r} | ${t} | ${nb.file ? nb.file.split('/').pop() : 'n/a'} | ${nb.mtime || 'n/a'} | ${b.bundleAfterRef ? '是' : '否'} | ${sc.ok ? 'PASS' : 'FAIL'} | ${sc.samples ?? 'n/a'} | ${sc.pidCount ?? 'n/a'} | ${sc.hasGpuProcess ? '有' : '无（记 n/a）'} |`)
+    const missing = !b.newestBundleJs && !sc.ok
+    md.push(`| ${r} | ${t} | ${src}${missing ? '（探针加字段前产出）' : ''} | ${nb.file ? nb.file.split('/').pop() : 'n/a'} | ${nb.mtime ? nb.mtime.replace('T', ' ').slice(0, 19) + 'Z' : 'n/a'} | ${b.bundleAfterRef ? '是' : '否'} | ${sc.ok ? 'PASS' : (missing ? '未记录' : 'FAIL')} | ${sc.samples ?? 'n/a'} | ${sc.pidCount ?? 'n/a'} | ${sc.hasGpuProcess ? '有' : (missing ? '未记录' : '无（记 n/a）')} |`)
   }
 }
+md.push('')
+md.push('> 说明：`worker-*.js` 与 `electerm-*.js` 属同一次构建（前者的 mtime 同样是 00:11:31）；')
+md.push('> 早期探针版本按「最新 mtime」取到了 worker chunk，加了主 bundle 优先后才显示 electerm。两者构建时间一致，不影响溯源。')
 md.push('')
 
 // ---- 重复性对照（同 bundle 第二次独立测量） ----
@@ -229,6 +239,8 @@ for (const x of s1) {
 }
 md.push('')
 md.push('## S4：满缓冲追加 vs 未满缓冲追加（2000 行 / 1.2s settle）')
+md.push('')
+md.push('> 本表数字来自 r1（bundle 构建于 23:14）；r2（bundle 00:11:31）对 deco 档的复测见 `FINDINGS-cpu-budget.md` §3.1。')
 md.push('')
 md.push('| renderer | track | 页内Task 早期(ms) | 满(ms) | 页内倍数 | 全树 早期(s) | 满(s) | 全树倍数 | gpu 早期 | gpu 满 | 峰值RSS(MB) | 掉帧 早期→满 | 帧p95 早期→满 |')
 md.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|')

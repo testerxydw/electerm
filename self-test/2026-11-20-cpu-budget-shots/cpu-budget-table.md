@@ -1,5 +1,28 @@
 # 进程树 CPU 预算（self-test/2026-11-20-cpu-budget-shots）
 
+## 溯源：bundle mtime 与采样自检闸
+
+| renderer | track | 来源 | bundle newest js | mtime | 晚于 a1e74154 | 自检 | samples | 进程数 | gpu-process |
+|---|---|---|---|---|---|---|---|---|---|
+| dom | off | r2 | worker-5.11.8.js | 2026-11-20 16:11:31Z | 是 | PASS | 4 | 12 | 有 |
+| dom | stream | r2 | worker-5.11.8.js | 2026-11-20 16:11:31Z | 是 | PASS | 4 | 12 | 有 |
+| dom | deco | r2 | electerm-5.11.8.js | 2026-11-20 16:11:31Z | 是 | PASS | 4 | 12 | 有 |
+| webgl | off | r2 | worker-5.11.8.js | 2026-11-20 16:11:31Z | 是 | PASS | 4 | 12 | 有 |
+| webgl | stream | r2 | worker-5.11.8.js | 2026-11-20 16:11:31Z | 是 | PASS | 4 | 12 | 有 |
+| webgl | deco | r2 | electerm-5.11.8.js | 2026-11-20 16:11:31Z | 是 | PASS | 4 | 12 | 有 |
+
+> 说明：`worker-*.js` 与 `electerm-*.js` 属同一次构建（前者的 mtime 同样是 00:11:31）；
+> 早期探针版本按「最新 mtime」取到了 worker chunk，加了主 bundle 优先后才显示 electerm。两者构建时间一致，不影响溯源。
+
+## 重复性对照（同 bundle 第二次独立 launch，S1 只有 60s 窗口）
+
+| renderer | track | r1 全树 CPU-s | r2 全树 CPU-s | 差 | r1 gpu | r2 gpu | r2 bundle mtime |
+|---|---|---|---|---|---|---|---|
+| dom | off | 116.15 | 109.74 | -5.52% | 28.27 | 26.17 | 2026-11-20T16:11:31.591Z |
+| dom | stream | 135.82 | 138.15 | 1.72% | 26.85 | 25.48 | 2026-11-20T16:11:31.591Z |
+| webgl | off | 602.93 | 502.24 | -16.7% | 595.31 | 494.52 | 2026-11-20T16:11:31.591Z |
+| webgl | stream | 556.41 | 496.32 | -10.8% | 548.42 | 488.06 | 2026-11-20T16:11:31.591Z |
+
 ## S1：200 行/s × 60s，scrollback=10000（页面内 Task 只含渲染主线程；全树含 gpu-process/Xvfb）
 
 | renderer | track | 窗口 | 页内 Task(s) | 全树 CPU-s | 其中 gpu | renderer | browser | app-node | xvfb | 峰值RSS(MB) | RSS renderer | RSS gpu | 帧数 | fps | 掉帧 | 掉帧% | 帧p95(ms) | 页内Task/帧(ms) |
@@ -10,6 +33,8 @@
 | webgl | stream | 60.03s | 3.81 | 556.41 | 548.42 | 5.06 | 0.28 | 0.17 | 2.47 | 1414.2 | 242.2 | 277.4 | 710 | 11.83 | 702 | 98.87 | 133.3 | 5.37 |
 
 ## S4：满缓冲追加 vs 未满缓冲追加（2000 行 / 1.2s settle）
+
+> 本表数字来自 r1（bundle 构建于 23:14）；r2（bundle 00:11:31）对 deco 档的复测见 `FINDINGS-cpu-budget.md` §3.1。
 
 | renderer | track | 页内Task 早期(ms) | 满(ms) | 页内倍数 | 全树 早期(s) | 满(s) | 全树倍数 | gpu 早期 | gpu 满 | 峰值RSS(MB) | 掉帧 早期→满 | 帧p95 早期→满 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
