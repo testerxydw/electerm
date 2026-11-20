@@ -83,6 +83,137 @@ const plainNewlineIndexes = (text) => {
   return points
 }
 
+const C1_ST = 0x9c
+// 8 位 C1 形式的「字符串」引导符：DCS/SOS/OSC/PM/APC
+const isC1StringStart = (code) => (
+  code === 0x90 || code === 0x98 || code === 0x9d || code === 0x9e || code === 0x9f
+)
+
+// 从 j 起扫到 ST（U+009C 或 ESC \）：返回终结后的下标；未终结返回 -1。
+const scanStringToSt = (text, j) => {
+  while (j < text.length) {
+    const code = text.charCodeAt(j)
+    if (code === C1_ST) {
+      return j + 1
+    }
+    if (code === 0x1b && text[j + 1] === '\\') {
+      return j + 2
+    }
+    j++
+  }
+  return -1
+}
+
+/**
+ * 文本末尾若停在一个未完结的转义序列里，返回这段半截序列；否则返回空串。
+ *
+ * 「未完结」覆盖全部控制序列形态：ESC、CSI、OSC、DCS/SOS/PM/APC（ESC P/X/^/_
+ * 与 8 位 C1 同类引导符）、以及 ESC+中间字节。跨 write 批次的半截序列若留给
+ * 下一批单独过染色，终结字节会被当普通文本匹配关键字（数字档会命中 ESC 7/ESC 8
+ * 的 "7"/"8"，也会命中 OSC/DCS 负载里的数字），色码插进序列内部把它毁掉。
+ * 整段暂存、拼到下一批再处理即可。
+ */
+const trailingPartialEscape = (text) => {
+  // 快路径：没有任何 ESC 与 8 位 C1 控制引导符时不可能停在序列中间
+  if (text.indexOf(ESC_CHAR) === -1 && !/[\u0090\u0098\u009b\u009d\u009e\u009f]/.test(text)) {
+    return ''
+  }
+  let i = 0
+  let partial = ''
+  while (i < text.length) {
+    const code = text.charCodeAt(i)
+    if (code === 0x1b) {
+      const next = text[i + 1]
+      if (next === undefined) {
+        partial = text.slice(i)
+        break
+      }
+      if (next === '[') {
+        let j = i + 2
+        while (j < text.length && text[j] >= '0' && text[j] <= '?') j++
+        while (j < text.length && text[j] >= ' ' && text[j] <= '/') j++
+        if (j >= text.length) {
+          partial = text.slice(i)
+          break
+        }
+        const fin = text.charCodeAt(j)
+        if (fin < 0x40 || fin > 0x7e) {
+          i = j
+          continue
+        }
+        i = j + 1
+        continue
+      }
+      if (next === ']') {
+        let j = i + 2
+        let done = false
+        while (j < text.length) {
+          const c = text.charCodeAt(j)
+          if (c === 0x07 || c === C1_ST) { j++; done = true; break }
+          if (c === 0x1b && text[j + 1] === '\\') { j += 2; done = true; break }
+          j++
+        }
+        if (!done) {
+          partial = text.slice(i)
+          break
+        }
+        i = j
+        continue
+      }
+      if (next === 'P' || next === 'X' || next === '^' || next === '_') {
+        const end = scanStringToSt(text, i + 2)
+        if (end < 0) {
+          partial = text.slice(i)
+          break
+        }
+        i = end
+        continue
+      }
+      let j = i + 1
+      while (j < text.length && text[j] >= '\u0020' && text[j] <= '\u002f') j++
+      if (j >= text.length) {
+        partial = text.slice(i)
+        break
+      }
+      const fin = text.charCodeAt(j)
+      if (fin < 0x30 || fin > 0x7e) {
+        i = j
+        continue
+      }
+      i = j + 1
+      continue
+    }
+    if (isC1StringStart(code)) {
+      const end = scanStringToSt(text, i + 1)
+      if (end < 0) {
+        partial = text.slice(i)
+        break
+      }
+      i = end
+      continue
+    }
+    if (code === 0x9b) {
+      // 8 位 CSI：与 ESC [ 同构
+      let j = i + 1
+      while (j < text.length && text[j] >= '0' && text[j] <= '?') j++
+      while (j < text.length && text[j] >= ' ' && text[j] <= '/') j++
+      if (j >= text.length) {
+        partial = text.slice(i)
+        break
+      }
+      const fin = text.charCodeAt(j)
+      if (fin < 0x40 || fin > 0x7e) {
+        i = j
+        continue
+      }
+      i = j + 1
+      continue
+    }
+    i++
+  }
+  return partial
+}
+
 export class KeywordHighlighterAddon {
   constructor (keywords, opts = {}) {
     // 所有限制开关与阈值统一从 common/keyword-limits.js 读（SSOT），两端不再各自硬编码。
@@ -110,17 +241,43 @@ export class KeywordHighlighterAddon {
     // DB grid the same rule of thumb (see db-highlight.jsx), hits past the cap
     // are simply not coloured.
     this.maxMatchesPerSegment = limits.maxHits
+    // 跨批暂存的半截转义序列上限：正常 OSC 标题/cwd 远小于此；畸形流（永不终结
+    // 的 ESC] 负载）超限后按原文放行，避免在内存里无限攒。
+    this.maxEscCarryLength = 65536
     // Compile the ANSI/OSC splitter once instead of allocating a new RegExp on
     // every write (this was the #1 allocation in the hot path under load).
     const ESC = String.fromCharCode(27) // \x1b
     const BEL = String.fromCharCode(7) // \x07
     // eslint-disable-next-line no-control-regex
-    this._ansiPattern = new RegExp('(' + ESC + '\\][^' + BEL + ESC + ']*(?:' + BEL + '|' + ESC + '\\\\)|' + ESC + '\\[\\??[0-9;]*[A-Za-z])', 'g')
+    this._ansiPattern = new RegExp(
+      '(' +
+      ESC + '\\][^' + BEL + ESC + ']*(?:' + BEL + '|' + ESC + '\\\\|$)|' + // OSC（未终结时保护到末尾）
+      '[\\u0090\\u0098\\u009d\\u009e\\u009f][^\\u009c]*(?:\\u009c|$)|' + // 8 位 C1 字符串
+      ESC + '\\[[0-?]*[ -/]*[@-~]|' + // CSI
+      '\\u009b[0-?]*[ -/]*[@-~]|' + // 8 位 CSI（C1 U+009B）
+      ESC + '(?!\\[|\\])[\\x20-\\x2f]*[\\x30-\\x7e]|' + // 其它 ESC 序列（含 ESC 7/8）
+      '[\\u0080-\\u009f]' + // 单个 C1 控制字符
+      ')', 'g'
+    )
+    // 尾部半截转义序列（跨 write 批次被切开，如 "\x1b" | "7"）：暂存并拼到下一批
+    // 再处理。否则下一批的首字节会被当普通文本扫描 —— 若命中关键字（数字档最
+    // 容易命中 ESC 7/ESC 8 的 "7"/"8"），SGR 色码会被插进 ESC 与其终结字节之间，
+    // 破坏 DECSC/DECRC：光标没保存/恢复，dpkg 进度条的
+    // `ESC7 CSI 0;62r ESC8 CSI 1A ESC[J` 就会从第 0 行整屏擦除（2026-11-20 事故）。
+    this._escCarry = ''
   }
 
+  // 字符串型控制序列（DCS=ESC P / SOS=ESC X / PM=ESC ^ / APC=ESC _，以及 8 位
+  // C1 引入的同类二进制序列）负载可能是二进制（图片、六直字、私有协议）：整段
+  // 原样放行，绝不参与染色。OSC（ESC ] 与 8 位 U+009D）按「整条字符串保护、
+  // 负载不染色」处理（见 _ansiPattern 的字符串分支），不在此列。
   containsDcsSequence = (text) => {
     const ESC = String.fromCharCode(27)
-    return text.includes(ESC + 'P')
+    return text.includes(ESC + 'P') ||
+      text.includes(ESC + 'X') ||
+      text.includes(ESC + '^') ||
+      text.includes(ESC + '_') ||
+      /[\u0090\u0098\u009e\u009f]/.test(text)
   }
 
   // 热更新规则：设置面板勾/取消预设后，config.keywords 变化不会触发
@@ -258,7 +415,36 @@ export class KeywordHighlighterAddon {
   // 切分只在「控制序列之外」的 \n 处进行（见 plainNewlineIndexes）：OSC 负载里的
   // 字面 \n 不再是切点，一条跨行 OSC 完整留给同一次 highlightKeywords 处理。
   highlightChunk = (text) => {
-    if (this.compiledPatterns.length === 0 || text.length > this.maxHighlightChunkLength) {
+    // 拼接上一批暂存下来的半截转义序列（见构造函数 _escCarry 说明）
+    if (this._escCarry) {
+      text = this._escCarry + text
+      this._escCarry = ''
+    }
+    if (this.compiledPatterns.length === 0) {
+      return text
+    }
+    // 末尾若是未完结的转义序列（被 write 批次从中间切开），先摘出来暂存，
+    // 让终结字节和 ESC 在同一批里处理，避免被当普通文本染色。暂存设上限：
+    // 持续未终结的畸形流不能把半截序列无限攒在内存里，超限就按原文放行。
+    // 注意顺序：暂存必须在「二进制字符串放行」之前，否则未终结的 C1 字符串
+    // 会被整段直接放行，下一批的负载再被单独染色。
+    if (text.length <= this.maxHighlightChunkLength) {
+      const tail = trailingPartialEscape(text)
+      if (tail && tail.length <= this.maxEscCarryLength) {
+        this._escCarry = tail
+        text = text.slice(0, -tail.length)
+        if (!text) {
+          return ''
+        }
+      }
+    }
+    // DCS/SOS/PM/APC 负载可能是图片/二进制：拼接暂存后也要复查一次
+    // （write 包装只检查了单帧原文，引入符被切开时那一帧里没有）。整段原样
+    // 放行，不参与染色，避免色码插进负载。
+    if (this.containsDcsSequence(text)) {
+      return text
+    }
+    if (text.length > this.maxHighlightChunkLength) {
       return text
     }
     if (text.length <= this.maxHighlightLength) {
@@ -286,18 +472,35 @@ export class KeywordHighlighterAddon {
   activate (terminal) {
     this.terminal = terminal
     // Store the original write method properly bound to terminal. Also stash it
-    // on the terminal so the attach addon's last-resort bypass can reach it.
+    // on the terminal for legacy callers; the carry-aware last-resort channel is
+    // __writeRaw (see below) — direct __originalWrite skips the carry merge.
     this.originalWrite = terminal.write.bind(terminal)
     terminal.__originalWrite = this.originalWrite
     const self = this
-    // CRITICAL: forward the second argument (the write-completion callback).
-    // The attach addon's lossless FIFO advances and ACKs only from this
-    // callback; dropping it freezes the whole terminal after the first batch.
-    terminal.write = function (data, cb) {
+    // 末位兜底通道：attach addon 在包装层连续抛错后会走它。必须先把 _escCarry
+    // 拼进本次数据再原样写出——直接调 __originalWrite 会跳过暂存合并，先前暂存
+    // 的半截序列被推迟写出，与前后字节乱序。本通道不染色（兜底语义）。
+    terminal.__writeRaw = (data, cb) => {
       if (typeof data !== 'string') {
         return self.originalWrite(data, cb)
       }
-      if (self.containsDcsSequence(data)) {
+      let text = data
+      if (self._escCarry) {
+        text = self._escCarry + data
+        self._escCarry = ''
+      }
+      return self.originalWrite(text, cb)
+    }
+    // CRITICAL: forward the second argument (the write-completion callback).
+    // The attach addon's lossless FIFO advances and ACKs only from this
+    // callback; dropping it freezes the whole terminal after the first batch.
+    //
+    // 暂存（_escCarry）异常路径回滚：highlightChunk 会消费暂存并可能暂存新尾巴；
+    // 一旦 originalWrite 抛错（xterm 未消费任何字节，attach FIFO 会重试/降级），
+    // 必须把暂存恢复到调用前状态——attach 重试重发 data 时 highlightChunk 会重新
+    // 拼出同样的输入，字节不丢、顺序不乱。不回滚则已消费的暂存字节永久丢失。
+    terminal.write = function (data, cb) {
+      if (typeof data !== 'string') {
         return self.originalWrite(data, cb)
       }
       // displayRaw applies to every write regardless of size: raw mode shows
@@ -310,19 +513,33 @@ export class KeywordHighlighterAddon {
           return self.originalWrite(data, cb)
         }
       }
-      // highlightChunk rewrites the stream and could throw on degenerate input;
-      // on any failure fall back to the unhighlighted write and never swallow cb.
+      const carryBefore = self._escCarry
+      let out = data
       try {
-        return self.originalWrite(self.highlightChunk(data), cb)
+        out = self.highlightChunk(data)
       } catch (e) {
-        return self.originalWrite(data, cb)
+        // 高亮层抛错：放弃本帧染色（旧行为），并回滚暂存（highlightChunk
+        // 可能已消费旧暂存）；attach 重试时重新拼出完整输入。
+        self._escCarry = carryBefore
+        out = data
+      }
+      try {
+        return self.originalWrite(out, cb)
+      } catch (e) {
+        self._escCarry = carryBefore
+        throw e
       }
     }
   }
 
   dispose () {
     // Restore the original write method when disposing the addon
-    this.terminal.write = this.originalWrite
+    this._escCarry = ''
+    if (this.terminal) {
+      delete this.terminal.__writeRaw
+      delete this.terminal.__originalWrite
+      this.terminal.write = this.originalWrite
+    }
     this.originalWrite = null
     this.terminal = null
   }

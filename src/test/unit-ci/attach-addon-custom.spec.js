@@ -917,3 +917,78 @@ describe('archive replay', () => {
     assert.equal(res.ok, false)
   })
 })
+
+// 降级通道契约：包装层连续抛错 >100 次后，_flushWrites 走 (term.__writeRaw ||
+// term.__originalWrite || term.write)。必须优先 __writeRaw——高亮 addon 的暂存
+// 合并通道；直接 __originalWrite 会跳过 _escCarry 拼接造成乱序。
+describe('last-resort direct write channel (>100 failed retries)', () => {
+  const loadHighlight = () => import('../../client/components/terminal/highlight-addon.js')
+
+  // term.write 连续抛错 failLeft 次，之后成功并记录写出。包装层写失败只调一次
+  // originalWrite（高亮失败/写失败都直接上抛），降级通道 __writeRaw 最终也落到
+  // 这份原始 write 上，故默认 failLeft=1：包装层抛 1 次、降级写第 2 次成功。
+  const makeFailingTerm = (failLeft0 = 1) => {
+    const rawWrites = []
+    let failLeft = failLeft0
+    const term = { displayRaw: false }
+    term.write = (data, cb) => {
+      if (failLeft > 0) {
+        failLeft--
+        throw new Error('write boom')
+      }
+      rawWrites.push(data)
+      if (cb) { cb() }
+    }
+    return { term, rawWrites }
+  }
+
+  const makeAttach = async (term) => {
+    const { default: AttachAddonCustom } = await loadModule()
+    const addon = new AttachAddonCustom(term, {})
+    addon._flushIntervalMs = 0
+    addon._sendData = () => {}
+    return addon
+  }
+
+  test('after 100 failures the degraded write goes through __writeRaw with carry merged', async () => {
+    const { KeywordHighlighterAddon } = await loadHighlight()
+    const { term, rawWrites } = makeFailingTerm()
+    const hl = new KeywordHighlighterAddon([])
+    hl.activate(term) // 包装 term.write 并提供 __writeRaw / __originalWrite
+    const addon = await makeAttach(term)
+    try {
+      // 半截 SGR 已被高亮 addon 暂存（模拟上一批被 write 批次切开）；
+      // 重试计数预置踩线：本次抛错即 101 > 100，同步进入降级分支。
+      hl._escCarry = '\u001b[3'
+      addon._retryCount = 100
+      addon.writeToTerminal('2mok')
+      assert.deepEqual(rawWrites, ['\u001b[32mok'], '降级写恰好一次, 数据带合并后的暂存')
+      assert.equal(hl._escCarry, '', '暂存已被合并冲掉')
+      assert.equal(addon._retryCount, 0, '降级后重试计数复位')
+      // FIFO 不冻结：onDone 透传，账本收敛
+      assert.equal(addon._ackedBytes, 4, '"2mok" 4 字节全部 ACK')
+      assert.equal(addon._droppedBytes, 0)
+    } finally {
+      addon.dispose()
+      hl.dispose()
+    }
+  })
+
+  test('falls back to __originalWrite when __writeRaw is missing', async () => {
+    const { term, rawWrites } = makeFailingTerm()
+    const { KeywordHighlighterAddon } = await loadHighlight()
+    const hl = new KeywordHighlighterAddon([])
+    hl.activate(term)
+    delete term.__writeRaw // 模拟旧版高亮 addon 无合并通道
+    const addon = await makeAttach(term)
+    try {
+      addon._retryCount = 100
+      addon.writeToTerminal('recover')
+      assert.deepEqual(rawWrites, ['recover'], '降级走 __originalWrite, 数据原样')
+      assert.equal(addon._ackedBytes, 7)
+    } finally {
+      addon.dispose()
+      hl.dispose()
+    }
+  })
+})

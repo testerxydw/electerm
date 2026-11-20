@@ -751,25 +751,30 @@ export default class AttachAddonCustom {
     try {
       term.write(data, onDone)
     } catch (e) {
-      // xterm 内部写缓冲抛错（理论上已被 _maxFlushBytes 杜绝）：整批原样回队
-      // 重试，带退避上限，绝不丢。
+      // xterm 内部写缓冲抛错（理论上已被 _maxFlushBytes 杜绝）：带退避上限重试，绝不丢。
       this._clearWriteWatchdog()
       this._writeInFlight = false
       this._inflightBytes = 0
       this._writtenBytes -= bytes
       this._inflightBatch = null
-      this._pending.unshift({ str: data, bytes })
-      this._pendingBytes += bytes
       this._retryCount += 1
       if (this._retryCount > 100) {
         // 降级：绕过可能出问题的 wrapper，直接交原始 write 尝试写屏，仍不丢批。
+        // 优先用高亮 addon 提供的 __writeRaw：它会先合并该 addon 暂存的半截
+        // 转义序列再原样写出；直接调 __originalWrite 跳过合并会让字节乱序。
+        // 本批不回队：回队批会在 onDone 的 _pump 里被重复写出/重复 ACK
+        // （FIFO 账本翻倍，服务端流控错位）。降级写失败才重新入队走常规重试。
         console.error('[AttachAddon] term.write repeatedly failed; last-resort direct write', e)
         this._retryCount = 0
         try {
-          (term.__originalWrite || term.write)(data, onDone)
+          (term.__writeRaw || term.__originalWrite || term.write)(data, onDone)
+          // 降级写出计入统计（上面 catch 已撤账，onDone 不回补 _writtenBytes）
+          this._writtenBytes += bytes
+          return
         } catch (_) {}
-        return
       }
+      this._pending.unshift({ str: data, bytes })
+      this._pendingBytes += bytes
       console.error('[AttachAddon] term.write failed, output kept queued:', e)
       clearTimeout(this._retryTimer)
       this._retryTimer = setTimeout(this._pump, 100)

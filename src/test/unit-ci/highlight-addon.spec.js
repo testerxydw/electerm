@@ -58,6 +58,189 @@ describe('keyword highlight addon', () => {
     assert.equal(addon.highlightChunk('link down'), `link ${RED}down${RESET}`)
   })
 
+  test('裸 ESC 两字节序列（ESC 7 / ESC 8 DECSC/DECRC）不被关键字染色破坏', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    // 数字规则命中 "7"/"8"，正是 2026-11-20 清屏事故的触发条件
+    const addon = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
+    assert.equal(addon.highlightChunk('\u001b7'), '\u001b7')
+    assert.equal(addon.highlightChunk('\u001b8'), '\u001b8')
+    // 真实 dpkg 进度条收尾帧必须逐字节原样通过
+    const frame = '\r\n\u001b7\u001b[0;62r\u001b8\u001b[1A\u001b[J'
+    assert.equal(addon.highlightChunk(frame), frame)
+    // 普通文本照常染色
+    assert.equal(addon.highlightChunk('port 22'), `port ${RED}22${RESET}`)
+  })
+
+  test('跨批被切开的半截 ESC 序列暂存到下一批，拼回后不被染色', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const addon = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
+    // "\x1b" | "7" 两批：第一批暂存返回空，第二批拼回原样
+    assert.equal(addon.highlightChunk('\u001b'), '')
+    assert.equal(addon.highlightChunk('7'), '\u001b7')
+    // CSI 中途切开同理
+    assert.equal(addon.highlightChunk('x\u001b[0;6'), 'x')
+    assert.equal(addon.highlightChunk('2r\u001b8'), '\u001b[0;62r\u001b8')
+    // 暂存清空后恢复正常路径
+    assert.equal(addon.highlightChunk('a1'), `a${RED}1${RESET}`)
+  })
+
+  test('DCS 被批次切开：拼接后复查并整段放行，负载不被染色', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const addon = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
+    // ESC 在上一批末尾，P 负载在下一批：拼接后含 ESC P，必须原样放行
+    assert.equal(addon.highlightChunk('x\u001b'), 'x')
+    const payload = 'P1;2;111111111111\u001b\\'
+    assert.equal(addon.highlightChunk(payload), '\u001b' + payload)
+  })
+
+  // 染色不变式（2026-11-20 事故的回归护栏）：
+  // 输出 = 输入 + 仅插入文本段的 SGR；控制序列逐字节不变。
+  // 判据用「按插入点成对剥除 SGR 后与输入逐字节相等」——输入本身可含 ESC[0m，
+  // 不能简单 replace。
+  const ESC_SEQ_CORPUS = [
+    '\u001b7\u001b[0;24r\u001b8\u001b[1A\u001b[J',
+    '\u001b[38;5;196mred 42\u001b[0m',
+    '\u001b]633;E;echo 777\u0007',
+    '\u001b]0;title 99\u001b\\',
+    '\u001bP+q544e\u001b\\',
+    '\u001b_tag=9\u001b\\',
+    '\u001b[?2004h',
+    '\u001bM', '\u001bc', '\u001b(0', '\u001b#8', '\u001bD',
+    '\u009b31m'
+  ]
+
+  const makeStripper = (colorCode) => (output) => {
+    let out = ''
+    let i = 0
+    let pending = 0
+    while (i < output.length) {
+      if (output.startsWith(colorCode, i)) {
+        i += colorCode.length
+        pending++
+        continue
+      }
+      if (pending > 0 && output.startsWith(RESET, i)) {
+        i += RESET.length
+        pending--
+        continue
+      }
+      out += output[i]
+      i++
+    }
+    return out
+  }
+
+  test('不变式①：控制序列原子喂入时，插入的 SGR 之外与输入完全一致', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    for (const item of ESC_SEQ_CORPUS) {
+      const addon = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
+      const out = addon.highlightChunk(item)
+      assert.equal(makeStripper(RED)(out), item, `应无损: ${JSON.stringify(item)}`)
+    }
+  })
+
+  test('不变式②：任意位置切开后分多批喂入，拼回仍与输入一致', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    for (const item of ESC_SEQ_CORPUS) {
+      for (let cut = 1; cut < item.length; cut++) {
+        const addon = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
+        const out = addon.highlightChunk(item.slice(0, cut)) + addon.highlightChunk(item.slice(cut))
+        assert.equal(makeStripper(RED)(out), item, `切点 ${cut} 处应无损: ${JSON.stringify(item)}`)
+      }
+    }
+  })
+
+  test('不变式③：未终结的 OSC/C1 字符串跨批暂存，负载不被染色', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const a = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
+    // 未终结 OSC：整段暂存不染色，终结后后续普通文本按规则染色
+    assert.equal(a.highlightChunk('\u001b]0;999'), '')
+    assert.equal(a.highlightChunk('\u0007tail 123'), `\u001b]0;999\u0007tail ${RED}123${RESET}`)
+    // C1 OSC（U+009D）同样暂存；终结后 42 属普通文本，正常染色
+    const b = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
+    assert.equal(b.highlightChunk('\u009d0;99'), '')
+    assert.equal(b.highlightChunk('\u009c42'), `\u009d0;99\u009c${RED}42${RESET}`)
+    // 超过暂存上限的畸形未终结 OSC：按原文整段放行，负载不被染色
+    const big = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
+    const flood = '\u001b]0;' + '9'.repeat(big.maxEscCarryLength + 10)
+    assert.equal(big.highlightChunk(flood), flood)
+  })
+
+  test('不变式④：随机拼接 + 随机切分后，可见屏幕与原始输入一致（真解析器回放）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    let Headless
+    try {
+      Headless = await import('@xterm/headless')
+    } catch (e) {
+      // 解析器不可用时不阻塞套件（交给 CI 环境保证依赖）
+      return
+    }
+    // CJS 互操作：@xterm/headless 的 ESM 入口只有 default，Terminal 在其上
+    const HeadlessTerminal = Headless.Terminal || (Headless.default && Headless.default.Terminal)
+    const GREEN = '\u001b[32m'
+    const build = () => new HeadlessTerminal({ cols: 80, rows: 24, scrollback: 1000 })
+    const textOf = (term) => {
+      const b = term.buffer.active
+      const out = []
+      for (let i = 0; i < b.length; i++) {
+        const l = b.getLine(i)
+        if (l) out.push(l.translateToString(true))
+      }
+      return out.join('\n')
+    }
+    const writeAsync = (term, s) => new Promise(r => term.write(s, r))
+
+    let seed = 20201120
+    const rnd = () => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff
+      return seed / 0x7fffffff
+    }
+    const PLAIN = ['alpha 12 beta\r\n', 'ALERT ok 7 ', '中文行 42 结束\r\n', 'x\r\n']
+
+    const addon = new KeywordHighlighterAddon([
+      { keyword: '\\d+', color: 'green' },
+      { keyword: 'ALERT', color: 'green' }
+    ])
+    const term = fakeTerminal()
+    addon.activate(term)
+
+    for (let iter = 0; iter < 20; iter++) {
+      let input = ''
+      const n = 6 + Math.floor(rnd() * 10)
+      for (let i = 0; i < n; i++) {
+        input += rnd() < 0.5
+          ? ESC_SEQ_CORPUS[Math.floor(rnd() * ESC_SEQ_CORPUS.length)]
+          : PLAIN[Math.floor(rnd() * PLAIN.length)]
+      }
+      // 保证输入末尾完整（不留半截序列，便于比较）
+      input += 'END'
+
+      term.written.length = 0
+      let pos = 0
+      while (pos < input.length) {
+        const size = 1 + Math.floor(rnd() * 7)
+        term.write(input.slice(pos, pos + size))
+        pos += size
+      }
+      const output = term.written.join('')
+
+      // ① 结构不变式：去掉插入的 SGR 后与输入逐字节相等
+      assert.equal(
+        makeStripper(GREEN)(output),
+        input,
+        `第 ${iter} 轮：输出剥掉插入 SGR 后应与输入一致`
+      )
+      // ② 语义不变式：真解析器回放，最终屏幕文本一致
+      const t1 = build()
+      const t2 = build()
+      await writeAsync(t1, input)
+      await writeAsync(t2, output)
+      assert.equal(textOf(t2), textOf(t1), `第 ${iter} 轮：染色前后屏幕应一致`)
+      t1.dispose()
+      t2.dispose()
+    }
+  })
+
   test('热更新 update() 会替换规则数组，后续写入立刻用上新规则', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const addon = new KeywordHighlighterAddon([{ keyword: '\\bERROR\\b', color: 'red' }])
@@ -180,5 +363,115 @@ describe('keyword highlight addon', () => {
     addon.dispose()
     term.write('plain down')
     assert.equal(term.written[3], 'plain down')
+  })
+})
+
+// attach addon 在包装层连续抛错后走 __writeRaw 末位兜底通道。该通道必须先合并
+// _escCarry 再原样写出：直接调 __originalWrite 会跳过暂存合并，先前暂存的半截
+// 转义序列被推迟写出，与前后字节乱序。
+describe('__writeRaw last-resort channel', () => {
+  test('merges the stashed _escCarry before the raw write and clears it', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const written = []
+    const term = { displayRaw: false, write (data, cb) { written.push(data); cb && cb() } }
+    const addon = new KeywordHighlighterAddon([])
+    addon.activate(term)
+
+    addon._escCarry = '\u001b[3'
+    let done = false
+    term.__writeRaw('2mok', () => { done = true })
+    assert.deepEqual(written, ['\u001b[32mok'], '暂存的半截序列拼进本次数据')
+    assert.equal(addon._escCarry, '', '写出后暂存清空')
+    assert.equal(done, true, '回调透传')
+  })
+
+  test('passes data through untouched when the carry is empty', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const written = []
+    const term = { displayRaw: false, write (data, cb) { written.push(data); cb && cb() } }
+    const addon = new KeywordHighlighterAddon([])
+    addon.activate(term)
+
+    term.__writeRaw('plain text')
+    assert.deepEqual(written, ['plain text'])
+    assert.equal(addon._escCarry, '')
+  })
+
+  test('non-string data bypasses the carry merge entirely', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const written = []
+    const term = {
+      displayRaw: false,
+      write (data, cb) { written.push(data); cb && cb() }
+    }
+    const addon = new KeywordHighlighterAddon([])
+    addon.activate(term)
+
+    addon._escCarry = '\u001b['
+    const buf = { binary: true }
+    term.__writeRaw(buf)
+    assert.deepEqual(written, [buf], '非字符串直接透传, 不拼暂存')
+    assert.equal(addon._escCarry, '\u001b[', '暂存保留给下一批字符串数据')
+  })
+
+  test('dispose removes the channel', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const term = { displayRaw: false, write () {} }
+    const addon = new KeywordHighlighterAddon([])
+    addon.activate(term)
+    assert.equal(typeof term.__writeRaw, 'function')
+    assert.equal(typeof term.__originalWrite, 'function')
+    addon.dispose()
+    assert.equal(term.__writeRaw, undefined)
+    assert.equal(term.__originalWrite, undefined)
+    assert.equal(addon._escCarry, '')
+  })
+})
+
+// 包装层写失败（xterm 未消费任何字节）时必须回滚暂存：highlightChunk 已把
+// _escCarry 消费清空，不回滚则 attach 层重试重发 data 时暂存字节永久丢失。
+describe('write wrapper rolls back the carry on write failure', () => {
+  const makeTerm = () => {
+    const written = []
+    let fail = true
+    const term = { displayRaw: false }
+    term.write = (data, cb) => {
+      if (fail) { throw new Error('write boom') }
+      written.push(data)
+      cb && cb()
+    }
+    return { term, written, setFail: v => { fail = v } }
+  }
+
+  test('failed write restores the carry; the retry re-merges it', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const { term, written, setFail } = makeTerm()
+    const addon = new KeywordHighlighterAddon([])
+    addon.activate(term)
+
+    addon._escCarry = '\u001b[3'
+    assert.throws(() => term.write('2mok'), /write boom/, '写失败向上抛给 attach FIFO')
+    assert.equal(addon._escCarry, '\u001b[3', '写失败后暂存回滚')
+
+    setFail(false)
+    term.write('2mok') // attach 重试重发同一批
+    assert.deepEqual(written, ['\u001b[32mok'], '重试重新拼出完整输入')
+    assert.equal(addon._escCarry, '')
+  })
+
+  test('highlightChunk throwing keeps the carry for the retry', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const { term, written, setFail } = makeTerm()
+    setFail(false) // 原始 write 正常，只有高亮层抛错
+    const addon = new KeywordHighlighterAddon([])
+    addon.activate(term)
+
+    const orig = addon.highlightChunk
+    addon._escCarry = '\u001b]0;'
+    addon.highlightChunk = () => { throw new Error('highlight boom') }
+    term.write('title\u0007rest') // 高亮抛错 → 原始数据兜底写出, 暂存保留
+    assert.equal(addon._escCarry, '\u001b]0;', '高亮失败不吞暂存')
+    assert.deepEqual(written, ['title\u0007rest'], '高亮失败按原始数据写出')
+    addon.highlightChunk = orig
   })
 })
