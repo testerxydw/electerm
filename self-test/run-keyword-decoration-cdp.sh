@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # 关键字高亮 decoration 双轨 CDP 实机探针启动器
 # 在隔离 HOME 下用 xvfb 起 electerm，等调试端口就绪后跑探针，结束清理。
-# 探针与截图落在 self-test/<shot-dir>/（探针参数指定，默认 2026-11-20-kw-decoration-shots）。
+# 探针与截图落在 self-test/<shot-dir>/（v2 批次：2026-11-20-kw-decoration-v2-shots）。
 set -u
 
 PORT="${1:-9340}"
 PROBE="${2:-self-test/keyword-decoration-cdp-probe.js}"
+SHOT_DIR="${3:-self-test/2026-11-20-kw-decoration-v2-shots}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$HERE"
 
@@ -55,8 +56,8 @@ done
 # 再给渲染进程一点时间让 window.store/refs 就绪（探针内部也会 waitFor）
 sleep 3
 
-echo "running probe: $PROBE ..."
-node "$HERE/$PROBE" "$PORT"
+echo "running probe: $PROBE (shots: $SHOT_DIR) ..."
+node "$HERE/$PROBE" "$PORT" "$HERE/$SHOT_DIR"
 RC=$?
 echo "probe exit code: $RC"
 exit $RC

@@ -1,0 +1,203 @@
+{
+  "date": "2026-11-20T10:08:30.467Z",
+  "port": "52819",
+  "shotDir": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm/self-test/2026-11-20-kw-decoration-v2-shots",
+  "results": [
+    {
+      "name": "P1 terminal ready (decoration track)",
+      "ok": true
+    },
+    {
+      "name": "D1a addon is decoration track",
+      "ok": true,
+      "detail": {
+        "isDecoAddon": true,
+        "isStreamAddon": false,
+        "hasWriteRaw": false,
+        "hasOriginalWrite": false,
+        "entries": 0
+      }
+    },
+    {
+      "name": "D2a term.write not wrapped",
+      "ok": true,
+      "detail": {
+        "isDecoAddon": true,
+        "isStreamAddon": false,
+        "hasWriteRaw": false,
+        "hasOriginalWrite": false,
+        "entries": 0
+      }
+    },
+    {
+      "name": "D3 entries cover >= 2 rows",
+      "ok": true,
+      "detail": {
+        "isDecoAddon": true,
+        "isStreamAddon": false,
+        "hasWriteRaw": false,
+        "hasOriginalWrite": false,
+        "entries": 3
+      }
+    },
+    {
+      "name": "D4a 4 decorations rendered in DOM",
+      "ok": true,
+      "detail": {
+        "decos": 4,
+        "containers": 1
+      }
+    },
+    {
+      "name": "D4b widths map to cell columns",
+      "ok": true,
+      "detail": [
+        "48px",
+        "77px",
+        "38px",
+        "77px"
+      ]
+    },
+    {
+      "name": "D4c ERROR text span carries rule color",
+      "ok": true,
+      "detail": {
+        "want": "rgb(255, 85, 85)",
+        "got": [
+          "rgb(255, 85, 85)"
+        ]
+      }
+    },
+    {
+      "name": "D4c IP text span carries rule color",
+      "ok": true,
+      "detail": {
+        "want": "rgb(0, 255, 170)",
+        "got": [
+          "rgb(0, 255, 170)",
+          "rgb(0, 255, 170)"
+        ]
+      }
+    },
+    {
+      "name": "D4c WARN text span carries rule color",
+      "ok": true,
+      "detail": {
+        "want": "rgb(255, 255, 85)",
+        "got": [
+          "rgb(255, 255, 85)"
+        ]
+      }
+    },
+    {
+      "name": "D4c rule color is not renderer default",
+      "ok": true,
+      "detail": [
+        "rgb(255, 85, 85)"
+      ]
+    },
+    {
+      "name": "P3a flood tab ready",
+      "ok": true
+    },
+    {
+      "name": "P3 flood bounded (time / DOM / entries)",
+      "ok": true,
+      "detail": {
+        "settleMs": 1445,
+        "queueMs": 3,
+        "decoDom": 120,
+        "entries": 141,
+        "limits": {
+          "budget": 256,
+          "maxEntries": 300,
+          "perRow": 64,
+          "domCeiling": 19200
+        }
+      }
+    },
+    {
+      "name": "P4 scrollback is saturated",
+      "ok": true,
+      "detail": {
+        "scrollback": 500,
+        "length": 541
+      }
+    },
+    {
+      "name": "P4 new keyword row decorated after scrollback full",
+      "ok": true
+    },
+    {
+      "name": "P5 scrolled viewport anchors markers correctly",
+      "ok": true,
+      "detail": {
+        "baseY": 500,
+        "total": 300,
+        "anchored": 300,
+        "p5Seen": true
+      }
+    },
+    {
+      "name": "P2 terminal ready (streaming track)",
+      "ok": true
+    },
+    {
+      "name": "D1b streaming track keeps streaming addon",
+      "ok": true,
+      "detail": {
+        "isDecoAddon": false,
+        "isStreamAddon": true,
+        "hasWriteRaw": true,
+        "hasOriginalWrite": true,
+        "entries": -1
+      }
+    },
+    {
+      "name": "D2b streaming track wraps write",
+      "ok": true,
+      "detail": {
+        "isDecoAddon": false,
+        "isStreamAddon": true,
+        "hasWriteRaw": true,
+        "hasOriginalWrite": true,
+        "entries": -1
+      }
+    },
+    {
+      "name": "D5 buffer text identical across tracks",
+      "ok": true,
+      "detail": {
+        "deco": [
+          "ERROR at 10.1.2.3 plain tail",
+          "WARN lines: 40, host 10.1.2.3",
+          "probe done"
+        ],
+        "stream": [
+          "ERROR at 10.1.2.3 plain tail",
+          "WARN lines: 40, host 10.1.2.3",
+          "probe done"
+        ]
+      }
+    },
+    {
+      "name": "D5b no SGR residue in buffer",
+      "ok": true
+    }
+  ],
+  "flood": {
+    "settleMs": 1445,
+    "queueMs": 2.5,
+    "scrollback": 500,
+    "length": 541,
+    "decoDom": 120,
+    "entries": 141,
+    "budget": 256,
+    "maxEntries": 300,
+    "perRow": 64
+  },
+  "summary": {
+    "total": 20,
+    "failed": 0
+  }
+}
