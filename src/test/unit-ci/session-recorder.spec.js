@@ -86,6 +86,28 @@ describe('session-recorder: asciinema v2 纯函数', () => {
     const title = `${esc}]0;bash${bel}`
     assert.equal(mod.stripShellIntegration(title), title)
   })
+
+  it('stripShellIntegration: 认 8 位 C1 ST (U+009C) 终结', () => {
+    const esc = String.fromCharCode(27)
+    const st = String.fromCharCode(0x9c)
+    const input = `a${esc}]633;A${st}b${esc}]133;D;0${st}c`
+    assert.equal(mod.stripShellIntegration(input), 'abc')
+  })
+
+  it('stripShellIntegration: 未终结半截序列原样保留, 不误删内容 (跨切片安全)', () => {
+    const esc = String.fromCharCode(27)
+    const st = String.fromCharCode(0x9c)
+    const bel = String.fromCharCode(7)
+    // 半截 OSC 开头（缺终结字节）：整段保留，负载与后续文本一个不丢
+    const partial = `${esc}]633;A`
+    assert.equal(mod.stripShellIntegration(partial + 'payload tail'), partial + 'payload tail')
+    // 负载里夹了 7 位 ESC 序列（如 \x1b[31m）也不越界吞到后面的 BEL
+    const guarded = `${esc}]633;A${esc}[31mx${bel}tail`
+    assert.equal(mod.stripShellIntegration(guarded), guarded)
+    // C1 ST 负载同样受保护：ST 前的 \x1b[31m 挡住匹配, 整条原样保留
+    const guardedC1 = `${esc}]633;A${esc}[31mx${st}tail`
+    assert.equal(mod.stripShellIntegration(guardedC1), guardedC1)
+  })
 })
 
 describe('session-recorder: SessionRecorder 缓冲与落盘', () => {

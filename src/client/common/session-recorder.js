@@ -24,9 +24,11 @@ export const REC_FLUSH_BYTES = 256 * 1024
 // 输出微批窗口（毫秒）：把逐 chunk 到达的碎片合并成一条 o 事件
 export const REC_BATCH_MS = 80
 
-// shell 集成序列 (electerm 注入的 OSC 133/633)，以 BEL 或 ST 结束
+// shell 集成序列 (electerm 注入的 OSC 133/633)，以 BEL 或 ST 结束；
+// ST 认两种形式：7 位 ESC \ 与 8 位 C1 ST (U+009C)。负载排除三种终结字节，
+// 未终结（半截序列跨 chunk）时不匹配、原样保留，绝不误删内容。
 // eslint-disable-next-line no-control-regex
-const SHELL_INTEGRATION_RE = /\x1b\](?:133|633);?[^\x07\x1b]*(?:\x07|\x1b\\)/g
+const SHELL_INTEGRATION_RE = /\x1b\](?:133|633);?[^\x07\x1b\x9c]*(?:\x07|\x1b\\|\x9c)/g
 
 // 剥离 shell 集成序列（OSC 133/633）；无匹配时原样返回
 export function stripShellIntegration (str) {
