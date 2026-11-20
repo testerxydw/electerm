@@ -280,7 +280,15 @@ export const socketMixin = {
     // guarantees the remote pty/ssh channel is told the true current size.
     resizeTerm(this.pid, term.cols, term.rows)
     term.displayRaw = displayRaw
-    this.highlightAddon = new KeywordHighlighterAddon(keywords)
+    // 双轨开关：config.terminalDecorationHighlight === true 时走渲染期
+    // decoration PoC（不包装 write，字节流只进解析器一次）；默认走流式
+    // KeywordHighlighterAddon（term.write 包装改写字节流）。命中裁决同源。
+    if (config.terminalDecorationHighlight === true) {
+      const { DecorationHighlightAddon } = await import('../decoration-highlight-addon.js')
+      this.highlightAddon = new DecorationHighlightAddon(keywords)
+    } else {
+      this.highlightAddon = new KeywordHighlighterAddon(keywords)
+    }
     term.loadAddon(this.highlightAddon)
   },
 
