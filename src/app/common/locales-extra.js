@@ -1514,7 +1514,11 @@ const en = {
   cleanArchiveTitle: 'Clean full output archives',
   cleanArchiveKeepDays: 'Keep archives from the last N days (0 = delete all)',
   cleanArchiveDone: 'Removed {count} files, freed {size}',
-  cleanArchiveEmpty: 'Nothing to clean'
+  cleanArchiveEmpty: 'Nothing to clean',
+  // 终端关键字高亮渲染模式（设置 → 终端）
+  decorationHighlightMode: 'Highlight render mode',
+  renderModeDecoration: 'Render decoration (default)',
+  renderModeStreaming: 'Rewrite stream (compat)'
 }
 
 // 简体中文
@@ -3012,7 +3016,11 @@ const zhCn = {
   cleanArchiveTitle: '清理完整输出归档',
   cleanArchiveKeepDays: '保留最近多少天的归档（0 = 全部删除）',
   cleanArchiveDone: '已删除 {count} 个文件，释放 {size}',
-  cleanArchiveEmpty: '没有需要清理的归档'
+  cleanArchiveEmpty: '没有需要清理的归档',
+  // 终端关键字高亮渲染模式（设置 → 终端）
+  decorationHighlightMode: '高亮渲染模式',
+  renderModeDecoration: '渲染期装饰（默认）',
+  renderModeStreaming: '改写输出流（兼容）'
 }
 
 module.exports = {

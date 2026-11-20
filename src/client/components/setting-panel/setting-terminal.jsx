@@ -629,6 +629,22 @@ export default class SettingTerminal extends Component {
                 resetKeywordForm={this.resetKeywordForm}
               />
             </span>
+            <span className='mg1l inline-title'>
+              {e('decorationHighlightMode')}
+              <Tooltip title={e('renderModeDecoration') + ' / ' + e('renderModeStreaming')}>
+                <Select
+                  size='small'
+                  className='mg1l'
+                  style={{ minWidth: 170 }}
+                  value={this.props.config.terminalDecorationHighlight !== false ? 'deco' : 'stream'}
+                  onChange={v => this.saveConfig({ terminalDecorationHighlight: v === 'deco' })}
+                  popupMatchSelectWidth={false}
+                >
+                  <Option value='deco'>{e('renderModeDecoration')}</Option>
+                  <Option value='stream'>{e('renderModeStreaming')}</Option>
+                </Select>
+              </Tooltip>
+            </span>
           </div>
           <KeywordForm
             {...ps}

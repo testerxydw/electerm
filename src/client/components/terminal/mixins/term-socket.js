@@ -280,10 +280,11 @@ export const socketMixin = {
     // guarantees the remote pty/ssh channel is told the true current size.
     resizeTerm(this.pid, term.cols, term.rows)
     term.displayRaw = displayRaw
-    // 双轨开关：config.terminalDecorationHighlight === true 时走渲染期
-    // decoration PoC（不包装 write，字节流只进解析器一次）；默认走流式
-    // KeywordHighlighterAddon（term.write 包装改写字节流）。命中裁决同源。
-    if (config.terminalDecorationHighlight === true) {
+    // 双轨开关：默认走渲染期 decoration（default-setting.js 里
+    // terminalDecorationHighlight: true；旧 config 无此键也视为 true），
+    // 显式 false 走流式 KeywordHighlighterAddon（term.write 包装改写）。
+    // 命中裁决同源（keyword-scan SSOT），两轨可随时切换。
+    if (config.terminalDecorationHighlight !== false) {
       const { DecorationHighlightAddon } = await import('../decoration-highlight-addon.js')
       this.highlightAddon = new DecorationHighlightAddon(keywords)
     } else {
