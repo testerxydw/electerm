@@ -7,7 +7,9 @@
  * （宽字符占 2 列）。本模块负责：
  *   1. textToCells：UTF-16 文本 → cell 列宽映射（两方案坐标互转的唯一真源）；
  *   2. scanLogicalLine：对单条逻辑行跑 keyword-scan.js 的 SSOT 扫描
- *      （collectMatches / applyCoverageGate），产出 cell 坐标的命中列表。
+ *      （collectMatches / applyCoverageGate），产出 cell 坐标的命中列表；
+ *   3. readLogicalRow / logicalRowSignature：逻辑行合并与签名（纯逻辑，零 xterm
+ *      依赖），供 decoration addon v2 在渲染期复用并做签名去重。
  *
  * 零 React、零 xterm 依赖；与 db 网格、流式 addon 共用同一套 patterns 产物
  * （keyword-compile.js / keyword-scan.js），保证两路线命中裁决完全一致。
@@ -56,6 +58,65 @@ export function textToCells (text) {
     i += unit
   }
   return { colOf, totalCols: col }
+}
+
+/**
+ * 逻辑行签名：decoration addon 用它判断「这一行内容没变 → 直接复用已有装饰」。
+ * 目前直接返回文本本身（纯函数、无哈希对象开销）；保留此函数作为扩展点，
+ * 将来若要改成长行摘要 / 规范化比较，只改这里，addon 无需感知。
+ *
+ * @param {string} text 合并后的逻辑行纯文本
+ * @returns {string} 可用于严格相等比较的签名
+ */
+export function logicalRowSignature (text) {
+  return text
+}
+
+// 单行文本提取：兼容字符串行与 { text, isWrapped } 行对象（后者承载 xterm 的换行标记）。
+function rowText (line) {
+  if (line === null || line === undefined) {
+    return null
+  }
+  if (typeof line === 'string') {
+    return line
+  }
+  return typeof line.text === 'string' ? line.text : ''
+}
+
+/**
+ * 读取一条逻辑行：从 row 开始，把后续 isWrapped 的物理行文本依次拼接。
+ * 纯逻辑——lines 可以是行文本数组，也可以是 (row) => line 的取值函数；
+ * 不依赖 xterm 的 IBuffer / IBufferLine，便于单测与 addon 共用同一套合并语义。
+ *
+ * @param {Array<string|{text: string, isWrapped?: boolean}>|Function} lines 行源
+ * @param {number} row 起始绝对行号
+ * @param {number} [end] 扫描上界（不含），默认数组长度
+ * @returns {{text: string, endRow: number}} 合并文本与下一条逻辑行的起始行号
+ */
+export function readLogicalRow (lines, row, end) {
+  const at = typeof lines === 'function' ? lines : (r) => lines[r]
+  const limit = Number.isFinite(end)
+    ? end
+    : (typeof lines === 'function' ? Infinity : (lines ? lines.length : 0))
+  const first = rowText(at(row))
+  if (first === null) {
+    return { text: '', endRow: row + 1 }
+  }
+  let text = first
+  let next = row + 1
+  while (next < limit) {
+    const line = at(next)
+    if (!line || typeof line !== 'object' || !line.isWrapped) {
+      break
+    }
+    const part = rowText(line)
+    if (part === null) {
+      break
+    }
+    text += part
+    next++
+  }
+  return { text, endRow: next }
 }
 
 /**

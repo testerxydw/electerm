@@ -50,6 +50,21 @@ export const hexToTruecolor = (hex) => {
   return `\u001b[38;2;${r};${g};${b}m`
 }
 
+/**
+ * decoration 路的色值规范化（纯函数，不改 compileKeywords 输出）：
+ * #rrggbb 统一转大写，满足 xterm IDecorationOptions.foregroundColor 的口径；
+ * 命名色（非 # 开头）原样返回，由 addon 的调色板缓存按主题解析。
+ *
+ * @param {string} color 规则里的颜色值
+ * @returns {string} 规范化后的颜色值
+ */
+export const normalizeHexColor = (color) => {
+  if (typeof color !== 'string') {
+    return color
+  }
+  return color.startsWith('#') ? color.toUpperCase() : color
+}
+
 // 把一条规则的 color 字段归一为「终端 ANSI 序列」：
 // 命名色 → 查表；真彩色 → 真彩色序列；其它（含脏值）→ 退回 red。
 export const colorToCode = (color) => {

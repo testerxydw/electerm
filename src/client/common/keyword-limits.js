@@ -25,7 +25,18 @@ export const HIGHLIGHT_LIMITS = Object.freeze({
   maxHitsPerCell: 200,
   // DB 值预览区（<pre> 单值专用）放宽后的上限
   maxPreviewLength: 100000,
-  maxHitsPerPreview: 2000
+  maxHitsPerPreview: 2000,
+  // 以下 5 项只约束 decoration 路线的「渲染预算」，不参与命中裁决（SSOT 口径不变）：
+  // 扫描窗口在视口上下各多扫的行数
+  decoViewPadding: 8,
+  // 写入尾部始终覆盖的行数（scrollback 写满后靠它继续扫新行）
+  decoTailRows: 16,
+  // 单条逻辑行最多注册的 decoration 数
+  decoPerRowCap: 64,
+  // 单帧最多注册的 decoration 数，超出留到下一帧
+  decoFlushBudget: 256,
+  // 常驻 entry 上限（LRU 淘汰）
+  decoMaxEntries: 300
 })
 
 /**
@@ -47,6 +58,16 @@ export function resolveHighlightOptions (opts = {}, profile = 'terminal') {
       : L.coverageThreshold,
     maxLength: opts.maxLength || opts.maxHighlightLength || L.maxHighlightLength,
     maxChunkLength: opts.maxHighlightChunkLength || L.maxHighlightChunkLength,
-    maxHits: opts.maxHits || opts.maxMatchesPerSegment || hitDefault
+    maxHits: opts.maxHits || opts.maxMatchesPerSegment || hitDefault,
+    // decoration 渲染预算：供 addon 读取；调用方可覆盖（便于压测/测试注入）
+    decoViewPadding: Number.isFinite(opts.decoViewPadding)
+      ? opts.decoViewPadding
+      : L.decoViewPadding,
+    decoTailRows: Number.isFinite(opts.decoTailRows) ? opts.decoTailRows : L.decoTailRows,
+    decoPerRowCap: Number.isFinite(opts.decoPerRowCap) ? opts.decoPerRowCap : L.decoPerRowCap,
+    decoFlushBudget: Number.isFinite(opts.decoFlushBudget)
+      ? opts.decoFlushBudget
+      : L.decoFlushBudget,
+    decoMaxEntries: Number.isFinite(opts.decoMaxEntries) ? opts.decoMaxEntries : L.decoMaxEntries
   }
 }

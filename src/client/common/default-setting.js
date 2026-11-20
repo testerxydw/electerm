@@ -46,6 +46,7 @@ export default {
   confirmBeforeExit: false,
   // 终端关键字高亮渲染模式：true = 渲染期 decoration（默认，不改写字节流），
   // false = 兼容旧流式方案（term.write 包装改写，见 highlight-addon.js）
+  // 2026-11-20 起重设计默认开启；根因/方案见 doc/highlight-decoration-redesign.md
   terminalDecorationHighlight: true,
   initDefaultTabOnStart: true,
   screenReaderMode: false,

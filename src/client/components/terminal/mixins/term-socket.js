@@ -19,6 +19,7 @@ import { XmodemClient } from '../xmodem-client.js'
 import { loadWebLinksAddon } from '../xterm-loader.js'
 import { KeywordHighlighterAddon } from '../highlight-addon.js'
 import { activeKeywords } from '../../../common/keyword-groups.js'
+import { resolveHighlightOptions } from '../../../common/keyword-limits.js'
 import {
   createTerminalReloadState,
   getAlternateBufferSnapshot,
@@ -286,8 +287,20 @@ export const socketMixin = {
     // 命中裁决同源（keyword-scan SSOT），两轨可随时切换。
     if (config.terminalDecorationHighlight !== false) {
       const { DecorationHighlightAddon } = await import('../decoration-highlight-addon.js')
-      this.highlightAddon = new DecorationHighlightAddon(keywords)
+      // 限制值与渲染预算统一由 SSOT 解析后显式注入；主题色/id 获取函数也显式传入，
+      // QA 可用假 window.store 直接替换取色来源（addon 内不再隐式读取）。
+      const highlightOpts = {
+        ...resolveHighlightOptions({}),
+        getThemeColor: () => window.store && window.store.getThemeConfig
+          ? window.store.getThemeConfig()
+          : null,
+        getThemeId: () => window.store && window.store._config
+          ? window.store._config.theme
+          : ''
+      }
+      this.highlightAddon = new DecorationHighlightAddon(keywords, highlightOpts)
     } else {
+      // 流式回退轨构造签名保持向后兼容（opts 为可选，多出的字段被忽略）。
       this.highlightAddon = new KeywordHighlighterAddon(keywords)
     }
     term.loadAddon(this.highlightAddon)
