@@ -10,6 +10,115 @@ import { resolveHighlightOptions } from '../../common/keyword-limits.js'
 const ESC_CHAR = '\u001b'
 const BEL_CHAR = '\u0007'
 
+/**
+ * stream 轨的 A/B 实验开关（默认全 false）。
+ *
+ * 这五个开关只服务于「stream 轨还有多少资源可省」的量化实验（见
+ * doc/highlight-stream-opt-ab-report.md）：单独开、组合开各跑一次压力场景，
+ * 用同一份语料对比 Task/Script/Layout/Recalc 增量。**默认全 false 时输出与
+ * 改造前逐字节相同**（highlight-stream-opt.spec.js 的 S1 用例固化这一点），
+ * 不参与 resolveHighlightOptions 的对外语义，也不出现在用户配置里。
+ *
+ * 取值来源（只在 A/B 时非空）：
+ *   1. 构造参数 opts.streamOptFlags（单测用）；
+ *   2. globalThis.__STREAM_OPT_FLAGS__（压力探针在建 tab 前注入）。
+ */
+export const STREAM_OPT_FLAGS = Object.freeze({
+  // 1. 同色且相邻（无间隔）的命中合并成一段，只发一次 fg 色码
+  mergeRuns: false,
+  // 2. 每命中不再发 full reset（ESC[0m），改发 fg-only 恢复（ESC[39m）；
+  //    相邻命中直接由下一个色码覆盖。副作用：不再清掉 bold/underline/bg
+  //    （现状 full reset 会清掉应用自己设置的行内属性，属于保真缺陷，见报告）
+  singleReset: false,
+  // 3. 单行内容缓存：lineSignature → 已染色字符串，LRU 2000 条（含负缓存）
+  lineCache: false,
+  // 4. 无 ESC/C1 的 chunk 不走 ANSI 切分正则，直接当一段纯文本扫描
+  noEscFastPath: false,
+  // 5. 纯文本段先按「规则首字面量字符集」预筛，命中率为 0 时跳过 collectMatches
+  prefilter: false
+})
+
+const STREAM_OPT_KEYS = Object.keys(STREAM_OPT_FLAGS)
+
+// 行内属性恢复：只还原前景色。full reset（ESC[0m）会把应用设置的 bold / underline /
+// 背景色一起清掉，而 ESC[39m 只动前景色——这正是 singleReset 关掉的那个保真缺陷。
+const RESTORE_FG = '\u001b[39m'
+const FULL_RESET = '\u001b[0m'
+// 「文本段之外还有别的字节」的快速判据：ESC 与 8 位 C1 控制符。没有它们就不必跑切分正则。
+// 注意 C1 段覆盖 0x80-0x9f，与 _ansiPattern 的末分支同口径。
+// eslint-disable-next-line no-control-regex
+const NON_TEXT_RE = /[\u001b\u0080-\u009f]/
+
+// 行级缓存的默认预算（见 STREAM_OPT_FLAGS.lineCache）
+const LINE_CACHE_MAX = 2000
+// 超过这个长度的「行」不进缓存（超长行本身命中率低、一条就能吃掉多半预算）
+const LINE_CACHE_MAX_LEN = 1024
+
+// 取一条规则的「首字面量字符」：只有每条规则都有确定的字面量首字符时，预筛才可靠。
+// 返回 null 表示该规则无法参与首字符预筛（\d / \w / ^ 后面跟类 / 分组等）。
+const literalFirstChar = (source) => {
+  if (typeof source !== 'string' || source.length === 0) {
+    return null
+  }
+  let i = 0
+  if (source.startsWith('(?:')) {
+    i = 3
+  }
+  // 零宽前缀：\b \B 与行首锚 ^ 之后才是真正的首字符
+  for (;;) {
+    if (source.startsWith('\\b', i) || source.startsWith('\\B', i)) {
+      i += 2
+      continue
+    }
+    if (source[i] === '^') {
+      i++
+      continue
+    }
+    break
+  }
+  if (i >= source.length) {
+    return null
+  }
+  const ch = source[i]
+  if (ch === '\\') {
+    const next = source[i + 1]
+    // \d \w \s 这类字符类、\uXXXX / \xNN / \p{..} 这类转义都无法归纳为单一字面量
+    if (!next || 'dDwWsSbBnrtfv0123456789xupPkK'.includes(next)) {
+      return null
+    }
+    return next
+  }
+  // 分组 / 字符类 / 量词 / 锚点开头：都无法确定首字符
+  if ('^$.*+?()[]{}|/'.includes(ch)) {
+    return null
+  }
+  return ch
+}
+
+// 首字符预筛表：char → true。只有全部规则都能确定字面量首字符时可用；
+// 非 ASCII 首字符一律放弃（toLowerCase 的长度/码位映射不保证可逆，宁可不用预筛）。
+const buildFirstCharTable = (patterns) => {
+  const table = new Set()
+  for (const p of patterns) {
+    const ch = literalFirstChar(p.re && p.re.source)
+    if (ch === null || ch.charCodeAt(0) > 127) {
+      return null
+    }
+    // 规则统一以 i 标志编译（见 keyword-scan.buildScan），预筛按小写比较
+    table.add(ch.toLowerCase())
+  }
+  return table.size === 0 ? null : table
+}
+
+// 四个开关的取值归一：缺省 / 非 true 一律 false，保证默认行为不变。
+const resolveStreamOptFlags = (source) => {
+  const out = {}
+  for (const k of STREAM_OPT_KEYS) {
+    out[k] = !!(source && source[k] === true)
+  }
+  return out
+}
+
 // CSI 参数字节：'0'-'9' 与 ';'；终结字节：A-Z / a-z
 const isParamByte = (code) => (code >= 48 && code <= 57) || code === 59
 const isFinalByte = (code) => (code >= 65 && code <= 90) || (code >= 97 && code <= 122)
@@ -244,6 +353,27 @@ export class KeywordHighlighterAddon {
     // 跨批暂存的半截转义序列上限：正常 OSC 标题/cwd 远小于此；畸形流（永不终结
     // 的 ESC] 负载）超限后按原文放行，避免在内存里无限攒。
     this.maxEscCarryLength = 65536
+    // A/B 实验开关（默认全 false，见 STREAM_OPT_FLAGS）。来源优先级：
+    // 构造参数 streamOptFlags > globalThis.__STREAM_OPT_FLAGS__（压测探针注入）> 默认。
+    const flagSource = (opts && opts.streamOptFlags) ||
+      (typeof globalThis !== 'undefined' ? globalThis.__STREAM_OPT_FLAGS__ : null)
+    this._opt = resolveStreamOptFlags(flagSource)
+    // 首字符预筛表（prefilter）：null = 不可用（有规则首字符不确定），此时预筛退化为直通
+    this._firstChars = this._opt.prefilter ? buildFirstCharTable(this.compiledPatterns) : null
+    // 行级缓存（lineCache）：Map 插入序即 LRU 序（命中后 delete+set 移到队尾）
+    this._lineCache = this._opt.lineCache ? new Map() : null
+    // 规则热更新后旧缓存里的染色结果作废，用版本号把 key 隔开（不逐个清）
+    this._cacheVersion = 0
+    // 命中统计（只供压测/单测核对开关是否真的生效，不参与行为）
+    this._stats = {
+      writes: 0,
+      fastPath: 0,
+      cacheHits: 0,
+      cacheMisses: 0,
+      prefilterSkips: 0,
+      hits: 0,
+      sgrEmitted: 0
+    }
     // Compile the ANSI/OSC splitter once instead of allocating a new RegExp on
     // every write (this was the #1 allocation in the hot path under load).
     const ESC = String.fromCharCode(27) // \x1b
@@ -288,6 +418,11 @@ export class KeywordHighlighterAddon {
     const active = activeKeywords(keywords)
     this.compiledPatterns = compileKeywords(active)
     this._scan = buildScan(this.compiledPatterns)
+    this._firstChars = this._opt.prefilter ? buildFirstCharTable(this.compiledPatterns) : null
+    if (this._lineCache) {
+      this._lineCache.clear()
+    }
+    this._cacheVersion++
   }
 
   escape = str => {
@@ -295,14 +430,138 @@ export class KeywordHighlighterAddon {
       .replace(/\033/g, '\\033')
   }
 
+  // ---- 行级缓存（STREAM_OPT_FLAGS.lineCache）----------------------------------
+  // 日志体里重复行的比例很高（同一个心跳/同一条路由表行反复输出），把
+  // 「原文 → 已染色成品串」缓存起来可以整段跳过切分、扫描、覆盖率闸与拼接。
+  // 只缓存不含换行的片段：跨行片段可能存在跨 \n 的命中，逐行回放与整段
+  // 裁决不等价（覆盖率闸按物理行算，命中跨行时两行都要计入）。
+  _lineCacheKey (text) {
+    return this._cacheVersion + '\u0001' + text
+  }
+
+  _lineCacheGet (key) {
+    const cache = this._lineCache
+    if (!cache || !cache.has(key)) {
+      return undefined
+    }
+    const hit = cache.get(key)
+    // Map 插入序 = LRU 序：命中后移到队尾
+    cache.delete(key)
+    cache.set(key, hit)
+    this._stats.cacheHits++
+    return hit
+  }
+
+  _lineCachePut (key, value) {
+    const cache = this._lineCache
+    if (!cache) {
+      return
+    }
+    cache.set(key, value)
+    while (cache.size > LINE_CACHE_MAX) {
+      cache.delete(cache.keys().next().value)
+    }
+  }
+
+  // ---- 首字符预筛（STREAM_OPT_FLAGS.prefilter）------------------------------
+  // 命中必然以某条规则的首字符开头，所以「整段没有任何一个字符属于首字符集」
+  // ⇒ 不可能有命中 ⇒ 可以整段跳过 collectMatches（省掉合并大正则的一轮 exec）。
+  // 规则首字符不确定（\d、\w、分组开头…）时 _firstChars 为 null，预筛直通。
+  _mayMatch (content) {
+    const table = this._firstChars
+    if (!table) {
+      return true
+    }
+    for (let i = 0; i < content.length; i++) {
+      let ch = content[i]
+      const code = content.charCodeAt(i)
+      if (code > 127) {
+        ch = ch.toLowerCase()
+      } else if (code >= 65 && code <= 90) {
+        ch = String.fromCharCode(code + 32)
+      }
+      if (table.has(ch)) {
+        return true
+      }
+    }
+    return false
+  }
+
+  /**
+   * 把一段文本里的命中渲染成「原文 + 插入的 SGR」。
+   *
+   * 四个开关全关时与改造前逐字节相同（每个命中 colorCode + text + ESC[0m）。
+   * mergeRuns / singleReset 只影响**插入的 SGR 数量**，不改变可见文本与命中跨度：
+   *   - mergeRuns：同色且首尾相接的两个命中合并成一段，共用一次 fg 色码；
+   *   - singleReset：命中之间不再发 full reset。间隔文本之前恢复前景色用
+   *     ESC[39m（只动前景色，保住 bold/underline/bg），无间隔时干脆不发——
+   *     下一个命中的 fg 色码会直接覆盖。
+   */
+  _emitHits (content, hits, opt) {
+    const useSingle = opt.singleReset
+    let out = ''
+    let pos = 0
+    let openColor = null
+    for (const h of hits) {
+      const gap = content.slice(pos, h.localStart)
+      const sameOpen = openColor !== null && openColor === h.colorCode
+      // 无间隔时不必先恢复：下一个色码会把前景色覆盖掉（singleReset 的核心收益）
+      const skipRestore = openColor !== null && gap === '' &&
+        (useSingle || (opt.mergeRuns && sameOpen))
+      // 同色且无间隔：连色码都不用重发，续写即可（合并成一段）
+      const skipColor = openColor !== null && gap === '' && opt.mergeRuns && sameOpen
+      if (openColor !== null && !skipRestore) {
+        out += useSingle ? RESTORE_FG : FULL_RESET
+        this._stats.sgrEmitted++
+        openColor = null
+      }
+      if (gap !== '') {
+        out += gap
+      }
+      if (!skipColor) {
+        out += h.colorCode
+        this._stats.sgrEmitted++
+      }
+      out += h.text
+      openColor = h.colorCode
+      pos = h.localEnd
+    }
+    if (openColor !== null) {
+      out += useSingle ? RESTORE_FG : FULL_RESET
+      this._stats.sgrEmitted++
+    }
+    out += content.slice(pos)
+    return out
+  }
+
   highlightKeywords = (text) => {
     // Early exit if no patterns
     if (this.compiledPatterns.length === 0) {
       return text
     }
+    const opt = this._opt
+    this._stats.writes++
+    // 行级缓存：只缓存单行片段（见 _lineCacheKey 说明）
+    const cacheable = !!this._lineCache && text.length > 0 &&
+      text.length <= LINE_CACHE_MAX_LEN && text.indexOf('\n') === -1
+    let cacheKey = null
+    if (cacheable) {
+      cacheKey = this._lineCacheKey(text)
+      const cached = this._lineCacheGet(cacheKey)
+      if (cached !== undefined) {
+        return cached
+      }
+      this._stats.cacheMisses++
+    }
+    const out = this._highlightSegments(text, opt)
+    if (cacheable) {
+      this._lineCachePut(cacheKey, out)
+    }
+    return out
+  }
 
-    // Split text into segments: ANSI/OSC sequences vs plain text
-    // Match OSC sequences (ESC ] ... BEL or ESC ] ... ESC \) and CSI sequences (ESC [ ... letter)
+  // 切分 ANSI/OSC 与纯文本（拼装见 _assemble）
+  _splitSegments (text) {
     const ansiPattern = this._ansiPattern
     ansiPattern.lastIndex = 0
 
@@ -324,6 +583,19 @@ export class KeywordHighlighterAddon {
     if (lastIndex < text.length) {
       segments.push({ type: 'text', content: text.slice(lastIndex) })
     }
+    return segments
+  }
+
+  // 切分 → 扫描 → 覆盖率闸 → 拼回
+  _highlightSegments (text, opt) {
+    let segments
+    if (opt.noEscFastPath && !NON_TEXT_RE.test(text)) {
+      // 无 ESC / C1 控制符：整块就是一段纯文本，跳过切分正则
+      this._stats.fastPath++
+      segments = [{ type: 'text', content: text }]
+    } else {
+      segments = this._splitSegments(text)
+    }
 
     // V2 §7.3：覆盖率闸必须按「物理行」算，不能按写入片段算。ANSI/OSC 序列在
     // 终端里不占可见列，却会把一条物理行切成多个 text segment —— 若逐段独立跑闸，
@@ -344,10 +616,20 @@ export class KeywordHighlighterAddon {
     if (plain.length === 0) {
       return text
     }
+    return this._assemble(text, segments, plain, plainSegments, opt)
+  }
 
+  // 扫描 + 裁决 + 回写
+  _assemble (text, segments, plain, plainSegments, opt) {
     const globalHits = []
+    const cap = this.maxMatchesPerSegment
     for (const seg of plainSegments) {
-      const matches = collectMatches(seg.content, this.compiledPatterns, this._scan, this.maxMatchesPerSegment)
+      // 首字符预筛：整段没有任何一个可能的起始字符 ⇒ 必无命中，跳过扫描
+      if (this._firstChars && !this._mayMatch(seg.content)) {
+        this._stats.prefilterSkips++
+        continue
+      }
+      const matches = collectMatches(seg.content, this.compiledPatterns, this._scan, cap)
       if (matches.length === 0) {
         continue
       }
@@ -382,6 +664,10 @@ export class KeywordHighlighterAddon {
       enabled: this.coverageGate,
       threshold: this.coverageThreshold
     })
+    if (kept.length === 0) {
+      return text
+    }
+    this._stats.hits += kept.length
     const keptBySeg = new Map()
     for (const h of kept) {
       if (!keptBySeg.has(h.seg)) {
@@ -390,24 +676,20 @@ export class KeywordHighlighterAddon {
       keptBySeg.get(h.seg).push(h)
     }
 
-    return segments.map(seg => {
+    let out = ''
+    for (const seg of segments) {
       if (seg.type === 'ansi') {
-        return seg.content
+        out += seg.content
+        continue
       }
       const hits = keptBySeg.get(seg)
       if (!hits || hits.length === 0) {
-        return seg.content
+        out += seg.content
+        continue
       }
-      let highlighted = ''
-      let pos = 0
-      for (const h of hits) {
-        highlighted += seg.content.slice(pos, h.localStart)
-        highlighted += h.colorCode + h.text + '\u001b[0m'
-        pos = h.localEnd
-      }
-      highlighted += seg.content.slice(pos)
-      return highlighted
-    }).join('')
+      out += this._emitHits(seg.content, hits, opt)
+    }
+    return out
   }
 
   // Highlight a write of any size: small writes in one pass, larger ones line
