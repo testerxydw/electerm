@@ -54,4 +54,8 @@
 - [x] 第 1 步-1：attach 降级通道（代码已修复，本次补测试）
 - [x] 第 1 步-2：stripShellIntegration C1 ST（正则 + 测试）
 - [x] 第 2 步：decoration PoC 双轨 + 对比契约
-- [ ] 第 3 步：实机探针、默认切换、流式机制退休
+- [x] 第 3 步-实机探针：keyword-decoration-cdp-probe.js（12/12 过，截图/报告在
+  self-test/2026-11-20-kw-decoration-shots/）。实机发现 fork DOM renderer 不渲染
+  decoration 颜色（只画几何），已按 addon-search 样板补 onRender 上色
+- [ ] 第 3 步-默认切换：config 默认开启 terminalDecorationHighlight、保留流式方案一个版本周期可回退
+- [ ] 第 3 步-退休：highlightChunk/_escCarry 机制下线，测试转「装饰命中集契约」

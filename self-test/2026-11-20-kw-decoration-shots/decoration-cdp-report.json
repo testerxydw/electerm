@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-20T09:30:39.520Z",
+  "port": "9340",
+  "shotDir": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm/self-test/2026-11-20-kw-decoration-shots",
+  "results": [
+    {
+      "name": "P1 terminal ready (decoration track)",
+      "ok": true
+    },
+    {
+      "name": "D1a addon is decoration track",
+      "ok": true,
+      "detail": {
+        "isDecoAddon": true,
+        "isStreamAddon": false,
+        "hasWriteRaw": false,
+        "hasOriginalWrite": false,
+        "decoRows": 0
+      }
+    },
+    {
+      "name": "D2a term.write not wrapped",
+      "ok": true,
+      "detail": {
+        "isDecoAddon": true,
+        "isStreamAddon": false,
+        "hasWriteRaw": false,
+        "hasOriginalWrite": false,
+        "decoRows": 0
+      }
+    },
+    {
+      "name": "D3 decoRows cover 2 rows",
+      "ok": true,
+      "detail": {
+        "isDecoAddon": true,
+        "isStreamAddon": false,
+        "hasWriteRaw": false,
+        "hasOriginalWrite": false,
+        "decoRows": 2
+      }
+    },
+    {
+      "name": "D4a 4 decorations rendered in DOM",
+      "ok": true,
+      "detail": {
+        "containers": 1,
+        "decos": 4,
+        "styles": [
+          {
+            "left": "",
+            "top": "0px",
+            "width": "48px",
+            "height": "21px",
+            "cssText": "width: 48px; height: 21px; top: 0px; line-height: 21px; display: block; color: rgb(255, 85, 85);",
+            "computedBg": "rgba(0, 0, 0, 0)",
+            "computedColor": "rgb(255, 85, 85)"
+          },
+          {
+            "left": "86.3885px",
+            "top": "0px",
+            "width": "77px",
+            "height": "21px",
+            "cssText": "width: 77px; height: 21px; top: 0px; line-height: 21px; left: 86.3885px; display: block; color: rgb(0, 255, 170);",
+            "computedBg": "rgba(0, 0, 0, 0)",
+            "computedColor": "rgb(0, 255, 170)"
+          },
+          {
+            "left": "",
+            "top": "21px",
+            "width": "38px",
+            "height": "21px",
+            "cssText": "width: 38px; height: 21px; top: 21px; line-height: 21px; display: block; color: rgb(255, 44, 109);",
+            "computedBg": "rgba(0, 0, 0, 0)",
+            "computedColor": "rgb(255, 44, 109)"
+          },
+          {
+            "left": "201.573px",
+            "top": "21px",
+            "width": "77px",
+            "height": "21px",
+            "cssText": "width: 77px; height: 21px; top: 21px; line-height: 21px; left: 201.573px; display: block; color: rgb(0, 255, 170);",
+            "computedBg": "rgba(0, 0, 0, 0)",
+            "computedColor": "rgb(0, 255, 170)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "D4b widths map to cell columns",
+      "ok": true,
+      "detail": [
+        "48px",
+        "77px",
+        "38px",
+        "77px"
+      ]
+    },
+    {
+      "name": "D4c decorations carry rule colors (not renderer default)",
+      "ok": true,
+      "detail": [
+        "rgb(255, 85, 85)",
+        "rgb(0, 255, 170)",
+        "rgb(255, 44, 109)",
+        "rgb(0, 255, 170)"
+      ]
+    },
+    {
+      "name": "P2 terminal ready (streaming track)",
+      "ok": true
+    },
+    {
+      "name": "D1b streaming track keeps streaming addon",
+      "ok": true,
+      "detail": {
+        "isDecoAddon": false,
+        "isStreamAddon": true,
+        "hasWriteRaw": true,
+        "hasOriginalWrite": true,
+        "decoRows": -1
+      }
+    },
+    {
+      "name": "D2b streaming track wraps write",
+      "ok": true,
+      "detail": {
+        "isDecoAddon": false,
+        "isStreamAddon": true,
+        "hasWriteRaw": true,
+        "hasOriginalWrite": true,
+        "decoRows": -1
+      }
+    },
+    {
+      "name": "D5 buffer text identical across tracks",
+      "ok": true,
+      "detail": {
+        "deco": [
+          "ERROR at 10.1.2.3 plain tail",
+          "WARN lines: 40, host 10.1.2.3",
+          "probe done"
+        ],
+        "stream": [
+          "ERROR at 10.1.2.3 plain tail",
+          "WARN lines: 40, host 10.1.2.3",
+          "probe done"
+        ]
+      }
+    },
+    {
+      "name": "D5b no SGR residue in buffer",
+      "ok": true
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "failed": 0
+  }
+}

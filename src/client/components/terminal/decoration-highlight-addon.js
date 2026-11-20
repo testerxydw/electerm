@@ -139,6 +139,14 @@ export class DecorationHighlightAddon {
         this._decoRows.set(row, entry)
       }
       entry.decos.push(deco)
+      // fork 的 DOM renderer（BufferDecorationRenderer）只画几何（x/width/top），
+      // 颜色经 onRender 把元素交给调用方涂色（addon-search 同款做法）。
+      // 命中文字用规则前景色；onRender 每帧重画都会 fire，重复赋值幂等。
+      if (fg && typeof deco.onRender === 'function') {
+        entry.decos.push(deco.onRender(el => {
+          el.style.color = fg
+        }))
+      }
     }
   }
 
