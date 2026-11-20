@@ -9,6 +9,7 @@ const RESET = '\u001b[0m'
 // 命中后恢复应用前景色（默认行为，A7 保真修复）：应用没设过前景色时是 ESC[39m
 const RESTORE_FG = '\u001b[39m'
 // 恢复序列的形态：39 / 30-37 / 90-97 / 38;5;n / 38;2;r;g;b（重放应用原始参数串）
+// eslint-disable-next-line no-control-regex
 const RESTORE_RE = /^\u001b\[(?:39|3[0-7]|9[0-7]|38;(?:5;\d+|2;\d+;\d+;\d+))m/
 
 function fakeTerminal () {
