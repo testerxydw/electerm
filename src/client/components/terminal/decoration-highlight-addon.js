@@ -166,15 +166,17 @@ export class DecorationHighlightAddon {
     this.generation++
     this.palette = this._ensurePalette()
 
-    // 1) 存活行索引：marker 被 trim 自动 dispose → 连同 entry 一起回收。
+    // 1) 存活行索引：marker 被 trim 自动 dispose（或 line 已被 trim 成负数）→ 连同
+    //    entry 一起回收，绝不用 -1 之类的无效行号当 live 的 key。
     const live = new Map()
     for (const [marker, entry] of this.entries) {
-      if (isDisposed(marker)) {
+      const row = isDisposed(marker) ? null : this._entryRow(marker, entry)
+      if (row === null) {
         this._disposeEntry(entry)
         this.entries.delete(marker)
         continue
       }
-      live.set(this._entryRow(marker, entry), entry)
+      live.set(row, entry)
     }
 
     // 2) 只扫两段有界区间（修 N1：scrollback 满时长度恒定，靠窗口覆盖新行）。
@@ -256,7 +258,8 @@ export class DecorationHighlightAddon {
 
   /**
    * 扫描窗口：视口 ± padding ∪ 光标尾部 tailRows，两段**独立**的闭开区间
-   * （全部以绝对行号计）。
+   * （全部是缓冲区相对行号：viewportY / baseY + cursorY 与 buffer.length 同一坐标域，
+   * 也是 buffer.getLine(row) 与 marker.line 的坐标域，见 _entryRow 的说明）。
    *
    * 上滚时 baseY>0、viewportY 远离 cursorLine，两段可能完全不相交。旧实现用
    * min(top,tailTop) / max(bottom,cursorLine+1) 把它们合并成单一大区间：
@@ -408,9 +411,31 @@ export class DecorationHighlightAddon {
     return byName ? byName[color] : undefined
   }
 
-  // marker.line 是 xterm 的绝对行号；老测试替身没有该字段时退回建条目的 row。
+  /**
+   * 存活 entry 的行号 —— **缓冲区相对行号**，与 `buffer.getLine(row)` 的 row 同域。
+   *
+   * xterm 的 marker.line = `buffer.ybase + buffer.y + offset`，而 `buffer.baseY` 就是
+   * ybase、`buffer.length` = ybase + rows（写满 scrollback 后 ybase 饱和在 scrollback，
+   * length = scrollback + rows）。行被 trim 时 ybase 与所有 marker.line **同步 -1**，
+   * 所以 marker.line 的取值区间恒为 0..length-1，与 getLine 的相对行号天然同域。
+   *
+   * ⚠️ 因此**绝不能**在这里减 baseY：减出来的是 0..rows 级的 key，去查 10000 级的 row
+   * 必然永不命中 —— 每帧会把窗口内全部行当成新行重建 marker + decoration（这正是
+   * 「满缓冲后 DOM Task 217→1008ms」那一类 churn 的成因，见
+   * highlight-decoration-scrollback.spec.js 的回归断言）。
+   *
+   * @param {object} marker xterm marker（真实实现带 line 字段）
+   * @param {object} entry 本表记录的 entry（老测试替身没有 line 时退回 entry.row）
+   * @returns {number|null} null = 该 marker 已不可用（已 dispose，或 line 被 trim 成
+   *   负数代表它在缓冲区里已没有对应行），调用方应连同 entry 一起回收，
+   *   绝不用负数当 live 的 key。
+   */
   _entryRow (marker, entry) {
-    return Number.isInteger(marker.line) ? marker.line : entry.row
+    if (Number.isInteger(marker.line)) {
+      return marker.line >= 0 ? marker.line : null
+    }
+    const row = entry && entry.row
+    return Number.isInteger(row) && row >= 0 ? row : null
   }
 
   // 淘汰 disposed / 两段窗口并集之外超过两代未见的 entry，再按 lastSeen 做 LRU。
@@ -426,9 +451,14 @@ export class DecorationHighlightAddon {
       row >= win.tail[0] && row < win.tail[1]
     const candidates = []
     for (const [marker, entry] of this.entries) {
-      const row = this._entryRow(marker, entry)
+      const row = isDisposed(marker) ? null : this._entryRow(marker, entry)
+      if (row === null) {
+        this._disposeEntry(entry)
+        this.entries.delete(marker)
+        continue
+      }
       const outside = !inWindow(row)
-      if (isDisposed(marker) || (outside && entry.lastSeen < staleBefore)) {
+      if (outside && entry.lastSeen < staleBefore) {
         this._disposeEntry(entry)
         this.entries.delete(marker)
         continue
