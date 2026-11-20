@@ -1,4 +1,4 @@
-const { describe, test } = require('node:test')
+const { describe, test, beforeEach, afterEach } = require('node:test')
 const assert = require('node:assert/strict')
 
 // 终端关键字高亮「双轨等价」契约：
@@ -10,6 +10,12 @@ const assert = require('node:assert/strict')
 // 对同一份无 SGR 语料，A 产出的着色 span（plain 坐标还原）与 B 产出的命中
 // 集合必须逐项相等（start/end/colorCode/text），即「改写流」与「渲染期装饰」
 // 用户可见的染色范围完全一致 —— decoration 迁移不改变高亮结果。
+//
+// v2 调度改造后的契约口径（T04）：
+//   - onWriteParsed / onScroll 只置脏标记，真正 _flush 在下一帧；本文件用假 rAF
+//     显式 pump 一帧，不再假设「回调返回即注册完」。
+//   - mock registerMarker 按 xterm 语义 line = baseY + cursorY + offset 计算，
+//     addon 侧 offset = row - (baseY + cursorY)；旧口径 row - cursorY 会错锚。
 const loadAddon = async () => {
   const mod = await import('../../client/components/terminal/highlight-addon.js')
   return {
@@ -159,41 +165,107 @@ describe('decoration track is hit-equivalent to the streaming track', () => {
   })
 })
 
+// 假 rAF：把 addon 的 _schedule 回调收进队列，pump() 才真正跑一帧。
+// 每次 Flush 内部若预算耗尽会再排一帧，pump 每次只消费当前批次（新排的留到下次）。
+function installFakeRaf () {
+  const queue = new Map()
+  let seq = 0
+  let rafCalls = 0
+  const prevRaf = globalThis.requestAnimationFrame
+  const prevCancel = globalThis.cancelAnimationFrame
+  globalThis.requestAnimationFrame = fn => {
+    const id = ++seq
+    queue.set(id, fn)
+    rafCalls++
+    return id
+  }
+  globalThis.cancelAnimationFrame = id => { queue.delete(id) }
+  return {
+    pump () {
+      const batch = Array.from(queue.values())
+      queue.clear()
+      for (const fn of batch) fn()
+      return batch.length
+    },
+    pending: () => queue.size,
+    rafCalls: () => rafCalls,
+    restore () {
+      if (prevRaf === undefined) delete globalThis.requestAnimationFrame
+      else globalThis.requestAnimationFrame = prevRaf
+      if (prevCancel === undefined) delete globalThis.cancelAnimationFrame
+      else globalThis.cancelAnimationFrame = prevCancel
+    }
+  }
+}
+
 // DecorationHighlightAddon 行为契约（mock xterm 形状）
 describe('DecorationHighlightAddon registers decorations on parsed rows', () => {
+  let raf
+  beforeEach(() => { raf = installFakeRaf() })
+  afterEach(() => { raf.restore() })
+
   const mkLine = (text, isWrapped = false) => ({
     isWrapped,
     translateToString: () => text
   })
 
-  const mkTerm = (lines, cursorY = 0) => {
-    const state = { decos: [], parsedFns: [], disposedAll: false }
+  // opts: { cursorY, baseY, viewportY, rows, length }；
+  // registerMarker 严格按 xterm 语义 line = baseY + cursorY + offset 建锚，
+  // 这样 v2 的 offset = row - (baseY + cursorY) 去重/淘汰索引才自洽。
+  const mkTerm = (lines, opts = {}) => {
+    const cursorY = opts.cursorY || 0
+    const baseY = opts.baseY || 0
+    const viewportY = opts.viewportY || 0
+    const rows = opts.rows || 24
+    const state = { decos: [], parsedFns: [], scrollFns: [] }
+    const active = {
+      type: 'normal',
+      length: Number.isFinite(opts.length) ? opts.length : lines.length,
+      baseY,
+      cursorY,
+      viewportY,
+      getLine: y => lines[y] || null
+    }
     const term = {
-      buffer: {
-        active: {
-          length: lines.length,
-          cursorY,
-          getLine: y => lines[y] || null
-        }
-      },
+      rows,
+      buffer: { active },
       registerMarker: (offset) => {
-        const marker = { offset, disposed: false, dispose () { this.disposed = true } }
+        const marker = {
+          offset,
+          line: baseY + cursorY + offset,
+          disposed: false,
+          dispose () { this.disposed = true }
+        }
         state.markers = state.markers || []
         state.markers.push(marker)
         return marker
       },
-      registerDecoration: (opts) => {
-        const deco = { opts, disposed: false, dispose () { this.disposed = true } }
+      registerDecoration: (decoOpts) => {
+        const deco = { opts: decoOpts, disposed: false, dispose () { this.disposed = true } }
         state.decos.push(deco)
         return deco
       },
       onWriteParsed: (fn) => {
         state.parsedFns.push(fn)
-        return { dispose () {} }
+        return {
+          dispose () {
+            const i = state.parsedFns.indexOf(fn)
+            if (i >= 0) state.parsedFns.splice(i, 1)
+          }
+        }
+      },
+      onScroll: (fn) => {
+        state.scrollFns.push(fn)
+        return {
+          dispose () {
+            const i = state.scrollFns.indexOf(fn)
+            if (i >= 0) state.scrollFns.splice(i, 1)
+          }
+        }
       },
       write () {}
     }
-    return { term, state }
+    return { term, state, active }
   }
 
   const RULES = [
@@ -217,7 +289,9 @@ describe('DecorationHighlightAddon registers decorations on parsed rows', () => 
     const addon = new DecorationHighlightAddon(RULES, { getThemeColor: () => ({ red: '#cd3131' }) })
     addon.activate(term)
     assert.equal(state.parsedFns.length, 1)
-    state.parsedFns[0]() // 模拟 xterm 解析完成
+    state.parsedFns[0]() // 置脏标记；真注册要等下一帧
+    assert.equal(state.decos.length, 0, '回调同步阶段尚未注册（rAF 合帧）')
+    raf.pump()
     // 'ERROR'（col 0, 宽 5, 主题命名色 red）+ '10.1.2.3'（col 9, 宽 8, 真彩色）
     assert.equal(state.decos.length, 2)
     const [decoErr, decoIp] = state.decos.map(d => d.opts)
@@ -227,9 +301,10 @@ describe('DecorationHighlightAddon registers decorations on parsed rows', () => 
     assert.equal(decoErr.layer, 'top')
     assert.equal(decoIp.x, 9)
     assert.equal(decoIp.width, 8)
-    assert.equal(decoIp.foregroundColor, '#00ff00', '真彩色直接使用')
-    // 同行命中共享一个 marker：offset = row - cursorY = 0
+    assert.equal(decoIp.foregroundColor, '#00FF00', '真彩色经 normalizeHexColor 规范成 #RRGGBB')
+    // 同行命中共享一个 marker：offset = row - (baseY + cursorY) = 0 - 0 = 0
     assert.deepEqual(state.markers.map(m => m.offset), [0])
+    assert.deepEqual(state.markers.map(m => m.line), [0])
     addon.dispose()
     assert.equal(state.decos.every(d => d.disposed), true, 'dispose 清装饰')
     assert.equal(state.markers.every(m => m.disposed), true, 'dispose 清 marker')
@@ -241,16 +316,19 @@ describe('DecorationHighlightAddon registers decorations on parsed rows', () => 
     const { term, state } = mkTerm([
       mkLine('ERROR at 10.1.'),
       mkLine('2.3 tail', true) // isWrapped
-    ], 1)
+    ], { cursorY: 1 })
     const addon = new DecorationHighlightAddon(RULES, { getThemeColor: () => ({ red: '#cd3131' }) })
     addon.activate(term)
     state.parsedFns[0]()
+    raf.pump()
     // ERROR 命中在逻辑行首；10.1.2.3 跨折行仍按合并文本命中，锚在逻辑行首 row 0
     assert.equal(state.decos.length, 2)
     const ip = state.decos.map(d => d.opts).find(o => o.width === 8)
     assert.ok(ip, '跨折行 IP 命中')
     assert.equal(ip.x, 9, 'IP 在逻辑行的 cell 列（"ERROR at " 之后）')
-    assert.deepEqual(state.markers.map(m => m.offset), [0 - 1], '共享一个 marker, 相对光标行 1 锚 row 0')
+    // offset = row - (baseY + cursorY) = 0 - (0 + 1) = -1
+    assert.deepEqual(state.markers.map(m => m.offset), [-1], '共享一个 marker，相对光标行 1 锚 row 0')
+    assert.deepEqual(state.markers.map(m => m.line), [0])
     addon.dispose()
   })
 
@@ -260,8 +338,10 @@ describe('DecorationHighlightAddon registers decorations on parsed rows', () => 
     const addon = new DecorationHighlightAddon(RULES, { getThemeColor: () => ({ red: '#cd3131' }) })
     addon.activate(term)
     state.parsedFns[0]()
+    raf.pump()
     assert.equal(state.decos.length, 2)
     addon.update([{ name: 'only-err', keyword: 'ERROR', color: 'red' }])
+    raf.pump() // update() 内部也走 _schedule()，仍需 pump 一帧
     const alive = state.decos.filter(d => !d.disposed)
     assert.equal(alive.length, 1, '换规则后旧装饰已清, 只保留新命中')
     assert.equal(alive[0].opts.x, 0)
@@ -275,8 +355,72 @@ describe('DecorationHighlightAddon registers decorations on parsed rows', () => 
     const addon = new DecorationHighlightAddon(RULES, { getThemeColor: () => ({ red: '#cd3131' }) })
     addon.activate(term)
     state.parsedFns[0]()
+    raf.pump()
     state.parsedFns[0]() // 同一批行再次 parsed（例如追加 write 未增行）
+    raf.pump()
     assert.equal(state.decos.length, 2, '键控去重，不重复注册')
+    addon.dispose()
+  })
+
+  // ==== v2 三个新增语义锁（§9.2）====
+
+  test('marker offset includes baseY (baseY=37,cursorY=2,row=30 -> -9)', async () => {
+    const { DecorationHighlightAddon } = await loadDecoAddon()
+    // 42 行缓冲；用户上滚到 baseY=37，关键字在绝对行 30（窗口 [23,42) 内）。
+    const lines = Array.from({ length: 42 }, () => mkLine(''))
+    lines[30] = mkLine('ERROR here')
+    const { term, state } = mkTerm(lines, { baseY: 37, cursorY: 2, viewportY: 37 })
+    const addon = new DecorationHighlightAddon(RULES, { getThemeColor: () => ({ red: '#cd3131' }) })
+    addon.activate(term)
+    state.parsedFns[0]()
+    raf.pump()
+    assert.equal(state.decos.length, 1, '窗口内关键字行被注册')
+    // 旧口径 offset = row - cursorY = 28；新口径必须 = 30 - (37+2) = -9
+    assert.deepEqual(state.markers.map(m => m.offset), [-9], 'offset 含 baseY')
+    assert.deepEqual(state.markers.map(m => m.line), [30], 'marker 锚到绝对行 30')
+    assert.equal(state.decos[0].opts.marker.line, 30, 'decoration 共享该 marker')
+    // 上滚事件也应能触发扫描（订阅存在，真渲染时在滚动后补扫）
+    assert.equal(state.scrollFns.length, 1, 'onScroll 已订阅')
+    addon.dispose()
+  })
+
+  test('constant buffer.length with rotated new content still registers', async () => {
+    const { DecorationHighlightAddon } = await loadDecoAddon()
+    const lines = Array.from({ length: 10 }, (_, i) => mkLine(i === 5 ? 'nothing to see' : `line ${i}`))
+    const { term, state, active } = mkTerm(lines, { cursorY: 5, viewportY: 0 })
+    const addon = new DecorationHighlightAddon(RULES, { getThemeColor: () => ({ red: '#cd3131' }) })
+    addon.activate(term)
+    state.parsedFns[0]()
+    raf.pump()
+    assert.equal(state.decos.length, 0, '第一轮无关键字')
+    const lenBefore = active.length
+    // scrollback 写满：长度不变，只是行内容滚动出新关键字（N1 的停摆场景）
+    lines[5] = mkLine('ERROR in rotated row')
+    state.parsedFns[0]()
+    raf.pump()
+    assert.equal(active.length, lenBefore, 'buffer.length 恒定（环缓冲已写满）')
+    assert.equal(state.decos.length, 1, '长度没变但新行内容仍被扫描注册')
+    addon.dispose()
+  })
+
+  test('same-signature re-flush reuses marker with zero new registerDecoration', async () => {
+    const { DecorationHighlightAddon } = await loadDecoAddon()
+    const { term, state } = mkTerm([mkLine('ERROR at 10.1.2.3')], 0)
+    const addon = new DecorationHighlightAddon(RULES, { getThemeColor: () => ({ red: '#cd3131' }) })
+    addon.activate(term)
+    state.parsedFns[0]()
+    raf.pump()
+    assert.equal(state.decos.length, 2)
+    const marker = [...addon.entries.keys()][0]
+    const gen1 = addon.generation
+    // 内容未变，再连续 flush 两次
+    for (let i = 0; i < 2; i++) {
+      state.parsedFns[0]()
+      raf.pump()
+    }
+    assert.equal(state.decos.length, 2, '零新增 registerDecoration')
+    assert.equal([...addon.entries.keys()][0], marker, 'marker 对象复用')
+    assert.ok(addon.generation > gen1, '确实又跑了两帧 flush')
     addon.dispose()
   })
 })
