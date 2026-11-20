@@ -21,6 +21,8 @@
  *
  * 用法：node self-test/highlight-track-stress-cdp-probe.js <port> <shot-dir> <dom|webgl> <full|quick>
  * 环境变量：QA_SCENARIOS=S1,S3（默认 S1,S2,S3,S4,S5,S6）
+ *           QA_TRACKS=deco,stream,off（默认三档；off = 无高亮基线）
+ *           QA_S1_SCROLLBACK=5000（覆盖 S1 的 scrollback，默认 10000）
  * 退出码：0 = 全部正确性判据 PASS；1 = 有 FAIL；2 = 探针异常
  */
 const http = require('node:http')
@@ -51,7 +53,8 @@ const SIZE = {
   s1: {
     // 用户口径是「最大回滚 10000 行」：持续输出把缓冲打满（200×60=12000 > 10000），
     // 60s 采样里 50s 之后进入满缓冲稳态。
-    scrollback: QUICK ? 1000 : 10000,
+    // QA_S1_SCROLLBACK 可覆盖（只用于补 5000 行的口径对照，默认仍按用户口径 10000）。
+    scrollback: Number(process.env.QA_S1_SCROLLBACK || 0) || (QUICK ? 1000 : 10000),
     rate: 200,
     durationMs: QUICK ? 10000 : 60000,
     tailMs: QUICK ? 4000 : 20000,

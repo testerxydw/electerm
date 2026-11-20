@@ -30,6 +30,8 @@
 | 流畅度 | 页面内 `requestAnimationFrame` 帧间隔 p50/p95/p99 + 掉帧（>32ms）数 |
 | 禁止 | 不改 `src/client`、`src/app`；不虚构数字；测不出就写 `SKIP / KNOWN LIMITATION + 原因`；不放宽既有探针判据 |
 | 基线（off 档） | 每场景在 deco / stream 之外额跑一条 **off**：`keywords=[]` **且把 addon `dispose` 掉**，页内自证 `track=none`。它是「终端 + 写驱动 + 渲染」的成本下界，只用于**做差**（轨 − off），不单独当用户可得的性能。S2 无 off（off 没有切轨语义）。见局限 L9 |
+| 基线覆盖面 | **DOM 与 WebGL 都跑了 off 基线**（S1 off DOM 23.00s / WebGL 3.89s；S4 off DOM 92.7→72.6ms / WebGL 156.8→82.8ms）。同 renderer 内三档（基线/stream/deco）直比；**跨 renderer 只比比值**（SwiftShader 下 rAF 本身 ≈133ms，绝对值不可比，见 L2/L12） |
+| 口径对照 | S1 正式口径 `scrollback=10000`（用户「最大回滚 10000 行」）；另跑一轮 `scrollback=5000`（三档齐全，`QA_S1_SCROLLBACK=5000`）验证结论对回滚深度不敏感。**两组数据不混用**，各自三档自洽 |
 | 着色证据 | DOM：真实文字 span 的 computed color（强证据）+ 像素交叉验证；WebGL：`.xterm-screen` 区域截图 → 解 PNG → 数主题高亮色像素（`#ff5555/#00ffaa/#ffff55`，容差 24）。两条 renderer 各自独立判定，**不互相冒充** |
 
 **PASS 定义**（两类，分开记）：
@@ -51,7 +53,7 @@
 | 区间指标 | 每个 10s/20s 区间的 Task/Script/Layout/RecalcStyle 增量、帧 p95/p99、longtask 次数 |
 | 续跑 | 60s 后**继续追加 20s**，采样 0/5/10/15/20s，验证触顶后内存不单调增长 |
 | 判据 | C1-1：60s 内 `buffer.length` 打到 `min(scrollback+1, 总行数+1)`，且续跑 20s 长度恒定（末两点相等）；C1-2：续跑期 GC 后堆末两点差 ≤ 5MB；C1-3：无未捕获异常 |
-| 对照 | **off / stream / deco 三档**，同 renderer 同语料；高亮成本 = 轨 − off |
+| 对照 | **off / stream / deco 三档**，同 renderer 同语料；`高亮增量 = 轨 − 基线(off)`。另跑 `scrollback=5000` 三档一轮做口径对照（见 §0） |
 
 ## 2. S2 大输出流中途切轨（10MB，双切）
 
@@ -129,6 +131,8 @@
 | L9 | **off 档是「addon 被 dispose」的构造态**，产品 UI 里没有这个开关（只有 stream/deco 两档） | off 只用于做差（轨 − off），不单独当「用户能得到的性能」；S2 无 off（切轨语义不适用），该场景只做两轨对称比较并注明 |
 | L10 | off 档的「单次切 tab 耗时」明显更低，原因是该档第 1 帧就满足「新 wrap 已出画面」（装饰少、提交快） | 跨档比切换成本只用轮转窗口 Task，不比单次切换耗时 |
 | L11 | 数据页过滤是**本页前端过滤**（源码 `db-session.jsx:304-330` 的 `filteredRows` 与 `:2770` 的计数），不下发 WHERE | 判据改证「过滤真的缩小显示集」（见 §5 C5-3），不假装它是服务端过滤；`COUNT(*)` 前后不变正是「没有下发 WHERE」的证据 |
+| L12 | **WebGL 的 off 基线存在，但绝对值不可与 DOM 比**：SwiftShader 下 rAF 本身就 ≈133ms（帧 p95 133–150ms，几乎每帧都记「掉帧」），任何主线程增量都叠在这条基线上 | 只在同 renderer 内做三档做差；跨 renderer 只比 `deco/stream` 的**比值**（DOM 2.23×；WebGL 增量 0.52s vs 5.45s = 10.5×，方向一致、幅度不可搬） |
+| L13 | 本轮被测 bundle（`work/app/app.js`）构建于 `_entryRow` 行号域修复之前 | 数据不含该修复；报告已声明，复现时需先 `npm run build` |
 
 ---
 
@@ -136,7 +140,8 @@
 
 | 场景 | deco/DOM | stream/DOM | off/DOM | deco/WebGL | stream/WebGL | off/WebGL | 备注 |
 |---|---|---|---|---|---|---|---|
-| S1 持续输出 60s+20s（scrollback=10000） | PASS（C1-1..3） | PASS | PASS | PASS | PASS | PASS | 高亮成本（轨 − off）：DOM deco **+36.71s** / stream **+16.49s**；WebGL deco 9.33s vs off 3.89s |
+| S1 持续输出 60s+20s（scrollback=10000） | PASS（C1-1..3） | PASS | PASS | PASS | PASS | PASS | 高亮增量（轨 − 基线）：DOM deco **+36.71s** / stream **+16.49s**（2.23×）；WebGL 基线 3.89s / stream 4.40s / deco 9.33s |
+| S1 口径对照（scrollback=5000，DOM 三档单跑一轮） | PASS | PASS | PASS | n/a | n/a | n/a | 基线 24.18s / stream 39.69s / deco 59.72s → 增量 +15.51 / +35.54s（**2.29×**），与 10000 行组同向；独立 JSON `stress-dom-full-sb5000.json`，不与主口径交叉减 |
 | S2 10MB 双切轨 | PASS（C2-1..4） | PASS | n/a（无切轨语义） | PASS | PASS | n/a | 字节零丢失（10040 行逐行相等、坏行 0、断号 0）；DOM deco drain 11.28s vs stream 78ms |
 | S3 5tab×10000 轮转 20 | PASS（C3-1..3） | PASS（C3-1,3）+ **C3-2 SKIP** | C3-3 PASS + **C3-1/C3-2 SKIP** | PASS | PASS + C3-2 SKIP | C3-3 PASS + C3-1/C3-2 SKIP | 非活动 tab 静置 3s flush 增量全 0；轮转 Task deco 3169ms / stream 2188ms / off 2162ms（DOM） |
 | S4 10000 行回滚 | **FAIL C4-3（4.63×）**，C4-1/2 PASS | PASS（C4-3 0.74×） | C4-3 PASS（0.78×）+ C4-1 SKIP | **FAIL C4-3（2.99×）**，C4-1（像素证据）PASS | PASS（0.81×） | C4-3 PASS + C4-1 SKIP | 扣基线后 deco 高亮成本 DOM 124.9→935.1ms（7.49×）；off/stream 都不涨 → 纯 deco 退化 |
@@ -152,6 +157,9 @@
 
 场景级：S1/S2/S3/S5/S6 全 PASS；**S4 的 deco 轨在两种 renderer 下都 FAIL 同一条性能门禁 C4-3**
 （DOM 4.63× / WebGL 2.99×），已在报告 §6 定性为性能缺陷 P1（并用 off 基线证明是 deco 独有，不是共性成本）。
+
+补充：S1 的 `scrollback=5000` 口径对照轮另计 **9 条判据（三档 × C1-1..3）全 PASS**，不计入上表 47 条
+（47 条是主口径全量矩阵）；其数据在 `stress-dom-full-sb5000.json`，仅用于证明结论不随回滚深度变化。
 
 数据与派生表见 `doc/highlight-track-stress-report.md`，原始 JSON 见
 `self-test/2026-11-20-highlight-stress-shots/stress-{dom,webgl}-full.json`。

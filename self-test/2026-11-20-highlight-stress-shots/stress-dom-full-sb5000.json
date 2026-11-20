@@ -1,0 +1,1720 @@
+{
+  "meta": {
+    "date": "2026-11-20T14:31:13.641Z",
+    "port": "42357",
+    "rendererRequested": "dom",
+    "mode": "full",
+    "scenarios": [
+      "S1"
+    ],
+    "size": {
+      "s1": {
+        "scrollback": 5000,
+        "rate": 200,
+        "durationMs": 60000,
+        "tailMs": 20000,
+        "points": [
+          0,
+          10000,
+          20000,
+          40000,
+          60000
+        ],
+        "tailPoints": [
+          0,
+          5000,
+          10000,
+          15000,
+          20000
+        ]
+      },
+      "s2": {
+        "scrollback": 10000,
+        "total": 102771,
+        "chunk": 500
+      },
+      "s3": {
+        "tabs": 5,
+        "lines": 10000,
+        "scrollback": 10000,
+        "rotations": 20,
+        "chunk": 500
+      },
+      "s4": {
+        "scrollback": 10000,
+        "fill": 12000,
+        "append": 2000,
+        "roundTrips": 20,
+        "chunk": 500
+      },
+      "s5": {
+        "rows": 50000,
+        "pageSize": 200
+      },
+      "s6": {
+        "rows": 20,
+        "fieldBytes": 204800
+      }
+    },
+    "node": "v22.22.2",
+    "helpers": "helpers",
+    "dbHelpers": "db-helpers",
+    "flags": "--disable-gpu + --enable-precise-memory-info"
+  },
+  "summary": {
+    "total": 9,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "data": {
+    "S1/deco": {
+      "config": {
+        "scrollback": 5000,
+        "rate": 200,
+        "durationMs": 60000,
+        "tailMs": 20000,
+        "points": [
+          0,
+          10000,
+          20000,
+          40000,
+          60000
+        ],
+        "tailPoints": [
+          0,
+          5000,
+          10000,
+          15000,
+          20000
+        ]
+      },
+      "phases": [
+        {
+          "at": 0,
+          "wall": 5,
+          "written": 1,
+          "cpuMs": {
+            "TaskDuration": 0.3,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 33198997,
+            "dom": 822,
+            "rows": 41,
+            "bufLen": 101,
+            "baseY": 60,
+            "viewportY": 60,
+            "cols": 157,
+            "entries": 48,
+            "decoDom": 40,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 0,
+            "flushMsMed": -1,
+            "flushMsSum": 0,
+            "flushMsMax": 0,
+            "scanRowsMed": -1,
+            "scanRowsSum": 0,
+            "scanRowsMax": 0,
+            "segsMed": -1,
+            "entries": 48
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10028,
+          "written": 2018,
+          "cpuMs": {
+            "TaskDuration": 9908.5,
+            "ScriptDuration": 2643.3,
+            "LayoutDuration": 2538,
+            "RecalcStyleDuration": 1661.2
+          },
+          "mem": {
+            "heap": 41644624,
+            "dom": 1387,
+            "rows": 41,
+            "bufLen": 2106,
+            "baseY": 2065,
+            "viewportY": 2065,
+            "cols": 157,
+            "entries": 59,
+            "decoDom": 159,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 413,
+            "frameP50": 16.700000000000728,
+            "frameP95": 33.400000000001455,
+            "frameP99": 50,
+            "drops": 172,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 412,
+            "flushMsMed": 0.40000003576278687,
+            "flushMsSum": 198.50000035762787,
+            "flushMsMax": 1.9000000357627869,
+            "scanRowsMed": 49,
+            "scanRowsSum": 20188,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 57
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20034,
+          "written": 4024,
+          "cpuMs": {
+            "TaskDuration": 9975.8,
+            "ScriptDuration": 2555.8,
+            "LayoutDuration": 2563.4,
+            "RecalcStyleDuration": 1731.4
+          },
+          "mem": {
+            "heap": 45727036,
+            "dom": 1444,
+            "rows": 41,
+            "bufLen": 4107,
+            "baseY": 4066,
+            "viewportY": 4066,
+            "cols": 157,
+            "entries": 56,
+            "decoDom": 159,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 461,
+            "frameP50": 16.700000000000728,
+            "frameP95": 33.400000000001455,
+            "frameP99": 33.5,
+            "drops": 135,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 461,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 165.0999991297722,
+            "flushMsMax": 4.099999964237213,
+            "scanRowsMed": 49,
+            "scanRowsSum": 22589,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 57
+          }
+        },
+        {
+          "at": 40000,
+          "wall": 40030,
+          "written": 8017,
+          "cpuMs": {
+            "TaskDuration": 19919.9,
+            "ScriptDuration": 5184,
+            "LayoutDuration": 5072.3,
+            "RecalcStyleDuration": 3381.2
+          },
+          "mem": {
+            "heap": 36409184,
+            "dom": 1403,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": 57,
+            "decoDom": 156,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 913,
+            "frameP50": 16.700000000000728,
+            "frameP95": 33.400000000001455,
+            "frameP99": 33.5,
+            "drops": 281,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 913,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 314.49999845027924,
+            "flushMsMax": 1.199999988079071,
+            "scanRowsMed": 49,
+            "scanRowsSum": 44737,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 55
+          }
+        },
+        {
+          "at": 60000,
+          "wall": 60056,
+          "written": 12000,
+          "cpuMs": {
+            "TaskDuration": 19915.5,
+            "ScriptDuration": 5229.7,
+            "LayoutDuration": 5047.6,
+            "RecalcStyleDuration": 3416
+          },
+          "mem": {
+            "heap": 44408308,
+            "dom": 1510,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": 56,
+            "decoDom": 168,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 911,
+            "frameP50": 16.69999999999709,
+            "frameP95": 33.400000000001455,
+            "frameP99": 50,
+            "drops": 269,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 911,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 294.40000063180923,
+            "flushMsMax": 1.300000011920929,
+            "scanRowsMed": 49,
+            "scanRowsSum": 44639,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 56
+          }
+        }
+      ],
+      "tail": [
+        {
+          "at": 0,
+          "wall": 8,
+          "cpuMs": {
+            "TaskDuration": 0.8,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 33510668,
+            "dom": 954,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": 76,
+            "decoDom": 144,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 0,
+            "flushMsMed": -1,
+            "flushMsSum": 0,
+            "flushMsMax": 0,
+            "scanRowsMed": -1,
+            "scanRowsSum": 0,
+            "scanRowsMax": 0,
+            "segsMed": -1,
+            "entries": 79
+          }
+        },
+        {
+          "at": 5000,
+          "wall": 5026,
+          "cpuMs": {
+            "TaskDuration": 4974.2,
+            "ScriptDuration": 1265,
+            "LayoutDuration": 1270,
+            "RecalcStyleDuration": 800.9
+          },
+          "mem": {
+            "heap": 33639268,
+            "dom": 1510,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": 56,
+            "decoDom": 168,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 225,
+            "frameP50": 16.69999999999709,
+            "frameP95": 33.39999999999418,
+            "frameP99": 33.40000000000873,
+            "drops": 69,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 222,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 78.79999959468842,
+            "flushMsMax": 4.399999976158142,
+            "scanRowsMed": 49,
+            "scanRowsSum": 10878,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 82
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10032,
+          "cpuMs": {
+            "TaskDuration": 4986.7,
+            "ScriptDuration": 1292,
+            "LayoutDuration": 1297,
+            "RecalcStyleDuration": 812.6
+          },
+          "mem": {
+            "heap": 33660576,
+            "dom": 1425,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": 57,
+            "decoDom": 159,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 219,
+            "frameP50": 16.69999999999709,
+            "frameP95": 33.40000000000873,
+            "frameP99": 50,
+            "drops": 71,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 218,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 77.59999996423721,
+            "flushMsMax": 2,
+            "scanRowsMed": 49,
+            "scanRowsSum": 10682,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 72
+          }
+        },
+        {
+          "at": 15000,
+          "wall": 15038,
+          "cpuMs": {
+            "TaskDuration": 4968.7,
+            "ScriptDuration": 1280.1,
+            "LayoutDuration": 1273.9,
+            "RecalcStyleDuration": 816.7
+          },
+          "mem": {
+            "heap": 33690568,
+            "dom": 1422,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": 56,
+            "decoDom": 156,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 220,
+            "frameP50": 16.69999999999709,
+            "frameP95": 33.40000000000873,
+            "frameP99": 33.40000000000873,
+            "drops": 76,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 220,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 80.40000009536743,
+            "flushMsMax": 3.800000011920929,
+            "scanRowsMed": 49,
+            "scanRowsSum": 10780,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 76
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20048,
+          "cpuMs": {
+            "TaskDuration": 4988.8,
+            "ScriptDuration": 1323.1,
+            "LayoutDuration": 1275.8,
+            "RecalcStyleDuration": 822
+          },
+          "mem": {
+            "heap": 32823780,
+            "dom": 1507,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": 55,
+            "decoDom": 165,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 219,
+            "frameP50": 16.69999999999709,
+            "frameP95": 33.40000000000873,
+            "frameP99": 50,
+            "drops": 75,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 219,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 78.80000048875809,
+            "flushMsMax": 2.5,
+            "scanRowsMed": 49,
+            "scanRowsSum": 10731,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 55
+          }
+        }
+      ],
+      "track": "deco",
+      "trackPatch": "deco",
+      "cols": 157,
+      "writePhase": {
+        "requested": 12000,
+        "written": 12000,
+        "running": false,
+        "elapsed": 60101.5,
+        "bufLen": 5041
+      },
+      "afterFirst": {
+        "heap": 45879232,
+        "dom": 1495,
+        "rows": 41,
+        "bufLen": 5041,
+        "baseY": 5000,
+        "viewportY": 5000,
+        "cols": 157,
+        "entries": 51,
+        "decoDom": 153,
+        "track": "deco"
+      },
+      "capExpected": 5001,
+      "capReached": true,
+      "afterTail": {
+        "heap": 32898224,
+        "dom": 1492,
+        "rows": 41,
+        "bufLen": 5041,
+        "baseY": 5000,
+        "viewportY": 5000,
+        "cols": 157,
+        "entries": 50,
+        "decoDom": 150,
+        "track": "deco"
+      },
+      "tailLens": [
+        5041,
+        5041,
+        5041,
+        5041,
+        5041
+      ]
+    },
+    "S1/stream": {
+      "config": {
+        "scrollback": 5000,
+        "rate": 200,
+        "durationMs": 60000,
+        "tailMs": 20000,
+        "points": [
+          0,
+          10000,
+          20000,
+          40000,
+          60000
+        ],
+        "tailPoints": [
+          0,
+          5000,
+          10000,
+          15000,
+          20000
+        ]
+      },
+      "phases": [
+        {
+          "at": 0,
+          "wall": 6,
+          "written": 1,
+          "cpuMs": {
+            "TaskDuration": 0.5,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 35778626,
+            "dom": 622,
+            "rows": 41,
+            "bufLen": 101,
+            "baseY": 60,
+            "viewportY": 60,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 0,
+            "writeMsMed": -1,
+            "writeMsSum": 0,
+            "writeMsMax": 0,
+            "linesSum": 0,
+            "linesMed": -1
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10027,
+          "written": 2012,
+          "cpuMs": {
+            "TaskDuration": 7287,
+            "ScriptDuration": 2207.3,
+            "LayoutDuration": 2196.5,
+            "RecalcStyleDuration": 802.6
+          },
+          "mem": {
+            "heap": 28700353,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 2106,
+            "baseY": 2065,
+            "viewportY": 2065,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 574,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.80000000000291,
+            "frameP99": 33.39999999999418,
+            "drops": 27,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 2002,
+            "writeMsMed": 0,
+            "writeMsSum": 48.299999952316284,
+            "writeMsMax": 0.30000001192092896,
+            "linesSum": 2002,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20003,
+          "written": 3997,
+          "cpuMs": {
+            "TaskDuration": 6390,
+            "ScriptDuration": 1791.7,
+            "LayoutDuration": 2005.3,
+            "RecalcStyleDuration": 656.1
+          },
+          "mem": {
+            "heap": 34814053,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 4098,
+            "baseY": 4057,
+            "viewportY": 4057,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 597,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.80000000000291,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 1995,
+            "writeMsMed": 0,
+            "writeMsSum": 37.89999997615814,
+            "writeMsMax": 0.30000001192092896,
+            "linesSum": 1995,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 40000,
+          "wall": 40007,
+          "written": 8008,
+          "cpuMs": {
+            "TaskDuration": 12608,
+            "ScriptDuration": 3494.3,
+            "LayoutDuration": 3746.4,
+            "RecalcStyleDuration": 1218.5
+          },
+          "mem": {
+            "heap": 36562625,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 1199,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.80000000000291,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 4000,
+            "writeMsMed": 0,
+            "writeMsSum": 77.29999959468842,
+            "writeMsMax": 0.3999999761581421,
+            "linesSum": 4000,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 60000,
+          "wall": 60018,
+          "written": 12000,
+          "cpuMs": {
+            "TaskDuration": 13405.9,
+            "ScriptDuration": 3758.2,
+            "LayoutDuration": 3740.1,
+            "RecalcStyleDuration": 1274.2
+          },
+          "mem": {
+            "heap": 38858609,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 1195,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.800000000017462,
+            "drops": 6,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 4003,
+            "writeMsMed": 0,
+            "writeMsSum": 78.79999899864197,
+            "writeMsMax": 0.20000004768371582,
+            "linesSum": 4003,
+            "linesMed": 1
+          }
+        }
+      ],
+      "tail": [
+        {
+          "at": 0,
+          "wall": 4,
+          "cpuMs": {
+            "TaskDuration": 0.2,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 33675089,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 1,
+            "frameP50": 16.60000000000582,
+            "frameP95": 16.60000000000582,
+            "frameP99": 16.60000000000582,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 0,
+            "writeMsMed": -1,
+            "writeMsSum": 0,
+            "writeMsMax": 0,
+            "linesSum": 0,
+            "linesMed": -1
+          }
+        },
+        {
+          "at": 5000,
+          "wall": 4978,
+          "cpuMs": {
+            "TaskDuration": 3083.5,
+            "ScriptDuration": 828.1,
+            "LayoutDuration": 834.4,
+            "RecalcStyleDuration": 269.8
+          },
+          "mem": {
+            "heap": 33609401,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 294,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000017462,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 993,
+            "writeMsMed": 0,
+            "writeMsSum": 17.600000262260437,
+            "writeMsMax": 0.19999998807907104,
+            "linesSum": 993,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10014,
+          "cpuMs": {
+            "TaskDuration": 3410.4,
+            "ScriptDuration": 953.3,
+            "LayoutDuration": 954.6,
+            "RecalcStyleDuration": 306.2
+          },
+          "mem": {
+            "heap": 33670429,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 297,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000017462,
+            "drops": 2,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 1007,
+            "writeMsMed": 0,
+            "writeMsSum": 21.200000166893005,
+            "writeMsMax": 0.20000004768371582,
+            "linesSum": 1007,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 15000,
+          "wall": 15002,
+          "cpuMs": {
+            "TaskDuration": 3471.4,
+            "ScriptDuration": 1001.7,
+            "LayoutDuration": 941.5,
+            "RecalcStyleDuration": 321.2
+          },
+          "mem": {
+            "heap": 33794773,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 293,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 33.30000000001746,
+            "drops": 3,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 997,
+            "writeMsMed": 0,
+            "writeMsSum": 23,
+            "writeMsMax": 0.30000001192092896,
+            "linesSum": 997,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20017,
+          "cpuMs": {
+            "TaskDuration": 3709.4,
+            "ScriptDuration": 1072.9,
+            "LayoutDuration": 1052.8,
+            "RecalcStyleDuration": 355.8
+          },
+          "mem": {
+            "heap": 33720277,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 293,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 33.39999999999418,
+            "drops": 5,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 1003,
+            "writeMsMed": 0,
+            "writeMsSum": 24.499999523162842,
+            "writeMsMax": 0.20000004768371582,
+            "linesSum": 1003,
+            "linesMed": 1
+          }
+        }
+      ],
+      "track": "stream",
+      "trackPatch": "stream",
+      "cols": 157,
+      "writePhase": {
+        "requested": 12000,
+        "written": 12000,
+        "running": false,
+        "elapsed": 60033.80000001192,
+        "bufLen": 5041
+      },
+      "afterFirst": {
+        "heap": 40917753,
+        "dom": 782,
+        "rows": 41,
+        "bufLen": 5041,
+        "baseY": 5000,
+        "viewportY": 5000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "stream"
+      },
+      "capExpected": 5001,
+      "capReached": true,
+      "afterTail": {
+        "heap": 33445469,
+        "dom": 782,
+        "rows": 41,
+        "bufLen": 5041,
+        "baseY": 5000,
+        "viewportY": 5000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "stream"
+      },
+      "tailLens": [
+        5041,
+        5041,
+        5041,
+        5041,
+        5041
+      ]
+    },
+    "S1/off": {
+      "config": {
+        "scrollback": 5000,
+        "rate": 200,
+        "durationMs": 60000,
+        "tailMs": 20000,
+        "points": [
+          0,
+          10000,
+          20000,
+          40000,
+          60000
+        ],
+        "tailPoints": [
+          0,
+          5000,
+          10000,
+          15000,
+          20000
+        ]
+      },
+      "phases": [
+        {
+          "at": 0,
+          "wall": 6,
+          "written": 0,
+          "cpuMs": {
+            "TaskDuration": 0.6,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 25478999,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 101,
+            "baseY": 60,
+            "viewportY": 60,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10008,
+          "written": 2002,
+          "cpuMs": {
+            "TaskDuration": 4718.8,
+            "ScriptDuration": 1692.2,
+            "LayoutDuration": 1286.6,
+            "RecalcStyleDuration": 275.6
+          },
+          "mem": {
+            "heap": 32985765,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 2100,
+            "baseY": 2059,
+            "viewportY": 2059,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 595,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.800000000017462,
+            "drops": 4,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20005,
+          "written": 3998,
+          "cpuMs": {
+            "TaskDuration": 3556,
+            "ScriptDuration": 1285.7,
+            "LayoutDuration": 994.8,
+            "RecalcStyleDuration": 186.8
+          },
+          "mem": {
+            "heap": 34114629,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 4099,
+            "baseY": 4058,
+            "viewportY": 4058,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 600,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.800000000017462,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 40000,
+          "wall": 40005,
+          "written": 8002,
+          "cpuMs": {
+            "TaskDuration": 8045,
+            "ScriptDuration": 3001.3,
+            "LayoutDuration": 2232.9,
+            "RecalcStyleDuration": 421.6
+          },
+          "mem": {
+            "heap": 38810753,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 1200,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.800000000017462,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 60000,
+          "wall": 60003,
+          "written": 11998,
+          "cpuMs": {
+            "TaskDuration": 7864.2,
+            "ScriptDuration": 2956.1,
+            "LayoutDuration": 2203.8,
+            "RecalcStyleDuration": 416.5
+          },
+          "mem": {
+            "heap": 36168987,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 1200,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.800000000017462,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        }
+      ],
+      "tail": [
+        {
+          "at": 0,
+          "wall": 3,
+          "cpuMs": {
+            "TaskDuration": 0.2,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 32753695,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 5000,
+          "wall": 5006,
+          "cpuMs": {
+            "TaskDuration": 1889.1,
+            "ScriptDuration": 654.7,
+            "LayoutDuration": 527.5,
+            "RecalcStyleDuration": 96.4
+          },
+          "mem": {
+            "heap": 32765799,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 298,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000017462,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10025,
+          "cpuMs": {
+            "TaskDuration": 2419.5,
+            "ScriptDuration": 869.5,
+            "LayoutDuration": 663.6,
+            "RecalcStyleDuration": 122.8
+          },
+          "mem": {
+            "heap": 32775983,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 298,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.800000000017462,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 15000,
+          "wall": 15020,
+          "cpuMs": {
+            "TaskDuration": 2375,
+            "ScriptDuration": 862.8,
+            "LayoutDuration": 663,
+            "RecalcStyleDuration": 123.1
+          },
+          "mem": {
+            "heap": 32799691,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 298,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000017462,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20021,
+          "cpuMs": {
+            "TaskDuration": 2377.9,
+            "ScriptDuration": 855.7,
+            "LayoutDuration": 660.3,
+            "RecalcStyleDuration": 121.8
+          },
+          "mem": {
+            "heap": 32786283,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 5041,
+            "baseY": 5000,
+            "viewportY": 5000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 297,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000017462,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        }
+      ],
+      "track": "off",
+      "trackPatch": "no-addon",
+      "cols": 157,
+      "writePhase": {
+        "requested": 12000,
+        "written": 12000,
+        "running": false,
+        "elapsed": 60013.90000003576,
+        "bufLen": 5041
+      },
+      "afterFirst": {
+        "heap": 37325407,
+        "dom": 582,
+        "rows": 41,
+        "bufLen": 5041,
+        "baseY": 5000,
+        "viewportY": 5000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      },
+      "capExpected": 5001,
+      "capReached": true,
+      "afterTail": {
+        "heap": 32982179,
+        "dom": 582,
+        "rows": 41,
+        "bufLen": 5041,
+        "baseY": 5000,
+        "viewportY": 5000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      },
+      "tailLens": [
+        5041,
+        5041,
+        5041,
+        5041,
+        5041
+      ]
+    },
+    "decomposition": {
+      "s1": {
+        "deco": {
+          "sum60s": {
+            "TaskDuration": 59720,
+            "ScriptDuration": 15612.8,
+            "LayoutDuration": 15221.3,
+            "RecalcStyleDuration": 10189.8
+          },
+          "deltaVsOff": {
+            "TaskDuration": 35535.4,
+            "ScriptDuration": 6677.5,
+            "LayoutDuration": 8503.2,
+            "RecalcStyleDuration": 8889.3
+          },
+          "frames": 2698,
+          "drops": 857,
+          "frameP95": 33.400000000001455,
+          "longtasks": 0
+        },
+        "stream": {
+          "sum60s": {
+            "TaskDuration": 39691.4,
+            "ScriptDuration": 11251.5,
+            "LayoutDuration": 11688.3,
+            "RecalcStyleDuration": 3951.4
+          },
+          "deltaVsOff": {
+            "TaskDuration": 15506.8,
+            "ScriptDuration": 2316.2,
+            "LayoutDuration": 4970.2,
+            "RecalcStyleDuration": 2650.9
+          },
+          "frames": 3565,
+          "drops": 35,
+          "frameP95": 16.80000000000291,
+          "longtasks": 0
+        },
+        "off": {
+          "sum60s": {
+            "TaskDuration": 24184.6,
+            "ScriptDuration": 8935.3,
+            "LayoutDuration": 6718.1,
+            "RecalcStyleDuration": 1300.5
+          },
+          "deltaVsOff": {
+            "TaskDuration": 0,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "frames": 3595,
+          "drops": 4,
+          "frameP95": 16.70000000001164,
+          "longtasks": 0
+        }
+      },
+      "s4": {}
+    }
+  },
+  "results": [
+    {
+      "id": "C1-1",
+      "name": "S1 deco: 60s 内 buffer 触顶，续跑 20s 长度恒定",
+      "ok": true,
+      "detail": {
+        "bufLenSeries": [
+          101,
+          2106,
+          4107,
+          5041,
+          5041
+        ],
+        "tailLens": [
+          5041,
+          5041,
+          5041,
+          5041,
+          5041
+        ],
+        "capExpected": 5001,
+        "capReached": true,
+        "tailStable": true,
+        "scrollback": 5000
+      }
+    },
+    {
+      "id": "C1-2",
+      "name": "S1 deco: 触顶续跑堆不单调增长（末两点差 ≤ 5MB）",
+      "ok": true,
+      "detail": {
+        "tailHeapsMB": [
+          31.96,
+          32.08,
+          32.1,
+          32.13,
+          31.3
+        ],
+        "deltaMB": -0.83
+      }
+    },
+    {
+      "id": "C1-3",
+      "name": "S1 deco: 无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C1-1",
+      "name": "S1 stream: 60s 内 buffer 触顶，续跑 20s 长度恒定",
+      "ok": true,
+      "detail": {
+        "bufLenSeries": [
+          101,
+          2106,
+          4098,
+          5041,
+          5041
+        ],
+        "tailLens": [
+          5041,
+          5041,
+          5041,
+          5041,
+          5041
+        ],
+        "capExpected": 5001,
+        "capReached": true,
+        "tailStable": true,
+        "scrollback": 5000
+      }
+    },
+    {
+      "id": "C1-2",
+      "name": "S1 stream: 触顶续跑堆不单调增长（末两点差 ≤ 5MB）",
+      "ok": true,
+      "detail": {
+        "tailHeapsMB": [
+          32.12,
+          32.05,
+          32.11,
+          32.23,
+          32.16
+        ],
+        "deltaMB": -0.07
+      }
+    },
+    {
+      "id": "C1-3",
+      "name": "S1 stream: 无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C1-1",
+      "name": "S1 off: 60s 内 buffer 触顶，续跑 20s 长度恒定",
+      "ok": true,
+      "detail": {
+        "bufLenSeries": [
+          101,
+          2100,
+          4099,
+          5041,
+          5041
+        ],
+        "tailLens": [
+          5041,
+          5041,
+          5041,
+          5041,
+          5041
+        ],
+        "capExpected": 5001,
+        "capReached": true,
+        "tailStable": true,
+        "scrollback": 5000
+      }
+    },
+    {
+      "id": "C1-2",
+      "name": "S1 off: 触顶续跑堆不单调增长（末两点差 ≤ 5MB）",
+      "ok": true,
+      "detail": {
+        "tailHeapsMB": [
+          31.24,
+          31.25,
+          31.26,
+          31.28,
+          31.27
+        ],
+        "deltaMB": -0.01
+      }
+    },
+    {
+      "id": "C1-3",
+      "name": "S1 off: 无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    }
+  ],
+  "exceptions": []
+}

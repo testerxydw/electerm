@@ -16,6 +16,8 @@
 #   QA_TRACKS=deco,stream,off   轨道集合（off = 无高亮基线：keywords=[] 且 addon 被
 #                               dispose，用于把「终端 + 写驱动」的共性成本从高亮成本里拆出）
 #   QA_REPORT_SUFFIX=-s4fix     报告文件名后缀（不覆盖全量报告）
+#   QA_S1_SCROLLBACK=5000      覆盖 S1 的 scrollback（默认 10000 = 用户「最大回滚」口径；
+#                              5000 只用于口径对照，与默认组不混用）
 #   QA_DUR_SCALE=0.2            时长缩放（仅 S1 长跑用；quick 默认 0.2）
 set -u
 

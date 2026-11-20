@@ -37,13 +37,16 @@ deco 的正面能力同样确定：**字节零污染**、`entries` 有界、**�
 
    | 轨 | Task | Script | Layout | RecalcStyle | 掉帧 | 帧 p95 | longtask |
    |---|---:|---:|---:|---:|---:|---:|---:|
-   | off（基线） | 23s | 8.26s | 6.47s | 1.26s | 3 | 16.8ms | 0 |
-   | stream | 39.5s | 11.72s | 12.02s | 4.58s | 35 | 16.8ms | 0 |
+   | **基线**（off） | 23.00s | 8.26s | 6.47s | 1.26s | 3 | 16.8ms | 0 |
+   | stream | 39.50s | 11.72s | 12.02s | 4.58s | 35 | 16.8ms | 0 |
    | deco | 59.71s | 15.52s | 15.38s | 10.09s | 891 | 33.4ms | 2 |
-   | **高亮成本 = 轨 − off** | stream **+16.49s** / deco **+36.71s** | 3.47 / 7.26s | 5.55 / 8.91s | 3.32 / 8.83s | | | |
+   | **高亮增量 = 轨 − 基线** | stream **+16.49s** / deco **+36.71s** | +3.46 / +7.26s | +5.55 / +8.91s | +3.32 / +8.83s | +32 / +888 | | |
 
    deco 自己的 flush 只占 **1s（Task 的 1.68%）**，
    单帧中位 **0.4ms**，单帧只扫 **49 行**（视口有界，不随 10000 行缓冲增长）。
+
+   **`scrollback=5000` 对照轮**（三档齐全、独立 JSON）：基线 **24.18s** / stream **39.69s** / deco **59.72s**
+   → 增量 **+15.51s / +35.54s（2.29×）**，与 10000 行组的 2.23× 同向同量级 → 结论不随回滚深度变化。
 
 2. **S4 满 10000 行缓冲追加 2000 行（DOM）**：deco Task
    217.6ms（未满）→ **1007.7ms（满）** =
@@ -96,14 +99,16 @@ deco 的正面能力同样确定：**字节零污染**、`entries` 有界、**�
 | 被测 bundle | `work/app/app.js`（构建于 2026-11-20 18:16）。两轮全量跑期间**未重建**；22:15–22:16 工作区里出现的 `src/client/components/terminal/decoration-highlight-addon.js` 改动（`_entryRow` 行号域修复，非本轮产物）**没有进入被测 bundle**，所以本文数字对应 18:16 的构建 |
 | 轨内打桩 | deco：包 `_flush`（次数/耗时）与 `_computeWindow`（单帧扫描行数/段数）；stream：包 `highlightChunk`（次数/耗时/扫描行数）。**打桩只在探针内，未改产品源码** |
 
-> ⚠️ 三条必须记住的口径：
-> 1. **S1 的 Task 绝对值里有一大半不是高亮**：off 基线（无 addon）60s 就吃掉
->    23s（占墙钟 38.34%），
->    那是探针的 rAF 写驱动（200 行/s）+ xterm 解析/渲染的共性成本。**谈高亮必须看「轨 − off」**。
+> ⚠️ 四条必须记住的口径：
+> 1. **S1 的 Task 绝对值里有一大半不是高亮**：基线（off，无 addon）60s 就吃掉
+>    23.00s（占墙钟 38.3%），
+>    那是探针的 rAF 写驱动（200 行/s）+ xterm 解析/渲染的共性成本。**谈高亮必须看「轨 − 基线」**。
 > 2. **DB 网格（S5/S6）只有一条高亮通道**（`db-highlight.jsx` 在渲染期生成 `<span class="db-kw">`），
 >    和终端 stream/deco 双轨**没有任何关系**；S5/S6 只做「高亮开 vs 关」，不做双轨对比。
 > 3. **WebGL 没有文字 span**：其着色判据改为 canvas 像素采样（已验证 deco 与 stream 的三色像素数同量级），
 >    不再是「未验证」；像素法是间接证据（不区分字形与 decoration 来源），所以同时记录轨内 entries/扫描行数。
+> 4. **S1 主口径 `scrollback=10000`**（用户「最大回滚 10000 行」）；另跑一轮 `scrollback=5000` 三档
+>    （`stress-dom-full-sb5000.json`）做口径对照。**两组各自三档自洽，不交叉减**。
 
 ---
 
@@ -171,7 +176,19 @@ deco 的正面能力同样确定：**字节零污染**、`entries` 有界、**�
 
 （单位 ms；「轨内」列 deco 是 flush 次数/单帧中位耗时，stream 是 write 次数/单次中位耗时）
 
-**off（无高亮基线，addon 已 dispose）**
+**三档 60s 合计（同 driver / 同语料 / 同 renderer；`高亮增量 = 轨 − 基线`）**
+
+| 档 | Task s | Script s | Layout s | Recalc s | 帧 p95 / p99 ms | 掉帧 | 主线程占用 | 高亮增量 Task |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| **基线**（off：`keywords=[]` + addon 已 dispose） | 23.00 | 8.26 | 6.47 | 1.26 | 16.8 / 16.8 | 3 | 38.3% | — |
+| **stream** | 39.50 | 11.72 | 12.02 | 4.58 | 16.8 / 33.3 | 35 | 65.8% | **+16.49s** |
+| **deco** | 59.71 | 15.52 | 15.38 | 10.09 | 33.4 / 50.0 | 891 | 99.5% | **+36.71s**（stream 的 2.23×） |
+
+> 读法：基线 23.00s 是「写驱动 + xterm 重绘 + trim」的**共性成本**，占 stream 总 Task 的 58%、占 deco 的 39%。
+> 只有做差后的 16.49s / 36.71s 才是高亮通道自己的钱；掉帧同理（基线 3 → stream 35 → deco 891）。
+> 下面三张区间表是同一批数据的逐区间明细（绝对值），**结论只按增量下**（见 §4.1）。
+
+**基线（off：`keywords=[]` 且 addon 被 dispose，页内自证 `track=none`）**
 
 | 区间 | 已写行 | buffer.length | Task ms | Script ms | Layout ms | Recalc ms | 帧 p95 / p99 ms | 掉帧 | longtask | 轨内次数/单次耗时 | 扫描行/帧 |
 |---|---:|---:|---:|---:|---:|---:|---|---:|---:|---|---:|
@@ -213,18 +230,30 @@ deco 的正面能力同样确定：**字节零污染**、`entries` 有界、**�
 > 1.61× /
 > 2.66×，而 flush 只占 Task 的 1.68%）。
 
-**(WebGL，60s 区间合计)**：off Task 3.89s /
-stream 4.4s /
-deco 9.33s；
-Script 2.98 /
-3.51 /
-5.56s；RecalcStyle
-19.2ms /
-18.9ms /
-921.6ms；
-帧 p95 133.3ms /
-116.8ms /
-149.9ms。SwiftShader 下 rAF 本身就在 50ms 量级，longtask 观察器抓不到差异，故以 TaskDuration 为准。
+**WebGL（SwiftShader）60s 区间合计（三档，仅同 renderer 内做差）**
+
+| 档 | Task s | Script s | Layout ms | Recalc ms | 帧 p95 ms | 高亮增量 Task |
+|---|---:|---:|---:|---:|---:|---:|
+| **基线**（off） | 3.89 | 2.98 | 16.0 | 19.2 | 133.3 | — |
+| **stream** | 4.40 | 3.51 | 15.7 | 18.9 | 116.8 | **+0.52s** |
+| **deco** | 9.33 | 5.56 | 348.5 | 921.6 | 149.9 | **+5.45s**（10.5×） |
+
+> SwiftShader 下 rAF 本身就在 133ms 量级（几乎每帧都记「掉帧」，掉帧数 685–717 无区分度），
+> 所以 WebGL 只认 Task/Script/Layout/Recalc 增量与**同 renderer 内的比值**（10.5× 是同一现象在
+> 软件 GL 上被放大的结果，幅度不能搬到 DOM）。
+
+**`scrollback=5000` 口径对照（DOM，三档同语料同 driver，60s 区间合计）**
+
+| 档 | Task s | Script s | Layout s | Recalc s | 帧 p95 | 掉帧 | 高亮增量 Task | 堆序列（GC 后 MB） |
+|---|---:|---:|---:|---:|---|---:|---:|---|
+| **基线**（off） | 24.18 | 8.94 | 6.72 | 1.30 | 16.7 | 4 | — | 31.2 → 31.3 |
+| **stream** | 39.69 | 11.25 | 11.69 | 3.95 | 16.8 | 35 | **+15.51s** | 32.1 → 32.2 |
+| **deco** | 59.72 | 15.61 | 15.22 | 10.19 | 33.4 | 857 | **+35.54s**（2.29×） | 32.0 → 31.3 |
+
+> 与 10000 行组对比：基线反而更高（24.18s vs 23.00s）——5000 行在 25s 就打满，之后 35s 持续 trim
+> （10000 行要 50s 才打满），这份额外开销**落在基线上**而不是被算进高亮。deco/stream 增量比
+> **2.29×（5000 行）vs 2.23×（10000 行）**，说明结论对回滚深度不敏感；S1 的 9 条判据（三档 × C1-1..3）
+> 全 PASS（`stress-dom-full-sb5000.json`）。两组各自三档自洽，**不交叉减**。
 
 ### B. S2 10MB 大输出流中途双切轨
 
@@ -291,6 +320,11 @@ Script 2.98 /
   181MB（GC 相位噪声大，结构性结论只用节点数）。
 
 ### D. S4 scrollback=10000 满缓冲
+
+> 下表 24 行是**全操作明细**（DOM/WebGL × 基线/stream/deco）。C4-3 的归因只看
+> **`轨 − 基线`**：未满缓冲追加 2000 行 deco 增量 124.9ms（基线 92.7 / stream 140.2），
+> 满缓冲同操作 deco 增量 935.1ms（基线 72.6 / stream 104.0）→ deco 高亮成本 **7.49×**，
+> 而两条对照在满缓冲时**都不涨**（0.78× / 0.74×）。三列对照见 §4.1。
 
 | renderer | 轨 | 操作 | wall ms | Task ms | Script ms | Layout ms | Recalc ms | 帧 p95/p99 | 掉帧 | 轨内统计 |
 |---|---|---|---:|---:|---:|---:|---:|---|---:|---|
@@ -410,16 +444,40 @@ Script 2.98 /
 
 ## 4. 结论与选型建议
 
-### 4.1 deco 在什么负载下开始不划算（按「轨 − off 基线」判定）
+### 4.1 三列对照：`基线 / stream / deco`（**高亮增量 = 轨 − 基线**）
 
-| 负载 | 高亮成本（轨 − off） | 判断 |
-|---|---|---|
-| 持续输出 200 行/s × 60s，scrollback=10000 | stream **+16.49s**、deco **+36.71s**（deco 是 stream 的 2.23×）；掉帧 35 vs 891（off 3） | **不划算**：deco 把主线程推到 99%（99.52%），而 flush 只占其 Task 的 1.68% |
-| 满 10000 行缓冲继续追加 2000 行 | deco 高亮成本 124.9ms → 935.1ms = **7.49×**；stream/off 的对应比值 0.74× / 0.78× | **最不划算**（唯一越 2× 门禁项）：driver 不涨，纯 deco 侧劣化 |
-| 一次性 10MB 大流（500 行/帧） | deco 端到端 3.2×（drain 12s vs 95ms），但**本场景无 off 基线** | **不划算**（渲染节流 → 写入背压） |
-| 5 tab × 10000 行常驻 + 轮转 20 次 | deco 轮转 Task +1007.6ms（stream +26.5ms）；DOM 节点 5683 vs 1323 | **轻微不划算**；但非活动 tab 零扫描是实打实的正面能力 |
-| 静态终端查历史（5000–10000 行回滚） | 回顶 deco Task 94.4ms vs off 14.1ms，单帧扫 66 行 | **可用**：扫描是视口有界（49–66 行/帧） |
-| 中低速输出（<50 行/s，未测） | 未测（本轮最低速率 100 行/s，仅出现在 S5 叠加工况，增量在噪声带内） | 不下结论 |
+下表所有「增量」都是同 renderer（DOM）、同语料、同 driver 下 **轨 − 基线** 的差值；基线 = `keywords:[]`
+且 addon 被 dispose。绝对值只作参照，**判断一律按增量**。
+
+| 场景 | 指标 | 基线（off） | stream | deco | 增量 stream | 增量 deco | deco/stream |
+|---|---|---:|---:|---:|---:|---:|---:|
+| S1 200 行/s × 60s（scrollback=10000） | Task 累计 | 23.00 s | 39.50 s | 59.71 s | **+16.49 s** | **+36.71 s** | 2.23× |
+| S1 同上 | Script / Layout / Recalc | 8.26 / 6.47 / 1.26 s | 11.72 / 12.02 / 4.58 s | 15.52 / 15.38 / 10.09 s | +3.46 / +5.55 / +3.32 s | +7.26 / +8.91 / +8.83 s | 2.10× / 1.61× / 2.66× |
+| S1 同上 | 掉帧（>32ms） | 3 | 35 | 891 | +32 | **+888** | 27.8× |
+| S1 同上 | 帧 p95 | 16.8 ms | 16.8 ms | 33.4 ms | 0 | +16.6 ms（整帧） | — |
+| S4 追加 2000 行（buffer≈2000，未满） | Task | 92.7 ms | 140.2 ms | 217.6 ms | +47.5 ms | +124.9 ms | 2.63× |
+| S4 追加 2000 行（满 10000） | Task | 72.6 ms | 104.0 ms | 1007.7 ms | **+31.4 ms** | **+935.1 ms** | 29.8× |
+| S4 底部→顶部（满缓冲） | Task | 14.1 ms | 43.3 ms | 94.4 ms | +29.2 ms | +80.3 ms | 2.75× |
+| S4 顶↔底往返 20 次 | Task | 322.1 ms | 631.6 ms | 1174.1 ms | +309.5 ms | +852.0 ms | 2.75× |
+| S3 5tab×10000 轮转 20 次 | Task | 2161.7 ms | 2188.2 ms | 3169.3 ms | +26.5 ms | +1007.6 ms | 38.0× |
+| S3 同上 | DOM 节点数 | 1323 | 2283 | 5683 | +960 | +4360 | 4.54× |
+
+> 两条最硬的读法：
+> ① **S4 的「满缓冲追加」只有 deco 变贵**——driver/终端那一份（基线 92.7 → 72.6ms、stream 140.2 → 104.0ms）
+> 在满缓冲时**反而更便宜**，deco 却从 217.6 涨到 1007.7ms；扣掉各自的基线后高亮成本
+> **124.9 → 935.1ms（7.49×）**，这 7.49× 无法归因给「写驱动 + trim + 重绘」，是 **deco 独有的渲染层劣化**（P1）。
+> ② **S1 里 38%（23.00/59.71）的 deco Task 与高亮无关**；deco 的增量仍是 stream 的 2.23×，
+> 且差额几乎全落在 Layout（+8.91 vs +5.55s）与 Recalc（+8.83 vs +3.32s）——即「每帧维护 decoration」
+> 的样式重算成本，而不是扫描成本（flush 只占 deco Task 的 1.68%）。
+
+| 负载 | 判断 |
+|---|---|
+| 持续输出 200 行/s × 60s，scrollback=10000 | **不划算**：deco 增量 +36.71s，把主线程推到 99.5%（基线 38.3%），掉帧 891 vs 基线 3 |
+| 满 10000 行缓冲继续追加 2000 行 | **最不划算**（唯一越 2× 门禁项）：deco 增量 935.1ms 是未满缓冲（124.9ms）的 7.49×，而基线在同操作上是 0.78×（不涨） |
+| 一次性 10MB 大流（500 行/帧） | **不划算**（deco 端到端 3.2×，drain 12s vs 95ms）——**本场景无基线**（off 没有切轨语义），只做两轨对称比较 |
+| 5 tab × 10000 行常驻 + 轮转 20 次 | **轻微不划算**：deco 增量 +1007.6ms（stream +26.5ms）；但非活动 tab 零扫描是实打实的正面能力 |
+| 静态终端查历史（10000 行回滚） | **可用**：回顶 deco 增量 +80.3ms（2.75×），单帧扫 66 行，扫描是视口有界 |
+| 中低速输出（<50 行/s，未测） | 不下结论（本轮最低速率 100 行/s，仅出现在 S5 叠加工况，增量在噪声带内） |
 
 **拐点描述**：deco 的不划算拐点是 **输出速率 ≈200 行/s 且缓冲里已有数千行**，以及 **scrollback 写满后继续追加**
 （这是最陡的一段：高亮成本 7.49×）。两处的共同点是
@@ -466,8 +524,9 @@ Script 2.98 /
 | L9 | S1 的 DOM 轮 Task 已达 60–100%，主线程饱和后差别被「上限」压缩 | 因此同时给 Script/Layout/Recalc 分项、轨内 flush 打桩与 off 基线，避免把渲染开销误记到 addon 头上 |
 | L10 | **off 基线是「addon 被 dispose」的构造态**，不是产品里可选的 UI 开关（产品只有 stream/deco 两档）。它是「终端 + 写驱动 + 渲染」的成本下界，不等于真实用户态 | 只用于**做差**（轨 − off），不单独当「用户能得到的性能」；S2 无 off（切轨语义不适用），该场景只做两轨对称比较 |
 | L11 | S3 的 off 档单次切换耗时（2.55ms）显著低于 deco/stream（99.5 / 90.45ms） | 原因是该档第 1 帧就满足「新 wrap 已出画面」的判定（装饰少、提交更快），**不是真实提速**；跨档比切换耗时只用轮转窗口 Task |
-| L13 | **工作区在执行期间被并发修改**：22:15–22:16 `src/client/components/terminal/decoration-highlight-addon.js` 出现 `_entryRow` 修复（+38/−8）并新增 spec 文件 | 被测 bundle `work/app/app.js` 仍是 18:16 的构建（启动器直接加载 bundle，不读 `src/`），因此本文数据**不含**那次修复；要验证修复效果需重建 bundle 后重跑 S4（命令见 §7） |
-| L12 | S1 的 200 行/s 由 rAF 驱动，满缓冲前 rAF 掉帧会让实际速率略低于目标 | 每秒补行的实现保证长期速率一致；表里给出「已写行」可核对 |
+| L12 | **工作区在执行期间被并发修改**：22:15–22:16 `src/client/components/terminal/decoration-highlight-addon.js` 出现 `_entryRow` 修复（+38/−8）并新增 spec 文件 | 被测 bundle `work/app/app.js` 仍是 18:16 的构建（启动器直接加载 bundle，不读 `src/`），因此本文数据**不含**那次修复；要验证修复效果需重建 bundle 后重跑 S4（命令见 §7） |
+| L13 | S1 的 200 行/s 由 rAF 驱动，满缓冲前 rAF 掉帧会让实际速率略低于目标 | 每秒补行的实现保证长期速率一致；表里给出「已写行」可核对 |
+| L14 | **WebGL 也有 off 基线，但绝对值不可与 DOM 比**：SwiftShader 下 rAF 自身 ≈133ms（帧 p95 133–150ms，几乎每帧都算「掉帧」），任何主线程增量都叠在这条基线上 | 只在同 renderer 内做三档做差；跨 renderer 只比 `deco/stream` 的**比值**（DOM 2.23×，WebGL 基线 3.89s / stream 4.40s / deco 9.33s → 增量 0.52s vs 5.45s = 10.5×，方向一致、幅度不可直接搬） |
 
 ---
 
@@ -528,7 +587,8 @@ Script 2.98 /
 | `self-test/run-highlight-track-stress.sh` | 隔离启动器（`QA_RENDERERS` / `QA_SCENARIOS` / `QA_TRACKS` / `QA_REPORT_SUFFIX` / quick\|full） |
 | `self-test/2026-11-20-highlight-stress-shots/stress-{dom,webgl}-full.json` | **全量实测**（DOM 47 条 / WebGL 47 条判据 + 全部数据，含 off 基线与 decomposition） |
 | `self-test/2026-11-20-highlight-stress-shots/stress-dom-quick.json` | quick 冒烟（47 条判据 43 PASS / 0 FAIL / 4 SKIP；通路 + off 基线 + S5 COUNT 判据） |
-| `self-test/2026-11-20-highlight-stress-shots/*.png` | 44 张关键截图（S1 各轨 60s 末、S2 写完、S3 tab0、S4 回顶/满缓冲追加、S4/S3 像素裁剪图、S5 高亮开/关、S6 开/关 × renderer） |
+| `self-test/2026-11-20-highlight-stress-shots/stress-dom-full-sb5000.json` | **S1 口径对照轮**：`scrollback=5000` 三档（基线/stream/deco）单场景，验证结论对回滚深度不敏感 |
+| `self-test/2026-11-20-highlight-stress-shots/*.png` | 44 张关键截图（S1 各轨 60s 末、S2 写完、S3 tab0、S4 回顶/满缓冲追加、S4/S3 像素裁剪图、S5 高亮开/关、S6 开/关 × renderer）。S1 的三张 60s 截图取自**主口径 10000 行**那轮（`scrollback=5000` 对照轮会覆写同路径，已恢复） |
 
 ```bash
 cd /media/dp25/DATA/deb/fcitx5-deb/github/electerm
@@ -536,6 +596,9 @@ cd /media/dp25/DATA/deb/fcitx5-deb/github/electerm
 QA_TRACKS=deco,stream,off bash self-test/run-highlight-track-stress.sh self-test/2026-11-20-highlight-stress-shots full
 # 只补某场景 / 某渲染器
 QA_RENDERERS=dom QA_SCENARIOS=S4 QA_TRACKS=deco,stream,off \
+  bash self-test/run-highlight-track-stress.sh self-test/2026-11-20-highlight-stress-shots full
+# S1 回滚深度口径对照（scrollback=5000 三档，约 6 分钟，写独立 JSON 不覆盖正式结果）
+QA_RENDERERS=dom QA_SCENARIOS=S1 QA_TRACKS=deco,stream,off QA_S1_SCROLLBACK=5000 QA_REPORT_SUFFIX=-sb5000 \
   bash self-test/run-highlight-track-stress.sh self-test/2026-11-20-highlight-stress-shots full
 # quick 冒烟（S1 10s、S2 0.5MB、S3 3×2000、S5 5000 行、S6 5×200KB）
 QA_RENDERERS=dom QA_TRACKS=deco,stream,off   bash self-test/run-highlight-track-stress.sh self-test/2026-11-20-highlight-stress-shots quick
