@@ -1,0 +1,679 @@
+{
+  "meta": {
+    "date": "2026-11-20T15:20:12.649Z",
+    "port": "44507",
+    "rendererRequested": "dom",
+    "mode": "full",
+    "scenarios": [
+      "S7"
+    ],
+    "size": {
+      "s1": {
+        "scrollback": 10000,
+        "rate": 200,
+        "durationMs": 60000,
+        "tailMs": 20000,
+        "points": [
+          0,
+          10000,
+          20000,
+          40000,
+          60000
+        ],
+        "tailPoints": [
+          0,
+          5000,
+          10000,
+          15000,
+          20000
+        ]
+      },
+      "s2": {
+        "scrollback": 10000,
+        "total": 102771,
+        "chunk": 500
+      },
+      "s3": {
+        "tabs": 5,
+        "lines": 10000,
+        "scrollback": 10000,
+        "rotations": 20,
+        "chunk": 500
+      },
+      "s4": {
+        "scrollback": 10000,
+        "fill": 12000,
+        "append": 2000,
+        "roundTrips": 20,
+        "chunk": 500
+      },
+      "s5": {
+        "rows": 50000,
+        "pageSize": 200
+      },
+      "s6": {
+        "rows": 20,
+        "fieldBytes": 204800
+      }
+    },
+    "node": "v22.22.2",
+    "helpers": "helpers",
+    "dbHelpers": "db-helpers",
+    "streamOptsRequested": null,
+    "flags": "--disable-gpu + --enable-precise-memory-info"
+  },
+  "summary": {
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0
+  },
+  "data": {
+    "S7/summary": {
+      "variants": [
+        {
+          "label": "k0 无色",
+          "k": 0,
+          "sgrPerLine": 0,
+          "samples": [
+            2251.8,
+            1495.5,
+            1582.8
+          ],
+          "perLineTaskUs": 1582.8,
+          "perLineLayoutUs": 375.5,
+          "perLineRecalcUs": 91.5,
+          "perLineScriptUs": 596.5
+        },
+        {
+          "label": "k1 = 2 SGR",
+          "k": 1,
+          "sgrPerLine": 2,
+          "samples": [
+            2687.5,
+            2512.5,
+            2569.3
+          ],
+          "perLineTaskUs": 2569.3,
+          "perLineLayoutUs": 669.3,
+          "perLineRecalcUs": 208,
+          "perLineScriptUs": 904.5
+        },
+        {
+          "label": "k3 = 6 SGR（当前 stream 形态）",
+          "k": 3,
+          "sgrPerLine": 6,
+          "samples": [
+            3349.3,
+            3171.5,
+            2943.7
+          ],
+          "perLineTaskUs": 3171.5,
+          "perLineLayoutUs": 898.7,
+          "perLineRecalcUs": 332.3,
+          "perLineScriptUs": 889.8
+        },
+        {
+          "label": "k3 = 6 SGR（39 恢复 = singleReset 形态）",
+          "k": 3,
+          "sgrPerLine": 6,
+          "samples": [
+            3574.5,
+            3020.8,
+            3931.2
+          ],
+          "perLineTaskUs": 3574.5,
+          "perLineLayoutUs": 1081.7,
+          "perLineRecalcUs": 369.5,
+          "perLineScriptUs": 1005.7
+        },
+        {
+          "label": "k3 连排 = 4 SGR（省掉 run 间恢复）",
+          "k": 3,
+          "sgrPerLine": 4,
+          "samples": [
+            2865.5,
+            2153.5,
+            2561.3
+          ],
+          "perLineTaskUs": 2561.3,
+          "perLineLayoutUs": 695.3,
+          "perLineRecalcUs": 216.5,
+          "perLineScriptUs": 841.5
+        },
+        {
+          "label": "k3 连排同色 = 2 SGR（mergeRuns 最理想）",
+          "k": 3,
+          "sgrPerLine": 4,
+          "samples": [
+            2351.3,
+            1964.5,
+            2229.2
+          ],
+          "perLineTaskUs": 2229.2,
+          "perLineLayoutUs": 589.2,
+          "perLineRecalcUs": 175.7,
+          "perLineScriptUs": 726.5
+        },
+        {
+          "label": "k6 = 12 SGR",
+          "k": 6,
+          "sgrPerLine": 12,
+          "samples": [
+            4343,
+            4158.5,
+            4075.5
+          ],
+          "perLineTaskUs": 4158.5,
+          "perLineLayoutUs": 1275.3,
+          "perLineRecalcUs": 495,
+          "perLineScriptUs": 1005.8
+        },
+        {
+          "label": "k6 连排 = 7 SGR",
+          "k": 6,
+          "sgrPerLine": 7,
+          "samples": [
+            2274.8,
+            2117.8,
+            1991.7
+          ],
+          "perLineTaskUs": 2117.8,
+          "perLineLayoutUs": 569.2,
+          "perLineRecalcUs": 159.3,
+          "perLineScriptUs": 644.3
+        },
+        {
+          "label": "k0 无色（复测漂移）",
+          "k": 0,
+          "sgrPerLine": 0,
+          "samples": [
+            1974.2,
+            1927.8,
+            1629
+          ],
+          "perLineTaskUs": 1927.8,
+          "perLineLayoutUs": 481.5,
+          "perLineRecalcUs": 116.7,
+          "perLineScriptUs": 755
+        }
+      ],
+      "rounds": 3,
+      "lines": 600,
+      "rate": 200,
+      "trackPatch": "no-addon",
+      "scrollback": 20000,
+      "raw": [
+        {
+          "round": 0,
+          "label": "k0 无色",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1351.1,
+            "ScriptDuration": 484.8,
+            "LayoutDuration": 314.5,
+            "RecalcStyleDuration": 98.3
+          },
+          "perLineTaskUs": 2251.8,
+          "perLineLayoutUs": 524.2,
+          "perLineRecalcUs": 163.8,
+          "perLineScriptUs": 808
+        },
+        {
+          "round": 0,
+          "label": "k1 = 2 SGR",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1612.5,
+            "ScriptDuration": 559.6,
+            "LayoutDuration": 416.8,
+            "RecalcStyleDuration": 130.7
+          },
+          "perLineTaskUs": 2687.5,
+          "perLineLayoutUs": 694.7,
+          "perLineRecalcUs": 217.8,
+          "perLineScriptUs": 932.7
+        },
+        {
+          "round": 0,
+          "label": "k3 = 6 SGR（当前 stream 形态）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 2009.6,
+            "ScriptDuration": 558.7,
+            "LayoutDuration": 596.3,
+            "RecalcStyleDuration": 211.1
+          },
+          "perLineTaskUs": 3349.3,
+          "perLineLayoutUs": 993.8,
+          "perLineRecalcUs": 351.8,
+          "perLineScriptUs": 931.2
+        },
+        {
+          "round": 0,
+          "label": "k3 = 6 SGR（39 恢复 = singleReset 形态）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 2144.7,
+            "ScriptDuration": 603.4,
+            "LayoutDuration": 649,
+            "RecalcStyleDuration": 221.7
+          },
+          "perLineTaskUs": 3574.5,
+          "perLineLayoutUs": 1081.7,
+          "perLineRecalcUs": 369.5,
+          "perLineScriptUs": 1005.7
+        },
+        {
+          "round": 0,
+          "label": "k3 连排 = 4 SGR（省掉 run 间恢复）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1719.3,
+            "ScriptDuration": 569.7,
+            "LayoutDuration": 468,
+            "RecalcStyleDuration": 143.8
+          },
+          "perLineTaskUs": 2865.5,
+          "perLineLayoutUs": 780,
+          "perLineRecalcUs": 239.7,
+          "perLineScriptUs": 949.5
+        },
+        {
+          "round": 0,
+          "label": "k3 连排同色 = 2 SGR（mergeRuns 最理想）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1410.8,
+            "ScriptDuration": 450.5,
+            "LayoutDuration": 370.4,
+            "RecalcStyleDuration": 113.9
+          },
+          "perLineTaskUs": 2351.3,
+          "perLineLayoutUs": 617.3,
+          "perLineRecalcUs": 189.8,
+          "perLineScriptUs": 750.8
+        },
+        {
+          "round": 0,
+          "label": "k6 = 12 SGR",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 2605.8,
+            "ScriptDuration": 626.9,
+            "LayoutDuration": 802.1,
+            "RecalcStyleDuration": 310.5
+          },
+          "perLineTaskUs": 4343,
+          "perLineLayoutUs": 1336.8,
+          "perLineRecalcUs": 517.5,
+          "perLineScriptUs": 1044.8
+        },
+        {
+          "round": 0,
+          "label": "k6 连排 = 7 SGR",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1364.9,
+            "ScriptDuration": 447.5,
+            "LayoutDuration": 382.1,
+            "RecalcStyleDuration": 107.7
+          },
+          "perLineTaskUs": 2274.8,
+          "perLineLayoutUs": 636.8,
+          "perLineRecalcUs": 179.5,
+          "perLineScriptUs": 745.8
+        },
+        {
+          "round": 0,
+          "label": "k0 无色（复测漂移）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1184.5,
+            "ScriptDuration": 465.1,
+            "LayoutDuration": 295.1,
+            "RecalcStyleDuration": 70.7
+          },
+          "perLineTaskUs": 1974.2,
+          "perLineLayoutUs": 491.8,
+          "perLineRecalcUs": 117.8,
+          "perLineScriptUs": 775.2
+        },
+        {
+          "round": 1,
+          "label": "k0 无色（复测漂移）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1156.7,
+            "ScriptDuration": 453,
+            "LayoutDuration": 288.9,
+            "RecalcStyleDuration": 70
+          },
+          "perLineTaskUs": 1927.8,
+          "perLineLayoutUs": 481.5,
+          "perLineRecalcUs": 116.7,
+          "perLineScriptUs": 755
+        },
+        {
+          "round": 1,
+          "label": "k6 连排 = 7 SGR",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1270.7,
+            "ScriptDuration": 386.6,
+            "LayoutDuration": 341.5,
+            "RecalcStyleDuration": 95.6
+          },
+          "perLineTaskUs": 2117.8,
+          "perLineLayoutUs": 569.2,
+          "perLineRecalcUs": 159.3,
+          "perLineScriptUs": 644.3
+        },
+        {
+          "round": 1,
+          "label": "k6 = 12 SGR",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 2495.1,
+            "ScriptDuration": 560.7,
+            "LayoutDuration": 758.4,
+            "RecalcStyleDuration": 297
+          },
+          "perLineTaskUs": 4158.5,
+          "perLineLayoutUs": 1264,
+          "perLineRecalcUs": 495,
+          "perLineScriptUs": 934.5
+        },
+        {
+          "round": 1,
+          "label": "k3 连排同色 = 2 SGR（mergeRuns 最理想）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1178.7,
+            "ScriptDuration": 369.9,
+            "LayoutDuration": 323.4,
+            "RecalcStyleDuration": 101.7
+          },
+          "perLineTaskUs": 1964.5,
+          "perLineLayoutUs": 539,
+          "perLineRecalcUs": 169.5,
+          "perLineScriptUs": 616.5
+        },
+        {
+          "round": 1,
+          "label": "k3 连排 = 4 SGR（省掉 run 间恢复）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1292.1,
+            "ScriptDuration": 405.1,
+            "LayoutDuration": 348.1,
+            "RecalcStyleDuration": 101.3
+          },
+          "perLineTaskUs": 2153.5,
+          "perLineLayoutUs": 580.2,
+          "perLineRecalcUs": 168.8,
+          "perLineScriptUs": 675.2
+        },
+        {
+          "round": 1,
+          "label": "k3 = 6 SGR（39 恢复 = singleReset 形态）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1812.5,
+            "ScriptDuration": 506.3,
+            "LayoutDuration": 532.4,
+            "RecalcStyleDuration": 190.1
+          },
+          "perLineTaskUs": 3020.8,
+          "perLineLayoutUs": 887.3,
+          "perLineRecalcUs": 316.8,
+          "perLineScriptUs": 843.8
+        },
+        {
+          "round": 1,
+          "label": "k3 = 6 SGR（当前 stream 形态）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1902.9,
+            "ScriptDuration": 533.9,
+            "LayoutDuration": 539.2,
+            "RecalcStyleDuration": 199.4
+          },
+          "perLineTaskUs": 3171.5,
+          "perLineLayoutUs": 898.7,
+          "perLineRecalcUs": 332.3,
+          "perLineScriptUs": 889.8
+        },
+        {
+          "round": 1,
+          "label": "k1 = 2 SGR",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1507.5,
+            "ScriptDuration": 511.3,
+            "LayoutDuration": 396,
+            "RecalcStyleDuration": 124.8
+          },
+          "perLineTaskUs": 2512.5,
+          "perLineLayoutUs": 660,
+          "perLineRecalcUs": 208,
+          "perLineScriptUs": 852.2
+        },
+        {
+          "round": 1,
+          "label": "k0 无色",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 897.3,
+            "ScriptDuration": 338.4,
+            "LayoutDuration": 219,
+            "RecalcStyleDuration": 53.2
+          },
+          "perLineTaskUs": 1495.5,
+          "perLineLayoutUs": 365,
+          "perLineRecalcUs": 88.7,
+          "perLineScriptUs": 564
+        },
+        {
+          "round": 2,
+          "label": "k0 无色",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 949.7,
+            "ScriptDuration": 357.9,
+            "LayoutDuration": 225.3,
+            "RecalcStyleDuration": 54.9
+          },
+          "perLineTaskUs": 1582.8,
+          "perLineLayoutUs": 375.5,
+          "perLineRecalcUs": 91.5,
+          "perLineScriptUs": 596.5
+        },
+        {
+          "round": 2,
+          "label": "k1 = 2 SGR",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1541.6,
+            "ScriptDuration": 542.7,
+            "LayoutDuration": 401.6,
+            "RecalcStyleDuration": 120.9
+          },
+          "perLineTaskUs": 2569.3,
+          "perLineLayoutUs": 669.3,
+          "perLineRecalcUs": 201.5,
+          "perLineScriptUs": 904.5
+        },
+        {
+          "round": 2,
+          "label": "k3 = 6 SGR（当前 stream 形态）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1766.2,
+            "ScriptDuration": 494.8,
+            "LayoutDuration": 506.9,
+            "RecalcStyleDuration": 188.4
+          },
+          "perLineTaskUs": 2943.7,
+          "perLineLayoutUs": 844.8,
+          "perLineRecalcUs": 314,
+          "perLineScriptUs": 824.7
+        },
+        {
+          "round": 2,
+          "label": "k3 = 6 SGR（39 恢复 = singleReset 形态）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 2358.7,
+            "ScriptDuration": 675,
+            "LayoutDuration": 686.1,
+            "RecalcStyleDuration": 248
+          },
+          "perLineTaskUs": 3931.2,
+          "perLineLayoutUs": 1143.5,
+          "perLineRecalcUs": 413.3,
+          "perLineScriptUs": 1125
+        },
+        {
+          "round": 2,
+          "label": "k3 连排 = 4 SGR（省掉 run 间恢复）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1536.8,
+            "ScriptDuration": 504.9,
+            "LayoutDuration": 417.2,
+            "RecalcStyleDuration": 129.9
+          },
+          "perLineTaskUs": 2561.3,
+          "perLineLayoutUs": 695.3,
+          "perLineRecalcUs": 216.5,
+          "perLineScriptUs": 841.5
+        },
+        {
+          "round": 2,
+          "label": "k3 连排同色 = 2 SGR（mergeRuns 最理想）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1337.5,
+            "ScriptDuration": 435.9,
+            "LayoutDuration": 353.5,
+            "RecalcStyleDuration": 105.4
+          },
+          "perLineTaskUs": 2229.2,
+          "perLineLayoutUs": 589.2,
+          "perLineRecalcUs": 175.7,
+          "perLineScriptUs": 726.5
+        },
+        {
+          "round": 2,
+          "label": "k6 = 12 SGR",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 2445.3,
+            "ScriptDuration": 603.5,
+            "LayoutDuration": 765.2,
+            "RecalcStyleDuration": 296.3
+          },
+          "perLineTaskUs": 4075.5,
+          "perLineLayoutUs": 1275.3,
+          "perLineRecalcUs": 493.8,
+          "perLineScriptUs": 1005.8
+        },
+        {
+          "round": 2,
+          "label": "k6 连排 = 7 SGR",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 1195,
+            "ScriptDuration": 376.8,
+            "LayoutDuration": 341,
+            "RecalcStyleDuration": 91.5
+          },
+          "perLineTaskUs": 1991.7,
+          "perLineLayoutUs": 568.3,
+          "perLineRecalcUs": 152.5,
+          "perLineScriptUs": 628
+        },
+        {
+          "round": 2,
+          "label": "k0 无色（复测漂移）",
+          "lines": 600,
+          "cpuMs": {
+            "TaskDuration": 977.4,
+            "ScriptDuration": 366.9,
+            "LayoutDuration": 226.8,
+            "RecalcStyleDuration": 56.5
+          },
+          "perLineTaskUs": 1629,
+          "perLineLayoutUs": 378,
+          "perLineRecalcUs": 94.2,
+          "perLineScriptUs": 611.5
+        }
+      ],
+      "mem": {
+        "heap": 81293530,
+        "dom": 582,
+        "rows": 41,
+        "bufLen": 16401,
+        "baseY": 16360,
+        "viewportY": 16360,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      },
+      "slope": {
+        "taskUsPerRun": 529.6,
+        "taskUsPerSgr": 264.8,
+        "taskUsPerRun6": 429.3,
+        "layoutUsPerRun": 174.4,
+        "recalcUsPerRun": 80.3,
+        "k0": 1582.8,
+        "k1": 2569.3,
+        "k3": 3171.5,
+        "k3contig": 2561.3,
+        "k6": 4158.5,
+        "k6contig": 2117.8
+      },
+      "k0SpreadPct": 33.6
+    },
+    "decomposition": {
+      "s1": {},
+      "s4": {}
+    }
+  },
+  "results": [
+    {
+      "id": "C7-1",
+      "name": "S7: 每行成本随染色 run 数单调上升（0 < 3 < 6 runs）",
+      "ok": true,
+      "detail": {
+        "taskUsPerRun": 529.6,
+        "taskUsPerSgr": 264.8,
+        "taskUsPerRun6": 429.3,
+        "layoutUsPerRun": 174.4,
+        "recalcUsPerRun": 80.3,
+        "k0": 1582.8,
+        "k1": 2569.3,
+        "k3": 3171.5,
+        "k3contig": 2561.3,
+        "k6": 4158.5,
+        "k6contig": 2117.8
+      }
+    },
+    {
+      "id": "C7-2",
+      "name": "S7: 同一变体跨轮极差 ≤ 5%",
+      "ok": false,
+      "detail": {
+        "k0Samples": [
+          2251.8,
+          1495.5,
+          1582.8
+        ],
+        "spreadPct": 33.6
+      }
+    }
+  ],
+  "exceptions": []
+}

@@ -1,0 +1,358 @@
+{
+  "meta": {
+    "date": "2026-11-20T15:16:35.367Z",
+    "port": "35833",
+    "rendererRequested": "dom",
+    "mode": "quick",
+    "scenarios": [
+      "S7"
+    ],
+    "size": {
+      "s1": {
+        "scrollback": 1000,
+        "rate": 200,
+        "durationMs": 10000,
+        "tailMs": 4000,
+        "points": [
+          0,
+          5000,
+          10000
+        ],
+        "tailPoints": [
+          0,
+          2000,
+          4000
+        ]
+      },
+      "s2": {
+        "scrollback": 2000,
+        "total": 5000,
+        "chunk": 500
+      },
+      "s3": {
+        "tabs": 3,
+        "lines": 2000,
+        "scrollback": 3000,
+        "rotations": 6,
+        "chunk": 500
+      },
+      "s4": {
+        "scrollback": 3000,
+        "fill": 4000,
+        "append": 500,
+        "roundTrips": 6,
+        "chunk": 500
+      },
+      "s5": {
+        "rows": 5000,
+        "pageSize": 200
+      },
+      "s6": {
+        "rows": 5,
+        "fieldBytes": 204800
+      }
+    },
+    "node": "v22.22.2",
+    "helpers": "helpers",
+    "dbHelpers": "db-helpers",
+    "streamOptsRequested": null,
+    "flags": "--disable-gpu + --enable-precise-memory-info"
+  },
+  "summary": {
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0
+  },
+  "data": {
+    "S7/summary": {
+      "variants": [
+        {
+          "label": "k0 无色",
+          "k": 0,
+          "sgrPerLine": 0,
+          "lines": 600,
+          "wallMs": 3024,
+          "cpuMs": {
+            "TaskDuration": 1608.2,
+            "ScriptDuration": 585.6,
+            "LayoutDuration": 377.4,
+            "RecalcStyleDuration": 112
+          },
+          "perLineTaskUs": 2680.3,
+          "perLineLayoutUs": 629,
+          "perLineRecalcUs": 186.7,
+          "perLineScriptUs": 976,
+          "obs": {
+            "frames": 166,
+            "frameP50": 16.69999999999891,
+            "frameP95": 33.30000000000018,
+            "frameP99": 33.400000000001455,
+            "drops": 15,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          }
+        },
+        {
+          "label": "k1 = 2 SGR",
+          "k": 1,
+          "sgrPerLine": 2,
+          "lines": 600,
+          "wallMs": 3021,
+          "cpuMs": {
+            "TaskDuration": 2079.1,
+            "ScriptDuration": 844,
+            "LayoutDuration": 497,
+            "RecalcStyleDuration": 184.9
+          },
+          "perLineTaskUs": 3465.2,
+          "perLineLayoutUs": 828.3,
+          "perLineRecalcUs": 308.2,
+          "perLineScriptUs": 1406.7,
+          "obs": {
+            "frames": 177,
+            "frameP50": 16.69999999999891,
+            "frameP95": 16.80000000000109,
+            "frameP99": 33.29999999999927,
+            "drops": 3,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          }
+        },
+        {
+          "label": "k3 = 6 SGR（当前 stream 形态）",
+          "k": 3,
+          "sgrPerLine": 6,
+          "lines": 600,
+          "wallMs": 3024,
+          "cpuMs": {
+            "TaskDuration": 2348.7,
+            "ScriptDuration": 750.4,
+            "LayoutDuration": 644.4,
+            "RecalcStyleDuration": 237.9
+          },
+          "perLineTaskUs": 3914.5,
+          "perLineLayoutUs": 1074,
+          "perLineRecalcUs": 396.5,
+          "perLineScriptUs": 1250.7,
+          "obs": {
+            "frames": 176,
+            "frameP50": 16.700000000000728,
+            "frameP95": 16.80000000000109,
+            "frameP99": 33.30000000000109,
+            "drops": 4,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          }
+        },
+        {
+          "label": "k3 = 6 SGR（39 恢复 = singleReset 形态）",
+          "k": 3,
+          "sgrPerLine": 6,
+          "lines": 600,
+          "wallMs": 3021,
+          "cpuMs": {
+            "TaskDuration": 1876,
+            "ScriptDuration": 568.4,
+            "LayoutDuration": 490.3,
+            "RecalcStyleDuration": 202.1
+          },
+          "perLineTaskUs": 3126.7,
+          "perLineLayoutUs": 817.2,
+          "perLineRecalcUs": 336.8,
+          "perLineScriptUs": 947.3,
+          "obs": {
+            "frames": 180,
+            "frameP50": 16.700000000000728,
+            "frameP95": 16.799999999999272,
+            "frameP99": 16.799999999999272,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          }
+        },
+        {
+          "label": "k3 连排 = 4 SGR（省掉 run 间恢复）",
+          "k": 3,
+          "sgrPerLine": 4,
+          "lines": 600,
+          "wallMs": 3012,
+          "cpuMs": {
+            "TaskDuration": 1434.9,
+            "ScriptDuration": 493.1,
+            "LayoutDuration": 355.5,
+            "RecalcStyleDuration": 120.6
+          },
+          "perLineTaskUs": 2391.5,
+          "perLineLayoutUs": 592.5,
+          "perLineRecalcUs": 201,
+          "perLineScriptUs": 821.8,
+          "obs": {
+            "frames": 180,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.700000000000728,
+            "frameP99": 16.80000000000291,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          }
+        },
+        {
+          "label": "k3 连排同色 = 2 SGR（mergeRuns 最理想）",
+          "k": 3,
+          "sgrPerLine": 4,
+          "lines": 600,
+          "wallMs": 3026,
+          "cpuMs": {
+            "TaskDuration": 1605.8,
+            "ScriptDuration": 557.7,
+            "LayoutDuration": 412.6,
+            "RecalcStyleDuration": 138.2
+          },
+          "perLineTaskUs": 2676.3,
+          "perLineLayoutUs": 687.7,
+          "perLineRecalcUs": 230.3,
+          "perLineScriptUs": 929.5,
+          "obs": {
+            "frames": 181,
+            "frameP50": 16.700000000000728,
+            "frameP95": 16.700000000000728,
+            "frameP99": 16.799999999999272,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          }
+        },
+        {
+          "label": "k6 = 12 SGR",
+          "k": 6,
+          "sgrPerLine": 12,
+          "lines": 600,
+          "wallMs": 3046,
+          "cpuMs": {
+            "TaskDuration": 2531.3,
+            "ScriptDuration": 713,
+            "LayoutDuration": 703.7,
+            "RecalcStyleDuration": 309.8
+          },
+          "perLineTaskUs": 4218.8,
+          "perLineLayoutUs": 1172.8,
+          "perLineRecalcUs": 516.3,
+          "perLineScriptUs": 1188.3,
+          "obs": {
+            "frames": 178,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.799999999999272,
+            "frameP99": 33.39999999999782,
+            "drops": 4,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          }
+        },
+        {
+          "label": "k6 连排 = 7 SGR",
+          "k": 6,
+          "sgrPerLine": 7,
+          "lines": 600,
+          "wallMs": 3028,
+          "cpuMs": {
+            "TaskDuration": 1645.8,
+            "ScriptDuration": 538.6,
+            "LayoutDuration": 463,
+            "RecalcStyleDuration": 143.1
+          },
+          "perLineTaskUs": 2743,
+          "perLineLayoutUs": 771.7,
+          "perLineRecalcUs": 238.5,
+          "perLineScriptUs": 897.7,
+          "obs": {
+            "frames": 180,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.799999999995634,
+            "frameP99": 16.80000000000291,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          }
+        },
+        {
+          "label": "k0 无色（复测漂移）",
+          "k": 0,
+          "sgrPerLine": 0,
+          "lines": 600,
+          "wallMs": 3025,
+          "cpuMs": {
+            "TaskDuration": 1503.8,
+            "ScriptDuration": 573.7,
+            "LayoutDuration": 363.8,
+            "RecalcStyleDuration": 96.1
+          },
+          "perLineTaskUs": 2506.3,
+          "perLineLayoutUs": 606.3,
+          "perLineRecalcUs": 160.2,
+          "perLineScriptUs": 956.2,
+          "obs": {
+            "frames": 180,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.700000000004366,
+            "frameP99": 16.80000000000291,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          }
+        }
+      ],
+      "lines": 600,
+      "rate": 200,
+      "trackPatch": "no-addon",
+      "scrollback": 1000,
+      "mem": {
+        "heap": 25889347,
+        "dom": 582,
+        "rows": 41,
+        "bufLen": 1041,
+        "baseY": 1000,
+        "viewportY": 1000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      },
+      "driftUsPerLine": 174
+    },
+    "decomposition": {
+      "s1": {},
+      "s4": {}
+    }
+  },
+  "results": [
+    {
+      "id": "C7-1",
+      "name": "S7: 每行成本随染色 run 数单调上升（0 < 3 < 6 runs）",
+      "ok": true,
+      "detail": {
+        "k0": 2680.3,
+        "k3": 3914.5,
+        "k6": 4218.8
+      }
+    },
+    {
+      "id": "C7-2",
+      "name": "S7: 首尾同一变体的漂移 < 0.15µs/行",
+      "ok": false,
+      "detail": {
+        "driftUsPerLine": 174
+      }
+    }
+  ],
+  "exceptions": []
+}

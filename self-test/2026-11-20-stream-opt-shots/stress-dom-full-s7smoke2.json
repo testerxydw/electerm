@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "date": "2026-11-20T15:17:41.315Z",
+    "port": "45457",
+    "rendererRequested": "dom",
+    "mode": "full",
+    "scenarios": [
+      "S7"
+    ],
+    "size": {
+      "s1": {
+        "scrollback": 10000,
+        "rate": 200,
+        "durationMs": 60000,
+        "tailMs": 20000,
+        "points": [
+          0,
+          10000,
+          20000,
+          40000,
+          60000
+        ],
+        "tailPoints": [
+          0,
+          5000,
+          10000,
+          15000,
+          20000
+        ]
+      },
+      "s2": {
+        "scrollback": 10000,
+        "total": 102771,
+        "chunk": 500
+      },
+      "s3": {
+        "tabs": 5,
+        "lines": 10000,
+        "scrollback": 10000,
+        "rotations": 20,
+        "chunk": 500
+      },
+      "s4": {
+        "scrollback": 10000,
+        "fill": 12000,
+        "append": 2000,
+        "roundTrips": 20,
+        "chunk": 500
+      },
+      "s5": {
+        "rows": 50000,
+        "pageSize": 200
+      },
+      "s6": {
+        "rows": 20,
+        "fieldBytes": 204800
+      }
+    },
+    "node": "v22.22.2",
+    "helpers": "helpers",
+    "dbHelpers": "db-helpers",
+    "streamOptsRequested": null,
+    "flags": "--disable-gpu + --enable-precise-memory-info"
+  },
+  "summary": {
+    "total": 1,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 1
+  },
+  "data": {
+    "decomposition": {
+      "s1": {},
+      "s4": {}
+    }
+  },
+  "results": [
+    {
+      "id": "X-S7",
+      "name": "S7 执行异常",
+      "ok": null,
+      "skip": true,
+      "detail": "round is not a function"
+    }
+  ],
+  "exceptions": []
+}

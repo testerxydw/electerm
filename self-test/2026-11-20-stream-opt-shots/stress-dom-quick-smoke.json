@@ -1,0 +1,801 @@
+{
+  "meta": {
+    "date": "2026-11-20T15:15:01.822Z",
+    "port": "36219",
+    "rendererRequested": "dom",
+    "mode": "quick",
+    "scenarios": [
+      "S1"
+    ],
+    "size": {
+      "s1": {
+        "scrollback": 1000,
+        "rate": 200,
+        "durationMs": 10000,
+        "tailMs": 4000,
+        "points": [
+          0,
+          5000,
+          10000
+        ],
+        "tailPoints": [
+          0,
+          2000,
+          4000
+        ]
+      },
+      "s2": {
+        "scrollback": 2000,
+        "total": 5000,
+        "chunk": 500
+      },
+      "s3": {
+        "tabs": 3,
+        "lines": 2000,
+        "scrollback": 3000,
+        "rotations": 6,
+        "chunk": 500
+      },
+      "s4": {
+        "scrollback": 3000,
+        "fill": 4000,
+        "append": 500,
+        "roundTrips": 6,
+        "chunk": 500
+      },
+      "s5": {
+        "rows": 5000,
+        "pageSize": 200
+      },
+      "s6": {
+        "rows": 5,
+        "fieldBytes": 204800
+      }
+    },
+    "node": "v22.22.2",
+    "helpers": "helpers",
+    "dbHelpers": "db-helpers",
+    "streamOptsRequested": {
+      "singleReset": true
+    },
+    "flags": "--disable-gpu + --enable-precise-memory-info"
+  },
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0
+  },
+  "data": {
+    "S1/stream": {
+      "config": {
+        "scrollback": 1000,
+        "rate": 200,
+        "durationMs": 10000,
+        "tailMs": 4000,
+        "points": [
+          0,
+          5000,
+          10000
+        ],
+        "tailPoints": [
+          0,
+          2000,
+          4000
+        ]
+      },
+      "phases": [
+        {
+          "at": 0,
+          "wall": 11,
+          "written": 0,
+          "cpuMs": {
+            "TaskDuration": 1.1,
+            "ScriptDuration": 0.3,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 28861684,
+            "dom": 622,
+            "rows": 41,
+            "bufLen": 101,
+            "baseY": 60,
+            "viewportY": 60,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 0,
+            "writeMsMed": -1,
+            "writeMsSum": 0,
+            "writeMsMax": 0,
+            "linesSum": 0,
+            "linesMed": -1
+          }
+        },
+        {
+          "at": 5000,
+          "wall": 5020,
+          "written": 1010,
+          "cpuMs": {
+            "TaskDuration": 3535,
+            "ScriptDuration": 1111.4,
+            "LayoutDuration": 978.7,
+            "RecalcStyleDuration": 347.2
+          },
+          "mem": {
+            "heap": 36229475,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 1041,
+            "baseY": 1000,
+            "viewportY": 1000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 285,
+            "frameP50": 16.699999999999818,
+            "frameP95": 33.19999999999982,
+            "frameP99": 33.399999999999636,
+            "drops": 16,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 1000,
+            "writeMsMed": 0,
+            "writeMsSum": 33.09999978542328,
+            "writeMsMax": 5.199999988079071,
+            "linesSum": 1000,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10031,
+          "written": 2000,
+          "cpuMs": {
+            "TaskDuration": 3066.8,
+            "ScriptDuration": 950.1,
+            "LayoutDuration": 842.1,
+            "RecalcStyleDuration": 307.3
+          },
+          "mem": {
+            "heap": 24172047,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 1041,
+            "baseY": 1000,
+            "viewportY": 1000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 297,
+            "frameP50": 16.69999999999891,
+            "frameP95": 16.799999999999272,
+            "frameP99": 16.80000000000109,
+            "drops": 2,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 1000,
+            "writeMsMed": 0,
+            "writeMsSum": 18.100000023841858,
+            "writeMsMax": 0.19999998807907104,
+            "linesSum": 1000,
+            "linesMed": 1
+          }
+        }
+      ],
+      "tail": [
+        {
+          "at": 0,
+          "wall": 6,
+          "cpuMs": {
+            "TaskDuration": 0.4,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 23483675,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 1041,
+            "baseY": 1000,
+            "viewportY": 1000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 0,
+            "writeMsMed": -1,
+            "writeMsSum": 0,
+            "writeMsMax": 0,
+            "linesSum": 0,
+            "linesMed": -1
+          }
+        },
+        {
+          "at": 2000,
+          "wall": 2010,
+          "cpuMs": {
+            "TaskDuration": 1403.1,
+            "ScriptDuration": 390.2,
+            "LayoutDuration": 362.5,
+            "RecalcStyleDuration": 122
+          },
+          "mem": {
+            "heap": 23439935,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 1041,
+            "baseY": 1000,
+            "viewportY": 1000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 114,
+            "frameP50": 16.700000000000728,
+            "frameP95": 16.700000000000728,
+            "frameP99": 16.80000000000291,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 399,
+            "writeMsMed": 0,
+            "writeMsSum": 11.79999965429306,
+            "writeMsMax": 0.20000004768371582,
+            "linesSum": 399,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 4000,
+          "wall": 4030,
+          "cpuMs": {
+            "TaskDuration": 1450.4,
+            "ScriptDuration": 430.8,
+            "LayoutDuration": 398.6,
+            "RecalcStyleDuration": 138.3
+          },
+          "mem": {
+            "heap": 23393763,
+            "dom": 782,
+            "rows": 41,
+            "bufLen": 1041,
+            "baseY": 1000,
+            "viewportY": 1000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 117,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.799999999999272,
+            "frameP99": 33.39999999999782,
+            "drops": 2,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 401,
+            "writeMsMed": 0,
+            "writeMsSum": 10.599999725818634,
+            "writeMsMax": 0.19999998807907104,
+            "linesSum": 401,
+            "linesMed": 1
+          }
+        }
+      ],
+      "track": "stream",
+      "trackPatch": "stream",
+      "streamOpts": {
+        "mergeRuns": false,
+        "singleReset": true,
+        "lineCache": false,
+        "noEscFastPath": false,
+        "prefilter": false
+      },
+      "cols": 157,
+      "writePhase": {
+        "requested": 2000,
+        "written": 2000,
+        "running": false,
+        "elapsed": 10056.600000023842,
+        "bufLen": 1041
+      },
+      "afterFirst": {
+        "heap": 24954191,
+        "dom": 782,
+        "rows": 41,
+        "bufLen": 1041,
+        "baseY": 1000,
+        "viewportY": 1000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "stream"
+      },
+      "capExpected": 1001,
+      "capReached": true,
+      "afterTail": {
+        "heap": 23694815,
+        "dom": 782,
+        "rows": 41,
+        "bufLen": 1041,
+        "baseY": 1000,
+        "viewportY": 1000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "stream"
+      },
+      "tailLens": [
+        1041,
+        1041,
+        1041
+      ]
+    },
+    "S1/off": {
+      "config": {
+        "scrollback": 1000,
+        "rate": 200,
+        "durationMs": 10000,
+        "tailMs": 4000,
+        "points": [
+          0,
+          5000,
+          10000
+        ],
+        "tailPoints": [
+          0,
+          2000,
+          4000
+        ]
+      },
+      "phases": [
+        {
+          "at": 0,
+          "wall": 8,
+          "written": 0,
+          "cpuMs": {
+            "TaskDuration": 0.5,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 24434145,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 101,
+            "baseY": 60,
+            "viewportY": 60,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 5000,
+          "wall": 5010,
+          "written": 1000,
+          "cpuMs": {
+            "TaskDuration": 2685.6,
+            "ScriptDuration": 948.8,
+            "LayoutDuration": 730.5,
+            "RecalcStyleDuration": 161.5
+          },
+          "mem": {
+            "heap": 26320519,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 1041,
+            "baseY": 1000,
+            "viewportY": 1000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 281,
+            "frameP50": 16.700000000000728,
+            "frameP95": 33.29999999999927,
+            "frameP99": 33.400000000001455,
+            "drops": 19,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10010,
+          "written": 2000,
+          "cpuMs": {
+            "TaskDuration": 1886.2,
+            "ScriptDuration": 719.1,
+            "LayoutDuration": 521.8,
+            "RecalcStyleDuration": 100.3
+          },
+          "mem": {
+            "heap": 25163003,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 1041,
+            "baseY": 1000,
+            "viewportY": 1000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 300,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.700000000004366,
+            "frameP99": 16.799999999999272,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        }
+      ],
+      "tail": [
+        {
+          "at": 0,
+          "wall": 3,
+          "cpuMs": {
+            "TaskDuration": 0.2,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 23676343,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 1041,
+            "baseY": 1000,
+            "viewportY": 1000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 2000,
+          "wall": 2004,
+          "cpuMs": {
+            "TaskDuration": 788.5,
+            "ScriptDuration": 266.3,
+            "LayoutDuration": 206.4,
+            "RecalcStyleDuration": 38.5
+          },
+          "mem": {
+            "heap": 23676003,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 1041,
+            "baseY": 1000,
+            "viewportY": 1000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 117,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.700000000004366,
+            "frameP99": 16.80000000000291,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 4000,
+          "wall": 4003,
+          "cpuMs": {
+            "TaskDuration": 720.3,
+            "ScriptDuration": 239.3,
+            "LayoutDuration": 178.6,
+            "RecalcStyleDuration": 37.7
+          },
+          "mem": {
+            "heap": 23671159,
+            "dom": 582,
+            "rows": 41,
+            "bufLen": 1041,
+            "baseY": 1000,
+            "viewportY": 1000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 117,
+            "frameP50": 16.69999999999709,
+            "frameP95": 16.799999999995634,
+            "frameP99": 33.200000000004366,
+            "drops": 2,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        }
+      ],
+      "track": "off",
+      "trackPatch": "no-addon",
+      "streamOpts": null,
+      "cols": 157,
+      "writePhase": {
+        "requested": 2000,
+        "written": 2000,
+        "running": false,
+        "elapsed": 10012.699999988079,
+        "bufLen": 1041
+      },
+      "afterFirst": {
+        "heap": 25613331,
+        "dom": 582,
+        "rows": 41,
+        "bufLen": 1041,
+        "baseY": 1000,
+        "viewportY": 1000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      },
+      "capExpected": 1001,
+      "capReached": true,
+      "afterTail": {
+        "heap": 24047627,
+        "dom": 582,
+        "rows": 41,
+        "bufLen": 1041,
+        "baseY": 1000,
+        "viewportY": 1000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      },
+      "tailLens": [
+        1041,
+        1041,
+        1041
+      ]
+    },
+    "decomposition": {
+      "s1": {
+        "stream": {
+          "sum60s": {
+            "TaskDuration": 6602.9,
+            "ScriptDuration": 2061.8,
+            "LayoutDuration": 1820.8,
+            "RecalcStyleDuration": 654.5
+          },
+          "deltaVsOff": {
+            "TaskDuration": 2030.6,
+            "ScriptDuration": 393.9,
+            "LayoutDuration": 568.5,
+            "RecalcStyleDuration": 392.7
+          },
+          "frames": 582,
+          "drops": 18,
+          "frameP95": 33.19999999999982,
+          "longtasks": 0
+        },
+        "off": {
+          "sum60s": {
+            "TaskDuration": 4572.3,
+            "ScriptDuration": 1667.9,
+            "LayoutDuration": 1252.3,
+            "RecalcStyleDuration": 261.8
+          },
+          "deltaVsOff": {
+            "TaskDuration": 0,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "frames": 581,
+          "drops": 19,
+          "frameP95": 33.29999999999927,
+          "longtasks": 0
+        }
+      },
+      "s4": {}
+    }
+  },
+  "results": [
+    {
+      "id": "C1-1",
+      "name": "S1 stream: 60s 内 buffer 触顶，续跑 20s 长度恒定",
+      "ok": true,
+      "detail": {
+        "bufLenSeries": [
+          101,
+          1041,
+          1041
+        ],
+        "tailLens": [
+          1041,
+          1041,
+          1041
+        ],
+        "capExpected": 1001,
+        "capReached": true,
+        "tailStable": true,
+        "scrollback": 1000
+      }
+    },
+    {
+      "id": "C1-2",
+      "name": "S1 stream: 触顶续跑堆不单调增长（末两点差 ≤ 5MB）",
+      "ok": true,
+      "detail": {
+        "tailHeapsMB": [
+          22.4,
+          22.35,
+          22.31
+        ],
+        "deltaMB": -0.04
+      }
+    },
+    {
+      "id": "C1-3",
+      "name": "S1 stream: 无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C1-1",
+      "name": "S1 off: 60s 内 buffer 触顶，续跑 20s 长度恒定",
+      "ok": true,
+      "detail": {
+        "bufLenSeries": [
+          101,
+          1041,
+          1041
+        ],
+        "tailLens": [
+          1041,
+          1041,
+          1041
+        ],
+        "capExpected": 1001,
+        "capReached": true,
+        "tailStable": true,
+        "scrollback": 1000
+      }
+    },
+    {
+      "id": "C1-2",
+      "name": "S1 off: 触顶续跑堆不单调增长（末两点差 ≤ 5MB）",
+      "ok": true,
+      "detail": {
+        "tailHeapsMB": [
+          22.58,
+          22.58,
+          22.57
+        ],
+        "deltaMB": 0
+      }
+    },
+    {
+      "id": "C1-3",
+      "name": "S1 off: 无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    }
+  ],
+  "exceptions": []
+}
