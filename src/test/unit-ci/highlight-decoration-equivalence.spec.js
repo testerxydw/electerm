@@ -60,26 +60,44 @@ const cjkCorpus = [
 ]
 
 // 从流式输出里还原着色 span → plain 坐标命中。
-// 语料不含 SGR，输出中的 SGR 皆来自命中染色（colorCode + text + reset）。
+// 语料不含 SGR，输出中的 SGR 皆来自命中染色（colorCode + text + 恢复序列）。
+// 恢复序列：默认实现是 ES[0m；A7 保真修复后是 ES[39m（本语料应用没设前景色，
+// 所以不会有「重放应用 fg」的形态，两种都接受）。
 function extractHits (out) {
   const hits = []
-  // colorCode 可能是多段 SGR（如 256 色 \x1b[38;5;254m），允分号
+  // 逐字符扫描：SGR 可能是「色码」也可能是「恢复序列」，相邻命中之间没有恢复序列
+  // （下一个色码直接覆盖），所以不能用「色码 … 恢复」的惰性正则。
   // eslint-disable-next-line no-control-regex
-  const re = /\u001b\[([0-9;]*)m([\s\S]*?)\u001b\[0m/g
-  let m
+  const sgr = /\u001b\[([0-9;]*)m/y
+  let i = 0
   let plainIdx = 0
-  let lastEnd = 0
-  while ((m = re.exec(out)) !== null) {
-    plainIdx += out.slice(lastEnd, m.index).length
-    lastEnd = re.lastIndex
-    hits.push({
-      start: plainIdx,
-      end: plainIdx + m[2].length,
-      text: m[2],
-      colorCode: '\u001b[' + m[1] + 'm'
-    })
-    plainIdx += m[2].length
+  let cur = null
+  while (i < out.length) {
+    sgr.lastIndex = i
+    const m = sgr.exec(out)
+    if (m) {
+      const params = m[1]
+      if (params === '0' || params === '39') {
+        if (cur) {
+          hits.push(cur)
+          cur = null
+        }
+      } else {
+        // 相邻命中：上一段到此结束；应用自带的 SGR 不在本语料里（语料无 SGR）
+        if (cur) hits.push(cur)
+        cur = { start: plainIdx, end: plainIdx, text: '', colorCode: m[0] }
+      }
+      i = sgr.lastIndex
+      continue
+    }
+    if (cur) {
+      cur.text += out[i]
+      cur.end++
+    }
+    plainIdx++
+    i++
   }
+  if (cur) hits.push(cur)
   return hits
 }
 

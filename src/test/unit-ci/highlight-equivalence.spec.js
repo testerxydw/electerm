@@ -34,8 +34,35 @@ function referenceHighlight (text, patterns, maxMatches) {
     last = ansiPattern.lastIndex
   }
   if (last < text.length) segments.push({ type: 'text', content: text.slice(last) })
-  const out = segments.map(seg => {
-    if (seg.type === 'ansi') return seg.content
+  // 应用前景色跟踪（恢复序列用）：只认 fg 相关参数，与产品口径一致的最小实现。
+  // 起始为「默认」（本参考实现不区分「不可知」——两者在没设色时都发 ESC[39m）。
+  let fg = null
+  const applySgr = (seq) => {
+    // eslint-disable-next-line no-control-regex
+    const m = /^\u001b\[([0-9;]*)m$/.exec(seq)
+    if (!m) return
+    const params = m[1]
+    if (params === '') {
+      fg = null
+      return
+    }
+    if (params.startsWith('38;')) {
+      fg = params
+      return
+    }
+    for (const p of params.split(';')) {
+      if (p === '0' || p === '39') fg = null
+      else if (/^(3[0-7]|9[0-7])$/.test(p)) fg = p
+    }
+  }
+  const restoreSeq = () => (fg === null ? '\u001b[39m' : '\u001b[' + fg + 'm')
+  let out = ''
+  for (const seg of segments) {
+    if (seg.type === 'ansi') {
+      applySgr(seg.content)
+      out += seg.content
+      continue
+    }
     const content = seg.content
     const matches = []
     for (const { re, colorCode, rank } of patterns) {
@@ -48,22 +75,33 @@ function referenceHighlight (text, patterns, maxMatches) {
       }
       if (matches.length >= maxMatches) break
     }
-    if (matches.length === 0) return content
+    if (matches.length === 0) {
+      out += content
+      continue
+    }
     matches.sort((a, b) => a.start - b.start || (a.rank || 50) - (b.rank || 50) || b.end - a.end)
     const filtered = [matches[0]]
     for (let i = 1; i < matches.length; i++) {
       if (matches[i].start >= filtered[filtered.length - 1].end) filtered.push(matches[i])
     }
+    // 命中后恢复应用前景色（默认是 ESC[39m；应用设过非默认前景色时重放其参数串）。
+    // 两个相邻命中之间没有默认色字符时不必恢复——下一个色码会直接覆盖，
+    // 这条省略规则也必须在这里复现，否则参考实现会比产品多出恢复序列。
     let s = ''
     let pos = 0
+    let open = false
     for (const m of filtered) {
-      s += content.slice(pos, m.start)
-      s += m.colorCode + m.text + '\u001b[0m'
+      const gap = content.slice(pos, m.start)
+      if (open && gap !== '') s += restoreSeq()
+      s += gap
+      s += m.colorCode + m.text
+      open = true
       pos = m.end
     }
+    if (open) s += restoreSeq()
     s += content.slice(pos)
-    return s
-  }).join('')
+    out += s
+  }
   return out
 }
 
@@ -197,7 +235,7 @@ describe('single-regex engine is equivalent to per-rule scanning', () => {
       { keyword: '\\b(25[0-5]|2[0-4]\\d|1?\\d?\\d)(\\.(25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}\\b', color: 'cyan' },
       { keyword: '\\bERROR\\b', color: 'red' }
     ])
-    assert.ok(addon.highlightKeywords('ping 10.1.2.3 ok').includes('\u001b[36m10.1.2.3\u001b[0m'))
-    assert.ok(addon.highlightKeywords('ERROR here').includes('\u001b[31mERROR\u001b[0m'))
+    assert.ok(addon.highlightKeywords('ping 10.1.2.3 ok').includes('\u001b[36m10.1.2.3\u001b[39m'))
+    assert.ok(addon.highlightKeywords('ERROR here').includes('\u001b[31mERROR\u001b[39m'))
   })
 })

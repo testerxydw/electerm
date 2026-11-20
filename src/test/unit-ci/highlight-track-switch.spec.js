@@ -8,9 +8,11 @@ const loadController = () => import('../../client/components/terminal/highlight-
 
 const RULES = [{ keyword: 'ERROR', color: 'red' }]
 const COLOR = '\u001b[31m'
-const RESET = '\u001b[0m'
+// 命中后恢复应用前景色（A7 保真修复）：应用没设过前景色时是 ESC[39m
+const RESTORE_FG = '\u001b[39m'
+// 去掉插入的 SGR：命中色（31）与命中后的恢复序列（旧 ESC[0m / A7 的 ESC[39m）
 // eslint-disable-next-line no-control-regex
-const stripSgr = (s) => s.replace(/\u001b\[31m/g, '').replace(/\u001b\[0m/g, '')
+const stripSgr = (s) => s.replace(/\u001b\[31m/g, '').replace(/\u001b\[(?:0|39)m/g, '')
 
 // 可控 rAF：activate 补的第一帧和后续 onWriteParsed/onScroll 的帧都先进队列，
 // pump() 才真正 flush；dispose 时 cancel 会把队列里的帧摘掉。
@@ -130,7 +132,7 @@ describe('highlight track switch', () => {
     assert.equal(typeof term.__originalWrite, 'function')
     const boundWrite = addon.originalWrite
     assert.notEqual(term.write, boundWrite, 'activate 用包装函数替换了 write')
-    assert.equal(term.write('ERROR'), COLOR + 'ERROR' + RESET, '包装写入口会染色')
+    assert.equal(term.write('ERROR'), COLOR + 'ERROR' + RESTORE_FG, '包装写入口会染色')
 
     addon.dispose()
     // 源码里 originalWrite = terminal.write.bind(terminal)，故恢复的是绑定后的原函数
@@ -199,7 +201,7 @@ describe('highlight track switch', () => {
         assert.equal(term.state.parsed.length, 0, '切回 stream 后无残留 parsed 订阅')
         assert.equal(term.state.scroll.length, 0, '切回 stream 后无残留 scroll 订阅')
         // 包装只叠一层：一次写入只插入一组 SGR，而不是嵌套多组
-        assert.equal(term.write('ERROR'), COLOR + 'ERROR' + RESET)
+        assert.equal(term.write('ERROR'), COLOR + 'ERROR' + RESTORE_FG)
       }
     }
     addon.dispose()

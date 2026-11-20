@@ -11,25 +11,34 @@ const ESC_CHAR = '\u001b'
 const BEL_CHAR = '\u0007'
 
 /**
- * stream 轨的 A/B 实验开关（默认全 false）。
+ * stream 轨渲染开关。
  *
- * 这五个开关只服务于「stream 轨还有多少资源可省」的量化实验（见
- * doc/highlight-stream-opt-ab-report.md）：单独开、组合开各跑一次压力场景，
- * 用同一份语料对比 Task/Script/Layout/Recalc 增量。**默认全 false 时输出与
- * 改造前逐字节相同**（highlight-stream-opt.spec.js 的 S1 用例固化这一点），
- * 不参与 resolveHighlightOptions 的对外语义，也不出现在用户配置里。
+ * 前五个是「stream 轨还有多少资源可省」的量化实验开关（见
+ * doc/highlight-stream-opt-ab-report.md），默认全 false：两组各自的压力场景
+ * 只用同一份语料对比 Task/Script/Layout/Recalc 增量。
  *
- * 取值来源（只在 A/B 时非空）：
+ * `singleReset` 例外：**默认 true，且已升级为保真修复（B-lite）**。
+ * 它原来只是「每命中不再发 ESC[0m，改发 ESC[39m」的 A/B 变体；实测发现
+ * full reset 会把应用自己设的行内属性（bold/underline/背景色，以及前景色）
+ * 一起清掉 —— 那是现状缺陷，不是优化项。现在它的语义是：
+ *   命中结束时**恢复应用当时的前景色**（已知时按原始参数串重放，
+ *   未知时退回 ESC[39m），从不发 full reset。
+ * 关闭它 = 回滚到旧行为（每命中 ESC[0m），用于线上出问题时的第一动作。
+ *
+ * 取值来源（优先级从高到低）：
  *   1. 构造参数 opts.streamOptFlags（单测用）；
- *   2. globalThis.__STREAM_OPT_FLAGS__（压力探针在建 tab 前注入）。
+ *   2. globalThis.__STREAM_OPT_FLAGS__（压力探针在建 tab 前注入）；
+ *   3. 本对象的默认值。
+ * 显式传入的布尔值优先于默认值（`{ singleReset: false }` 一定生效），
+ * 不参与 resolveHighlightOptions 的对外语义，也不出现在用户配置里。
  */
 export const STREAM_OPT_FLAGS = Object.freeze({
   // 1. 同色且相邻（无间隔）的命中合并成一段，只发一次 fg 色码
   mergeRuns: false,
-  // 2. 每命中不再发 full reset（ESC[0m），改发 fg-only 恢复（ESC[39m）；
-  //    相邻命中直接由下一个色码覆盖。副作用：不再清掉 bold/underline/bg
-  //    （现状 full reset 会清掉应用自己设置的行内属性，属于保真缺陷，见报告）
-  singleReset: false,
+  // 2. 命中后只恢复前景色（B-lite，默认开启 = 修保真缺陷）：
+  //    已知应用 fg 时重放其原始 SGR 参数串，未知时发 ESC[39m；
+  //    相邻命中直接由下一个色码覆盖。关闭 = 回滚到每命中 ESC[0m 的旧行为。
+  singleReset: true,
   // 3. 单行内容缓存：lineSignature → 已染色字符串，LRU 2000 条（含负缓存）
   lineCache: false,
   // 4. 无 ESC/C1 的 chunk 不走 ANSI 切分正则，直接当一段纯文本扫描
@@ -41,9 +50,13 @@ export const STREAM_OPT_FLAGS = Object.freeze({
 const STREAM_OPT_KEYS = Object.keys(STREAM_OPT_FLAGS)
 
 // 行内属性恢复：只还原前景色。full reset（ESC[0m）会把应用设置的 bold / underline /
-// 背景色一起清掉，而 ESC[39m 只动前景色——这正是 singleReset 关掉的那个保真缺陷。
+// 背景色一起清掉；ESC[39m 只动前景色，而**我们自己也只发前景色**（见
+// common/keyword-compile.js 的 colorToCode：命名色 30-37 或 38;2/38;5），
+// 所以背景色/字重/下划线从来不需要重放。
 const RESTORE_FG = '\u001b[39m'
 const FULL_RESET = '\u001b[0m'
+// 重放应用前景色时的前缀（参数串原样接在后面）
+const SGR_PREFIX = '\u001b['
 // 「文本段之外还有别的字节」的快速判据：ESC 与 8 位 C1 控制符。没有它们就不必跑切分正则。
 // 注意 C1 段覆盖 0x80-0x9f，与 _ansiPattern 的末分支同口径。
 // eslint-disable-next-line no-control-regex
@@ -110,11 +123,14 @@ const buildFirstCharTable = (patterns) => {
   return table.size === 0 ? null : table
 }
 
-// 四个开关的取值归一：缺省 / 非 true 一律 false，保证默认行为不变。
+// 开关取值归一：显式布尔值优先，其余用 STREAM_OPT_FLAGS 的默认值。
+// 显式 false 必须生效（A/B 与回滚都靠它），所以不能用 `!!source[k]`。
 const resolveStreamOptFlags = (source) => {
   const out = {}
   for (const k of STREAM_OPT_KEYS) {
-    out[k] = !!(source && source[k] === true)
+    out[k] = (source && typeof source[k] === 'boolean')
+      ? source[k]
+      : STREAM_OPT_FLAGS[k]
   }
   return out
 }
@@ -361,9 +377,18 @@ export class KeywordHighlighterAddon {
     // 首字符预筛表（prefilter）：null = 不可用（有规则首字符不确定），此时预筛退化为直通
     this._firstChars = this._opt.prefilter ? buildFirstCharTable(this.compiledPatterns) : null
     // 行级缓存（lineCache）：Map 插入序即 LRU 序（命中后 delete+set 移到队尾）
-    this._lineCache = this._opt.lineCache ? new Map() : null
+    // singleReset 需要逐段读取「应用当前前景色」，而缓存会跳过整段扫描（状态就不再推进），
+    // 两者不能共存：保真优先，开 singleReset 时停用缓存。lineCache 本来就是默认关的实验项。
+    this._lineCache = (this._opt.lineCache && !this._opt.singleReset) ? new Map() : null
     // 规则热更新后旧缓存里的染色结果作废，用版本号把 key 隔开（不逐个清）
     this._cacheVersion = 0
+    // 应用当前**前景色**状态（singleReset / B-lite 用）：
+    //   _fgParams: null = 默认前景色；字符串 = 原始 SGR 参数串（'32' / '38;5;196' / '38;2;r;g;b'）
+    //   _fgUnknown: true = 状态不可知（DECSC/DECRC、被绕过的直通写、超大块放行…）
+    // 不可知时命中后只能发 ESC[39m（退化到「属性不丢、fg 可能丢」，但绝不破坏字节流）。
+    // 起始为不可知：attach 从 buffer 中段 replay 时，我们看不到屏幕之前的历史状态。
+    this._fgParams = null
+    this._fgUnknown = true
     // 命中统计（只供压测/单测核对开关是否真的生效，不参与行为）
     this._stats = {
       writes: 0,
@@ -372,7 +397,13 @@ export class KeywordHighlighterAddon {
       cacheMisses: 0,
       prefilterSkips: 0,
       hits: 0,
-      sgrEmitted: 0
+      sgrEmitted: 0,
+      // 下面两个按「含命中的文本段」计次（不是按每个 SGR），只用于判断保真修复
+      // 是否真的生效、降级有多频繁。
+      // 命中的文本段里按原始参数串重放了应用前景色
+      fgRestores: 0,
+      // 状态不可知、只能退回 ESC[39m 的文本段数（探针可读）
+      fgRestoreFallbacks: 0
     }
     // Compile the ANSI/OSC splitter once instead of allocating a new RegExp on
     // every write (this was the #1 allocation in the hot path under load).
@@ -423,6 +454,9 @@ export class KeywordHighlighterAddon {
       this._lineCache.clear()
     }
     this._cacheVersion++
+    // 规则热更新后从「不可知」起步（保守）：宁可少恢复一次应用前景色，
+    // 也不要拿一份可能已经错位的历史状态去重放。
+    this.resetSgrState()
   }
 
   escape = str => {
@@ -487,18 +521,198 @@ export class KeywordHighlighterAddon {
     return false
   }
 
+  // ---- 应用前景色状态（singleReset / B-lite，默认开启）-----------------------
+  // 只跟踪**前景色**：我们自己只插前景色序列（colorToCode 只产 30-37 / 38;5;n /
+  // 38;2;r;g;b），bold/underline/背景色从不被我们修改，因此无需跟踪、也无需重放。
+  // 重放必须用**原始参数串**（'38;2;10;200;30'），不能用 getFgColor() 反编码 ——
+  // 256 色/调色板会被量化，反编码等于把「丢色」换成「改色」。
+
+  /**
+   * 把前景色状态置为「不可知」。
+   *
+   * 用于：attach 从 buffer 中段 replay、规则热更新、dispose、以及任何把数据原样
+   * 放行（xterm 会解释其中的 SGR 而我们的 walk 看不到）的路径。不可知时命中后
+   * 退回 ESC[39m —— 属性仍然不丢，只是不保证恢复应用前景色。
+   */
+  resetSgrState () {
+    this._fgParams = null
+    this._fgUnknown = true
+  }
+
+  // 明确的「默认前景色」：ESC[0m / ESC[39m / RIS / DECSTR 之后
+  _clearFg () {
+    this._fgParams = null
+    this._fgUnknown = false
+  }
+
+  _markFgUnknown () {
+    this._fgUnknown = true
+    this._fgParams = null
+  }
+
+  // 解析一条 SGR 参数串（不含 ESC[ 与终结字节 m），更新前景色状态
+  _applySgrParams (params) {
+    if (params === '') {
+      this._clearFg()
+      return
+    }
+    const parts = params.split(';')
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i]
+      if (p === '' || p === '0') {
+        // 空参数等价 0（full reset）：后续参数可能重新设色，继续往下读
+        this._clearFg()
+        continue
+      }
+      if (p === '39') {
+        this._clearFg()
+        continue
+      }
+      // 冒号子参数形式（38:2::r:g:b / 38:5:n）：整段原样保存
+      if (p.indexOf(':') !== -1) {
+        if (p.startsWith('38:')) {
+          this._fgParams = p
+          this._fgUnknown = false
+        }
+        continue
+      }
+      const n = Number(p)
+      if (!Number.isInteger(n)) {
+        this._markFgUnknown()
+        continue
+      }
+      // 30-37 基本前景色 / 90-97 亮前景色
+      if ((n >= 30 && n <= 37) || (n >= 90 && n <= 97)) {
+        this._fgParams = String(n)
+        this._fgUnknown = false
+        continue
+      }
+      if (n !== 38) {
+        // 其它属性（bold/underline/背景色…）与前景色无关，忽略
+        continue
+      }
+      // 扩展前景色：38;5;n 或 38;2;r;g;b
+      const kind = parts[i + 1]
+      if (kind === '5' && i + 2 < parts.length) {
+        this._fgParams = '38;5;' + parts[i + 2]
+        this._fgUnknown = false
+        i += 2
+        continue
+      }
+      if (kind === '2' && i + 4 < parts.length) {
+        this._fgParams = '38;2;' + parts.slice(i + 2, i + 5).join(';')
+        this._fgUnknown = false
+        i += 4
+        continue
+      }
+      // 畸形扩展色（缺子参数）：无法确定最终颜色
+      this._markFgUnknown()
+    }
+  }
+
+  // 解析一条控制序列，只在它会改变前景色状态时更新
+  _applySgr (seq) {
+    const first = seq.charCodeAt(0)
+    let start
+    if (first === 0x9b) {
+      // 8 位 CSI：ESC[ 的等价形式
+      start = 1
+    } else if (first === 0x1b) {
+      const second = seq.charCodeAt(1)
+      if (second === 0x63) {
+        // ESC c（RIS）：完全复位
+        this._clearFg()
+        return
+      }
+      if (second === 0x37 || second === 0x38) {
+        // ESC 7 / ESC 8（DECSC/DECRC）：保存/恢复光标与属性，我们没跟这份快照
+        this._markFgUnknown()
+        return
+      }
+      if (second !== 0x5b) {
+        // OSC / 其它 ESC 序列：不影响前景色
+        return
+      }
+      start = 2
+    } else {
+      // 其它 8 位 C1 控制符
+      return
+    }
+    const body = seq.slice(start)
+    if (body === '') {
+      return
+    }
+    const final = body[body.length - 1]
+    if (final === 'p' && body[0] === '!') {
+      // ESC[!p（DECSTR 软复位）：属性回默认
+      this._clearFg()
+      return
+    }
+    if (final !== 'm') {
+      return
+    }
+    this._applySgrParams(body.slice(0, -1))
+  }
+
+  /**
+   * 按顺序走一遍切分结果：ANSI 段推进前景色状态，文本段记下「进入本段时的状态」。
+   *
+   * 文本段内部不含控制序列（切分的定义如此），所以整段的命中看到的是同一份状态。
+   */
+  _walkFgState (segments) {
+    for (const seg of segments) {
+      if (seg.type === 'ansi') {
+        this._applySgr(seg.content)
+        continue
+      }
+      seg.fgParams = this._fgParams
+      seg.fgUnknown = this._fgUnknown
+    }
+  }
+
+  /**
+   * 只扫描 SGR、不改写内容：给「原样放行但仍被 xterm 解释」的通道用（__writeRaw）。
+   *
+   * 这些路径不染色，但如果不同步状态，下一次染色会重放一个过期颜色。
+   */
+  _scanSgrText (text) {
+    const ansiPattern = this._ansiPattern
+    ansiPattern.lastIndex = 0
+    let match
+    while ((match = ansiPattern.exec(text)) !== null) {
+      this._applySgr(match[0])
+    }
+    ansiPattern.lastIndex = 0
+  }
+
+  // 命中结束时用于恢复前景色的序列：已知应用 fg 就重放它，否则退回 ESC[39m
+  _restoreSequence (seg) {
+    if (seg.fgUnknown) {
+      this._stats.fgRestoreFallbacks++
+      return RESTORE_FG
+    }
+    if (seg.fgParams === null) {
+      // 应用本来就是默认前景色：39m 正是「恢复默认」，不算降级
+      return RESTORE_FG
+    }
+    this._stats.fgRestores++
+    return SGR_PREFIX + seg.fgParams + 'm'
+  }
+
   /**
    * 把一段文本里的命中渲染成「原文 + 插入的 SGR」。
    *
-   * 四个开关全关时与改造前逐字节相同（每个命中 colorCode + text + ESC[0m）。
-   * mergeRuns / singleReset 只影响**插入的 SGR 数量**，不改变可见文本与命中跨度：
+   * 开关全关（含 singleReset=false，即旧行为）时与改造前逐字节相同
+   * （每个命中 colorCode + text + ESC[0m）。三个开关只影响**插入的 SGR**，
+   * 不改变可见文本与命中跨度：
    *   - mergeRuns：同色且首尾相接的两个命中合并成一段，共用一次 fg 色码；
-   *   - singleReset：命中之间不再发 full reset。间隔文本之前恢复前景色用
-   *     ESC[39m（只动前景色，保住 bold/underline/bg），无间隔时干脆不发——
-   *     下一个命中的 fg 色码会直接覆盖。
+   *   - singleReset：命中之间不再发 full reset，改为恢复应用前景色
+   *     （restore 由调用方按该文本段进入时的状态算出，见 _restoreSequence）。
+   *     无间隔时干脆不发——下一个命中的 fg 色码会直接覆盖。
    */
-  _emitHits (content, hits, opt) {
+  _emitHits (content, hits, opt, restore) {
     const useSingle = opt.singleReset
+    const restoreSeq = useSingle ? restore : FULL_RESET
     let out = ''
     let pos = 0
     let openColor = null
@@ -511,7 +725,7 @@ export class KeywordHighlighterAddon {
       // 同色且无间隔：连色码都不用重发，续写即可（合并成一段）
       const skipColor = openColor !== null && gap === '' && opt.mergeRuns && sameOpen
       if (openColor !== null && !skipRestore) {
-        out += useSingle ? RESTORE_FG : FULL_RESET
+        out += restoreSeq
         this._stats.sgrEmitted++
         openColor = null
       }
@@ -527,7 +741,7 @@ export class KeywordHighlighterAddon {
       pos = h.localEnd
     }
     if (openColor !== null) {
-      out += useSingle ? RESTORE_FG : FULL_RESET
+      out += restoreSeq
       this._stats.sgrEmitted++
     }
     out += content.slice(pos)
@@ -595,6 +809,11 @@ export class KeywordHighlighterAddon {
       segments = [{ type: 'text', content: text }]
     } else {
       segments = this._splitSegments(text)
+    }
+    // 前景色状态必须**整块按顺序**推进（含下面会提前 return 的路径：数据照样写给
+    // xterm，里面的 SGR 照样生效）。只在需要恢复时才付这份成本。
+    if (opt.singleReset) {
+      this._walkFgState(segments)
     }
 
     // V2 §7.3：覆盖率闸必须按「物理行」算，不能按写入片段算。ANSI/OSC 序列在
@@ -687,7 +906,13 @@ export class KeywordHighlighterAddon {
         out += seg.content
         continue
       }
-      out += this._emitHits(seg.content, hits, opt)
+      // 恢复序列按「进入本段时的应用前景色」算（段内不含控制序列，状态不变）
+      out += this._emitHits(
+        seg.content,
+        hits,
+        opt,
+        opt.singleReset ? this._restoreSequence(seg) : FULL_RESET
+      )
     }
     return out
   }
@@ -724,9 +949,17 @@ export class KeywordHighlighterAddon {
     // （write 包装只检查了单帧原文，引入符被切开时那一帧里没有）。整段原样
     // 放行，不参与染色，避免色码插进负载。
     if (this.containsDcsSequence(text)) {
+      // 原样放行 = xterm 会照常解释其中的 SGR，而我们的状态 walk 没走过这段
+      if (this._opt.singleReset) {
+        this._markFgUnknown()
+      }
       return text
     }
     if (text.length > this.maxHighlightChunkLength) {
+      // 整块放行（洪泛/下载进度）：状态不再可信
+      if (this._opt.singleReset) {
+        this._markFgUnknown()
+      }
       return text
     }
     if (text.length <= this.maxHighlightLength) {
@@ -735,6 +968,9 @@ export class KeywordHighlighterAddon {
     const points = plainNewlineIndexes(text)
     if (points.length === 0) {
       // 没有序列外换行：整段就是一段超长行，沿用「超长单段原样跳过」
+      if (this._opt.singleReset) {
+        this._markFgUnknown()
+      }
       return text
     }
     const parts = []
@@ -745,14 +981,22 @@ export class KeywordHighlighterAddon {
     }
     parts.push(text.slice(start))
     return parts.map(part => {
-      return part.length > this.maxHighlightLength
-        ? part
-        : this.highlightKeywords(part)
+      if (part.length > this.maxHighlightLength) {
+        // 这一段放行：它里面的 SGR 我们没跟踪，后续重放必须降级
+        if (this._opt.singleReset) {
+          this._markFgUnknown()
+        }
+        return part
+      }
+      return this.highlightKeywords(part)
     }).join('\n')
   }
 
   activate (terminal) {
     this.terminal = terminal
+    // attach 时 buffer 里可能已有历史内容（重连 replay），我们看不到那些字节里的
+    // SGR：前景色状态从「不可知」起步，等第一次看到明确的设置再转为已知。
+    this.resetSgrState()
     // Store the original write method properly bound to terminal. Also stash it
     // on the terminal for legacy callers; the carry-aware last-resort channel is
     // __writeRaw (see below) — direct __originalWrite skips the carry merge.
@@ -761,15 +1005,34 @@ export class KeywordHighlighterAddon {
     const self = this
     // 末位兜底通道：attach addon 在包装层连续抛错后会走它。必须先把 _escCarry
     // 拼进本次数据再原样写出——直接调 __originalWrite 会跳过暂存合并，先前暂存
-    // 的半截序列被推迟写出，与前后字节乱序。本通道不染色（兜底语义）。
+    // 的半截序列被推迟写出，与前后字节乱序。本通道不染色（兜底语义），但
+    // **里面的 SGR 仍会被 xterm 解释**，所以前景色状态必须同步扫描，否则下一次
+    // 命中会重放一个过期颜色。
     terminal.__writeRaw = (data, cb) => {
       if (typeof data !== 'string') {
+        if (self._opt.singleReset) {
+          self._markFgUnknown()
+        }
         return self.originalWrite(data, cb)
       }
       let text = data
       if (self._escCarry) {
         text = self._escCarry + data
         self._escCarry = ''
+      }
+      if (self._opt.singleReset) {
+        const fgBefore = self._fgParams
+        const unknownBefore = self._fgUnknown
+        try {
+          self._scanSgrText(text)
+          return self.originalWrite(text, cb)
+        } catch (e) {
+          // 写出失败：xterm 未消费任何字节，调用方会重试同一份 data，
+          // 状态跟着回滚，重试时重新扫一遍即可。
+          self._fgParams = fgBefore
+          self._fgUnknown = unknownBefore
+          throw e
+        }
       }
       return self.originalWrite(text, cb)
     }
@@ -783,12 +1046,17 @@ export class KeywordHighlighterAddon {
     // 拼出同样的输入，字节不丢、顺序不乱。不回滚则已消费的暂存字节永久丢失。
     terminal.write = function (data, cb) {
       if (typeof data !== 'string') {
+        if (self._opt.singleReset) {
+          // 非字符串写入（Uint8Array 等）由 xterm 自己解码，我们看不到其中的 SGR
+          self._markFgUnknown()
+        }
         return self.originalWrite(data, cb)
       }
       // displayRaw applies to every write regardless of size: raw mode shows
       // escape sequences as text, so skipping escape() for large chunks would
       // let raw ESC bytes be interpreted by xterm instead of displayed.
       if (terminal.displayRaw) {
+        // 转义被 escape() 变成可见字符，xterm 不再解释其中的 SGR ⇒ 状态**不变**
         try {
           return self.originalWrite(self.escape(data), cb)
         } catch (e) {
@@ -796,6 +1064,10 @@ export class KeywordHighlighterAddon {
         }
       }
       const carryBefore = self._escCarry
+      // 前景色状态与暂存同命运：highlightChunk 会推进它；一旦写出失败，
+      // attach FIFO 会重发同一份 data，状态必须回到调用前，否则会重复推进。
+      const fgBefore = self._fgParams
+      const fgUnknownBefore = self._fgUnknown
       let out = data
       try {
         out = self.highlightChunk(data)
@@ -803,12 +1075,16 @@ export class KeywordHighlighterAddon {
         // 高亮层抛错：放弃本帧染色（旧行为），并回滚暂存（highlightChunk
         // 可能已消费旧暂存）；attach 重试时重新拼出完整输入。
         self._escCarry = carryBefore
+        self._fgParams = fgBefore
+        self._fgUnknown = fgUnknownBefore
         out = data
       }
       try {
         return self.originalWrite(out, cb)
       } catch (e) {
         self._escCarry = carryBefore
+        self._fgParams = fgBefore
+        self._fgUnknown = fgUnknownBefore
         throw e
       }
     }
@@ -817,6 +1093,7 @@ export class KeywordHighlighterAddon {
   dispose () {
     // Restore the original write method when disposing the addon
     this._escCarry = ''
+    this.resetSgrState()
     if (this.terminal) {
       delete this.terminal.__writeRaw
       delete this.terminal.__originalWrite

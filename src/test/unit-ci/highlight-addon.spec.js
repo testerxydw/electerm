@@ -6,6 +6,10 @@ const loadAddon = () => import('../../client/components/terminal/highlight-addon
 const RED = '\u001b[31m'
 const GREEN = '\u001b[32m'
 const RESET = '\u001b[0m'
+// 命中后恢复应用前景色（默认行为，A7 保真修复）：应用没设过前景色时是 ESC[39m
+const RESTORE_FG = '\u001b[39m'
+// 恢复序列的形态：39 / 30-37 / 90-97 / 38;5;n / 38;2;r;g;b（重放应用原始参数串）
+const RESTORE_RE = /^\u001b\[(?:39|3[0-7]|9[0-7]|38;(?:5;\d+|2;\d+;\d+;\d+))m/
 
 function fakeTerminal () {
   const written = []
@@ -30,7 +34,7 @@ describe('keyword highlight addon', () => {
     term.write(chunk)
 
     const out = term.written[0]
-    assert.equal(out.split(`${RED}down${RESET}`).length - 1, 400)
+    assert.equal(out.split(`${RED}down${RESTORE_FG}`).length - 1, 400)
   })
 
   test('leaves a single over-long line unhighlighted but still highlights its neighbours', async () => {
@@ -40,9 +44,9 @@ describe('keyword highlight addon', () => {
     const out = addon.highlightChunk(`link up\n${longLine}\nlink up`)
     const [first, middle, last] = out.split('\n')
 
-    assert.equal(first, `link ${GREEN}up${RESET}`)
+    assert.equal(first, `link ${GREEN}up${RESTORE_FG}`)
     assert.equal(middle, longLine)
-    assert.equal(last, `link ${GREEN}up${RESET}`)
+    assert.equal(last, `link ${GREEN}up${RESTORE_FG}`)
   })
 
   test('skips writes over the chunk cap entirely', async () => {
@@ -55,7 +59,7 @@ describe('keyword highlight addon', () => {
   test('small writes behave as before', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const addon = new KeywordHighlighterAddon([{ keyword: 'down', color: 'red' }])
-    assert.equal(addon.highlightChunk('link down'), `link ${RED}down${RESET}`)
+    assert.equal(addon.highlightChunk('link down'), `link ${RED}down${RESTORE_FG}`)
   })
 
   test('裸 ESC 两字节序列（ESC 7 / ESC 8 DECSC/DECRC）不被关键字染色破坏', async () => {
@@ -68,7 +72,7 @@ describe('keyword highlight addon', () => {
     const frame = '\r\n\u001b7\u001b[0;62r\u001b8\u001b[1A\u001b[J'
     assert.equal(addon.highlightChunk(frame), frame)
     // 普通文本照常染色
-    assert.equal(addon.highlightChunk('port 22'), `port ${RED}22${RESET}`)
+    assert.equal(addon.highlightChunk('port 22'), `port ${RED}22${RESTORE_FG}`)
   })
 
   test('跨批被切开的半截 ESC 序列暂存到下一批，拼回后不被染色', async () => {
@@ -81,7 +85,7 @@ describe('keyword highlight addon', () => {
     assert.equal(addon.highlightChunk('x\u001b[0;6'), 'x')
     assert.equal(addon.highlightChunk('2r\u001b8'), '\u001b[0;62r\u001b8')
     // 暂存清空后恢复正常路径
-    assert.equal(addon.highlightChunk('a1'), `a${RED}1${RESET}`)
+    assert.equal(addon.highlightChunk('a1'), `a${RED}1${RESTORE_FG}`)
   })
 
   test('DCS 被批次切开：拼接后复查并整段放行，负载不被染色', async () => {
@@ -109,6 +113,15 @@ describe('keyword highlight addon', () => {
     '\u009b31m'
   ]
 
+  // 恢复序列的长度：ESC[0m 旧行为，或 A7 之后的各种「恢复应用前景色」
+  const restoreLenAt = (output, i) => {
+    if (output.startsWith(RESET, i)) {
+      return RESET.length
+    }
+    const m = output.slice(i, i + 24).match(RESTORE_RE)
+    return m ? m[0].length : 0
+  }
+
   const makeStripper = (colorCode) => (output) => {
     let out = ''
     let i = 0
@@ -119,10 +132,13 @@ describe('keyword highlight addon', () => {
         pending++
         continue
       }
-      if (pending > 0 && output.startsWith(RESET, i)) {
-        i += RESET.length
-        pending--
-        continue
+      if (pending > 0) {
+        const len = restoreLenAt(output, i)
+        if (len > 0) {
+          i += len
+          pending--
+          continue
+        }
       }
       out += output[i]
       i++
@@ -155,11 +171,11 @@ describe('keyword highlight addon', () => {
     const a = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
     // 未终结 OSC：整段暂存不染色，终结后后续普通文本按规则染色
     assert.equal(a.highlightChunk('\u001b]0;999'), '')
-    assert.equal(a.highlightChunk('\u0007tail 123'), `\u001b]0;999\u0007tail ${RED}123${RESET}`)
+    assert.equal(a.highlightChunk('\u0007tail 123'), `\u001b]0;999\u0007tail ${RED}123${RESTORE_FG}`)
     // C1 OSC（U+009D）同样暂存；终结后 42 属普通文本，正常染色
     const b = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
     assert.equal(b.highlightChunk('\u009d0;99'), '')
-    assert.equal(b.highlightChunk('\u009c42'), `\u009d0;99\u009c${RED}42${RESET}`)
+    assert.equal(b.highlightChunk('\u009c42'), `\u009d0;99\u009c${RED}42${RESTORE_FG}`)
     // 超过暂存上限的畸形未终结 OSC：按原文整段放行，负载不被染色
     const big = new KeywordHighlighterAddon([{ keyword: '\\d+', color: 'red' }])
     const flood = '\u001b]0;' + '9'.repeat(big.maxEscCarryLength + 10)
@@ -261,7 +277,7 @@ describe('keyword highlight addon', () => {
     term.write('WARN warning again')
     const yellow = '\u001b[33m'
     assert.ok(
-      term.written[1].includes(`${yellow}WARN${RESET}`),
+      term.written[1].includes(`${yellow}WARN${RESTORE_FG}`),
       `热更新后 WARN 应被染色，实际: ${JSON.stringify(term.written[1])}`
     )
   })
@@ -269,7 +285,7 @@ describe('keyword highlight addon', () => {
   test('热更新到空数组 → compiledPatterns 清空 → highlightChunk 秒回不扫描', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const addon = new KeywordHighlighterAddon([{ keyword: 'down', color: 'red' }])
-    assert.equal(addon.highlightChunk('down'), `${RED}down${RESET}`)
+    assert.equal(addon.highlightChunk('down'), `${RED}down${RESTORE_FG}`)
     addon.update([])
     assert.equal(addon.compiledPatterns.length, 0)
     assert.equal(addon.highlightChunk('down'), 'down', '空规则应直接原样返回')
@@ -314,8 +330,8 @@ describe('keyword highlight addon', () => {
     const blueCount = s => s.split(blue).length - 1
     assert.ok(blueCount(out) < blueCount(noGate.highlightChunk(chunk)),
       '超阈值行应削掉部分 structure 命中（保留小命中，不再整行素色）')
-    assert.ok(out.includes(blue + '10.1.2.99' + RESET), '干净行的 IP 应保留染色')
-    assert.ok(out.includes(RED + 'ERROR' + RESET), 'signal 命中不受闸影响')
+    assert.ok(out.includes(blue + '10.1.2.99' + RESTORE_FG), '干净行的 IP 应保留染色')
+    assert.ok(out.includes(RED + 'ERROR' + RESTORE_FG), 'signal 命中不受闸影响')
   })
 
   test('不含 OSC 的普通长写入仍按 \\n 逐行高亮（既有行为不变）', async () => {
@@ -324,7 +340,7 @@ describe('keyword highlight addon', () => {
     const lines = Array.from({ length: 400 }, (_, i) => `interface Gi1/0/${i} status down`)
     const chunk = lines.join('\n')
     assert.ok(chunk.length > addon.maxHighlightLength)
-    const expected = lines.map(l => l.replace(/\bdown\b/, `${RED}down${RESET}`)).join('\n')
+    const expected = lines.map(l => l.replace(/\bdown\b/, `${RED}down${RESTORE_FG}`)).join('\n')
     assert.equal(addon.highlightChunk(chunk), expected)
     assert.equal(addon.highlightChunk(chunk).split('\n').length, lines.length)
 
@@ -333,7 +349,7 @@ describe('keyword highlight addon', () => {
     const mixed = [lines[0], lines[1], longLine, lines[2]].join('\n')
     const out = addon.highlightChunk(mixed)
     assert.ok(out.includes(longLine), '超长单行原样跳过')
-    assert.equal(out.split(`${RED}down${RESET}`).length - 1, 3, '其余 3 行照常染色')
+    assert.equal(out.split(`${RED}down${RESTORE_FG}`).length - 1, 3, '其余 3 行照常染色')
   })
 
   test('OSC 切分修复不破坏 containsDcsSequence 早退 / displayRaw / dispose 链路', async () => {
@@ -345,7 +361,7 @@ describe('keyword highlight addon', () => {
     const osc = '\u001b]0;title\ndown\u0007'
     term.write('link ' + osc + ' down')
     assert.ok(term.written[0].includes(osc))
-    assert.ok(term.written[0].includes(`${RED}down${RESET}`))
+    assert.ok(term.written[0].includes(`${RED}down${RESTORE_FG}`))
 
     // DCS：整段原样写出，不进 highlightChunk
     const dcs = '\u001bP+q544e' + 'x'.repeat(addon.maxHighlightLength + 100) + '\u001b\\'

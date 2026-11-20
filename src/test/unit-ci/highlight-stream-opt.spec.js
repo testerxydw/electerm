@@ -1,16 +1,27 @@
 /**
- * stream 轨 A/B 开关（STREAM_OPT_FLAGS）的行为与正确性护栏。
+ * stream 轨渲染开关（STREAM_OPT_FLAGS）的行为与正确性护栏。
  *
- * 背景：doc/highlight-stream-opt-ab-report.md 要对 5 个候选优化做 A/B，
- * 每个候选都必须先过这里的硬判据，否则该优化作废（不进组合）：
- *   A. 去掉 SGR 后的纯文本逐字节相等；
- *   B. 命中覆盖（命中数、起止列）与当前实现一致；
- *   C. 应用自带的 SGR 状态（bold/underline/背景色）不被破坏；
- *   D. 默认（全 false）与改造前逐字节相同 —— 固化基线，保证默认行为不变。
+ * 两个用途：
+ *   1. **保真修复（B-lite，默认开启）**：`singleReset` 现在是「命中后恢复应用
+ *      当时的前景色」——已知则按原始 SGR 参数串重放，未知则退回 ESC[39m，
+ *      从不发 full reset。它修的是现状缺陷：每命中一次 ESC[0m 会把应用自己设的
+ *      bold/underline/背景色/前景色一起清掉。关掉它 = 回滚到旧行为。
+ *      断言 id：A7（历史背景见 doc/highlight-stream-opt-ab-report.md §4.2）。
+ *   2. **A/B 实验开关**（mergeRuns / lineCache / noEscFastPath / prefilter）
+ *      的硬判据，默认全关：
+ *        A. 去掉 SGR 后的纯文本逐字节相等；
+ *        B. 命中覆盖（命中数、起止列）与旧实现一致；
+ *        C. 默认（显式全 false）与改造前逐字节相同 —— 固化 HEAD 基线。
  *
  * 判据 B 的提取口径见 colorSpans()：把输出切成「连续同色可见文本段」，
  * 逐段比较颜色 + 起止可见列（相邻同色段会先合并，因此 mergeRuns 的合法
  * 合并不会造成差异）。
+ *
+ * 保真修复会**故意**改变命中之后的颜色（恢复成应用原来的前景色），所以对
+ * singleReset 不能用「spans 完全相同」当判据，改用：
+ *   - 纯文本逐字节相等；
+ *   - **染色段数不增加**（成本驱动量，见报告的 530–630µs/span）；
+ *   - 应用属性/前景色确实被保住（@xterm/headless 真解析器读 cell）。
  */
 
 const { describe, test } = require('node:test')
@@ -22,7 +33,7 @@ const RED = '\u001b[31m'
 const GREEN = '\u001b[32m'
 const CYAN = '\u001b[36m'
 const RESET = '\u001b[0m'
-// singleReset 的恢复序列：只动前景色
+// singleReset 的降级恢复序列：只动前景色
 const RESTORE_FG = '\u001b[39m'
 
 // eslint-disable-next-line no-control-regex
@@ -96,21 +107,7 @@ const RULES = [
   { keyword: 'WARN', color: 'green', on: true }
 ]
 
-const FLAG_SETS = {
-  mergeRuns: { mergeRuns: true },
-  singleReset: { singleReset: true },
-  lineCache: { lineCache: true },
-  noEscFastPath: { noEscFastPath: true },
-  prefilter: { prefilter: true },
-  allOn: {
-    mergeRuns: true,
-    singleReset: true,
-    lineCache: true,
-    noEscFastPath: true,
-    prefilter: true
-  }
-}
-
+// HEAD 基线（改造前的输出，用来固化「显式全关 == 旧行为」）
 const ALL_OFF = {
   mergeRuns: false,
   singleReset: false,
@@ -119,25 +116,63 @@ const ALL_OFF = {
   prefilter: false
 }
 
-describe('stream 轨 A/B 开关：默认行为不变', () => {
-  test('STREAM_OPT_FLAGS 默认全 false（A/B 专用，不改变默认行为）', async () => {
+// 交付的默认值：只有保真修复打开
+const DEFAULT_FLAGS = { ...ALL_OFF, singleReset: true }
+
+// A/B 单开关：singleReset 必须显式关掉，才能把「这个开关自身的效果」与保真修复分开
+const FLAG_SETS = {
+  mergeRuns: { ...ALL_OFF, mergeRuns: true },
+  lineCache: { ...ALL_OFF, lineCache: true },
+  noEscFastPath: { ...ALL_OFF, noEscFastPath: true },
+  prefilter: { ...ALL_OFF, prefilter: true },
+  allOn: {
+    mergeRuns: true,
+    singleReset: false,
+    lineCache: true,
+    noEscFastPath: true,
+    prefilter: true
+  }
+}
+
+// 可控的假终端：验证写包装（回滚、__writeRaw、displayRaw）而不依赖 xterm
+const fakeTerminal = (opts = {}) => {
+  const term = {
+    written: [],
+    displayRaw: !!opts.displayRaw,
+    failNext: false,
+    write (data, cb) {
+      if (term.failNext) {
+        term.failNext = false
+        throw new Error('fake write failure')
+      }
+      term.written.push(data)
+      if (typeof cb === 'function') {
+        cb()
+      }
+    }
+  }
+  return term
+}
+
+describe('默认值与回滚开关', () => {
+  test('STREAM_OPT_FLAGS 默认：只有 singleReset（保真修复）打开', async () => {
     const { STREAM_OPT_FLAGS } = await loadAddon()
-    assert.deepEqual({ ...STREAM_OPT_FLAGS }, ALL_OFF)
+    assert.deepEqual({ ...STREAM_OPT_FLAGS }, DEFAULT_FLAGS)
   })
 
-  test('不传 streamOptFlags 时行为与显式全 false 一致', async () => {
+  test('不传 streamOptFlags 时行为与显式 singleReset:true 一致', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const a = new KeywordHighlighterAddon(RULES)
-    const b = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF })
+    const b = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
     for (const text of corpus()) {
       assert.equal(a.highlightChunk(text), b.highlightChunk(text))
     }
-    assert.deepEqual({ ...a._opt }, ALL_OFF)
+    assert.deepEqual({ ...a._opt }, DEFAULT_FLAGS)
   })
 
-  test('S1 行：默认输出仍是「每命中 colorCode+text+ESC[0m」', async () => {
+  test('显式 singleReset:false = 回滚到 HEAD 行为（每命中 colorCode+text+ESC[0m）', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES)
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF })
     const out = addon.highlightChunk('ERROR S1 0 host 10.1.2.3 WARN')
     assert.equal(
       out,
@@ -149,20 +184,38 @@ describe('stream 轨 A/B 开关：默认行为不变', () => {
     )
   })
 
-  test('globalThis.__STREAM_OPT_FLAGS__ 可作为探针注入点', async () => {
+  test('默认输出：命中之间改发 ESC[39m，不再有 full reset', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    globalThis.__STREAM_OPT_FLAGS__ = { noEscFastPath: true }
+    const addon = new KeywordHighlighterAddon(RULES)
+    const out = addon.highlightChunk('ERROR S1 0 host 10.1.2.3 WARN')
+    assert.equal(
+      out,
+      RED + 'ERROR' + RESTORE_FG +
+      ' S1 0 host ' +
+      CYAN + '10.1.2.3' + RESTORE_FG +
+      ' ' +
+      GREEN + 'WARN' + RESTORE_FG
+    )
+    assert.equal(out.includes(RESET), false)
+  })
+
+  test('globalThis.__STREAM_OPT_FLAGS__ 可作为探针注入点，显式 false 压过默认值', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    globalThis.__STREAM_OPT_FLAGS__ = { noEscFastPath: true, singleReset: false }
     try {
       const addon = new KeywordHighlighterAddon(RULES)
       assert.equal(addon._opt.noEscFastPath, true)
+      assert.equal(addon._opt.singleReset, false)
       assert.equal(addon._opt.mergeRuns, false)
+      // 显式关掉保真修复 ⇒ 输出回到旧行为
+      assert.equal(addon.highlightChunk('ERROR tail'), RED + 'ERROR' + RESET + ' tail')
     } finally {
       delete globalThis.__STREAM_OPT_FLAGS__
     }
   })
 })
 
-describe('stream 轨 A/B 开关：正确性硬判据', () => {
+describe('A/B 开关：正确性硬判据（对照 HEAD 基线）', () => {
   for (const [name, flags] of Object.entries(FLAG_SETS)) {
     test(`${name}: 去掉 SGR 后纯文本逐字节相等`, async () => {
       const { KeywordHighlighterAddon } = await loadAddon()
@@ -173,7 +226,7 @@ describe('stream 轨 A/B 开关：正确性硬判据', () => {
       }
     })
 
-    test(`${name}: 命中覆盖（颜色 + 起止列）与默认实现一致`, async () => {
+    test(`${name}: 命中覆盖（颜色 + 起止列）与旧实现一致`, async () => {
       const { KeywordHighlighterAddon } = await loadAddon()
       const base = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF })
       const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: flags })
@@ -201,43 +254,92 @@ describe('stream 轨 A/B 开关：正确性硬判据', () => {
   }
 })
 
-describe('mergeRuns：同色相邻命中合并成一段', () => {
-  test('连续同色命中只发一个色码，视觉覆盖不变', async () => {
+describe('singleReset（B-lite）：命中后恢复应用前景色', () => {
+  test('应用没有设过前景色：恢复序列是 ESC[39m（起始态不可知 → 记一次降级）', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { mergeRuns: true } })
-    const out = addon.highlightChunk('ERRORERRORERROR')
-    assert.equal(out, RED + 'ERRORERRORERROR' + RESET)
-    assert.equal(colorSpans(out).length, 1)
-    assert.deepEqual(colorSpans(out)[0], { color: RED, start: 0, end: 15 })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    assert.equal(addon.highlightChunk('ERROR tail'), RED + 'ERROR' + RESTORE_FG + ' tail')
+    assert.equal(addon._stats.fgRestores, 0)
+    assert.equal(addon._stats.fgRestoreFallbacks, 1)
   })
 
-  test('间隔文本仍是默认色（合并不会跨间隔）', async () => {
+  test('看清过 ESC[0m 之后，恢复序列仍是 ESC[39m，且不再计降级', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { mergeRuns: true } })
-    const out = addon.highlightChunk('ERROR ERROR')
-    assert.equal(out, RED + 'ERROR' + RESET + ' ' + RED + 'ERROR' + RESET)
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    addon.highlightChunk('\u001b[0m') // 应用明确把前景色复位成默认
+    assert.equal(addon._fgUnknown, false)
+    assert.equal(addon.highlightChunk('ERROR tail'), RED + 'ERROR' + RESTORE_FG + ' tail')
+    assert.equal(addon._stats.fgRestores, 0)
+    assert.equal(addon._stats.fgRestoreFallbacks, 0)
   })
 
-  test('不同色相邻命中不会被合并（颜色不同）', async () => {
+  test('应用设了命名色前景：按原始参数串重放（\u001b[32m）', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { mergeRuns: true } })
-    const out = addon.highlightChunk('ERRORWARN')
-    assert.deepEqual(colorSpans(out).map(s => s.color), [RED, GREEN])
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    const out = addon.highlightChunk('\u001b[32mERROR tail-green')
+    assert.equal(out, GREEN + RED + 'ERROR' + GREEN + ' tail-green')
+    assert.equal(addon._stats.fgRestores, 1)
+    assert.equal(addon._stats.fgRestoreFallbacks, 0)
   })
-})
 
-describe('singleReset：不再发 full reset', () => {
-  test('间隔处只恢复前景色（ESC[39m），不再是 ESC[0m', async () => {
+  test('应用设了 256 色前景：重放 38;5;n（不是量化后的颜色）', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { singleReset: true } })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    const out = addon.highlightChunk('\u001b[38;5;196mERROR tail-256')
+    assert.ok(out.endsWith('\u001b[38;5;196m tail-256'), out)
+  })
+
+  test('应用设了真彩色前景：重放 38;2;r;g;b 原样参数串', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    const out = addon.highlightChunk('\u001b[38;2;10;200;30mERROR tail-truecolor')
+    assert.ok(out.endsWith('\u001b[38;2;10;200;30m tail-truecolor'), out)
+  })
+
+  test('前景色被 ESC[0m 清空后不再重放旧的色值', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    addon.highlightChunk('\u001b[32m')
+    addon.highlightChunk('\u001b[0m')
     const out = addon.highlightChunk('ERROR tail')
     assert.equal(out, RED + 'ERROR' + RESTORE_FG + ' tail')
-    assert.equal(out.includes(RESET), false)
+  })
+
+  test('ESC[39m / RIS(ESC c) / DECSTR(ESC[!p) 都把前景色归为默认', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    for (const resetSeq of ['\u001b[39m', '\u001bc', '\u001b[!p']) {
+      const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+      addon.highlightChunk('\u001b[35m')
+      addon.highlightChunk(resetSeq)
+      const out = addon.highlightChunk('ERROR tail')
+      assert.equal(out, RED + 'ERROR' + RESTORE_FG + ' tail', resetSeq)
+    }
+  })
+
+  test('DECSC/DECRC 之后状态置为不可知：退回 ESC[39m 并记降级计数', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    addon.highlightChunk('\u001b[32m')
+    assert.equal(addon._fgParams, '32')
+    addon.highlightChunk('\u001b7') // 保存光标/属性
+    assert.equal(addon._fgUnknown, true)
+    const out = addon.highlightChunk('ERROR tail')
+    assert.equal(out, RED + 'ERROR' + RESTORE_FG + ' tail')
+    assert.equal(addon._stats.fgRestoreFallbacks, 1)
+  })
+
+  test('默认启动态是「不可知」（attach 中段 replay 看不到历史）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    assert.equal(addon._fgUnknown, true)
+    const out = addon.highlightChunk('ERROR tail')
+    assert.equal(out, RED + 'ERROR' + RESTORE_FG + ' tail')
+    assert.equal(addon._stats.fgRestoreFallbacks, 1)
   })
 
   test('相邻命中不重复发恢复序列（下一个色码直接覆盖）', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { singleReset: true } })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
     const out = addon.highlightChunk('ERRORWARN')
     assert.equal(out, RED + 'ERROR' + GREEN + 'WARN' + RESTORE_FG)
   })
@@ -245,17 +347,89 @@ describe('singleReset：不再发 full reset', () => {
   test('SGR 数量：有间隔时省不掉（仍 6 个），相邻命中才省（4 → 3）', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const base = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF })
-    const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: { singleReset: true } })
+    const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
     const count = s => (s.match(SGR_RE) || []).length
-    // 有间隔的命中之间必须恢复前景色，所以 singleReset 在 S1 这类语料上没有收益
     assert.equal(count(base.highlightChunk('ERROR S1 0 host 10.1.2.3 WARN')), 6)
     assert.equal(count(opt.highlightChunk('ERROR S1 0 host 10.1.2.3 WARN')), 6)
-    // 相邻命中才省一次恢复
     assert.equal(count(base.highlightChunk('ERRORWARN')), 4)
     assert.equal(count(opt.highlightChunk('ERRORWARN')), 3)
   })
 
-  test('应用自带的 bold/underline/背景色在命中后保留（默认实现会清掉 = 保真缺陷）', async () => {
+  test('前景色状态跨 write 持续（第一条只设色、第二条才出命中）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const term = fakeTerminal()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    addon.activate(term)
+    term.write('\u001b[32m')
+    term.write('ERROR tail')
+    assert.equal(term.written[1], RED + 'ERROR' + GREEN + ' tail')
+    addon.dispose()
+  })
+
+  test('__writeRaw 通道虽然不染色，但必须同步前景色状态', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const term = fakeTerminal()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    addon.activate(term)
+    term.write('\u001b[35m')
+    term.__writeRaw('\u001b[36m') // 兜底通道：xterm 会解释其中的 SGR
+    term.write('ERROR tail')
+    assert.equal(term.written[2], RED + 'ERROR' + CYAN + ' tail')
+    addon.dispose()
+  })
+
+  test('displayRaw 模式不更新状态（ESC 被转成可见字符，xterm 不解释）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const term = fakeTerminal({ displayRaw: true })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    addon.activate(term)
+    term.write('\u001b[32mERROR')
+    assert.equal(addon._fgUnknown, true)
+    assert.equal(addon._fgParams, null)
+    term.displayRaw = false
+    term.write('ERROR tail')
+    assert.equal(term.written[1], RED + 'ERROR' + RESTORE_FG + ' tail')
+    addon.dispose()
+  })
+
+  test('写出失败时前景色状态与暂存一起回滚（attach FIFO 会重发同一份 data）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const term = fakeTerminal()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    addon.activate(term)
+    term.write('\u001b[32m')
+    assert.equal(addon._fgParams, '32')
+    term.failNext = true
+    assert.throws(() => term.write('\u001b[35m'), /fake write failure/)
+    // 回滚：仍然是 32，不是 35
+    assert.equal(addon._fgParams, '32')
+    term.write('ERROR tail')
+    assert.equal(term.written[1], RED + 'ERROR' + GREEN + ' tail')
+    addon.dispose()
+  })
+
+  test('非字符串写入（二进制）把状态置为不可知', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const term = fakeTerminal()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS })
+    addon.activate(term)
+    term.write('\u001b[32m')
+    addon.terminal.write(new Uint8Array([27, 91, 51, 53, 109]))
+    assert.equal(addon._fgUnknown, true)
+    addon.dispose()
+  })
+
+  test('lineCache 与保真修复不共存（缓存会跳过状态推进）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const withFix = new KeywordHighlighterAddon(RULES, { streamOptFlags: { lineCache: true } })
+    assert.equal(withFix._lineCache, null)
+    const rollback = new KeywordHighlighterAddon(RULES, {
+      streamOptFlags: { lineCache: true, singleReset: false }
+    })
+    assert.ok(rollback._lineCache instanceof Map)
+  })
+
+  test('A7 回归：应用的 bold/underline/背景色在命中后全部保住', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     let Headless
     try {
@@ -264,33 +438,153 @@ describe('singleReset：不再发 full reset', () => {
       return // 解析器不可用时不阻塞套件
     }
     const Terminal = Headless.Terminal || (Headless.default && Headless.default.Terminal)
-    const attrsOf = async (text) => {
-      const term = new Terminal({ cols: 60, rows: 3, scrollback: 10, allowProposedApi: true })
+    const cellOf = async (text, col) => {
+      const term = new Terminal({ cols: 90, rows: 3, scrollback: 10, allowProposedApi: true })
       await new Promise(resolve => term.write(text, resolve))
-      const cell = term.buffer.active.getLine(0).getCell(20) // 命中之后的 tail 文本
+      const cell = term.buffer.active.getLine(0).getCell(col)
       return {
         bold: !!cell.isBold(),
         underline: !!cell.isUnderline(),
-        bgDefault: cell.isBgDefault()
+        bgDefault: cell.isBgDefault(),
+        fgDefault: cell.isFgDefault(),
+        fg: cell.getFgColor()
       }
     }
     const line = '\u001b[1;4;44mERROR bold-underline-bluebg tail'
     const baseOut = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF }).highlightChunk(line)
-    const optOut = new KeywordHighlighterAddon(RULES, { streamOptFlags: { singleReset: true } }).highlightChunk(line)
+    const optOut = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS }).highlightChunk(line)
 
-    const baseAttrs = await attrsOf(baseOut)
-    const optAttrs = await attrsOf(optOut)
-    // 默认实现：full reset 把应用设置的三个属性全清掉（这就是要修的保真缺陷）
-    assert.deepEqual(baseAttrs, { bold: false, underline: false, bgDefault: true })
-    // singleReset：只动前景色，三个属性都保住
-    assert.deepEqual(optAttrs, { bold: true, underline: true, bgDefault: false })
+    // 旧行为：full reset 把应用设置的 bold/underline/背景色全清掉（A7b 之前的状态）
+    assert.deepEqual(await cellOf(baseOut, 30), {
+      bold: false, underline: false, bgDefault: true, fgDefault: true, fg: -1
+    })
+    // B-lite：三个属性都保住（前景色本行未设，仍是默认）
+    assert.deepEqual(await cellOf(optOut, 30), {
+      bold: true, underline: true, bgDefault: false, fgDefault: true, fg: -1
+    })
+  })
+
+  test('A7 回归：应用的前景色在命中之后仍是它设的颜色（旧行为会掉回默认）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    let Headless
+    try {
+      Headless = await import('@xterm/headless')
+    } catch (e) {
+      return
+    }
+    const Terminal = Headless.Terminal || (Headless.default && Headless.default.Terminal)
+    const fgOf = async (text, col) => {
+      const term = new Terminal({ cols: 90, rows: 3, scrollback: 10, allowProposedApi: true })
+      await new Promise(resolve => term.write(text, resolve))
+      const cell = term.buffer.active.getLine(0).getCell(col)
+      return { fgDefault: cell.isFgDefault(), fg: cell.getFgColor() }
+    }
+    const line = '\u001b[36mERROR tail-cyan'
+    const baseOut = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF }).highlightChunk(line)
+    const optOut = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS }).highlightChunk(line)
+
+    // 旧行为：命中之后的文本掉回默认前景色
+    assert.deepEqual(await fgOf(baseOut, 9), { fgDefault: true, fg: -1 })
+    // B-lite：仍然是应用设的 cyan(6)
+    assert.deepEqual(await fgOf(optOut, 9), { fgDefault: false, fg: 6 })
+    // 命中本身仍是关键字色（红）
+    assert.equal((await fgOf(optOut, 1)).fg, 1)
+  })
+})
+
+describe('硬判据：保真修复的染色段成本', () => {
+  /**
+   * 结论（实测，务必读懂再改判据）：
+   *   - 应用没设前景色的行（S1 性能语料就是这类）：span 数**严格不变**；
+   *   - 应用设了非默认前景色、且命中之后还有文本的行：**每处「命中后带尾文本」
+   *     增加 1 个染色段**。这不是浪费：旧实现用 ESC[0m 把尾文本压成默认色，
+   *     修复后尾文本恢复成应用本来的颜色，本来就是一个染色段。
+   * 所以判据拆成两条：无色语料严格相等；有色语料增量 ≤ 命中数，且逐格颜色
+   * 与应用意图一致（见 A7 回归用例）。
+   */
+  const PLAIN = [
+    'ERROR S1 0 host 10.1.2.3 WARN sustained aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\n',
+    'ERROR tail-plain\r\n',
+    'nothing to see here\r\n'
+  ]
+  const COLORED = [
+    '\u001b[32mERROR green-line tail \u001b[0m\r\n',
+    '\u001b[38;2;10;200;30mERROR truecolor tail\u001b[0m\r\n',
+    '\u001b[01;34mdir\u001b[0m  \u001b[01;32mscript.sh\u001b[0m  ERROR\u001b[0m\r\n',
+    '\u001b[36m10.1.2.3 link ERROR\u001b[0m\r\n'
+  ]
+
+  test('无色语料：span 数与旧实现严格相等（S1 性能口径不受影响）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    for (const line of PLAIN) {
+      const base = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF }).highlightChunk(line)
+      const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS }).highlightChunk(line)
+      assert.equal(stripSgr(opt), stripSgr(base), line)
+      assert.equal(colorSpans(opt).length, colorSpans(base).length, line)
+    }
+  })
+
+  test('有色语料：span 增量 ≤ 命中数（增量是「把尾文本还原成应用颜色」的代价）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    for (const line of COLORED) {
+      const base = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF }).highlightChunk(line)
+      const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS }).highlightChunk(line)
+      assert.equal(stripSgr(opt), stripSgr(base), line)
+      const nb = colorSpans(base).length
+      const no = colorSpans(opt).length
+      const hits = colorSpans(base).filter(s => s.color === RED || s.color === CYAN || s.color === GREEN).length
+      assert.ok(no - nb <= hits, line + ' 增量 ' + (no - nb) + ' > 命中数 ' + hits)
+    }
+  })
+
+  test('已知代价：命中之后带尾文本时 +1 段（旧实现把尾文本压成默认色）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const line = '\u001b[32mERROR tail-green\r\n'
+    const base = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF }).highlightChunk(line)
+    const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS }).highlightChunk(line)
+    assert.equal(colorSpans(base).length, 1) // 只有红色命中；尾文本被 0m 压成默认色
+    assert.equal(colorSpans(opt).length, 2) // 红色命中 + 应用本来的绿色尾文本
+    assert.deepEqual(colorSpans(opt).map(s => s.color), [RED, GREEN])
+  })
+
+  test('命中之后没有尾文本时不增加段数', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const line = '\u001b[32mERROR\u001b[0m\r\n'
+    const base = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF }).highlightChunk(line)
+    const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: DEFAULT_FLAGS }).highlightChunk(line)
+    assert.equal(colorSpans(opt).length, colorSpans(base).length)
+  })
+})
+
+describe('mergeRuns：同色相邻命中合并成一段', () => {
+  test('连续同色命中只发一个色码，视觉覆盖不变', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, mergeRuns: true } })
+    const out = addon.highlightChunk('ERRORERRORERROR')
+    assert.equal(out, RED + 'ERRORERRORERROR' + RESET)
+    assert.equal(colorSpans(out).length, 1)
+    assert.deepEqual(colorSpans(out)[0], { color: RED, start: 0, end: 15 })
+  })
+
+  test('间隔文本仍是默认色（合并不会跨间隔）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, mergeRuns: true } })
+    const out = addon.highlightChunk('ERROR ERROR')
+    assert.equal(out, RED + 'ERROR' + RESET + ' ' + RED + 'ERROR' + RESET)
+  })
+
+  test('不同色相邻命中不会被合并（颜色不同）', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, mergeRuns: true } })
+    const out = addon.highlightChunk('ERRORWARN')
+    assert.deepEqual(colorSpans(out).map(s => s.color), [RED, GREEN])
   })
 })
 
 describe('lineCache：行级内容缓存', () => {
   test('同一条重复行命中缓存且输出一致；无命中行也走负缓存', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { lineCache: true } })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, lineCache: true } })
     const line = 'ERROR S1 0 host 10.1.2.3 WARN'
     const plain = 'nothing to see here'
     const first = addon.highlightChunk(line)
@@ -304,7 +598,7 @@ describe('lineCache：行级内容缓存', () => {
 
   test('跨行片段不进缓存（可能有跨 \\n 的命中）', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { lineCache: true } })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, lineCache: true } })
     addon.highlightChunk('ERROR a\r\nWARN b\r\n')
     addon.highlightChunk('ERROR a\r\nWARN b\r\n')
     assert.equal(addon._stats.cacheHits, 0)
@@ -313,7 +607,7 @@ describe('lineCache：行级内容缓存', () => {
 
   test('update(新规则) 后缓存作废，不会回放旧染色', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { lineCache: true } })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, lineCache: true } })
     const line = 'ERROR plain'
     assert.equal(addon.highlightChunk(line), RED + 'ERROR' + RESET + ' plain')
     addon.update([{ keyword: 'plain', color: 'green', on: true }])
@@ -322,29 +616,28 @@ describe('lineCache：行级内容缓存', () => {
 
   test('LRU 上限 2000 条', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { lineCache: true } })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, lineCache: true } })
     for (let i = 0; i < 2100; i++) {
       addon.highlightChunk('ERROR line ' + i)
     }
     assert.equal(addon._lineCache.size, 2000)
-    // 最近写入的仍在缓存里，最早的已被淘汰
     assert.equal(addon._lineCache.has(addon._lineCacheKey('ERROR line 2099')), true)
     assert.equal(addon._lineCache.has(addon._lineCacheKey('ERROR line 0')), false)
   })
 
   test('超长行（> 1024 字符）不进缓存', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { lineCache: true } })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, lineCache: true } })
     addon.highlightChunk('ERROR ' + 'x'.repeat(2000))
     assert.equal(addon._lineCache.size, 0)
   })
 })
 
 describe('noEscFastPath：无 ESC 时跳过切分正则', () => {
-  test('纯文本走快路径，输出与默认一致', async () => {
+  test('纯文本走快路径，输出与旧实现一致', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const base = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF })
-    const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: { noEscFastPath: true } })
+    const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, noEscFastPath: true } })
     const line = 'ERROR S1 0 host 10.1.2.3 WARN'
     assert.equal(opt.highlightChunk(line), base.highlightChunk(line))
     assert.equal(opt._stats.fastPath, 1)
@@ -352,7 +645,7 @@ describe('noEscFastPath：无 ESC 时跳过切分正则', () => {
 
   test('含 ESC / C1 控制符时不走快路径', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: { noEscFastPath: true } })
+    const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, noEscFastPath: true } })
     opt.highlightChunk('\u001b[32mERROR\u001b[0m')
     opt.highlightChunk('\u009b31mERROR')
     assert.equal(opt._stats.fastPath, 0)
@@ -360,7 +653,7 @@ describe('noEscFastPath：无 ESC 时跳过切分正则', () => {
 
   test('OSC 负载里的关键字仍不被染色（切分语义不变）', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: { noEscFastPath: true } })
+    const opt = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, noEscFastPath: true } })
     assert.equal(opt.highlightChunk('\u001b]0;ERROR title\u0007'), '\u001b]0;ERROR title\u0007')
   })
 })
@@ -368,8 +661,7 @@ describe('noEscFastPath：无 ESC 时跳过切分正则', () => {
 describe('prefilter：首字符预筛', () => {
   test('无命中行跳过扫描，输出不变', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { prefilter: true } })
-    // 不含 E/1/W（大小写）的行：预筛必须整段跳过
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, prefilter: true } })
     const line = 'xyz only; abc'
     assert.equal(addon.highlightChunk(line), line)
     assert.equal(addon._stats.prefilterSkips, 1)
@@ -378,7 +670,7 @@ describe('prefilter：首字符预筛', () => {
   test('有小写命中字符的行不会被误跳过（i 标志同口径）', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const base = new KeywordHighlighterAddon(RULES, { streamOptFlags: ALL_OFF })
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { prefilter: true } })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, prefilter: true } })
     for (const line of ['error lower', 'warn lower', '10.1.2.3 ip', 'no hit']) {
       assert.equal(addon.highlightChunk(line), base.highlightChunk(line))
     }
@@ -388,7 +680,7 @@ describe('prefilter：首字符预筛', () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const addon = new KeywordHighlighterAddon(
       [{ keyword: '\\d+%', color: 'cyan', on: true }],
-      { streamOptFlags: { prefilter: true } }
+      { streamOptFlags: { ...ALL_OFF, prefilter: true } }
     )
     assert.equal(addon._firstChars, null)
     assert.equal(addon.highlightChunk('load 87% ok'), 'load ' + CYAN + '87%' + RESET + ' ok')
@@ -396,7 +688,7 @@ describe('prefilter：首字符预筛', () => {
 
   test('字面量首字符的规则可用预筛，且命中一个不漏', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
-    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { prefilter: true } })
+    const addon = new KeywordHighlighterAddon(RULES, { streamOptFlags: { ...ALL_OFF, prefilter: true } })
     assert.equal(addon._firstChars instanceof Set, true)
     const out = addon.highlightChunk('ERROR 10.1.2.3 WARN')
     assert.deepEqual(colorSpans(out).map(s => s.start), [0, 6, 15])
@@ -404,7 +696,7 @@ describe('prefilter：首字符预筛', () => {
 })
 
 describe('覆盖率闸与开关共存', () => {
-  test('coverageGate 仍按物理行裁决（开闸后与默认实现一致）', async () => {
+  test('coverageGate 仍按物理行裁决（开闸后与旧实现一致）', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const rules = [
       { keyword: 'ERROR', color: '#ff5555', on: true },
@@ -417,5 +709,25 @@ describe('覆盖率闸与开关共存', () => {
     const b = opt.highlightChunk(line)
     assert.deepEqual(colorSpans(b), colorSpans(a))
     assert.equal(stripSgr(b), stripSgr(a))
+  })
+
+  test('开闸 + 保真修复：纯文本与命中跨度不变，span 增量 ≤ 命中数', async () => {
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const rules = [
+      { keyword: 'ERROR', color: '#ff5555', on: true },
+      { keyword: '[a-z]+/[a-z]+/[a-z]+', color: 'cyan', on: true, tier: 'structure' }
+    ]
+    const line = '\u001b[33mabc/def/ghi jkl/mno/pqr stu/vwx/yz1 ERROR\u001b[0m'
+    const base = new KeywordHighlighterAddon(rules, { coverageGate: true, streamOptFlags: ALL_OFF })
+    const opt = new KeywordHighlighterAddon(rules, { coverageGate: true, streamOptFlags: DEFAULT_FLAGS })
+    const a = base.highlightChunk(line)
+    const b = opt.highlightChunk(line)
+    assert.equal(stripSgr(b), stripSgr(a))
+    // 命中跨度（只看规则色的段）必须一致；黄底文本段会被保真修复拆开，不参与比较
+    const hitSpans = out => colorSpans(out)
+      .filter(s => s.color === '\u001b[38;2;255;85;85m' || s.color === CYAN)
+      .map(s => [s.start, s.end])
+    assert.deepEqual(hitSpans(b), hitSpans(a))
+    assert.ok(colorSpans(b).length - colorSpans(a).length <= hitSpans(a).length)
   })
 })

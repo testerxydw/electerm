@@ -180,7 +180,8 @@ describe('keyword presets', () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const red = '\u001b[31m'
     const yellow = '\u001b[33m'
-    const end = '\u001b[0m'
+    // 命中后恢复应用前景色（A7 保真修复）：这些语料应用都没设前景色 → ESC[39m
+    const end = '\u001b[39m'
     const errorCases = [
       ['Linux kernel & dmesg', 'bash: foo: command not found', 'not found'],
       ['Linux kernel & dmesg', 'invalid option --z', 'invalid'],
@@ -223,7 +224,8 @@ describe('keyword presets', () => {
     const yellow = '\u001b[33m'
     const blue = '\u001b[34m'
     const cyan = '\u001b[36m'
-    const end = '\u001b[0m'
+    // 命中后恢复应用前景色（A7 保真修复）：这些语料应用都没设前景色 → ESC[39m
+    const end = '\u001b[39m'
 
     const ls = addon.highlightKeywords('-rw-r--r-- 1 dp25 dp25 4096 Oct  9 08:57 report.pdf')
     assert.ok(ls.includes(TC.num + '4096' + end))
@@ -277,7 +279,8 @@ describe('keyword presets', () => {
     const all = await allAddon()
     const red = '\u001b[31m'
     const green = '\u001b[32m'
-    const end = '\u001b[0m'
+    // 命中后恢复应用前景色（A7 保真修复）：这些语料应用都没设前景色 → ESC[39m
+    const end = '\u001b[39m'
 
     assert.ok(all.highlightKeywords('"GET / HTTP/1.1" 500 1').includes(red + '500' + end))
     const allOut = all.highlightKeywords('"GET / HTTP/1.1" 200 1')
@@ -343,7 +346,9 @@ describe('keyword presets', () => {
         if (out[i] === '\u001b' && out[i + 1] === '[') {
           const end = out.indexOf('m', i)
           const code = out.slice(i + 2, end)
-          if (code === '0') { if (color !== null && start >= 0) spans.push({ start, end: plain, color }); color = null; start = -1 } else if (/^3[0-7]$/.test(code)) { if (color !== null && start >= 0) spans.push({ start, end: plain, color }); color = ansiToColor[code]; start = plain } else if (/^38;2;\d+;\d+;\d+$/.test(code)) { if (color !== null && start >= 0) spans.push({ start, end: plain, color }); color = rgbToHex(code); start = plain }
+          // A7 保真修复：命中后恢复应用前景色。应用没设 fg 时恢复序列是 ESC[39m（默认前景色），
+          // 语义与 ESC[0m 相同——关闭当前染色 span；不能再当未知序列忽略，否则 span 会越过命中尾。
+          if (code === '0' || code === '39') { if (color !== null && start >= 0) spans.push({ start, end: plain, color }); color = null; start = -1 } else if (/^3[0-7]$/.test(code)) { if (color !== null && start >= 0) spans.push({ start, end: plain, color }); color = ansiToColor[code]; start = plain } else if (/^38;2;\d+;\d+;\d+$/.test(code)) { if (color !== null && start >= 0) spans.push({ start, end: plain, color }); color = rgbToHex(code); start = plain }
           i = end + 1; continue
         }
         i++; plain++
@@ -376,7 +381,8 @@ describe('keyword presets', () => {
       assert.deepEqual(termSpans, gSpans, `terminal vs grid mismatch: ${line}`)
     }
 
-    const end = '\u001b[0m'
+    // 命中后恢复应用前景色（A7 保真修复）：这些语料应用都没设前景色 → ESC[39m
+    const end = '\u001b[39m'
     const red = '\u001b[31m'
     const green = '\u001b[32m'
     assert.ok(addon.highlightKeywords('nginx.service').includes(TC.ident + 'nginx.service' + end))
@@ -385,7 +391,9 @@ describe('keyword presets', () => {
     // KU-3（批次 C）：一段染色只承载一个家族。地址与端口相邻两段、各色各色，
     // 同一个 IPv4 在 `10.1.2.3` / `10.1.2.3:443` / `10.1.2.3/24` 里必须是同一个颜色。
     const hp = addon.highlightKeywords('10.1.2.3:443')
-    assert.ok(hp.includes(TC.ip4 + '10.1.2.3' + end), hp)
+    // A7：相邻两命中之间不发恢复序列（下一色码直接覆盖前景色，singleReset 的核心收益），
+    // 所以 ip4 段后面直接跟 port 色码，而不是 ESC[39m。
+    assert.ok(hp.includes(TC.ip4 + '10.1.2.3' + TC.port), hp)
     assert.ok(hp.includes(TC.port + ':443' + end), hp)
     assert.equal(hp.includes(TC.port + '10.1.2.3:443'), false, hp)
     assert.ok(addon.highlightKeywords('ping 10.1.2.3 ok').includes(TC.ip4 + '10.1.2.3' + end))
@@ -428,7 +436,8 @@ describe('keyword presets', () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const addon = async (n) => new KeywordHighlighterAddon(await resolve(n))
     const red = '\u001b[31m'
-    const end = '\u001b[0m'
+    // 命中后恢复应用前景色（A7 保真修复）：这些语料应用都没设前景色 → ESC[39m
+    const end = '\u001b[39m'
 
     assert.ok((await addon('Exceptions & Stack Traces'))
       .highlightKeywords('Traceback (most recent call last):').includes(red + 'Traceback (most recent call last)' + end))
@@ -441,9 +450,9 @@ describe('keyword presets', () => {
     assert.ok((await addon('HTTP & web logs')).highlightKeywords('[ssl:warn] cert').includes('\u001b[33m[ssl:warn]' + end))
     const both = (await addon('HTTP & web logs'))
       .highlightKeywords('request_time=0.012 upstream_response_time=0.008')
-    assert.ok(both.includes(TC.dur + 'request_time=0.012\u001b[0m'), 'unit tail must not eat the next key')
-    assert.ok(both.includes(TC.dur + 'upstream_response_time=0.008\u001b[0m'))
-    assert.ok((await addon('Networking')).highlightKeywords('address 10.1.2.3/24 masked').includes(TC.ip4 + '10.1.2.3/24\u001b[0m'),
+    assert.ok(both.includes(TC.dur + 'request_time=0.012' + end), 'unit tail must not eat the next key')
+    assert.ok(both.includes(TC.dur + 'upstream_response_time=0.008' + end))
+    assert.ok((await addon('Networking')).highlightKeywords('address 10.1.2.3/24 masked').includes(TC.ip4 + '10.1.2.3/24' + end),
       'CIDR 整段属于 ipv4 家族，不再被接口名规则分走')
   })
 
@@ -471,15 +480,17 @@ describe('keyword presets', () => {
   test('Docker preset keeps pod names whole and colours port mappings', async () => {
     const { KeywordHighlighterAddon } = await loadAddon()
     const addon = new KeywordHighlighterAddon(await resolve('Docker & Kubernetes'))
-    const end = '\u001b[0m'
+    // 命中后恢复应用前景色（A7 保真修复）：这些语料应用都没设前景色 → ESC[39m
+    const end = '\u001b[39m'
     const out = addon.highlightKeywords('nginx-7d9f8c6b5-x2k4p   0/1   CrashLoopBackOff   12 (30s ago)   5m')
 
     assert.ok(out.includes(TC.artifact + 'nginx-7d9f8c6b5-x2k4p'))
     assert.ok(out.includes('\u001b[31mCrashLoopBackOff'))
     assert.ok(out.includes(TC.port + '12 (30s ago)'))
     // 批次 C：地址与端口分段染色；时长（AGE 列 5m / 12m30s）由通用 duration 族认领
+    // A7：ip4 与 port 相邻命中之间不发恢复序列，port 色码直接衔接
     const listen = addon.highlightKeywords('0.0.0.0:8080->80/tcp')
-    assert.ok(listen.includes(TC.ip4 + '0.0.0.0' + end), listen)
+    assert.ok(listen.includes(TC.ip4 + '0.0.0.0' + TC.port), listen)
     assert.ok(listen.includes(TC.port + ':8080->80/tcp' + end), listen)
     assert.ok(addon.highlightKeywords('redis  12m30s').includes(TC.dur + '12m30s' + end))
   })
@@ -491,7 +502,7 @@ describe('keyword presets', () => {
 
     assert.ok(conflict.includes('\u001b[31mCONFLICT'))
     assert.ok(conflict.includes(TC.path + 'src/x.js'))
-    assert.equal(addon.highlightKeywords(' M src/x.js'), ' M ' + TC.path + 'src/x.js' + '\u001b[0m')
+    assert.equal(addon.highlightKeywords(' M src/x.js'), ' M ' + TC.path + 'src/x.js' + '\u001b[39m')
   })
 
   test('Database preset colours SQL, NULL, errors and client status lines', async () => {
