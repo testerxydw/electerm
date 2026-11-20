@@ -1,0 +1,75 @@
+classDiagram
+    class DecorationHighlightAddon {
+        -Terminal terminal
+        -Array compiledPatterns
+        -Object scan
+        -HighlightOptions opts
+        -PaletteCache palette
+        -Map~IMarker, RowEntry~ entries
+        -boolean pending
+        -number rafId
+        -number generation
+        -string bufferType
+        -IDisposable[] disposables
+        +constructor(keywords, opts)
+        +activate(terminal) void
+        +update(keywords) void
+        +dispose() void
+        -_schedule() void
+        -_flush() void
+        -_computeWindow(buffer) ScanWindow
+        -_readLogicalRow(buffer, row, end) LogicalRow
+        -_decorateRow(buffer, row, text) void
+        -_resolveForeground(hit) string
+        -_evict(window) void
+        -_clearDecorations() void
+    }
+    class RowEntry {
+        +IMarker marker
+        +string signature
+        +IDecoration[] decos
+        +number lastSeen
+        +dispose() void
+    }
+    class PaletteCache {
+        +string themeId
+        +Object byName
+        +resolve(colorName) string
+    }
+    class ScanWindow {
+        +number start
+        +number end
+    }
+    class LogicalRow {
+        +string text
+        +number endRow
+    }
+    class KeywordBufferScan {
+        <<module>>
+        +textToCells(text) Cells
+        +scanLogicalLine(line, patterns, scan, opts) Hit[]
+        +logicalRowSignature(text) string
+    }
+    class XtermDecorationService {
+        <<external>>
+        +registerDecoration(opts) IDecoration
+        +getDecorationsAtCell(x, line, layer)
+    }
+    class DomRendererRowFactory {
+        <<external>>
+        +applyForegroundColorRGB(cell, deco)
+    }
+    class CellColorResolver {
+        <<external addon-webgl>>
+        +resolveForeground(deco)
+    }
+
+    DecorationHighlightAddon "1" o-- "*" RowEntry : entries (marker 键控)
+    DecorationHighlightAddon "1" --> "1" PaletteCache : 主题 id 缓存
+    DecorationHighlightAddon ..> ScanWindow : 每帧计算
+    DecorationHighlightAddon ..> LogicalRow : 行合并
+    DecorationHighlightAddon ..> KeywordBufferScan : SSOT 命中裁决
+    RowEntry "1" o-- "*" IDecoration : 复用/淘汰
+    DecorationHighlightAddon ..> XtermDecorationService : registerDecoration(foregroundColor)
+    XtermDecorationService ..> DomRendererRowFactory : foregroundColorRGB
+    XtermDecorationService ..> CellColorResolver : foregroundColorRGB

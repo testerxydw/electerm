@@ -34,8 +34,9 @@
     （合并 isWrapped 逻辑行），逐命中 `registerDecoration({ marker, x, width, foregroundColor, layer: 'top' })`；
   - 颜色：真彩色 `#rrggbb` 直用；命名色查 `window.store.getThemeConfig()`（与 db-highlight.jsx 同法）；
   - `update(keywords)` 兼容 terminal.jsx 热更新；`dispose` 清装饰与订阅。
-- 双轨开关：term-socket.js 按 `config.terminalDecorationHighlight === true` 选择
-  DecorationHighlightAddon（默认关闭，走现有 KeywordHighlighterAddon）。
+- 双轨开关：term-socket.js 按 `config.terminalDecorationHighlight !== false` 选择
+  DecorationHighlightAddon（2026-11-20 起重设计后默认开启；曾默认关闭，走现有
+  KeywordHighlighterAddon）。`false` 仍可一键回退流式方案。
 - 对比契约 `src/test/unit-ci/highlight-decoration-equivalence.spec.js`：
   - 复用 highlight-equivalence.spec.js 冻结语料（38 行）+ CJK/宽字符行；
   - 方案 A（流式 highlightKeywords 输出还原 ANSI span 命中）vs 方案 B（scanLogicalLine cell 命中），
@@ -55,7 +56,13 @@
 - [x] 第 1 步-2：stripShellIntegration C1 ST（正则 + 测试）
 - [x] 第 2 步：decoration PoC 双轨 + 对比契约
 - [x] 第 3 步-实机探针：keyword-decoration-cdp-probe.js（12/12 过，截图/报告在
-  self-test/2026-11-20-kw-decoration-shots/）。实机发现 fork DOM renderer 不渲染
-  decoration 颜色（只画几何），已按 addon-search 样板补 onRender 上色
-- [ ] 第 3 步-默认切换：config 默认开启 terminalDecorationHighlight、保留流式方案一个版本周期可回退
+  self-test/2026-11-20-kw-decoration-shots/）。当时以为 fork DOM renderer 不渲染
+  decoration 颜色（只画几何），按 addon-search 样板补了 onRender 上色；后续架构复核
+  确认那行是无效果代码——真正的染色通道一直是 `registerDecoration({foregroundColor})`。
+- [x] 第 3 步-默认切换：config 默认开启 terminalDecorationHighlight、保留流式方案一个版本周期可回退
 - [ ] 第 3 步-退休：highlightChunk/_escCarry 机制下线，测试转「装饰命中集契约」
+
+> 实机 PoC 后又收到「输出卡 / 染色差」反馈，复核定位到 scrollback 写满停扫、marker
+> 漏 baseY、无合帧/预算等结构性问题，已落重设计方案
+> [doc/highlight-decoration-redesign.md](./highlight-decoration-redesign.md)，按该方案
+> 重构 addon（v2）后再做探针验收；本表保留迁移历史，不再代表当前实现细节。

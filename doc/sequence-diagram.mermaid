@@ -1,0 +1,54 @@
+sequenceDiagram
+    participant PTY as 数据源 / term.write
+    participant XT as xterm Terminal
+    participant AD as DecorationHighlightAddon v2
+    participant BS as keyword-buffer-scan + keyword-scan SSOT
+    participant DS as DecorationService
+    participant RD as DOM / WebGL Renderer
+    participant ST as window.store
+
+    PTY->>XT: write(bytes)（不经过 addon）
+    XT->>AD: onWriteParsed()
+    AD->>AD: _schedule() 置 pending，requestAnimationFrame 合帧
+    Note over AD: 同一帧内 N 次 write 只触发一次 _flush
+
+    XT->>AD: onScroll()（用户上滚）
+    AD->>AD: _schedule()（同样合帧）
+
+    AD->>AD: _flush(): buffer.type 变更则全清
+    AD->>ST: 读 _config.theme（themeId）
+    alt themeId 变化
+        AD->>ST: getThemeConfig() 一次 deepCopy
+        ST-->>AD: themeConfig（按色名缓存）
+    else themeId 未变
+        Note over AD: 命中缓存，零 store 调用
+    end
+
+    AD->>AD: _computeWindow() = 视口±8 ∪ 尾部16行（修 scrollback 满停摆）
+    loop 窗口内每条逻辑行
+        AD->>XT: getLine(row) + 合并 isWrapped，得纯文本
+        AD->>AD: 查 marker 键控表 + signature 比对
+        alt 签名相同
+            Note over AD: 复用已有 decoration，不注册（去重）
+        else 新行 / 内容变化
+            AD->>XT: registerMarker(row - (baseY + cursorY))（修 baseY）
+            AD->>BS: scanLogicalLine(text, SSOT patterns)
+            BS-->>AD: hits[{col,width,color,…}]
+            loop 命中（≤64/行，帧预算 ≤256）
+                AD->>AD: _resolveForeground(hit) 走 palette 缓存
+                AD->>DS: registerDecoration({marker,x,width,foregroundColor:'#RRGGBB',layer:'top'})
+                DS->>RD: onDecorationRegistered →  refreshed
+                RD->>RD: foregroundColorRGB 应用到文字 span / 字形（真实可见）
+            end
+        end
+    end
+    AD->>AD: _evict()：disposed marker + 窗口外 + LRU 到 300 条
+
+    Note over PTY,RD: 规则热更新
+    ST->>AD: update(keywords)（terminal.jsx:327）
+    AD->>AD: 全清 decorations → 重编译 patterns → 下一帧全量重建
+
+    Note over PTY,RD: 回退
+    ST->>AD: config.terminalDecorationHighlight = false
+    AD->>AD: dispose()（退订 onWriteParsed/onScroll + 清全部 decoration）
+    XT->>XT: 换回 KeywordHighlighterAddon（流式，保留原样）
