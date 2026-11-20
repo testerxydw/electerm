@@ -20,6 +20,8 @@ import path from 'node:path'
 const SHOT_DIR = process.argv[2] || 'self-test/2026-11-20-cpu-budget-shots'
 // 旧口径报告（只读）：用于「a1e74154 之后 deco 退化是否仍成立」的新旧对照
 const OLD_DIR = process.argv[3] || 'self-test/2026-11-20-highlight-stress-shots'
+// 重复性对照轮（同 bundle 第二次独立测量），缺省 shots/repeat-r2，不存在就跳过
+const REPEAT_DIR = process.argv[4] || path.join(SHOT_DIR, 'repeat-r2')
 const RENDERERS = ['dom', 'webgl']
 const TRACKS = ['off', 'stream', 'deco']
 
@@ -67,7 +69,8 @@ const s1Row = (r, t) => {
       ? {
           totalCpuS: r2(tree.cpuSeconds.total),
           electronCpuS: r2(tree.cpuSeconds.electron),
-          gpu: r2(tree.cpuSeconds.byType['gpu-process'] || 0),
+          gpu: tree.cpuSeconds.byType['gpu-process'] === undefined ? 'n/a' : r2(tree.cpuSeconds.byType['gpu-process']),
+          electron: r2(tree.cpuSeconds.electron),
           renderer: r2(tree.cpuSeconds.byType.renderer || 0),
           browser: r2(tree.cpuSeconds.byType.browser || 0),
           utility: r2(tree.cpuSeconds.byType.utility || 0),
@@ -164,6 +167,58 @@ for (const r of RENDERERS) {
 const md = []
 md.push(`# 进程树 CPU 预算（${SHOT_DIR}）`)
 md.push('')
+// ---- 溯源表：bundle mtime + 采样自检（结论必须能追溯到哪个 bundle） ----
+md.push('## 溯源：bundle mtime 与采样自检闸')
+md.push('')
+md.push('| renderer | track | bundle newest js | mtime | bundle 晚于 a1e74154 | 自检 | samples | 进程数 | gpu-process |')
+md.push('|---|---|---|---|---|---|---|---|---|')
+for (const r of RENDERERS) {
+  for (const t of TRACKS) {
+    const rep = load(r, t)
+    if (!rep) continue
+    const b = rep.meta.bundle || {}
+    const sc = rep.meta.samplerSelfCheck || {}
+    const nb = b.newestBundleJs || {}
+    md.push(`| ${r} | ${t} | ${nb.file ? nb.file.split('/').pop() : 'n/a'} | ${nb.mtime || 'n/a'} | ${b.bundleAfterRef ? '是' : '否'} | ${sc.ok ? 'PASS' : 'FAIL'} | ${sc.samples ?? 'n/a'} | ${sc.pidCount ?? 'n/a'} | ${sc.hasGpuProcess ? '有' : '无（记 n/a）'} |`)
+  }
+}
+md.push('')
+
+// ---- 重复性对照（同 bundle 第二次独立测量） ----
+const repeatRows = []
+for (const r of RENDERERS) {
+  for (const t of TRACKS) {
+    const f = path.join(REPEAT_DIR, `stress-${r}-full-${t}.json`)
+    if (!fs.existsSync(f)) continue
+    let j
+    try { j = JSON.parse(fs.readFileSync(f, 'utf8')) } catch (e) { continue }
+    const w = j.data && j.data.procTree && j.data.procTree.windows[`s1:${t}:write`]
+    if (!w || !w.ok) continue
+    const a = s1.find(x => x.renderer === r && x.track === t)
+    const r1v = a && a.tree ? a.tree.totalCpuS : null
+    repeatRows.push({
+      renderer: r,
+      track: t,
+      r1: r1v,
+      r2: r2(w.cpuSeconds.total),
+      r1gpu: a && a.tree ? a.tree.gpu : null,
+      r2gpu: r2(w.cpuSeconds.byType['gpu-process'] ?? 0),
+      deltaPct: r1v ? r2(((w.cpuSeconds.total - r1v) / r1v) * 100) : null,
+      r2Bundle: (j.meta.bundle && j.meta.bundle.newestBundleJs && j.meta.bundle.newestBundleJs.mtime) || 'n/a'
+    })
+  }
+}
+if (repeatRows.length) {
+  md.push('## 重复性对照（同 bundle 第二次独立 launch，S1 只有 60s 窗口）')
+  md.push('')
+  md.push('| renderer | track | r1 全树 CPU-s | r2 全树 CPU-s | 差 | r1 gpu | r2 gpu | r2 bundle mtime |')
+  md.push('|---|---|---|---|---|---|---|---|')
+  for (const x of repeatRows) {
+    md.push(`| ${x.renderer} | ${x.track} | ${x.r1 ?? 'n/a'} | ${x.r2} | ${x.deltaPct === null ? 'n/a' : x.deltaPct + '%'} | ${x.r1gpu ?? 'n/a'} | ${x.r2gpu} | ${x.r2Bundle} |`)
+  }
+  md.push('')
+}
+
 md.push('## S1：200 行/s × 60s，scrollback=10000（页面内 Task 只含渲染主线程；全树含 gpu-process/Xvfb）')
 md.push('')
 md.push('| renderer | track | 窗口 | 页内 Task(s) | 全树 CPU-s | 其中 gpu | renderer | browser | app-node | xvfb | 峰值RSS(MB) | RSS renderer | RSS gpu | 帧数 | fps | 掉帧 | 掉帧% | 帧p95(ms) | 页内Task/帧(ms) |')
