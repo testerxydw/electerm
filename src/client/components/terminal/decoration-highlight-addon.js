@@ -112,6 +112,11 @@ export class DecorationHighlightAddon {
     if (typeof terminal.onScroll === 'function') {
       this._disposables.push(terminal.onScroll(() => this._schedule()))
     }
+    // 实时切轨时终端往往已经静止（历史行在切轨前就写完了）：onWriteParsed /
+    // onScroll 不会再触发，若不主动排一帧，切到 deco 后当前视口会一直没颜色。
+    // _schedule 在 constructor 完成后才被调用（opts/compiledPatterns/_scan 已就绪），
+    // 且 dispose 后由 guarded callback + disposed 标志双重挡住，不会复活已卸载实例。
+    this._schedule()
   }
 
   // 同帧 N 次事件只 flush 一次；帧句柄也进 _disposables，dispose 无条件清。
@@ -172,7 +177,7 @@ export class DecorationHighlightAddon {
       live.set(this._entryRow(marker, entry), entry)
     }
 
-    // 2) 只扫有界窗口（修 N1：scrollback 满时长度恒定，靠窗口覆盖新行）。
+    // 2) 只扫两段有界区间（修 N1：scrollback 满时长度恒定，靠窗口覆盖新行）。
     const win = this._computeWindow(buffer)
     const lineAt = (r) => {
       const line = buffer.getLine(r)
@@ -186,52 +191,60 @@ export class DecorationHighlightAddon {
     }
     let budget = this.opts.decoFlushBudget
     let hasMore = false
-    for (let row = win.start; row < win.end;) {
-      const { text, endRow } = readLogicalRow(lineAt, row, win.end)
-      const nextRow = endRow > row ? endRow : row + 1
-      const existing = live.get(row)
+    // segments 已由 _computeWindow 去重：常态 tail ⊆ view 时合并成一段单趟升序扫；
+    // 只有上滚导致两段真分离时才 [tail, view] 两段扫、尾部优先。
+    // 段间共享单帧预算（总工作量仍有 256 上界）。
+    for (const [start, end] of win.segments) {
+      for (let row = start; row < end;) {
+        const { text, endRow } = readLogicalRow(lineAt, row, end)
+        const nextRow = endRow > row ? endRow : row + 1
+        const existing = live.get(row)
 
-      // 同签名：完全复用，零 registerDecoration（去重关键）。
-      const signature = logicalRowSignature(text)
-      if (existing && existing.signature === signature && existing.signature !== '') {
-        existing.lastSeen = this.generation
-        existing.row = row
-        row = nextRow
-        continue
-      }
-      // 内容变了：marker 仍可复用（锚点没变），只回收旧 decoration。
-      const marker = existing ? existing.marker : null
+        // 同签名：完全复用，零 registerDecoration（去重关键）。
+        const signature = logicalRowSignature(text)
+        if (existing && existing.signature === signature && existing.signature !== '') {
+          existing.lastSeen = this.generation
+          existing.row = row
+          row = nextRow
+          continue
+        }
+        // 内容变了：marker 仍可复用（锚点没变），只回收旧 decoration。
+        const marker = existing ? existing.marker : null
 
-      // 空行 / 超长行 / 无规则：不装饰（超长闸沿用 SSOT maxLength）。
-      if (!text || text.length > this.opts.maxLength || !this.compiledPatterns.length) {
+        // 空行 / 超长行 / 无规则：不装饰（超长闸沿用 SSOT maxLength）。
+        if (!text || text.length > this.opts.maxLength || !this.compiledPatterns.length) {
+          if (existing) {
+            this._disposeEntry(existing)
+            this.entries.delete(existing.marker)
+            live.delete(row)
+          }
+          row = nextRow
+          continue
+        }
+        // 帧预算耗尽：本帧跳过，末尾再排一帧续做，不做无限扫描。
+        if (budget <= 0) {
+          hasMore = true
+          row = nextRow
+          continue
+        }
+
+        const anchor = marker || this._makeMarker(buffer, row)
+        if (!anchor) {
+          row = nextRow
+          continue
+        }
         if (existing) {
-          this._disposeEntry(existing)
-          this.entries.delete(existing.marker)
+          this._disposeDecos(existing)
           live.delete(row)
         }
+        const canSpend = () => budget > 0
+        const spend = () => { budget-- }
+        this._decorateRow(anchor, row, text, signature, canSpend, spend)
+        // 回填 live：两段重叠时（未上滚的常态）视口段复用尾部段刚建的 entry，
+        // 不重复注册——与合并成一段的旧行为等价。
+        live.set(row, this.entries.get(anchor))
         row = nextRow
-        continue
       }
-      // 帧预算耗尽：本帧跳过，末尾再排一帧续做，不做无限扫描。
-      if (budget <= 0) {
-        hasMore = true
-        row = nextRow
-        continue
-      }
-
-      const anchor = marker || this._makeMarker(buffer, row)
-      if (!anchor) {
-        row = nextRow
-        continue
-      }
-      if (existing) {
-        this._disposeDecos(existing)
-        live.delete(row)
-      }
-      const canSpend = () => budget > 0
-      const spend = () => { budget-- }
-      this._decorateRow(anchor, row, text, signature, canSpend, spend)
-      row = nextRow
     }
 
     this._evict(win)
@@ -242,8 +255,24 @@ export class DecorationHighlightAddon {
   }
 
   /**
-   * 扫描窗口：视口 ± padding ∪ 光标尾部 tailRows（全部以绝对行号计）。
-   * @returns {{start: number, end: number}} 闭开区间
+   * 扫描窗口：视口 ± padding ∪ 光标尾部 tailRows，两段**独立**的闭开区间
+   * （全部以绝对行号计）。
+   *
+   * 上滚时 baseY>0、viewportY 远离 cursorLine，两段可能完全不相交。旧实现用
+   * min(top,tailTop) / max(bottom,cursorLine+1) 把它们合并成单一大区间：
+   * _flush 从 start 顺序扫，低行号先占满 decoMaxEntries=300 配额，尾部新行
+   * 永远轮不到（QA X08b），且每帧白扫中间几百行、LRU 反复 churn（CPU 暴涨）。
+   * 两段语义始终保留（供 evict），但扫描段按相交与否去重，不引入新常量。
+   *
+   * segments 是真正要扫的区间：两段相交/相邻时合并成单段（每帧只做一趟升序扫描），
+   * 只有真分离（上滚）才保留 [tail, view] 两段、尾部优先。常态下 tail 往往 ⊆ view，
+   * 若照扫两段则重叠行会被 readLogicalRow / translateToString 白扫一遍，且按
+   * 「高行号→低行号→高行号」的顺序注册 marker 会让 xterm 的 marker 链表反复重排
+   * ——C06 实测单这一项就让 Task 从 ~800ms 涨到 ~1600ms。
+   * view/tail 仍各自保留语义区间，供 _evict 判断「窗口外」与尾部保底。
+   *
+   * @returns {{view: [number, number], tail: [number, number], segments: Array<[number, number]>}}
+   *   各区间为 [start, end)
    */
   _computeWindow (buffer) {
     const viewportY = Number.isFinite(buffer.viewportY) ? buffer.viewportY : 0
@@ -251,19 +280,31 @@ export class DecorationHighlightAddon {
     const cursorY = Number.isFinite(buffer.cursorY) ? buffer.cursorY : 0
     const rows = Number.isFinite(this.terminal.rows) ? this.terminal.rows : 0
     const cursorLine = baseY + cursorY
-    const top = Math.max(0, viewportY - this.opts.decoViewPadding)
-    const bottom = Math.min(
-      buffer.length,
-      viewportY + rows + this.opts.decoViewPadding
-    )
-    const tailTop = Math.max(0, cursorLine - this.opts.decoTailRows)
-    return {
-      start: Math.min(top, tailTop),
-      end: Math.min(
-        buffer.length,
-        Math.max(bottom, cursorLine + 1)
-      )
+    const length = Number.isFinite(buffer.length) ? buffer.length : 0
+    const view = [
+      Math.max(0, viewportY - this.opts.decoViewPadding),
+      Math.min(length, viewportY + rows + this.opts.decoViewPadding)
+    ]
+    const tail = [
+      Math.max(0, cursorLine - this.opts.decoTailRows),
+      Math.min(length, cursorLine + 1)
+    ]
+    const parts = []
+    if (tail[1] > tail[0]) {
+      parts.push(tail)
     }
+    if (view[1] > view[0]) {
+      parts.push(view)
+    }
+    let segments = parts
+    if (parts.length === 2) {
+      const lo = parts[0][0] <= parts[1][0] ? parts[0] : parts[1]
+      const hi = parts[0][0] <= parts[1][0] ? parts[1] : parts[0]
+      segments = lo[1] >= hi[0]
+        ? [[lo[0], Math.max(lo[1], hi[1])]]
+        : [tail, view]
+    }
+    return { view, tail, segments }
   }
 
   // 修 N2：xterm 的 marker.line = baseY + y + offset。
@@ -372,25 +413,38 @@ export class DecorationHighlightAddon {
     return Number.isInteger(marker.line) ? marker.line : entry.row
   }
 
-  // 淘汰 disposed / 窗口外超过两代未见的 entry，再按 lastSeen 做 LRU 到上限。
+  // 淘汰 disposed / 两段窗口并集之外超过两代未见的 entry，再按 lastSeen 做 LRU。
+  // 保底：本帧刚刷新的尾部行排到最后淘汰，绝不被视口老行挤掉。
   _evict (win) {
     const max = this.opts.decoMaxEntries
     const staleBefore = this.generation - 2
+    const inWindow = (row) =>
+      (row >= win.view[0] && row < win.view[1]) ||
+      (row >= win.tail[0] && row < win.tail[1])
+    const tailFresh = (entry, row) =>
+      entry.lastSeen === this.generation &&
+      row >= win.tail[0] && row < win.tail[1]
     const candidates = []
     for (const [marker, entry] of this.entries) {
       const row = this._entryRow(marker, entry)
-      const outside = row < win.start || row >= win.end
+      const outside = !inWindow(row)
       if (isDisposed(marker) || (outside && entry.lastSeen < staleBefore)) {
         this._disposeEntry(entry)
         this.entries.delete(marker)
         continue
       }
-      candidates.push({ marker, entry })
+      candidates.push({ marker, entry, protectedTail: tailFresh(entry, row) })
     }
     if (this.entries.size <= max) {
       return
     }
-    candidates.sort((a, b) => a.entry.lastSeen - b.entry.lastSeen)
+    // 非保底项先淘汰；同组内仍按 lastSeen 升序（旧的先走）。
+    candidates.sort((a, b) => {
+      if (a.protectedTail !== b.protectedTail) {
+        return a.protectedTail ? 1 : -1
+      }
+      return a.entry.lastSeen - b.entry.lastSeen
+    })
     for (const { marker, entry } of candidates) {
       if (this.entries.size <= max) {
         break

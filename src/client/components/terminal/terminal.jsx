@@ -27,6 +27,7 @@ import { StartupQueue } from './startup-queue.js'
 import { detectRemoteShell } from './shell-detect.js'
 import { shortcutExtend, shortcutDescExtend } from '../shortcuts/shortcut-handler.js'
 import { applyMixins } from './mixins/index.js'
+import { switchHighlightAddon } from './highlight-track-controller.js'
 import { initMixin } from './mixins/term-init.js'
 import { resizeMixin } from './mixins/term-resize.js'
 import { themeMixin } from './mixins/term-theme.js'
@@ -320,10 +321,51 @@ class Term extends Component {
     }
     // 设置面板勾/取消预设 → config.keywords 变了 → addon 热更新规则，
     // 免去关掉重开 tab 才能看到高亮的麻烦；Term 是 react.Component 不订阅 store，
-    // 所以靠 componentDidUpdate diff 触发
+    // 所以靠 componentDidUpdate diff 触发。
+    // 同一个下拉还能切 deco/stream 轨（terminalDecorationHighlight），也要即时生效：
+    // 先 dispose 旧轨（流式轨恢复 term.write），再 loadAddon 新轨；新轨直接拿最新
+    // keywords，所以同一次 commit 里关键字也变了时不走下面的 update 旧轨分支。
     const prevKw = prevProps.config?.keywords || []
     const curKw = this.props.config?.keywords || []
-    if (!isEqual(prevKw, curKw) && this.highlightAddon) {
+    const prevDeco = prevProps.config?.terminalDecorationHighlight !== false
+    const curDeco = this.props.config?.terminalDecorationHighlight !== false
+    const trackChanged = prevDeco !== curDeco
+    const pending = !!this.highlightPending
+    if (trackChanged && this.term && (this.highlightAddon || pending)) {
+      // 用显式的 pending 标志识别「切轨中」，而不是靠 highlightAddon 为 null：
+      // lazy import 未回时用户再改配置（轨或关键字），这里必须重新发起一次切轨，
+      // tokenRef 递增会让在途请求作废，最终收敛到 this.props.config 最新值。
+      const current = this.highlightAddon
+      this.highlightAddon = null
+      this.highlightPending = true
+      const switchKeywords = this.props.config?.keywords || []
+      switchHighlightAddon({
+        term: this.term,
+        current,
+        config: this.props.config,
+        keywords: switchKeywords,
+        opts: this.highlightOpts,
+        tokenRef: this.highlightSwitchTokenRef,
+        // 与 loadAddon 同一同步 tick 落轨：若放到 Promise.then 的微任务里，
+        // 第二次配置变更可能插在「已 loadAddon、尚未登记新轨」之间造成叠包装。
+        onReady: (addon, token) => {
+          if (token !== this.highlightSwitchTokenRef.value || this.onClose) {
+            return
+          }
+          // await 期间关键字也可能变了：新轨补一次 update，
+          // 否则切轨发起时的 K1 快照会把 K2 永久覆盖掉。
+          const latestKw = this.props.config?.keywords || []
+          if (!isEqual(latestKw, switchKeywords)) {
+            addon.update(latestKw)
+          }
+          this.highlightAddon = addon
+          this.highlightPending = false
+        }
+      }).catch(error => {
+        this.highlightPending = false
+        console.error('highlight track switch failed', error)
+      })
+    } else if (!isEqual(prevKw, curKw) && this.highlightAddon && !pending) {
       this.highlightAddon.update(curKw)
     }
     // Reconcile visibility after every React commit, unconditionally: a tab
@@ -393,6 +435,15 @@ class Term extends Component {
         this.attachAddon.dispose?.()
       } catch (_) {}
       this.attachAddon = null
+    }
+    // 高亮轨：先作废在途切轨（异步 import 回来后不再 loadAddon），再卸载当前轨
+    if (this.highlightSwitchTokenRef) {
+      this.highlightSwitchTokenRef.value++
+    }
+    this.highlightPending = false
+    if (this.highlightAddon) {
+      this.highlightAddon.dispose?.()
+      this.highlightAddon = null
     }
     this.termDimensionsDisposable?.dispose?.()
     this.termDimensionsDisposable = null

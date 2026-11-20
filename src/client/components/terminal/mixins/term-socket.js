@@ -17,9 +17,11 @@ import { ZmodemClient } from '../zmodem-client.js'
 import { TrzszClient } from '../trzsz-client.js'
 import { XmodemClient } from '../xmodem-client.js'
 import { loadWebLinksAddon } from '../xterm-loader.js'
-import { KeywordHighlighterAddon } from '../highlight-addon.js'
+import {
+  createHighlightOpts,
+  createHighlightAddon
+} from '../highlight-track-controller.js'
 import { activeKeywords } from '../../../common/keyword-groups.js'
-import { resolveHighlightOptions } from '../../../common/keyword-limits.js'
 import {
   createTerminalReloadState,
   getAlternateBufferSnapshot,
@@ -91,8 +93,6 @@ export const socketMixin = {
     })
     const { cols, rows } = term
     const { config } = this.props
-    // 关键字高亮：跳过被取消勾选的规则（off，见 keyword-groups.js）
-    const keywords = activeKeywords(config.keywords)
     const { logName } = this.props
     const tab = window.store.applyProfileToTabs(deepCopy(this.props.tab || {}))
     const {
@@ -285,24 +285,26 @@ export const socketMixin = {
     // terminalDecorationHighlight: true；旧 config 无此键也视为 true），
     // 显式 false 走流式 KeywordHighlighterAddon（term.write 包装改写）。
     // 命中裁决同源（keyword-scan SSOT），两轨可随时切换。
-    if (config.terminalDecorationHighlight !== false) {
-      const { DecorationHighlightAddon } = await import('../decoration-highlight-addon.js')
-      // 限制值与渲染预算统一由 SSOT 解析后显式注入；主题色/id 获取函数也显式传入，
-      // QA 可用假 window.store 直接替换取色来源（addon 内不再隐式读取）。
-      const highlightOpts = {
-        ...resolveHighlightOptions({}),
-        getThemeColor: () => window.store && window.store.getThemeConfig
-          ? window.store.getThemeConfig()
-          : null,
-        getThemeId: () => window.store && window.store._config
-          ? window.store._config.theme
-          : ''
-      }
-      this.highlightAddon = new DecorationHighlightAddon(keywords, highlightOpts)
-    } else {
-      // 流式回退轨构造签名保持向后兼容（opts 为可选，多出的字段被忽略）。
-      this.highlightAddon = new KeywordHighlighterAddon(keywords)
+    // 构造逻辑收口到 highlight-track-controller.js（SSOT）：componentDidUpdate
+    // 里运行中切轨复用同一份，避免两处各写一份构造参数。
+    // 建轨时刻重新读 props.config：上面捕获的 config 在 createTerm / WebSocket /
+    // 动态 import 这两个 await 期间可能已变（用户这段时间切了轨或改了关键字），
+    // 首轨必须落在最新配置上——否则 componentDidUpdate 那时还没有 highlightAddon，
+    // 切轨分支会跳过，用户得再改一次才生效。
+    // 关键字跳过被取消勾选的规则（off，见 keyword-groups.js）。
+    const trackConfig = this.props.config
+    const keywords = activeKeywords(trackConfig.keywords)
+    // highlightOpts 从局部变量提升为实例字段，供后续切轨继续使用。
+    this.highlightOpts = createHighlightOpts()
+    // 保留同一个 tokenRef 对象并递增：若上一次会话还有在途切轨（异步 import 未回），
+    // 让它过期，绝不把旧会话的 addon 挂到新会话的 term 上。
+    if (!this.highlightSwitchTokenRef) {
+      this.highlightSwitchTokenRef = { value: 0 }
     }
+    this.highlightSwitchTokenRef.value++
+    // 新会话接管：在途切轨已因 token 递增作废，pending 由本会话复位
+    this.highlightPending = false
+    this.highlightAddon = await createHighlightAddon(trackConfig, keywords, this.highlightOpts)
     term.loadAddon(this.highlightAddon)
   },
 
