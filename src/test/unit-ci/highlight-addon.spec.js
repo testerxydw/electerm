@@ -188,7 +188,7 @@ describe('keyword highlight addon', () => {
       }
       return out.join('\n')
     }
-    const writeAsync = (term, s) => new Promise(r => term.write(s, r))
+    const writeAsync = (term, s) => new Promise(resolve => term.write(s, resolve))
 
     let seed = 20201120
     const rnd = () => {

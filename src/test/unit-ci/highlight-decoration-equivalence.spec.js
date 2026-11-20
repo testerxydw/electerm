@@ -64,6 +64,7 @@ const cjkCorpus = [
 function extractHits (out) {
   const hits = []
   // colorCode 可能是多段 SGR（如 256 色 \x1b[38;5;254m），允分号
+  // eslint-disable-next-line no-control-regex
   const re = /\u001b\[([0-9;]*)m([\s\S]*?)\u001b\[0m/g
   let m
   let plainIdx = 0
@@ -80,11 +81,6 @@ function extractHits (out) {
     plainIdx += m[2].length
   }
   return hits
-}
-
-async function buildAddon (rules, addonLoader) {
-  const { KeywordHighlighterAddon } = await addonLoader()
-  return new KeywordHighlighterAddon(rules)
 }
 
 describe('decoration track is hit-equivalent to the streaming track', () => {

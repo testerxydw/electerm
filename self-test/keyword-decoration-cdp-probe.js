@@ -310,9 +310,18 @@ const main = async () => {
   check('P3 flood bounded (time / DOM / entries)',
     Number.isFinite(floodInfo.settleMs) && floodInfo.settleMs < 30000 &&
     floodInfo.decoDom <= domCeiling && floodInfo.entries <= floodInfo.maxEntries,
-    { settleMs: Math.round(floodInfo.settleMs), queueMs: Math.round(floodInfo.queueMs),
-      decoDom: floodInfo.decoDom, entries: floodInfo.entries,
-      limits: { budget: floodInfo.budget, maxEntries: floodInfo.maxEntries, perRow: floodInfo.perRow, domCeiling } })
+    {
+      settleMs: Math.round(floodInfo.settleMs),
+      queueMs: Math.round(floodInfo.queueMs),
+      decoDom: floodInfo.decoDom,
+      entries: floodInfo.entries,
+      limits: {
+        budget: floodInfo.budget,
+        maxEntries: floodInfo.maxEntries,
+        perRow: floodInfo.perRow,
+        domCeiling
+      }
+    })
   await cdp.shot(path.join(SHOT_DIR, '03-flood-bounded.png'))
 
   // P4：scrollback 已写满（length 恒定在容量），再写唯一关键字新行，必须有新装饰
