@@ -1,0 +1,5408 @@
+{
+  "meta": {
+    "date": "2026-11-20T13:58:07.563Z",
+    "port": "41549",
+    "rendererRequested": "dom",
+    "mode": "full",
+    "scenarios": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6"
+    ],
+    "size": {
+      "s1": {
+        "scrollback": 10000,
+        "rate": 200,
+        "durationMs": 60000,
+        "tailMs": 20000,
+        "points": [
+          0,
+          10000,
+          20000,
+          40000,
+          60000
+        ],
+        "tailPoints": [
+          0,
+          5000,
+          10000,
+          15000,
+          20000
+        ]
+      },
+      "s2": {
+        "scrollback": 10000,
+        "total": 102771,
+        "chunk": 500
+      },
+      "s3": {
+        "tabs": 5,
+        "lines": 10000,
+        "scrollback": 10000,
+        "rotations": 20,
+        "chunk": 500
+      },
+      "s4": {
+        "scrollback": 10000,
+        "fill": 12000,
+        "append": 2000,
+        "roundTrips": 20,
+        "chunk": 500
+      },
+      "s5": {
+        "rows": 50000,
+        "pageSize": 200
+      },
+      "s6": {
+        "rows": 20,
+        "fieldBytes": 204800
+      }
+    },
+    "node": "v22.22.2",
+    "helpers": "helpers",
+    "dbHelpers": "db-helpers",
+    "flags": "--disable-gpu + --enable-precise-memory-info"
+  },
+  "summary": {
+    "total": 47,
+    "passed": 42,
+    "failed": 1,
+    "skipped": 4
+  },
+  "data": {
+    "S1/deco": {
+      "config": {
+        "scrollback": 10000,
+        "rate": 200,
+        "durationMs": 60000,
+        "tailMs": 20000,
+        "points": [
+          0,
+          10000,
+          20000,
+          40000,
+          60000
+        ],
+        "tailPoints": [
+          0,
+          5000,
+          10000,
+          15000,
+          20000
+        ]
+      },
+      "phases": [
+        {
+          "at": 0,
+          "wall": 5,
+          "written": 0,
+          "cpuMs": {
+            "TaskDuration": 0.3,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 33490397,
+            "dom": 822,
+            "rows": 41,
+            "bufLen": 101,
+            "baseY": 60,
+            "viewportY": 60,
+            "cols": 157,
+            "entries": 48,
+            "decoDom": 40,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 0,
+            "flushMsMed": -1,
+            "flushMsSum": 0,
+            "flushMsMax": 0,
+            "scanRowsMed": -1,
+            "scanRowsSum": 0,
+            "scanRowsMax": 0,
+            "segsMed": -1,
+            "entries": 48
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10001,
+          "written": 2013,
+          "cpuMs": {
+            "TaskDuration": 9849,
+            "ScriptDuration": 2636.4,
+            "LayoutDuration": 2525.1,
+            "RecalcStyleDuration": 1645.8
+          },
+          "mem": {
+            "heap": 28369924,
+            "dom": 1409,
+            "rows": 41,
+            "bufLen": 2101,
+            "baseY": 2060,
+            "viewportY": 2060,
+            "cols": 157,
+            "entries": 59,
+            "decoDom": 162,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 418,
+            "frameP50": 16.700000000000728,
+            "frameP95": 33.400000000001455,
+            "frameP99": 49.900000000001455,
+            "drops": 175,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 416,
+            "flushMsMed": 0.40000003576278687,
+            "flushMsSum": 196.6000006198883,
+            "flushMsMax": 3.5,
+            "scanRowsMed": 49,
+            "scanRowsSum": 20384,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 56
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20053,
+          "written": 4022,
+          "cpuMs": {
+            "TaskDuration": 10020,
+            "ScriptDuration": 2581.1,
+            "LayoutDuration": 2563,
+            "RecalcStyleDuration": 1718.8
+          },
+          "mem": {
+            "heap": 44079660,
+            "dom": 1444,
+            "rows": 41,
+            "bufLen": 4111,
+            "baseY": 4070,
+            "viewportY": 4070,
+            "cols": 157,
+            "entries": 56,
+            "decoDom": 159,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 460,
+            "frameP50": 16.700000000000728,
+            "frameP95": 33.400000000001455,
+            "frameP99": 33.5,
+            "drops": 140,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 460,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 162.7999997138977,
+            "flushMsMax": 1,
+            "scanRowsMed": 49,
+            "scanRowsSum": 22540,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 56
+          }
+        },
+        {
+          "at": 40000,
+          "wall": 40026,
+          "written": 8013,
+          "cpuMs": {
+            "TaskDuration": 19918,
+            "ScriptDuration": 5121.9,
+            "LayoutDuration": 5162.8,
+            "RecalcStyleDuration": 3342.5
+          },
+          "mem": {
+            "heap": 47940312,
+            "dom": 1422,
+            "rows": 41,
+            "bufLen": 8106,
+            "baseY": 8065,
+            "viewportY": 8065,
+            "cols": 157,
+            "entries": 56,
+            "decoDom": 156,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 874,
+            "frameP50": 16.700000000004366,
+            "frameP95": 33.400000000001455,
+            "frameP99": 50,
+            "drops": 304,
+            "lt": 1,
+            "ltMs": 51,
+            "ltMax": 51
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 874,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 334.19999957084656,
+            "flushMsMax": 6,
+            "scanRowsMed": 49,
+            "scanRowsSum": 42826,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 56
+          }
+        },
+        {
+          "at": 60000,
+          "wall": 60023,
+          "written": 12000,
+          "cpuMs": {
+            "TaskDuration": 19924.2,
+            "ScriptDuration": 5176.6,
+            "LayoutDuration": 5128.3,
+            "RecalcStyleDuration": 3386.8
+          },
+          "mem": {
+            "heap": 52294592,
+            "dom": 1444,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": 56,
+            "decoDom": 159,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 919,
+            "frameP50": 16.69999999999709,
+            "frameP95": 33.400000000001455,
+            "frameP99": 33.40000000000873,
+            "drops": 272,
+            "lt": 1,
+            "ltMs": 53,
+            "ltMax": 53
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 919,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 309.9000007510185,
+            "flushMsMax": 6,
+            "scanRowsMed": 49,
+            "scanRowsSum": 45031,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 56
+          }
+        }
+      ],
+      "tail": [
+        {
+          "at": 0,
+          "wall": 7,
+          "cpuMs": {
+            "TaskDuration": 0.4,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 44707096,
+            "dom": 916,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": 78,
+            "decoDom": 144,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 0,
+            "flushMsMed": -1,
+            "flushMsSum": 0,
+            "flushMsMax": 0,
+            "scanRowsMed": -1,
+            "scanRowsSum": 0,
+            "scanRowsMax": 0,
+            "segsMed": -1,
+            "entries": 52
+          }
+        },
+        {
+          "at": 5000,
+          "wall": 5037,
+          "cpuMs": {
+            "TaskDuration": 5003.8,
+            "ScriptDuration": 1337,
+            "LayoutDuration": 1263.8,
+            "RecalcStyleDuration": 800.5
+          },
+          "mem": {
+            "heap": 44574568,
+            "dom": 1403,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": 57,
+            "decoDom": 156,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 209,
+            "frameP50": 16.69999999999709,
+            "frameP95": 33.40000000000873,
+            "frameP99": 50,
+            "drops": 83,
+            "lt": 1,
+            "ltMs": 55,
+            "ltMax": 55
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 207,
+            "flushMsMed": 0.3999999761581421,
+            "flushMsSum": 88.70000040531158,
+            "flushMsMax": 2.599999964237213,
+            "scanRowsMed": 49,
+            "scanRowsSum": 10143,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 77
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10054,
+          "cpuMs": {
+            "TaskDuration": 4982.9,
+            "ScriptDuration": 1340,
+            "LayoutDuration": 1275.4,
+            "RecalcStyleDuration": 812.1
+          },
+          "mem": {
+            "heap": 44899692,
+            "dom": 1374,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": 62,
+            "decoDom": 165,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 203,
+            "frameP50": 16.70000000001164,
+            "frameP95": 33.40000000000873,
+            "frameP99": 50,
+            "drops": 87,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 203,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 85.10000026226044,
+            "flushMsMax": 1.5,
+            "scanRowsMed": 49,
+            "scanRowsSum": 9947,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 74
+          }
+        },
+        {
+          "at": 15000,
+          "wall": 15039,
+          "cpuMs": {
+            "TaskDuration": 4988.6,
+            "ScriptDuration": 1353.3,
+            "LayoutDuration": 1272.9,
+            "RecalcStyleDuration": 811
+          },
+          "mem": {
+            "heap": 44851064,
+            "dom": 1510,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": 56,
+            "decoDom": 168,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 207,
+            "frameP50": 16.70000000001164,
+            "frameP95": 33.40000000000873,
+            "frameP99": 50,
+            "drops": 86,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 207,
+            "flushMsMed": 0.3999999761581421,
+            "flushMsSum": 83.80000042915344,
+            "flushMsMax": 1.899999976158142,
+            "scanRowsMed": 49,
+            "scanRowsSum": 10143,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 83
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20029,
+          "cpuMs": {
+            "TaskDuration": 4971.5,
+            "ScriptDuration": 1306.6,
+            "LayoutDuration": 1276.8,
+            "RecalcStyleDuration": 816.1
+          },
+          "mem": {
+            "heap": 43984956,
+            "dom": 1510,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": 56,
+            "decoDom": 168,
+            "track": "deco"
+          },
+          "obs": {
+            "frames": 215,
+            "frameP50": 16.69999999999709,
+            "frameP95": 33.40000000000873,
+            "frameP99": 50,
+            "drops": 75,
+            "lt": 1,
+            "ltMs": 51,
+            "ltMax": 51
+          },
+          "trackStats": {
+            "kind": "deco",
+            "patched": true,
+            "flushes": 214,
+            "flushMsMed": 0.30000001192092896,
+            "flushMsSum": 85.19999951124191,
+            "flushMsMax": 4.5,
+            "scanRowsMed": 49,
+            "scanRowsSum": 10486,
+            "scanRowsMax": 49,
+            "segsMed": 1,
+            "entries": 56
+          }
+        }
+      ],
+      "track": "deco",
+      "trackPatch": "deco",
+      "cols": 157,
+      "writePhase": {
+        "requested": 12000,
+        "written": 12000,
+        "running": false,
+        "elapsed": 60070.30000001192,
+        "bufLen": 10041
+      },
+      "afterFirst": {
+        "heap": 54376696,
+        "dom": 1495,
+        "rows": 41,
+        "bufLen": 10041,
+        "baseY": 10000,
+        "viewportY": 10000,
+        "cols": 157,
+        "entries": 51,
+        "decoDom": 153,
+        "track": "deco"
+      },
+      "capExpected": 10001,
+      "capReached": true,
+      "afterTail": {
+        "heap": 44058540,
+        "dom": 1498,
+        "rows": 41,
+        "bufLen": 10041,
+        "baseY": 10000,
+        "viewportY": 10000,
+        "cols": 157,
+        "entries": 52,
+        "decoDom": 156,
+        "track": "deco"
+      },
+      "tailLens": [
+        10041,
+        10041,
+        10041,
+        10041,
+        10041
+      ]
+    },
+    "S2/deco": {
+      "config": {
+        "scrollback": 10000,
+        "total": 102771,
+        "chunk": 500
+      },
+      "fromTrack": "deco",
+      "switches": [
+        {
+          "ok": true,
+          "ms": 76.20000004768372,
+          "frames": 2
+        },
+        {
+          "ok": true,
+          "ms": 34.80000001192093,
+          "frames": 3
+        }
+      ],
+      "windows": [
+        {
+          "label": "write-0-30%",
+          "wall": 1533,
+          "cpuMs": {
+            "TaskDuration": 1527.8,
+            "ScriptDuration": 943.2,
+            "LayoutDuration": 221.1,
+            "RecalcStyleDuration": 116.1
+          },
+          "obs": {
+            "frames": 62,
+            "frameP50": 16.69999999999709,
+            "frameP95": 33.40000000000873,
+            "frameP99": 66.59999999999127,
+            "drops": 26,
+            "lt": 1,
+            "ltMs": 55,
+            "ltMax": 55
+          },
+          "result": {
+            "from": 0,
+            "to": 30831,
+            "ms": 1518.5
+          }
+        },
+        {
+          "label": "switch-deco->stream",
+          "wall": 127,
+          "cpuMs": {
+            "TaskDuration": 138.3,
+            "ScriptDuration": 100.7,
+            "LayoutDuration": 15.1,
+            "RecalcStyleDuration": 7.1
+          },
+          "obs": {
+            "frames": 4,
+            "frameP50": 33.30000000000291,
+            "frameP95": 66.60000000000582,
+            "frameP99": 66.60000000000582,
+            "drops": 2,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "ok": true,
+            "ms": 76.20000004768372,
+            "frames": 2
+          }
+        },
+        {
+          "label": "write-30-70%",
+          "wall": 1533,
+          "cpuMs": {
+            "TaskDuration": 1524.3,
+            "ScriptDuration": 785.1,
+            "LayoutDuration": 236.9,
+            "RecalcStyleDuration": 74.7
+          },
+          "obs": {
+            "frames": 83,
+            "frameP50": 16.69999999999709,
+            "frameP95": 33.30000000000291,
+            "frameP99": 33.39999999999418,
+            "drops": 9,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "from": 30831,
+            "to": 71939,
+            "ms": 1510.800000011921
+          }
+        },
+        {
+          "label": "switch-stream->deco",
+          "wall": 44,
+          "cpuMs": {
+            "TaskDuration": 39.7,
+            "ScriptDuration": 36.1,
+            "LayoutDuration": 0.2,
+            "RecalcStyleDuration": 0.1
+          },
+          "obs": {
+            "frames": 3,
+            "frameP50": 16.60000000000582,
+            "frameP95": 16.69999999999709,
+            "frameP99": 16.69999999999709,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "ok": true,
+            "ms": 34.80000001192093,
+            "frames": 3
+          }
+        },
+        {
+          "label": "write-70-100%",
+          "wall": 1586,
+          "cpuMs": {
+            "TaskDuration": 1585.1,
+            "ScriptDuration": 935.3,
+            "LayoutDuration": 230.4,
+            "RecalcStyleDuration": 138.3
+          },
+          "obs": {
+            "frames": 63,
+            "frameP50": 16.80000000000291,
+            "frameP95": 33.40000000000873,
+            "frameP99": 50,
+            "drops": 30,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "from": 71939,
+            "to": 102771,
+            "ms": 1575.5999999642372
+          }
+        },
+        {
+          "label": "drain",
+          "wall": 11276,
+          "cpuMs": {
+            "TaskDuration": 11269.9,
+            "ScriptDuration": 6774.1,
+            "LayoutDuration": 1633.6,
+            "RecalcStyleDuration": 957.1
+          },
+          "obs": {
+            "frames": 466,
+            "frameP50": 16.70000000001164,
+            "frameP95": 33.40000000000873,
+            "frameP99": 33.40000000000873,
+            "drops": 208,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "drain": "drained"
+          }
+        }
+      ],
+      "cols": 157,
+      "verify": {
+        "ok": true,
+        "n": 10040,
+        "first": 92731,
+        "last": 102770,
+        "gaps": 0,
+        "bad": 0,
+        "firstBad": null,
+        "bytesRetained": 1024080,
+        "bufLen": 10041,
+        "expectedTotalBytes": 10482642
+      },
+      "after": {
+        "heap": 60889116,
+        "dom": 1646,
+        "rows": 41,
+        "bufLen": 10041,
+        "baseY": 10000,
+        "viewportY": 10000,
+        "cols": 157,
+        "entries": 102,
+        "decoDom": 264,
+        "track": "deco"
+      }
+    },
+    "S3/deco": {
+      "config": {
+        "tabs": 5,
+        "lines": 10000,
+        "scrollback": 10000,
+        "rotations": 20,
+        "chunk": 500
+      },
+      "switches": [
+        {
+          "i": 0,
+          "id": "oIqVHn-_2026-11-20-21-59-55",
+          "ms": 2.699999988079071,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 1,
+          "id": "gpYntrG_2026-11-20-21-59-56",
+          "ms": 2.899999976158142,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 2,
+          "id": "ZmcVg7z_2026-11-20-21-59-57",
+          "ms": 14.199999988079071,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 3,
+          "id": "Yj-GNkv_2026-11-20-21-59-58",
+          "ms": 112.5,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 4,
+          "id": "z0eNoLp_2026-11-20-21-59-59",
+          "ms": 4.199999988079071,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 5,
+          "id": "oIqVHn-_2026-11-20-21-59-55",
+          "ms": 89.80000001192093,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 6,
+          "id": "gpYntrG_2026-11-20-21-59-56",
+          "ms": 125.19999998807907,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 7,
+          "id": "ZmcVg7z_2026-11-20-21-59-57",
+          "ms": 144.5,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 8,
+          "id": "Yj-GNkv_2026-11-20-21-59-58",
+          "ms": 14.699999988079071,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 9,
+          "id": "z0eNoLp_2026-11-20-21-59-59",
+          "ms": 135.80000001192093,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 10,
+          "id": "oIqVHn-_2026-11-20-21-59-55",
+          "ms": 5.800000011920929,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 11,
+          "id": "gpYntrG_2026-11-20-21-59-56",
+          "ms": 137.19999998807907,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 12,
+          "id": "ZmcVg7z_2026-11-20-21-59-57",
+          "ms": 127.69999998807907,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 13,
+          "id": "Yj-GNkv_2026-11-20-21-59-58",
+          "ms": 107.30000001192093,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 14,
+          "id": "z0eNoLp_2026-11-20-21-59-59",
+          "ms": 105.30000001192093,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 15,
+          "id": "oIqVHn-_2026-11-20-21-59-55",
+          "ms": 4.400000035762787,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 16,
+          "id": "gpYntrG_2026-11-20-21-59-56",
+          "ms": 2,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 17,
+          "id": "ZmcVg7z_2026-11-20-21-59-57",
+          "ms": 134,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 18,
+          "id": "Yj-GNkv_2026-11-20-21-59-58",
+          "ms": 93.69999998807907,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 19,
+          "id": "z0eNoLp_2026-11-20-21-59-59",
+          "ms": 106.89999997615814,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        }
+      ],
+      "idle": {
+        "before": {
+          "oIqVHn-_2026-11-20-21-59-55": 0,
+          "gpYntrG_2026-11-20-21-59-56": 0,
+          "ZmcVg7z_2026-11-20-21-59-57": 0,
+          "Yj-GNkv_2026-11-20-21-59-58": 0,
+          "z0eNoLp_2026-11-20-21-59-59": 0
+        },
+        "after": {
+          "oIqVHn-_2026-11-20-21-59-55": 0,
+          "gpYntrG_2026-11-20-21-59-56": 0,
+          "ZmcVg7z_2026-11-20-21-59-57": 0,
+          "Yj-GNkv_2026-11-20-21-59-58": 0,
+          "z0eNoLp_2026-11-20-21-59-59": 0
+        },
+        "deltas": {
+          "oIqVHn-_2026-11-20-21-59-55": 0,
+          "gpYntrG_2026-11-20-21-59-56": 0,
+          "ZmcVg7z_2026-11-20-21-59-57": 0,
+          "Yj-GNkv_2026-11-20-21-59-58": 0,
+          "z0eNoLp_2026-11-20-21-59-59": 0
+        },
+        "cpu": {
+          "TaskDuration": 77.9,
+          "ScriptDuration": 6,
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 0
+        },
+        "obs": {
+          "frames": 180,
+          "frameP50": 16.69999999999709,
+          "frameP95": 16.80000000000291,
+          "frameP99": 16.80000000000291,
+          "drops": 0,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "activeId": "oIqVHn-_2026-11-20-21-59-55",
+        "afterWrite": {
+          "oIqVHn-_2026-11-20-21-59-55": 3,
+          "gpYntrG_2026-11-20-21-59-56": 0,
+          "ZmcVg7z_2026-11-20-21-59-57": 0,
+          "Yj-GNkv_2026-11-20-21-59-58": 0,
+          "z0eNoLp_2026-11-20-21-59-59": 0
+        },
+        "activeDeltaAfterWrite": 3
+      },
+      "tabs": [
+        {
+          "id": "oIqVHn-_2026-11-20-21-59-55",
+          "title": "s3-deco-0",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 380.30000001192093
+          }
+        },
+        {
+          "id": "gpYntrG_2026-11-20-21-59-56",
+          "title": "s3-deco-1",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 352.30000001192093
+          }
+        },
+        {
+          "id": "ZmcVg7z_2026-11-20-21-59-57",
+          "title": "s3-deco-2",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 421.9000000357628
+          }
+        },
+        {
+          "id": "Yj-GNkv_2026-11-20-21-59-58",
+          "title": "s3-deco-3",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 419.5
+          }
+        },
+        {
+          "id": "z0eNoLp_2026-11-20-21-59-59",
+          "title": "s3-deco-4",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 317.10000002384186
+          }
+        }
+      ],
+      "patch": {
+        "oIqVHn-_2026-11-20-21-59-55": "deco",
+        "gpYntrG_2026-11-20-21-59-56": "deco",
+        "ZmcVg7z_2026-11-20-21-59-57": "deco",
+        "Yj-GNkv_2026-11-20-21-59-58": "deco",
+        "z0eNoLp_2026-11-20-21-59-59": "deco"
+      },
+      "rotateCpu": {
+        "TaskDuration": 3169.3,
+        "ScriptDuration": 2098.2,
+        "LayoutDuration": 257.5,
+        "RecalcStyleDuration": 407.3
+      },
+      "rotateObs": {
+        "frames": 36,
+        "frameP50": 83.19999999999709,
+        "frameP95": 200,
+        "frameP99": 200.10000000000582,
+        "drops": 29,
+        "lt": 21,
+        "ltMs": 2320,
+        "ltMax": 180
+      },
+      "before": {
+        "oIqVHn-_2026-11-20-21-59-55": 0,
+        "gpYntrG_2026-11-20-21-59-56": 0,
+        "ZmcVg7z_2026-11-20-21-59-57": 0,
+        "Yj-GNkv_2026-11-20-21-59-58": 0,
+        "z0eNoLp_2026-11-20-21-59-59": 0
+      },
+      "memAll": {
+        "heap": 172372686,
+        "dom": 5683,
+        "tabs": [
+          {
+            "title": "s3-deco-0",
+            "bufLen": 10041,
+            "decoEntries": 114,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-deco-1",
+            "bufLen": 10001,
+            "decoEntries": 144,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-deco-2",
+            "bufLen": 10001,
+            "decoEntries": 144,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-deco-3",
+            "bufLen": 10001,
+            "decoEntries": 144,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-deco-4",
+            "bufLen": 10001,
+            "decoEntries": 144,
+            "decoDom": -1
+          }
+        ]
+      },
+      "heapDeltaMB": 7.96,
+      "activeSpans": {
+        "ok": true,
+        "spanCount": 761,
+        "error": true,
+        "ip": true,
+        "warn": true,
+        "activeRows": 41
+      },
+      "switchMs": {
+        "med": 99.5,
+        "p95": 144.5,
+        "max": 144.5
+      },
+      "evidence": {
+        "kind": "deco",
+        "entries": 114
+      },
+      "pixels": {
+        "ok": true,
+        "clip": {
+          "ok": true,
+          "x": 60,
+          "y": 79,
+          "width": 1507,
+          "height": 861,
+          "dpr": 1
+        },
+        "w": 1507,
+        "h": 861,
+        "ch": 3,
+        "error": 5080,
+        "ip": 3520,
+        "warn": 3680
+      }
+    },
+    "S4/deco": {
+      "config": {
+        "scrollback": 10000,
+        "fill": 12000,
+        "append": 2000,
+        "roundTrips": 20,
+        "chunk": 500
+      },
+      "appendFull": {
+        "lenBefore": 10041,
+        "lenAfter": 10041,
+        "write": {
+          "from": 0,
+          "to": 2000,
+          "ms": 74.90000003576279
+        },
+        "cpuMs": {
+          "TaskDuration": 1007.7,
+          "ScriptDuration": 564.6,
+          "LayoutDuration": 157.9,
+          "RecalcStyleDuration": 88.9
+        },
+        "obs": {
+          "frames": 105,
+          "frameP50": 16.70000000001164,
+          "frameP95": 33.30000000001746,
+          "frameP99": 50,
+          "drops": 20,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "kind": "deco",
+          "patched": true,
+          "flushes": 24,
+          "flushMsMed": 3.099999964237213,
+          "flushMsSum": 82.19999998807907,
+          "flushMsMax": 6.300000011920929,
+          "scanRowsMed": 49,
+          "scanRowsSum": 1176,
+          "scanRowsMax": 49,
+          "segsMed": 1,
+          "entries": 125
+        },
+        "mem": {
+          "heap": 86282823,
+          "dom": 1670,
+          "rows": 41,
+          "bufLen": 10041,
+          "baseY": 10000,
+          "viewportY": 10000,
+          "cols": 157,
+          "entries": 125,
+          "decoDom": 327,
+          "track": "deco"
+        },
+        "cover": {
+          "kind": "deco",
+          "entries": 125,
+          "tailEntries": 39,
+          "bufLen": 10041,
+          "maxRow": 10039
+        },
+        "spans": {
+          "ok": true,
+          "spanCount": 801,
+          "error": true,
+          "ip": true,
+          "warn": true,
+          "activeRows": 41
+        },
+        "pixels": {
+          "ok": true,
+          "clip": {
+            "ok": true,
+            "x": 60,
+            "y": 79,
+            "width": 1507,
+            "height": 861,
+            "dpr": 1
+          },
+          "w": 1507,
+          "h": 861,
+          "ch": 3,
+          "error": 5080,
+          "ip": 4400,
+          "warn": 3680
+        }
+      },
+      "appendEarly": {
+        "write": {
+          "from": 0,
+          "to": 2000,
+          "ms": 89.39999997615814
+        },
+        "cpuMs": {
+          "TaskDuration": 217.6,
+          "ScriptDuration": 97.7,
+          "LayoutDuration": 31.2,
+          "RecalcStyleDuration": 13.9
+        },
+        "obs": {
+          "frames": 77,
+          "frameP50": 16.699999999982538,
+          "frameP95": 16.79999999998836,
+          "frameP99": 33.40000000000873,
+          "drops": 3,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "kind": "deco",
+          "patched": true,
+          "flushes": 5,
+          "flushMsMed": 5.099999964237213,
+          "flushMsSum": 18.299999952316284,
+          "flushMsMax": 5.699999988079071,
+          "scanRowsMed": 49,
+          "scanRowsSum": 245,
+          "scanRowsMax": 49,
+          "segsMed": 1,
+          "entries": 96
+        },
+        "mem": {
+          "heap": 199031125,
+          "dom": 1463,
+          "rows": 41,
+          "bufLen": 2101,
+          "baseY": 2060,
+          "viewportY": 2060,
+          "cols": 157,
+          "entries": 96,
+          "decoDom": 120,
+          "track": "deco"
+        }
+      },
+      "cols": 157,
+      "fill": {
+        "write": {
+          "from": 2000,
+          "to": 12000,
+          "ms": 444.5
+        },
+        "mem": {
+          "heap": 78434669,
+          "dom": 1463,
+          "rows": 41,
+          "bufLen": 10041,
+          "baseY": 10000,
+          "viewportY": 10000,
+          "cols": 157,
+          "entries": 144,
+          "decoDom": 120,
+          "track": "deco"
+        }
+      },
+      "toTop": {
+        "ms": 48.09999996423721,
+        "viewportY": 0,
+        "baseY": 10000,
+        "cpuMs": {
+          "TaskDuration": 94.4,
+          "ScriptDuration": 30.9,
+          "LayoutDuration": 20,
+          "RecalcStyleDuration": 12
+        },
+        "obs": {
+          "frames": 5,
+          "frameP50": 16.70000000001164,
+          "frameP95": 33.29999999998836,
+          "frameP99": 33.29999999998836,
+          "drops": 2,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "kind": "deco",
+          "patched": true,
+          "flushes": 1,
+          "flushMsMed": 5.199999988079071,
+          "flushMsSum": 5.199999988079071,
+          "flushMsMax": 5.199999988079071,
+          "scanRowsMed": 66,
+          "scanRowsSum": 66,
+          "scanRowsMax": 66,
+          "segsMed": 2,
+          "entries": 145
+        }
+      },
+      "roundTrips": {
+        "n": 20,
+        "cpuMs": {
+          "TaskDuration": 1174.1,
+          "ScriptDuration": 298.4,
+          "LayoutDuration": 296.2,
+          "RecalcStyleDuration": 216.8
+        },
+        "obs": {
+          "frames": 40,
+          "frameP50": 33.29999999998836,
+          "frameP95": 50,
+          "frameP99": 50,
+          "drops": 27,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "kind": "deco",
+          "patched": true,
+          "flushes": 39,
+          "flushMsMed": 0.10000002384185791,
+          "flushMsSum": 8.099999845027924,
+          "flushMsMax": 3.900000035762787,
+          "scanRowsMed": 49,
+          "scanRowsSum": 2234,
+          "scanRowsMax": 66,
+          "segsMed": 1,
+          "entries": 97
+        }
+      }
+    },
+    "S1/stream": {
+      "config": {
+        "scrollback": 10000,
+        "rate": 200,
+        "durationMs": 60000,
+        "tailMs": 20000,
+        "points": [
+          0,
+          10000,
+          20000,
+          40000,
+          60000
+        ],
+        "tailPoints": [
+          0,
+          5000,
+          10000,
+          15000,
+          20000
+        ]
+      },
+      "phases": [
+        {
+          "at": 0,
+          "wall": 7,
+          "written": 0,
+          "cpuMs": {
+            "TaskDuration": 0.9,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0.2
+          },
+          "mem": {
+            "heap": 79754680,
+            "dom": 626,
+            "rows": 41,
+            "bufLen": 101,
+            "baseY": 60,
+            "viewportY": 60,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 0,
+            "writeMsMed": -1,
+            "writeMsSum": 0,
+            "writeMsMax": 0,
+            "linesSum": 0,
+            "linesMed": -1
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10014,
+          "written": 2004,
+          "cpuMs": {
+            "TaskDuration": 7040.6,
+            "ScriptDuration": 2313.4,
+            "LayoutDuration": 1865.2,
+            "RecalcStyleDuration": 848
+          },
+          "mem": {
+            "heap": 35161798,
+            "dom": 783,
+            "rows": 41,
+            "bufLen": 2101,
+            "baseY": 2060,
+            "viewportY": 2060,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 575,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.800000000017462,
+            "frameP99": 33.30000000001746,
+            "drops": 25,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 2000,
+            "writeMsMed": 0,
+            "writeMsSum": 66.90000033378601,
+            "writeMsMax": 0.5999999642372131,
+            "linesSum": 2000,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20012,
+          "written": 4000,
+          "cpuMs": {
+            "TaskDuration": 5726.3,
+            "ScriptDuration": 1768.6,
+            "LayoutDuration": 1621.7,
+            "RecalcStyleDuration": 645.3
+          },
+          "mem": {
+            "heap": 36800206,
+            "dom": 783,
+            "rows": 41,
+            "bufLen": 4101,
+            "baseY": 4060,
+            "viewportY": 4060,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 599,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.800000000017462,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 2000,
+            "writeMsMed": 0,
+            "writeMsSum": 46.60000038146973,
+            "writeMsMax": 0.3999999761581421,
+            "linesSum": 2000,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 40000,
+          "wall": 40014,
+          "written": 8003,
+          "cpuMs": {
+            "TaskDuration": 13953.1,
+            "ScriptDuration": 4162.3,
+            "LayoutDuration": 4370.9,
+            "RecalcStyleDuration": 1696.2
+          },
+          "mem": {
+            "heap": 63592038,
+            "dom": 783,
+            "rows": 41,
+            "bufLen": 8101,
+            "baseY": 8060,
+            "viewportY": 8060,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 1196,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000017462,
+            "drops": 4,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 4000,
+            "writeMsMed": 0,
+            "writeMsSum": 106.19999915361404,
+            "writeMsMax": 0.30000001192092896,
+            "linesSum": 4000,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 60000,
+          "wall": 60010,
+          "written": 12000,
+          "cpuMs": {
+            "TaskDuration": 12775.5,
+            "ScriptDuration": 3478.4,
+            "LayoutDuration": 4160,
+            "RecalcStyleDuration": 1385.5
+          },
+          "mem": {
+            "heap": 59886950,
+            "dom": 783,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 1195,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000017462,
+            "drops": 5,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 4000,
+            "writeMsMed": 0,
+            "writeMsSum": 76.6999996304512,
+            "writeMsMax": 0.40000003576278687,
+            "linesSum": 4000,
+            "linesMed": 1
+          }
+        }
+      ],
+      "tail": [
+        {
+          "at": 0,
+          "wall": 5,
+          "cpuMs": {
+            "TaskDuration": 0.3,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 46450073,
+            "dom": 783,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 0,
+            "writeMsMed": -1,
+            "writeMsSum": 0,
+            "writeMsMax": 0,
+            "linesSum": 0,
+            "linesMed": -1
+          }
+        },
+        {
+          "at": 5000,
+          "wall": 4990,
+          "cpuMs": {
+            "TaskDuration": 3153.9,
+            "ScriptDuration": 813.2,
+            "LayoutDuration": 987.2,
+            "RecalcStyleDuration": 300.6
+          },
+          "mem": {
+            "heap": 46894653,
+            "dom": 783,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 295,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000017462,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 995,
+            "writeMsMed": 0,
+            "writeMsSum": 18.89999955892563,
+            "writeMsMax": 0.40000003576278687,
+            "linesSum": 995,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 9971,
+          "cpuMs": {
+            "TaskDuration": 3208.1,
+            "ScriptDuration": 854.7,
+            "LayoutDuration": 979.6,
+            "RecalcStyleDuration": 305.4
+          },
+          "mem": {
+            "heap": 46979213,
+            "dom": 783,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 296,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.800000000017462,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 996,
+            "writeMsMed": 0,
+            "writeMsSum": 18.99999976158142,
+            "writeMsMax": 0.20000004768371582,
+            "linesSum": 996,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 15000,
+          "wall": 15009,
+          "cpuMs": {
+            "TaskDuration": 3198.1,
+            "ScriptDuration": 821.4,
+            "LayoutDuration": 1001.5,
+            "RecalcStyleDuration": 293
+          },
+          "mem": {
+            "heap": 47132369,
+            "dom": 783,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 298,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000017462,
+            "drops": 2,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 1007,
+            "writeMsMed": 0,
+            "writeMsSum": 19.499999821186066,
+            "writeMsMax": 0.20000004768371582,
+            "linesSum": 1007,
+            "linesMed": 1
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20009,
+          "cpuMs": {
+            "TaskDuration": 3373.9,
+            "ScriptDuration": 894.5,
+            "LayoutDuration": 1005.2,
+            "RecalcStyleDuration": 314.7
+          },
+          "mem": {
+            "heap": 47061037,
+            "dom": 783,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "stream"
+          },
+          "obs": {
+            "frames": 294,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.79999999998836,
+            "frameP99": 33.29999999998836,
+            "drops": 3,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "kind": "stream",
+            "patched": true,
+            "writes": 1000,
+            "writeMsMed": 0,
+            "writeMsSum": 21.00000011920929,
+            "writeMsMax": 0.20000004768371582,
+            "linesSum": 1000,
+            "linesMed": 1
+          }
+        }
+      ],
+      "track": "stream",
+      "trackPatch": "stream",
+      "cols": 157,
+      "writePhase": {
+        "requested": 12000,
+        "written": 12000,
+        "running": false,
+        "elapsed": 60027.89999997616,
+        "bufLen": 10041
+      },
+      "afterFirst": {
+        "heap": 61909382,
+        "dom": 783,
+        "rows": 41,
+        "bufLen": 10041,
+        "baseY": 10000,
+        "viewportY": 10000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "stream"
+      },
+      "capExpected": 10001,
+      "capReached": true,
+      "afterTail": {
+        "heap": 47162637,
+        "dom": 783,
+        "rows": 41,
+        "bufLen": 10041,
+        "baseY": 10000,
+        "viewportY": 10000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "stream"
+      },
+      "tailLens": [
+        10041,
+        10041,
+        10041,
+        10041,
+        10041
+      ]
+    },
+    "S2/stream": {
+      "config": {
+        "scrollback": 10000,
+        "total": 102771,
+        "chunk": 500
+      },
+      "fromTrack": "stream",
+      "switches": [
+        {
+          "ok": true,
+          "ms": 30.900000035762787,
+          "frames": 2
+        },
+        {
+          "ok": true,
+          "ms": 91.19999998807907,
+          "frames": 2
+        }
+      ],
+      "windows": [
+        {
+          "label": "write-0-30%",
+          "wall": 1230,
+          "cpuMs": {
+            "TaskDuration": 1204.9,
+            "ScriptDuration": 545,
+            "LayoutDuration": 220.1,
+            "RecalcStyleDuration": 74.8
+          },
+          "obs": {
+            "frames": 61,
+            "frameP50": 16.70000000001164,
+            "frameP95": 33.40000000002328,
+            "frameP99": 33.40000000002328,
+            "drops": 12,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "from": 0,
+            "to": 30831,
+            "ms": 1218.199999988079
+          }
+        },
+        {
+          "label": "switch-stream->deco",
+          "wall": 65,
+          "cpuMs": {
+            "TaskDuration": 65.3,
+            "ScriptDuration": 44.1,
+            "LayoutDuration": 6,
+            "RecalcStyleDuration": 4.5
+          },
+          "obs": {
+            "frames": 4,
+            "frameP50": 16.699999999982538,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.70000000001164,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "ok": true,
+            "ms": 30.900000035762787,
+            "frames": 2
+          }
+        },
+        {
+          "label": "write-30-70%",
+          "wall": 2257,
+          "cpuMs": {
+            "TaskDuration": 2254.9,
+            "ScriptDuration": 1277.7,
+            "LayoutDuration": 354.4,
+            "RecalcStyleDuration": 215.6
+          },
+          "obs": {
+            "frames": 83,
+            "frameP50": 33.29999999998836,
+            "frameP95": 33.39999999999418,
+            "frameP99": 50,
+            "drops": 50,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "from": 30831,
+            "to": 71939,
+            "ms": 2245.399999976158
+          }
+        },
+        {
+          "label": "switch-deco->stream",
+          "wall": 148,
+          "cpuMs": {
+            "TaskDuration": 159.1,
+            "ScriptDuration": 118.9,
+            "LayoutDuration": 17.8,
+            "RecalcStyleDuration": 6.5
+          },
+          "obs": {
+            "frames": 4,
+            "frameP50": 33.39999999999418,
+            "frameP95": 66.60000000000582,
+            "frameP99": 66.60000000000582,
+            "drops": 3,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "ok": true,
+            "ms": 91.19999998807907,
+            "frames": 2
+          }
+        },
+        {
+          "label": "write-70-100%",
+          "wall": 1179,
+          "cpuMs": {
+            "TaskDuration": 1194.1,
+            "ScriptDuration": 752.2,
+            "LayoutDuration": 105.5,
+            "RecalcStyleDuration": 29.3
+          },
+          "obs": {
+            "frames": 63,
+            "frameP50": 16.699999999982538,
+            "frameP95": 33.39999999999418,
+            "frameP99": 33.40000000002328,
+            "drops": 8,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "from": 71939,
+            "to": 102771,
+            "ms": 1162.6000000238419
+          }
+        },
+        {
+          "label": "drain",
+          "wall": 78,
+          "cpuMs": {
+            "TaskDuration": 82.3,
+            "ScriptDuration": 55.6,
+            "LayoutDuration": 10.6,
+            "RecalcStyleDuration": 3.6
+          },
+          "obs": {
+            "frames": 5,
+            "frameP50": 16.70000000001164,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.70000000001164,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "result": {
+            "drain": "drained"
+          }
+        }
+      ],
+      "cols": 157,
+      "verify": {
+        "ok": true,
+        "n": 10040,
+        "first": 92731,
+        "last": 102770,
+        "gaps": 0,
+        "bad": 0,
+        "firstBad": null,
+        "bytesRetained": 1024080,
+        "bufLen": 10041,
+        "expectedTotalBytes": 10482642
+      },
+      "after": {
+        "heap": 94521549,
+        "dom": 823,
+        "rows": 41,
+        "bufLen": 10041,
+        "baseY": 10000,
+        "viewportY": 10000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "stream"
+      }
+    },
+    "S3/stream": {
+      "config": {
+        "tabs": 5,
+        "lines": 10000,
+        "scrollback": 10000,
+        "rotations": 20,
+        "chunk": 500
+      },
+      "switches": [
+        {
+          "i": 0,
+          "id": "BhP0dnT_2026-11-20-22-01-58",
+          "ms": 91.30000001192093,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 1,
+          "id": "LixMy-G_2026-11-20-22-01-59",
+          "ms": 85.09999996423721,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 2,
+          "id": "Jtq0l1s_2026-11-20-22-01-59",
+          "ms": 79.19999998807907,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 3,
+          "id": "4LTnmx5_2026-11-20-22-02-00",
+          "ms": 82.09999996423721,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 4,
+          "id": "qVry-sE_2026-11-20-22-02-01",
+          "ms": 113.30000001192093,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 5,
+          "id": "BhP0dnT_2026-11-20-22-01-58",
+          "ms": 105.19999998807907,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 6,
+          "id": "LixMy-G_2026-11-20-22-01-59",
+          "ms": 89.60000002384186,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 7,
+          "id": "Jtq0l1s_2026-11-20-22-01-59",
+          "ms": 130.9000000357628,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 8,
+          "id": "4LTnmx5_2026-11-20-22-02-00",
+          "ms": 104,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 9,
+          "id": "qVry-sE_2026-11-20-22-02-01",
+          "ms": 91.29999995231628,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 10,
+          "id": "BhP0dnT_2026-11-20-22-01-58",
+          "ms": 91.29999995231628,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 11,
+          "id": "LixMy-G_2026-11-20-22-01-59",
+          "ms": 107.30000001192093,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 12,
+          "id": "Jtq0l1s_2026-11-20-22-01-59",
+          "ms": 88.10000002384186,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 13,
+          "id": "4LTnmx5_2026-11-20-22-02-00",
+          "ms": 84.19999998807907,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 14,
+          "id": "qVry-sE_2026-11-20-22-02-01",
+          "ms": 87.19999998807907,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 15,
+          "id": "BhP0dnT_2026-11-20-22-01-58",
+          "ms": 93.30000001192093,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 16,
+          "id": "LixMy-G_2026-11-20-22-01-59",
+          "ms": 3.800000011920929,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 17,
+          "id": "Jtq0l1s_2026-11-20-22-01-59",
+          "ms": 93.20000004768372,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 18,
+          "id": "4LTnmx5_2026-11-20-22-02-00",
+          "ms": 84.60000002384186,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 19,
+          "id": "qVry-sE_2026-11-20-22-02-01",
+          "ms": 81.10000002384186,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        }
+      ],
+      "idle": {
+        "before": {
+          "BhP0dnT_2026-11-20-22-01-58": -1,
+          "LixMy-G_2026-11-20-22-01-59": -1,
+          "Jtq0l1s_2026-11-20-22-01-59": -1,
+          "4LTnmx5_2026-11-20-22-02-00": -1,
+          "qVry-sE_2026-11-20-22-02-01": -1
+        },
+        "after": {
+          "BhP0dnT_2026-11-20-22-01-58": -1,
+          "LixMy-G_2026-11-20-22-01-59": -1,
+          "Jtq0l1s_2026-11-20-22-01-59": -1,
+          "4LTnmx5_2026-11-20-22-02-00": -1,
+          "qVry-sE_2026-11-20-22-02-01": -1
+        },
+        "deltas": {
+          "BhP0dnT_2026-11-20-22-01-58": null,
+          "LixMy-G_2026-11-20-22-01-59": null,
+          "Jtq0l1s_2026-11-20-22-01-59": null,
+          "4LTnmx5_2026-11-20-22-02-00": null,
+          "qVry-sE_2026-11-20-22-02-01": null
+        },
+        "cpu": {
+          "TaskDuration": 44.6,
+          "ScriptDuration": 3.6,
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 0
+        },
+        "obs": {
+          "frames": 180,
+          "frameP50": 16.699999999982538,
+          "frameP95": 16.70000000001164,
+          "frameP99": 16.800000000017462,
+          "drops": 0,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "activeId": "BhP0dnT_2026-11-20-22-01-58",
+        "afterWrite": {
+          "BhP0dnT_2026-11-20-22-01-58": -1,
+          "LixMy-G_2026-11-20-22-01-59": -1,
+          "Jtq0l1s_2026-11-20-22-01-59": -1,
+          "4LTnmx5_2026-11-20-22-02-00": -1,
+          "qVry-sE_2026-11-20-22-02-01": -1
+        },
+        "activeDeltaAfterWrite": null
+      },
+      "tabs": [
+        {
+          "id": "BhP0dnT_2026-11-20-22-01-58",
+          "title": "s3-stream-0",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 374.30000001192093
+          }
+        },
+        {
+          "id": "LixMy-G_2026-11-20-22-01-59",
+          "title": "s3-stream-1",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 466.10000002384186
+          }
+        },
+        {
+          "id": "Jtq0l1s_2026-11-20-22-01-59",
+          "title": "s3-stream-2",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 386.30000001192093
+          }
+        },
+        {
+          "id": "4LTnmx5_2026-11-20-22-02-00",
+          "title": "s3-stream-3",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 457.39999997615814
+          }
+        },
+        {
+          "id": "qVry-sE_2026-11-20-22-02-01",
+          "title": "s3-stream-4",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 443.69999998807907
+          }
+        }
+      ],
+      "patch": {
+        "BhP0dnT_2026-11-20-22-01-58": "stream",
+        "LixMy-G_2026-11-20-22-01-59": "stream",
+        "Jtq0l1s_2026-11-20-22-01-59": "stream",
+        "4LTnmx5_2026-11-20-22-02-00": "stream",
+        "qVry-sE_2026-11-20-22-02-01": "stream"
+      },
+      "rotateCpu": {
+        "TaskDuration": 2188.2,
+        "ScriptDuration": 1709.7,
+        "LayoutDuration": 110.7,
+        "RecalcStyleDuration": 143.4
+      },
+      "rotateObs": {
+        "frames": 37,
+        "frameP50": 66.60000000000582,
+        "frameP95": 116.70000000001164,
+        "frameP99": 116.70000000001164,
+        "drops": 27,
+        "lt": 20,
+        "ltMs": 1762,
+        "ltMax": 121
+      },
+      "before": {
+        "BhP0dnT_2026-11-20-22-01-58": -1,
+        "LixMy-G_2026-11-20-22-01-59": -1,
+        "Jtq0l1s_2026-11-20-22-01-59": -1,
+        "4LTnmx5_2026-11-20-22-02-00": -1,
+        "qVry-sE_2026-11-20-22-02-01": -1
+      },
+      "memAll": {
+        "heap": 180527792,
+        "dom": 2283,
+        "tabs": [
+          {
+            "title": "s3-stream-0",
+            "bufLen": 10041,
+            "decoEntries": -1,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-stream-1",
+            "bufLen": 10001,
+            "decoEntries": -1,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-stream-2",
+            "bufLen": 10001,
+            "decoEntries": -1,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-stream-3",
+            "bufLen": 10001,
+            "decoEntries": -1,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-stream-4",
+            "bufLen": 10001,
+            "decoEntries": -1,
+            "decoDom": -1
+          }
+        ]
+      },
+      "heapDeltaMB": 23.08,
+      "activeSpans": {
+        "ok": true,
+        "spanCount": 201,
+        "error": true,
+        "ip": true,
+        "warn": true,
+        "activeRows": 41
+      },
+      "switchMs": {
+        "med": 90.45,
+        "p95": 130.9,
+        "max": 130.9
+      },
+      "evidence": {
+        "kind": "stream",
+        "writes": 200,
+        "lines": 200
+      },
+      "pixels": {
+        "ok": true,
+        "clip": {
+          "ok": true,
+          "x": 60,
+          "y": 79,
+          "width": 1507,
+          "height": 861,
+          "dpr": 1
+        },
+        "w": 1507,
+        "h": 861,
+        "ch": 3,
+        "error": 5080,
+        "ip": 4080,
+        "warn": 4040
+      }
+    },
+    "S4/stream": {
+      "config": {
+        "scrollback": 10000,
+        "fill": 12000,
+        "append": 2000,
+        "roundTrips": 20,
+        "chunk": 500
+      },
+      "appendFull": {
+        "lenBefore": 10041,
+        "lenAfter": 10041,
+        "write": {
+          "from": 0,
+          "to": 2000,
+          "ms": 85.69999998807907
+        },
+        "cpuMs": {
+          "TaskDuration": 104,
+          "ScriptDuration": 37.2,
+          "LayoutDuration": 12.7,
+          "RecalcStyleDuration": 4.1
+        },
+        "obs": {
+          "frames": 77,
+          "frameP50": 16.699999999982538,
+          "frameP95": 16.800000000017462,
+          "frameP99": 33.30000000001746,
+          "drops": 1,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "kind": "stream",
+          "patched": true,
+          "writes": 2001,
+          "writeMsMed": 0,
+          "writeMsSum": 13.5,
+          "writeMsMax": 0.19999998807907104,
+          "linesSum": 2000,
+          "linesMed": 1
+        },
+        "mem": {
+          "heap": 65096706,
+          "dom": 783,
+          "rows": 41,
+          "bufLen": 10041,
+          "baseY": 10000,
+          "viewportY": 10000,
+          "cols": 157,
+          "entries": -1,
+          "decoDom": 0,
+          "track": "stream"
+        },
+        "cover": {
+          "kind": "stream"
+        },
+        "spans": {
+          "ok": true,
+          "spanCount": 241,
+          "error": true,
+          "ip": true,
+          "warn": true,
+          "activeRows": 41
+        },
+        "pixels": {
+          "ok": true,
+          "clip": {
+            "ok": true,
+            "x": 60,
+            "y": 79,
+            "width": 1507,
+            "height": 861,
+            "dpr": 1
+          },
+          "w": 1507,
+          "h": 861,
+          "ch": 3,
+          "error": 5080,
+          "ip": 4400,
+          "warn": 3360
+        }
+      },
+      "appendEarly": {
+        "write": {
+          "from": 0,
+          "to": 2000,
+          "ms": 77.79999995231628
+        },
+        "cpuMs": {
+          "TaskDuration": 140.2,
+          "ScriptDuration": 44.8,
+          "LayoutDuration": 13.6,
+          "RecalcStyleDuration": 21.2
+        },
+        "obs": {
+          "frames": 77,
+          "frameP50": 16.699999999982538,
+          "frameP95": 16.70000000001164,
+          "frameP99": 33.30000000001746,
+          "drops": 1,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "kind": "stream",
+          "patched": true,
+          "writes": 2001,
+          "writeMsMed": 0,
+          "writeMsSum": 10.799999952316284,
+          "writeMsMax": 0.10000002384185791,
+          "linesSum": 2000,
+          "linesMed": 1
+        },
+        "mem": {
+          "heap": 148212072,
+          "dom": 786,
+          "rows": 41,
+          "bufLen": 2101,
+          "baseY": 2060,
+          "viewportY": 2060,
+          "cols": 157,
+          "entries": -1,
+          "decoDom": 0,
+          "track": "stream"
+        }
+      },
+      "cols": 157,
+      "fill": {
+        "write": {
+          "from": 2000,
+          "to": 12000,
+          "ms": 458.9000000357628
+        },
+        "mem": {
+          "heap": 150766223,
+          "dom": 783,
+          "rows": 41,
+          "bufLen": 10041,
+          "baseY": 10000,
+          "viewportY": 10000,
+          "cols": 157,
+          "entries": -1,
+          "decoDom": 0,
+          "track": "stream"
+        }
+      },
+      "toTop": {
+        "ms": 43.10000002384186,
+        "viewportY": 0,
+        "baseY": 10000,
+        "cpuMs": {
+          "TaskDuration": 43.3,
+          "ScriptDuration": 14.6,
+          "LayoutDuration": 9.5,
+          "RecalcStyleDuration": 2.9
+        },
+        "obs": {
+          "frames": 4,
+          "frameP50": 16.699999999982538,
+          "frameP95": 16.70000000001164,
+          "frameP99": 16.70000000001164,
+          "drops": 0,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "kind": "stream",
+          "patched": true,
+          "writes": 0,
+          "writeMsMed": -1,
+          "writeMsSum": 0,
+          "writeMsMax": 0,
+          "linesSum": 0,
+          "linesMed": -1
+        }
+      },
+      "roundTrips": {
+        "n": 20,
+        "cpuMs": {
+          "TaskDuration": 631.6,
+          "ScriptDuration": 246.9,
+          "LayoutDuration": 164.5,
+          "RecalcStyleDuration": 59.6
+        },
+        "obs": {
+          "frames": 40,
+          "frameP50": 16.70000000001164,
+          "frameP95": 33.39999999999418,
+          "frameP99": 33.39999999999418,
+          "drops": 16,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "kind": "stream",
+          "patched": true,
+          "writes": 0,
+          "writeMsMed": -1,
+          "writeMsSum": 0,
+          "writeMsMax": 0,
+          "linesSum": 0,
+          "linesMed": -1
+        }
+      }
+    },
+    "S1/off": {
+      "config": {
+        "scrollback": 10000,
+        "rate": 200,
+        "durationMs": 60000,
+        "tailMs": 20000,
+        "points": [
+          0,
+          10000,
+          20000,
+          40000,
+          60000
+        ],
+        "tailPoints": [
+          0,
+          5000,
+          10000,
+          15000,
+          20000
+        ]
+      },
+      "phases": [
+        {
+          "at": 0,
+          "wall": 12,
+          "written": 2,
+          "cpuMs": {
+            "TaskDuration": 0.8,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 55060571,
+            "dom": 586,
+            "rows": 41,
+            "bufLen": 101,
+            "baseY": 60,
+            "viewportY": 60,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10009,
+          "written": 2002,
+          "cpuMs": {
+            "TaskDuration": 4507.9,
+            "ScriptDuration": 1536.3,
+            "LayoutDuration": 1209.7,
+            "RecalcStyleDuration": 270.7
+          },
+          "mem": {
+            "heap": 34008050,
+            "dom": 583,
+            "rows": 41,
+            "bufLen": 2100,
+            "baseY": 2059,
+            "viewportY": 2059,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 597,
+            "frameP50": 16.70000000001164,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.800000000046566,
+            "drops": 3,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 20012,
+          "written": 4002,
+          "cpuMs": {
+            "TaskDuration": 3198,
+            "ScriptDuration": 1149.8,
+            "LayoutDuration": 908.8,
+            "RecalcStyleDuration": 172.1
+          },
+          "mem": {
+            "heap": 33805974,
+            "dom": 583,
+            "rows": 41,
+            "bufLen": 4100,
+            "baseY": 4059,
+            "viewportY": 4059,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 600,
+            "frameP50": 16.699999999953434,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.79999999998836,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 40000,
+          "wall": 40008,
+          "written": 8002,
+          "cpuMs": {
+            "TaskDuration": 7718.5,
+            "ScriptDuration": 2814.1,
+            "LayoutDuration": 2191.9,
+            "RecalcStyleDuration": 412.9
+          },
+          "mem": {
+            "heap": 46050986,
+            "dom": 583,
+            "rows": 41,
+            "bufLen": 8099,
+            "baseY": 8058,
+            "viewportY": 8058,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 1200,
+            "frameP50": 16.70000000001164,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000046566,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 60000,
+          "wall": 60003,
+          "written": 11998,
+          "cpuMs": {
+            "TaskDuration": 7577,
+            "ScriptDuration": 2757.3,
+            "LayoutDuration": 2157.3,
+            "RecalcStyleDuration": 403.5
+          },
+          "mem": {
+            "heap": 54592946,
+            "dom": 583,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 1200,
+            "frameP50": 16.70000000001164,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.79999999998836,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        }
+      ],
+      "tail": [
+        {
+          "at": 0,
+          "wall": 5,
+          "cpuMs": {
+            "TaskDuration": 0.5,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "mem": {
+            "heap": 46469865,
+            "dom": 583,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 0,
+            "frameP50": -1,
+            "frameP95": -1,
+            "frameP99": -1,
+            "drops": 0,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 5000,
+          "wall": 5004,
+          "cpuMs": {
+            "TaskDuration": 1696.8,
+            "ScriptDuration": 583.3,
+            "LayoutDuration": 474.4,
+            "RecalcStyleDuration": 88.1
+          },
+          "mem": {
+            "heap": 46372569,
+            "dom": 583,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 296,
+            "frameP50": 16.70000000001164,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000046566,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 10000,
+          "wall": 10005,
+          "cpuMs": {
+            "TaskDuration": 1867.9,
+            "ScriptDuration": 636.9,
+            "LayoutDuration": 525.5,
+            "RecalcStyleDuration": 98.2
+          },
+          "mem": {
+            "heap": 46392521,
+            "dom": 583,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 297,
+            "frameP50": 16.70000000001164,
+            "frameP95": 16.70000000001164,
+            "frameP99": 16.800000000046566,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 15000,
+          "wall": 15024,
+          "cpuMs": {
+            "TaskDuration": 2271.3,
+            "ScriptDuration": 789,
+            "LayoutDuration": 645.6,
+            "RecalcStyleDuration": 119.8
+          },
+          "mem": {
+            "heap": 46419013,
+            "dom": 583,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 296,
+            "frameP50": 16.70000000001164,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.800000000046566,
+            "drops": 2,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        },
+        {
+          "at": 20000,
+          "wall": 19990,
+          "cpuMs": {
+            "TaskDuration": 2202.8,
+            "ScriptDuration": 748.5,
+            "LayoutDuration": 622,
+            "RecalcStyleDuration": 115.3
+          },
+          "mem": {
+            "heap": 46411745,
+            "dom": 583,
+            "rows": 41,
+            "bufLen": 10041,
+            "baseY": 10000,
+            "viewportY": 10000,
+            "cols": 157,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "obs": {
+            "frames": 293,
+            "frameP50": 16.699999999953434,
+            "frameP95": 16.79999999998836,
+            "frameP99": 16.79999999998836,
+            "drops": 1,
+            "lt": 0,
+            "ltMs": 0,
+            "ltMax": 0
+          },
+          "trackStats": {
+            "none": true
+          }
+        }
+      ],
+      "track": "off",
+      "trackPatch": "no-addon",
+      "cols": 157,
+      "writePhase": {
+        "requested": 12000,
+        "written": 11998,
+        "running": true,
+        "elapsed": 60008.5,
+        "bufLen": 10041
+      },
+      "afterFirst": {
+        "heap": 55703698,
+        "dom": 583,
+        "rows": 41,
+        "bufLen": 10041,
+        "baseY": 10000,
+        "viewportY": 10000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      },
+      "capExpected": 10001,
+      "capReached": true,
+      "afterTail": {
+        "heap": 46913109,
+        "dom": 583,
+        "rows": 41,
+        "bufLen": 10041,
+        "baseY": 10000,
+        "viewportY": 10000,
+        "cols": 157,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      },
+      "tailLens": [
+        10041,
+        10041,
+        10041,
+        10041,
+        10041
+      ]
+    },
+    "S3/off": {
+      "config": {
+        "tabs": 5,
+        "lines": 10000,
+        "scrollback": 10000,
+        "rotations": 20,
+        "chunk": 500
+      },
+      "switches": [
+        {
+          "i": 0,
+          "id": "EbMT4e3_2026-11-20-22-03-47",
+          "ms": 138.39999997615814,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 1,
+          "id": "Wn3HSKg_2026-11-20-22-03-48",
+          "ms": 6.100000023841858,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 2,
+          "id": "AuhyQ4M_2026-11-20-22-03-49",
+          "ms": 110.10000002384186,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 3,
+          "id": "FKcShJw_2026-11-20-22-03-50",
+          "ms": 110.90000003576279,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 4,
+          "id": "VQaTix5_2026-11-20-22-03-51",
+          "ms": 80.30000001192093,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 5,
+          "id": "EbMT4e3_2026-11-20-22-03-47",
+          "ms": 1.199999988079071,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 6,
+          "id": "Wn3HSKg_2026-11-20-22-03-48",
+          "ms": 2.5,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 7,
+          "id": "AuhyQ4M_2026-11-20-22-03-49",
+          "ms": 2.300000011920929,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 8,
+          "id": "FKcShJw_2026-11-20-22-03-50",
+          "ms": 88.30000001192093,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 9,
+          "id": "VQaTix5_2026-11-20-22-03-51",
+          "ms": 1.199999988079071,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 10,
+          "id": "EbMT4e3_2026-11-20-22-03-47",
+          "ms": 1.800000011920929,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 11,
+          "id": "Wn3HSKg_2026-11-20-22-03-48",
+          "ms": 1.9000000357627869,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 12,
+          "id": "AuhyQ4M_2026-11-20-22-03-49",
+          "ms": 2.199999988079071,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 13,
+          "id": "FKcShJw_2026-11-20-22-03-50",
+          "ms": 1.600000023841858,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 14,
+          "id": "VQaTix5_2026-11-20-22-03-51",
+          "ms": 1.600000023841858,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 15,
+          "id": "EbMT4e3_2026-11-20-22-03-47",
+          "ms": 2.399999976158142,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 16,
+          "id": "Wn3HSKg_2026-11-20-22-03-48",
+          "ms": 2.600000023841858,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 17,
+          "id": "AuhyQ4M_2026-11-20-22-03-49",
+          "ms": 143.70000004768372,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 18,
+          "id": "FKcShJw_2026-11-20-22-03-50",
+          "ms": 8.400000035762787,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        },
+        {
+          "i": 19,
+          "id": "VQaTix5_2026-11-20-22-03-51",
+          "ms": 85.29999995231628,
+          "frames": 1,
+          "rows": 41,
+          "renderOk": true
+        }
+      ],
+      "idle": {
+        "before": {
+          "EbMT4e3_2026-11-20-22-03-47": -1,
+          "Wn3HSKg_2026-11-20-22-03-48": -1,
+          "AuhyQ4M_2026-11-20-22-03-49": -1,
+          "FKcShJw_2026-11-20-22-03-50": -1,
+          "VQaTix5_2026-11-20-22-03-51": -1
+        },
+        "after": {
+          "EbMT4e3_2026-11-20-22-03-47": -1,
+          "Wn3HSKg_2026-11-20-22-03-48": -1,
+          "AuhyQ4M_2026-11-20-22-03-49": -1,
+          "FKcShJw_2026-11-20-22-03-50": -1,
+          "VQaTix5_2026-11-20-22-03-51": -1
+        },
+        "deltas": {
+          "EbMT4e3_2026-11-20-22-03-47": null,
+          "Wn3HSKg_2026-11-20-22-03-48": null,
+          "AuhyQ4M_2026-11-20-22-03-49": null,
+          "FKcShJw_2026-11-20-22-03-50": null,
+          "VQaTix5_2026-11-20-22-03-51": null
+        },
+        "cpu": {
+          "TaskDuration": 73.8,
+          "ScriptDuration": 6.3,
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 0
+        },
+        "obs": {
+          "frames": 180,
+          "frameP50": 16.699999999953434,
+          "frameP95": 16.70000000001164,
+          "frameP99": 16.79999999998836,
+          "drops": 0,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "activeId": "EbMT4e3_2026-11-20-22-03-47",
+        "afterWrite": {
+          "EbMT4e3_2026-11-20-22-03-47": -1,
+          "Wn3HSKg_2026-11-20-22-03-48": -1,
+          "AuhyQ4M_2026-11-20-22-03-49": -1,
+          "FKcShJw_2026-11-20-22-03-50": -1,
+          "VQaTix5_2026-11-20-22-03-51": -1
+        },
+        "activeDeltaAfterWrite": null
+      },
+      "tabs": [
+        {
+          "id": "EbMT4e3_2026-11-20-22-03-47",
+          "title": "s3-off-0",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 390.9000000357628
+          }
+        },
+        {
+          "id": "Wn3HSKg_2026-11-20-22-03-48",
+          "title": "s3-off-1",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 352
+          }
+        },
+        {
+          "id": "AuhyQ4M_2026-11-20-22-03-49",
+          "title": "s3-off-2",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 384.30000001192093
+          }
+        },
+        {
+          "id": "FKcShJw_2026-11-20-22-03-50",
+          "title": "s3-off-3",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 398.10000002384186
+          }
+        },
+        {
+          "id": "VQaTix5_2026-11-20-22-03-51",
+          "title": "s3-off-4",
+          "write": {
+            "from": 0,
+            "to": 10000,
+            "ms": 409.39999997615814
+          }
+        }
+      ],
+      "patch": {
+        "EbMT4e3_2026-11-20-22-03-47": "no-addon",
+        "Wn3HSKg_2026-11-20-22-03-48": "no-addon",
+        "AuhyQ4M_2026-11-20-22-03-49": "no-addon",
+        "FKcShJw_2026-11-20-22-03-50": "no-addon",
+        "VQaTix5_2026-11-20-22-03-51": "no-addon"
+      },
+      "rotateCpu": {
+        "TaskDuration": 2161.7,
+        "ScriptDuration": 1809.1,
+        "LayoutDuration": 76,
+        "RecalcStyleDuration": 105.2
+      },
+      "rotateObs": {
+        "frames": 38,
+        "frameP50": 66.69999999995343,
+        "frameP95": 116.70000000001164,
+        "frameP99": 133.39999999996508,
+        "drops": 25,
+        "lt": 20,
+        "ltMs": 1846,
+        "ltMax": 137
+      },
+      "before": {
+        "EbMT4e3_2026-11-20-22-03-47": -1,
+        "Wn3HSKg_2026-11-20-22-03-48": -1,
+        "AuhyQ4M_2026-11-20-22-03-49": -1,
+        "FKcShJw_2026-11-20-22-03-50": -1,
+        "VQaTix5_2026-11-20-22-03-51": -1
+      },
+      "memAll": {
+        "heap": 189313496,
+        "dom": 1323,
+        "tabs": [
+          {
+            "title": "s3-off-0",
+            "bufLen": 10041,
+            "decoEntries": -1,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-off-1",
+            "bufLen": 10001,
+            "decoEntries": -1,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-off-2",
+            "bufLen": 10001,
+            "decoEntries": -1,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-off-3",
+            "bufLen": 10001,
+            "decoEntries": -1,
+            "decoDom": -1
+          },
+          {
+            "title": "s3-off-4",
+            "bufLen": 10001,
+            "decoEntries": -1,
+            "decoDom": -1
+          }
+        ]
+      },
+      "heapDeltaMB": 27.31,
+      "activeSpans": {
+        "ok": true,
+        "spanCount": 41,
+        "error": false,
+        "ip": false,
+        "warn": false,
+        "activeRows": 41
+      },
+      "switchMs": {
+        "med": 2.55,
+        "p95": 143.7,
+        "max": 143.7
+      },
+      "evidence": {
+        "kind": "none"
+      },
+      "pixels": null
+    },
+    "S4/off": {
+      "config": {
+        "scrollback": 10000,
+        "fill": 12000,
+        "append": 2000,
+        "roundTrips": 20,
+        "chunk": 500
+      },
+      "appendFull": {
+        "lenBefore": 10041,
+        "lenAfter": 10041,
+        "write": {
+          "from": 0,
+          "to": 2000,
+          "ms": 64.39999997615814
+        },
+        "cpuMs": {
+          "TaskDuration": 72.6,
+          "ScriptDuration": 38.3,
+          "LayoutDuration": 9.2,
+          "RecalcStyleDuration": 1.4
+        },
+        "obs": {
+          "frames": 76,
+          "frameP50": 16.70000000001164,
+          "frameP95": 16.79999999998836,
+          "frameP99": 16.800000000046566,
+          "drops": 0,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "none": true
+        },
+        "mem": {
+          "heap": 69844899,
+          "dom": 583,
+          "rows": 41,
+          "bufLen": 10041,
+          "baseY": 10000,
+          "viewportY": 10000,
+          "cols": 157,
+          "entries": -1,
+          "decoDom": 0,
+          "track": "none"
+        },
+        "cover": {
+          "kind": "none"
+        },
+        "spans": {
+          "ok": true,
+          "spanCount": 41,
+          "error": false,
+          "ip": false,
+          "warn": false,
+          "activeRows": 41
+        },
+        "pixels": null
+      },
+      "appendEarly": {
+        "write": {
+          "from": 0,
+          "to": 2000,
+          "ms": 69.5
+        },
+        "cpuMs": {
+          "TaskDuration": 92.7,
+          "ScriptDuration": 31.1,
+          "LayoutDuration": 9.3,
+          "RecalcStyleDuration": 15.8
+        },
+        "obs": {
+          "frames": 77,
+          "frameP50": 16.70000000001164,
+          "frameP95": 16.70000000001164,
+          "frameP99": 16.800000000046566,
+          "drops": 0,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "none": true
+        },
+        "mem": {
+          "heap": 209488499,
+          "dom": 586,
+          "rows": 41,
+          "bufLen": 2101,
+          "baseY": 2060,
+          "viewportY": 2060,
+          "cols": 157,
+          "entries": -1,
+          "decoDom": 0,
+          "track": "none"
+        }
+      },
+      "cols": 157,
+      "fill": {
+        "write": {
+          "from": 2000,
+          "to": 12000,
+          "ms": 378.69999998807907
+        },
+        "mem": {
+          "heap": 67675419,
+          "dom": 583,
+          "rows": 41,
+          "bufLen": 10041,
+          "baseY": 10000,
+          "viewportY": 10000,
+          "cols": 157,
+          "entries": -1,
+          "decoDom": 0,
+          "track": "none"
+        }
+      },
+      "toTop": {
+        "ms": 32.39999997615814,
+        "viewportY": 0,
+        "baseY": 10000,
+        "cpuMs": {
+          "TaskDuration": 14.1,
+          "ScriptDuration": 4.9,
+          "LayoutDuration": 3.6,
+          "RecalcStyleDuration": 0.5
+        },
+        "obs": {
+          "frames": 4,
+          "frameP50": 16.699999999953434,
+          "frameP95": 16.70000000001164,
+          "frameP99": 16.70000000001164,
+          "drops": 0,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "none": true
+        }
+      },
+      "roundTrips": {
+        "n": 20,
+        "cpuMs": {
+          "TaskDuration": 322.1,
+          "ScriptDuration": 127.8,
+          "LayoutDuration": 89.6,
+          "RecalcStyleDuration": 13.9
+        },
+        "obs": {
+          "frames": 40,
+          "frameP50": 16.699999999953434,
+          "frameP95": 33.399999999965075,
+          "frameP99": 33.40000000002328,
+          "drops": 3,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "trackStats": {
+          "none": true
+        }
+      }
+    },
+    "S5/hl-off": {
+      "tabId": "mauaBk5_2026-11-20-22-04-10",
+      "openMs": 2548,
+      "dumpRow": "<div class=\"ant-table-row\" data-row-key=\"pk:27c45a13566efe13\" style=\"width: 2386px;\"><div class=\"ant-table-cell ant-table-selection-column\" style=\"flex: 0 0 36px; width: 36px; margin-right: 0px; pointer-events: auto;\"><label class=\"ant-checkbox-wrapper css-var-_r_0_ ant-checkbox-css-var css-ry7cab\"><span class=\"ant-checkbox ant-wave-target css-ry7cab\"><input aria-label=\"Select row 1\" class=\"ant-checkbox-input\" type=\"checkbox\"></span></label></div><div tabindex=\"0\" aria-label=\"id\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 90px; width: 90px; margin-right: 0px; pointer-events: auto;\">1</div><div tabindex=\"0\" aria-label=\"n1\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right: 0px; pointer-events: auto;\">7919</div><div tabindex=\"0\" aria-label=\"n2\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right: 0px; pointer-events: auto;\">4729</div><div tabindex=\"0\" aria-label=\"n3\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right",
+      "memAfterOpen": {
+        "heap": 75751666,
+        "dom": 1313,
+        "rows": 0,
+        "bufLen": -1,
+        "baseY": -1,
+        "viewportY": -1,
+        "cols": -1,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      },
+      "headCols": 20,
+      "cells": 14,
+      "dataRows": 9,
+      "exactCount": 50000,
+      "pagesExpected": 250,
+      "serverTotal": 200,
+      "totalTextRaw": "本页 200 行 精确",
+      "pages": [
+        {
+          "page": 1,
+          "scroll": {
+            "ok": true,
+            "ms": 110,
+            "cls": "ant-table-tbody-virtual-holder",
+            "sh": 7617,
+            "ch": 298
+          },
+          "first": "1",
+          "rowText": " | 1 | 7919 | 4729 | 99709 | 85863 | svc-1 | host-1 | region-1 | env-1 | WARN event 1 host 10.1.2.1 code 1 | INFO detail 1 retry 1 path /api/v1/items/1 | DEBUG trace 1 span 1 dur 1ms | payload 1 kkkkk",
+          "pager": "第 1 页",
+          "nextPageRows": 22
+        },
+        {
+          "page": 2,
+          "scroll": {
+            "ok": true,
+            "ms": 144.69999998807907,
+            "cls": "ant-table-tbody-virtual-holder",
+            "sh": 7617,
+            "ch": 298
+          },
+          "first": "201",
+          "rowText": " | 201 | 91719 | 50529 | 41509 | 58463 | svc-7 | host-42 | region-3 | env-0 | WARN event 201 host 10.1.2.201 code 201 | INFO detail 201 retry 5 path /api/v1/items/201 | DEBUG trace 201 span 201 dur 20",
+          "pager": "第 2 页",
+          "nextPageRows": 22
+        },
+        {
+          "page": 3,
+          "scroll": {
+            "ok": true,
+            "ms": 125,
+            "cls": "ant-table-tbody-virtual-holder",
+            "sh": 7617,
+            "ch": 298
+          },
+          "first": "401",
+          "rowText": " | 401 | 75519 | 96329 | 83309 | 31063 | svc-13 | host-30 | region-5 | env-2 | WARN event 401 host 10.1.2.146 code 401 | INFO detail 401 retry 2 path /api/v1/items/401 | DEBUG trace 401 span 401 dur 4",
+          "pager": "第 3 页"
+        }
+      ],
+      "scroll": {
+        "cpuMs": {
+          "TaskDuration": 1012.8,
+          "ScriptDuration": 493.4,
+          "LayoutDuration": 34.1,
+          "RecalcStyleDuration": 148
+        },
+        "obs": {
+          "frames": 161,
+          "frameP50": 16.70000000001164,
+          "frameP95": 16.79999999998836,
+          "frameP99": 66.70000000001164,
+          "drops": 6,
+          "lt": 3,
+          "ltMs": 210,
+          "ltMax": 90
+        }
+      },
+      "sort": {
+        "cpuMs": {
+          "TaskDuration": 177.8,
+          "ScriptDuration": 107.8,
+          "LayoutDuration": 3.6,
+          "RecalcStyleDuration": 19.7
+        },
+        "obs": {
+          "frames": 24,
+          "frameP50": 16.70000000001164,
+          "frameP95": 33.300000000046566,
+          "frameP99": 66.59999999997672,
+          "drops": 2,
+          "lt": 2,
+          "ltMs": 116,
+          "ltMax": 63
+        },
+        "sorted": true,
+        "sortClick": "clicked:db-col-head db-col-head-sortable",
+        "firstBefore": "401",
+        "firstAfterSort": "1",
+        "ms": 457.3
+      },
+      "filter": {
+        "cpuMs": {
+          "TaskDuration": 425.1,
+          "ScriptDuration": 270.7,
+          "LayoutDuration": 6,
+          "RecalcStyleDuration": 36.1
+        },
+        "obs": {
+          "frames": 79,
+          "frameP50": 16.70000000001164,
+          "frameP95": 49.899999999965075,
+          "frameP99": 100,
+          "drops": 5,
+          "lt": 4,
+          "ltMs": 267,
+          "ltMax": 78
+        },
+        "rowsBeforeFilter": 9,
+        "rowsAfterFilter": 9,
+        "filterCount": "150 / 200",
+        "fcHit": 150,
+        "fcTotal": 200,
+        "broadAllMatch": true,
+        "rare": {
+          "kw": "svc-13",
+          "count": "2 / 200",
+          "renderedRows": 2,
+          "sampled": [
+            "132947614779621716219svc-13host-13region-2env-1WARN event 13 host 10.1.2.13 code 13INFO detail 13 retry 6 path /api/v1/items/13DEBUG trace 13 span 13 dur 13mspa",
+            "11071090201906799044930svc-13host-4region-0env-2INFO event 110 host 10.1.2.110 code 110DEBUG detail 110 retry 5 path /api/v1/items/110ERROR trace 110 span 110 d"
+          ]
+        },
+        "rareTry": [
+          {
+            "kw": "svc-13",
+            "count": "2 / 200",
+            "renderedRows": 2,
+            "sampled": [
+              "132947614779621716219svc-13host-13region-2env-1WARN event 13 host 10.1.2.13 code 13INFO detail 13 retry 6 path /api/v1/items/13DEBUG trace 13 span 13 dur 13mspa",
+              "11071090201906799044930svc-13host-4region-0env-2INFO event 110 host 10.1.2.110 code 110DEBUG detail 110 retry 5 path /api/v1/items/110ERROR trace 110 span 110 d"
+            ]
+          }
+        ],
+        "rareAllMatch": true,
+        "kwSpans": 0,
+        "kwSpansRare": 0,
+        "exactBefore": 50000,
+        "exactAfter": 50000,
+        "pagerBefore": "第 1 页",
+        "pagerAfter": "第 1 页",
+        "ms": 1511.1
+      }
+    },
+    "S5/hl-on": {
+      "tabId": "xZZPTVF_2026-11-20-22-04-18",
+      "openMs": 1968,
+      "dumpRow": "<div class=\"ant-table-row\" data-row-key=\"pk:27c45a13566efe13\" style=\"width: 2386px;\"><div class=\"ant-table-cell ant-table-selection-column\" style=\"flex: 0 0 36px; width: 36px; margin-right: 0px; pointer-events: auto;\"><label class=\"ant-checkbox-wrapper css-var-_r_0_ ant-checkbox-css-var css-ry7cab\"><span class=\"ant-checkbox ant-wave-target css-ry7cab\"><input aria-label=\"Select row 1\" class=\"ant-checkbox-input\" type=\"checkbox\"></span></label></div><div tabindex=\"0\" aria-label=\"id\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 90px; width: 90px; margin-right: 0px; pointer-events: auto;\">1</div><div tabindex=\"0\" aria-label=\"n1\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right: 0px; pointer-events: auto;\">7919</div><div tabindex=\"0\" aria-label=\"n2\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right: 0px; pointer-events: auto;\">4729</div><div tabindex=\"0\" aria-label=\"n3\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right",
+      "memAfterOpen": {
+        "heap": 101796131,
+        "dom": 1332,
+        "rows": 0,
+        "bufLen": -1,
+        "baseY": -1,
+        "viewportY": -1,
+        "cols": -1,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      },
+      "headCols": 20,
+      "cells": 14,
+      "dataRows": 9,
+      "exactCount": 50000,
+      "pagesExpected": 250,
+      "serverTotal": 200,
+      "totalTextRaw": "本页 200 行 精确",
+      "pages": [
+        {
+          "page": 1,
+          "scroll": {
+            "ok": true,
+            "ms": 149.60000002384186,
+            "cls": "ant-table-tbody-virtual-holder",
+            "sh": 7617,
+            "ch": 298
+          },
+          "first": "1",
+          "rowText": " | 1 | 7919 | 4729 | 99709 | 85863 | svc-1 | host-1 | region-1 | env-1 | WARN event 1 host 10.1.2.1 code 1 | INFO detail 1 retry 1 path /api/v1/items/1 | DEBUG trace 1 span 1 dur 1ms | payload 1 kkkkk",
+          "pager": "第 1 页",
+          "nextPageRows": 22
+        },
+        {
+          "page": 2,
+          "scroll": {
+            "ok": true,
+            "ms": 144.30000001192093,
+            "cls": "ant-table-tbody-virtual-holder",
+            "sh": 7617,
+            "ch": 298
+          },
+          "first": "201",
+          "rowText": " | 201 | 91719 | 50529 | 41509 | 58463 | svc-7 | host-42 | region-3 | env-0 | WARN event 201 host 10.1.2.201 code 201 | INFO detail 201 retry 5 path /api/v1/items/201 | DEBUG trace 201 span 201 dur 20",
+          "pager": "第 2 页",
+          "nextPageRows": 22
+        },
+        {
+          "page": 3,
+          "scroll": {
+            "ok": true,
+            "ms": 166.89999997615814,
+            "cls": "ant-table-tbody-virtual-holder",
+            "sh": 7617,
+            "ch": 298
+          },
+          "first": "401",
+          "rowText": " | 401 | 75519 | 96329 | 83309 | 31063 | svc-13 | host-30 | region-5 | env-2 | WARN event 401 host 10.1.2.146 code 401 | INFO detail 401 retry 2 path /api/v1/items/401 | DEBUG trace 401 span 401 dur 4",
+          "pager": "第 3 页"
+        }
+      ],
+      "scroll": {
+        "cpuMs": {
+          "TaskDuration": 1032.9,
+          "ScriptDuration": 478,
+          "LayoutDuration": 44.3,
+          "RecalcStyleDuration": 135.9
+        },
+        "obs": {
+          "frames": 169,
+          "frameP50": 16.70000000001164,
+          "frameP95": 16.800000000046566,
+          "frameP99": 66.70000000001164,
+          "drops": 7,
+          "lt": 3,
+          "ltMs": 171,
+          "ltMax": 62
+        }
+      },
+      "sort": {
+        "cpuMs": {
+          "TaskDuration": 221.6,
+          "ScriptDuration": 135.4,
+          "LayoutDuration": 4.2,
+          "RecalcStyleDuration": 18.9
+        },
+        "obs": {
+          "frames": 23,
+          "frameP50": 16.699999999953434,
+          "frameP95": 33.300000000046566,
+          "frameP99": 100,
+          "drops": 3,
+          "lt": 2,
+          "ltMs": 138,
+          "ltMax": 86
+        },
+        "sorted": true,
+        "sortClick": "clicked:db-col-head db-col-head-sortable",
+        "firstBefore": "401",
+        "firstAfterSort": "50000",
+        "ms": 494.5
+      },
+      "filter": {
+        "cpuMs": {
+          "TaskDuration": 357.7,
+          "ScriptDuration": 202.2,
+          "LayoutDuration": 4.3,
+          "RecalcStyleDuration": 35.9
+        },
+        "obs": {
+          "frames": 80,
+          "frameP50": 16.70000000001164,
+          "frameP95": 33.20000000001164,
+          "frameP99": 66.60000000003492,
+          "drops": 4,
+          "lt": 1,
+          "ltMs": 71,
+          "ltMax": 71
+        },
+        "rowsBeforeFilter": 9,
+        "rowsAfterFilter": 9,
+        "filterCount": "150 / 200",
+        "fcHit": 150,
+        "fcTotal": 200,
+        "broadAllMatch": true,
+        "rare": {
+          "kw": "svc-13",
+          "count": "2 / 200",
+          "renderedRows": 2,
+          "sampled": [
+            "499689659298672593122384svc-13host-42region-6env-0ERROR event 49968 host 10.1.2.243 code 468WARN detail 49968 retry 2 path /api/v1/items/49968INFO trace 49968 s",
+            "4987128449399598753973673svc-13host-51region-8env-2DEBUG event 49871 host 10.1.2.146 code 371ERROR detail 49871 retry 3 path /api/v1/items/49871WARN trace 49871"
+          ]
+        },
+        "rareTry": [
+          {
+            "kw": "svc-13",
+            "count": "2 / 200",
+            "renderedRows": 2,
+            "sampled": [
+              "499689659298672593122384svc-13host-42region-6env-0ERROR event 49968 host 10.1.2.243 code 468WARN detail 49968 retry 2 path /api/v1/items/49968INFO trace 49968 s",
+              "4987128449399598753973673svc-13host-51region-8env-2DEBUG event 49871 host 10.1.2.146 code 371ERROR detail 49871 retry 3 path /api/v1/items/49871WARN trace 49871"
+            ]
+          }
+        ],
+        "rareAllMatch": true,
+        "kwSpans": 18,
+        "kwSpansRare": 5,
+        "exactBefore": 50000,
+        "exactAfter": 50000,
+        "pagerBefore": "第 1 页",
+        "pagerAfter": "第 1 页",
+        "ms": 1428.4
+      }
+    },
+    "S5/summary": {
+      "config": {
+        "rows": 50000,
+        "pageSize": 200
+      },
+      "dbFile": "electerm-stress-big-2157015.sqlite",
+      "buildMs": 230,
+      "modes": {
+        "off": {
+          "tabId": "mauaBk5_2026-11-20-22-04-10",
+          "openMs": 2548,
+          "dumpRow": "<div class=\"ant-table-row\" data-row-key=\"pk:27c45a13566efe13\" style=\"width: 2386px;\"><div class=\"ant-table-cell ant-table-selection-column\" style=\"flex: 0 0 36px; width: 36px; margin-right: 0px; pointer-events: auto;\"><label class=\"ant-checkbox-wrapper css-var-_r_0_ ant-checkbox-css-var css-ry7cab\"><span class=\"ant-checkbox ant-wave-target css-ry7cab\"><input aria-label=\"Select row 1\" class=\"ant-checkbox-input\" type=\"checkbox\"></span></label></div><div tabindex=\"0\" aria-label=\"id\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 90px; width: 90px; margin-right: 0px; pointer-events: auto;\">1</div><div tabindex=\"0\" aria-label=\"n1\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right: 0px; pointer-events: auto;\">7919</div><div tabindex=\"0\" aria-label=\"n2\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right: 0px; pointer-events: auto;\">4729</div><div tabindex=\"0\" aria-label=\"n3\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right",
+          "memAfterOpen": {
+            "heap": 75751666,
+            "dom": 1313,
+            "rows": 0,
+            "bufLen": -1,
+            "baseY": -1,
+            "viewportY": -1,
+            "cols": -1,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "headCols": 20,
+          "cells": 14,
+          "dataRows": 9,
+          "exactCount": 50000,
+          "pagesExpected": 250,
+          "serverTotal": 200,
+          "totalTextRaw": "本页 200 行 精确",
+          "pages": [
+            {
+              "page": 1,
+              "scroll": {
+                "ok": true,
+                "ms": 110,
+                "cls": "ant-table-tbody-virtual-holder",
+                "sh": 7617,
+                "ch": 298
+              },
+              "first": "1",
+              "rowText": " | 1 | 7919 | 4729 | 99709 | 85863 | svc-1 | host-1 | region-1 | env-1 | WARN event 1 host 10.1.2.1 code 1 | INFO detail 1 retry 1 path /api/v1/items/1 | DEBUG trace 1 span 1 dur 1ms | payload 1 kkkkk",
+              "pager": "第 1 页",
+              "nextPageRows": 22
+            },
+            {
+              "page": 2,
+              "scroll": {
+                "ok": true,
+                "ms": 144.69999998807907,
+                "cls": "ant-table-tbody-virtual-holder",
+                "sh": 7617,
+                "ch": 298
+              },
+              "first": "201",
+              "rowText": " | 201 | 91719 | 50529 | 41509 | 58463 | svc-7 | host-42 | region-3 | env-0 | WARN event 201 host 10.1.2.201 code 201 | INFO detail 201 retry 5 path /api/v1/items/201 | DEBUG trace 201 span 201 dur 20",
+              "pager": "第 2 页",
+              "nextPageRows": 22
+            },
+            {
+              "page": 3,
+              "scroll": {
+                "ok": true,
+                "ms": 125,
+                "cls": "ant-table-tbody-virtual-holder",
+                "sh": 7617,
+                "ch": 298
+              },
+              "first": "401",
+              "rowText": " | 401 | 75519 | 96329 | 83309 | 31063 | svc-13 | host-30 | region-5 | env-2 | WARN event 401 host 10.1.2.146 code 401 | INFO detail 401 retry 2 path /api/v1/items/401 | DEBUG trace 401 span 401 dur 4",
+              "pager": "第 3 页"
+            }
+          ],
+          "scroll": {
+            "cpuMs": {
+              "TaskDuration": 1012.8,
+              "ScriptDuration": 493.4,
+              "LayoutDuration": 34.1,
+              "RecalcStyleDuration": 148
+            },
+            "obs": {
+              "frames": 161,
+              "frameP50": 16.70000000001164,
+              "frameP95": 16.79999999998836,
+              "frameP99": 66.70000000001164,
+              "drops": 6,
+              "lt": 3,
+              "ltMs": 210,
+              "ltMax": 90
+            }
+          },
+          "sort": {
+            "cpuMs": {
+              "TaskDuration": 177.8,
+              "ScriptDuration": 107.8,
+              "LayoutDuration": 3.6,
+              "RecalcStyleDuration": 19.7
+            },
+            "obs": {
+              "frames": 24,
+              "frameP50": 16.70000000001164,
+              "frameP95": 33.300000000046566,
+              "frameP99": 66.59999999997672,
+              "drops": 2,
+              "lt": 2,
+              "ltMs": 116,
+              "ltMax": 63
+            },
+            "sorted": true,
+            "sortClick": "clicked:db-col-head db-col-head-sortable",
+            "firstBefore": "401",
+            "firstAfterSort": "1",
+            "ms": 457.3
+          },
+          "filter": {
+            "cpuMs": {
+              "TaskDuration": 425.1,
+              "ScriptDuration": 270.7,
+              "LayoutDuration": 6,
+              "RecalcStyleDuration": 36.1
+            },
+            "obs": {
+              "frames": 79,
+              "frameP50": 16.70000000001164,
+              "frameP95": 49.899999999965075,
+              "frameP99": 100,
+              "drops": 5,
+              "lt": 4,
+              "ltMs": 267,
+              "ltMax": 78
+            },
+            "rowsBeforeFilter": 9,
+            "rowsAfterFilter": 9,
+            "filterCount": "150 / 200",
+            "fcHit": 150,
+            "fcTotal": 200,
+            "broadAllMatch": true,
+            "rare": {
+              "kw": "svc-13",
+              "count": "2 / 200",
+              "renderedRows": 2,
+              "sampled": [
+                "132947614779621716219svc-13host-13region-2env-1WARN event 13 host 10.1.2.13 code 13INFO detail 13 retry 6 path /api/v1/items/13DEBUG trace 13 span 13 dur 13mspa",
+                "11071090201906799044930svc-13host-4region-0env-2INFO event 110 host 10.1.2.110 code 110DEBUG detail 110 retry 5 path /api/v1/items/110ERROR trace 110 span 110 d"
+              ]
+            },
+            "rareTry": [
+              {
+                "kw": "svc-13",
+                "count": "2 / 200",
+                "renderedRows": 2,
+                "sampled": [
+                  "132947614779621716219svc-13host-13region-2env-1WARN event 13 host 10.1.2.13 code 13INFO detail 13 retry 6 path /api/v1/items/13DEBUG trace 13 span 13 dur 13mspa",
+                  "11071090201906799044930svc-13host-4region-0env-2INFO event 110 host 10.1.2.110 code 110DEBUG detail 110 retry 5 path /api/v1/items/110ERROR trace 110 span 110 d"
+                ]
+              }
+            ],
+            "rareAllMatch": true,
+            "kwSpans": 0,
+            "kwSpansRare": 0,
+            "exactBefore": 50000,
+            "exactAfter": 50000,
+            "pagerBefore": "第 1 页",
+            "pagerAfter": "第 1 页",
+            "ms": 1511.1
+          }
+        },
+        "on": {
+          "tabId": "xZZPTVF_2026-11-20-22-04-18",
+          "openMs": 1968,
+          "dumpRow": "<div class=\"ant-table-row\" data-row-key=\"pk:27c45a13566efe13\" style=\"width: 2386px;\"><div class=\"ant-table-cell ant-table-selection-column\" style=\"flex: 0 0 36px; width: 36px; margin-right: 0px; pointer-events: auto;\"><label class=\"ant-checkbox-wrapper css-var-_r_0_ ant-checkbox-css-var css-ry7cab\"><span class=\"ant-checkbox ant-wave-target css-ry7cab\"><input aria-label=\"Select row 1\" class=\"ant-checkbox-input\" type=\"checkbox\"></span></label></div><div tabindex=\"0\" aria-label=\"id\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 90px; width: 90px; margin-right: 0px; pointer-events: auto;\">1</div><div tabindex=\"0\" aria-label=\"n1\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right: 0px; pointer-events: auto;\">7919</div><div tabindex=\"0\" aria-label=\"n2\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right: 0px; pointer-events: auto;\">4729</div><div tabindex=\"0\" aria-label=\"n3\" class=\"ant-table-cell ant-table-cell-ellipsis db-cell-editable db-cell-num\" style=\"flex: 0 0 92px; width: 92px; margin-right",
+          "memAfterOpen": {
+            "heap": 101796131,
+            "dom": 1332,
+            "rows": 0,
+            "bufLen": -1,
+            "baseY": -1,
+            "viewportY": -1,
+            "cols": -1,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          },
+          "headCols": 20,
+          "cells": 14,
+          "dataRows": 9,
+          "exactCount": 50000,
+          "pagesExpected": 250,
+          "serverTotal": 200,
+          "totalTextRaw": "本页 200 行 精确",
+          "pages": [
+            {
+              "page": 1,
+              "scroll": {
+                "ok": true,
+                "ms": 149.60000002384186,
+                "cls": "ant-table-tbody-virtual-holder",
+                "sh": 7617,
+                "ch": 298
+              },
+              "first": "1",
+              "rowText": " | 1 | 7919 | 4729 | 99709 | 85863 | svc-1 | host-1 | region-1 | env-1 | WARN event 1 host 10.1.2.1 code 1 | INFO detail 1 retry 1 path /api/v1/items/1 | DEBUG trace 1 span 1 dur 1ms | payload 1 kkkkk",
+              "pager": "第 1 页",
+              "nextPageRows": 22
+            },
+            {
+              "page": 2,
+              "scroll": {
+                "ok": true,
+                "ms": 144.30000001192093,
+                "cls": "ant-table-tbody-virtual-holder",
+                "sh": 7617,
+                "ch": 298
+              },
+              "first": "201",
+              "rowText": " | 201 | 91719 | 50529 | 41509 | 58463 | svc-7 | host-42 | region-3 | env-0 | WARN event 201 host 10.1.2.201 code 201 | INFO detail 201 retry 5 path /api/v1/items/201 | DEBUG trace 201 span 201 dur 20",
+              "pager": "第 2 页",
+              "nextPageRows": 22
+            },
+            {
+              "page": 3,
+              "scroll": {
+                "ok": true,
+                "ms": 166.89999997615814,
+                "cls": "ant-table-tbody-virtual-holder",
+                "sh": 7617,
+                "ch": 298
+              },
+              "first": "401",
+              "rowText": " | 401 | 75519 | 96329 | 83309 | 31063 | svc-13 | host-30 | region-5 | env-2 | WARN event 401 host 10.1.2.146 code 401 | INFO detail 401 retry 2 path /api/v1/items/401 | DEBUG trace 401 span 401 dur 4",
+              "pager": "第 3 页"
+            }
+          ],
+          "scroll": {
+            "cpuMs": {
+              "TaskDuration": 1032.9,
+              "ScriptDuration": 478,
+              "LayoutDuration": 44.3,
+              "RecalcStyleDuration": 135.9
+            },
+            "obs": {
+              "frames": 169,
+              "frameP50": 16.70000000001164,
+              "frameP95": 16.800000000046566,
+              "frameP99": 66.70000000001164,
+              "drops": 7,
+              "lt": 3,
+              "ltMs": 171,
+              "ltMax": 62
+            }
+          },
+          "sort": {
+            "cpuMs": {
+              "TaskDuration": 221.6,
+              "ScriptDuration": 135.4,
+              "LayoutDuration": 4.2,
+              "RecalcStyleDuration": 18.9
+            },
+            "obs": {
+              "frames": 23,
+              "frameP50": 16.699999999953434,
+              "frameP95": 33.300000000046566,
+              "frameP99": 100,
+              "drops": 3,
+              "lt": 2,
+              "ltMs": 138,
+              "ltMax": 86
+            },
+            "sorted": true,
+            "sortClick": "clicked:db-col-head db-col-head-sortable",
+            "firstBefore": "401",
+            "firstAfterSort": "50000",
+            "ms": 494.5
+          },
+          "filter": {
+            "cpuMs": {
+              "TaskDuration": 357.7,
+              "ScriptDuration": 202.2,
+              "LayoutDuration": 4.3,
+              "RecalcStyleDuration": 35.9
+            },
+            "obs": {
+              "frames": 80,
+              "frameP50": 16.70000000001164,
+              "frameP95": 33.20000000001164,
+              "frameP99": 66.60000000003492,
+              "drops": 4,
+              "lt": 1,
+              "ltMs": 71,
+              "ltMax": 71
+            },
+            "rowsBeforeFilter": 9,
+            "rowsAfterFilter": 9,
+            "filterCount": "150 / 200",
+            "fcHit": 150,
+            "fcTotal": 200,
+            "broadAllMatch": true,
+            "rare": {
+              "kw": "svc-13",
+              "count": "2 / 200",
+              "renderedRows": 2,
+              "sampled": [
+                "499689659298672593122384svc-13host-42region-6env-0ERROR event 49968 host 10.1.2.243 code 468WARN detail 49968 retry 2 path /api/v1/items/49968INFO trace 49968 s",
+                "4987128449399598753973673svc-13host-51region-8env-2DEBUG event 49871 host 10.1.2.146 code 371ERROR detail 49871 retry 3 path /api/v1/items/49871WARN trace 49871"
+              ]
+            },
+            "rareTry": [
+              {
+                "kw": "svc-13",
+                "count": "2 / 200",
+                "renderedRows": 2,
+                "sampled": [
+                  "499689659298672593122384svc-13host-42region-6env-0ERROR event 49968 host 10.1.2.243 code 468WARN detail 49968 retry 2 path /api/v1/items/49968INFO trace 49968 s",
+                  "4987128449399598753973673svc-13host-51region-8env-2DEBUG event 49871 host 10.1.2.146 code 371ERROR detail 49871 retry 3 path /api/v1/items/49871WARN trace 49871"
+                ]
+              }
+            ],
+            "rareAllMatch": true,
+            "kwSpans": 18,
+            "kwSpansRare": 5,
+            "exactBefore": 50000,
+            "exactAfter": 50000,
+            "pagerBefore": "第 1 页",
+            "pagerAfter": "第 1 页",
+            "ms": 1428.4
+          }
+        }
+      },
+      "stacked": {
+        "deco": {
+          "idle": {
+            "cpuMs": {
+              "TaskDuration": 381.2,
+              "ScriptDuration": 67.7,
+              "LayoutDuration": 0.2,
+              "RecalcStyleDuration": 130.3
+            },
+            "addonDeltaMs": {
+              "TaskDuration": -89.5,
+              "ScriptDuration": 13.4,
+              "LayoutDuration": 0.2,
+              "RecalcStyleDuration": 18.3
+            },
+            "obs": {
+              "frames": 300,
+              "frameP50": 16.70000000001164,
+              "frameP95": 16.70000000001164,
+              "frameP99": 16.800000000046566,
+              "drops": 1,
+              "lt": 0,
+              "ltMs": 0,
+              "ltMax": 0
+            },
+            "flushDelta": {
+              "xZZPTVF_2026-11-20-22-04-18": null,
+              "i4fMpeQ_2026-11-20-22-04-32": 0
+            }
+          },
+          "activeCost": {
+            "cpuMs": {
+              "TaskDuration": 263.7,
+              "ScriptDuration": 94.5,
+              "LayoutDuration": 0,
+              "RecalcStyleDuration": 40.4
+            },
+            "addonDeltaMs": {
+              "TaskDuration": -207,
+              "ScriptDuration": 40.2,
+              "LayoutDuration": 0,
+              "RecalcStyleDuration": -71.6
+            },
+            "obs": {
+              "frames": 181,
+              "frameP50": 16.70000000001164,
+              "frameP95": 16.70000000001164,
+              "frameP99": 16.800000000046566,
+              "drops": 0,
+              "lt": 0,
+              "ltMs": 0,
+              "ltMax": 0
+            }
+          },
+          "termTabId": "i4fMpeQ_2026-11-20-22-04-32"
+        },
+        "stream": {
+          "idle": {
+            "cpuMs": {
+              "TaskDuration": 249,
+              "ScriptDuration": 47.2,
+              "LayoutDuration": 0.1,
+              "RecalcStyleDuration": 83.2
+            },
+            "addonDeltaMs": {
+              "TaskDuration": -221.7,
+              "ScriptDuration": -7.1,
+              "LayoutDuration": 0.1,
+              "RecalcStyleDuration": -28.8
+            },
+            "obs": {
+              "frames": 301,
+              "frameP50": 16.70000000001164,
+              "frameP95": 16.70000000001164,
+              "frameP99": 16.79999999998836,
+              "drops": 0,
+              "lt": 0,
+              "ltMs": 0,
+              "ltMax": 0
+            },
+            "flushDelta": {
+              "xZZPTVF_2026-11-20-22-04-18": null,
+              "i4fMpeQ_2026-11-20-22-04-32": null,
+              "qaLn9C9_2026-11-20-22-04-43": null
+            }
+          },
+          "activeCost": {
+            "cpuMs": {
+              "TaskDuration": 277.9,
+              "ScriptDuration": 83.1,
+              "LayoutDuration": 0,
+              "RecalcStyleDuration": 49.6
+            },
+            "addonDeltaMs": {
+              "TaskDuration": -192.8,
+              "ScriptDuration": 28.8,
+              "LayoutDuration": 0,
+              "RecalcStyleDuration": -62.4
+            },
+            "obs": {
+              "frames": 179,
+              "frameP50": 16.70000000001164,
+              "frameP95": 16.79999999998836,
+              "frameP99": 16.800000000046566,
+              "drops": 1,
+              "lt": 1,
+              "ltMs": 67,
+              "ltMax": 67
+            }
+          },
+          "termTabId": "qaLn9C9_2026-11-20-22-04-43"
+        },
+        "off": {
+          "idle": {
+            "cpuMs": {
+              "TaskDuration": 384,
+              "ScriptDuration": 74.1,
+              "LayoutDuration": 0,
+              "RecalcStyleDuration": 109
+            },
+            "addonDeltaMs": {
+              "TaskDuration": -86.7,
+              "ScriptDuration": 19.8,
+              "LayoutDuration": 0,
+              "RecalcStyleDuration": -3
+            },
+            "obs": {
+              "frames": 298,
+              "frameP50": 16.699999999953434,
+              "frameP95": 16.70000000001164,
+              "frameP99": 16.800000000046566,
+              "drops": 1,
+              "lt": 1,
+              "ltMs": 60,
+              "ltMax": 60
+            },
+            "flushDelta": {
+              "xZZPTVF_2026-11-20-22-04-18": null,
+              "i4fMpeQ_2026-11-20-22-04-32": null,
+              "qaLn9C9_2026-11-20-22-04-43": null,
+              "EKgjNQb_2026-11-20-22-04-54": null
+            }
+          },
+          "activeCost": {
+            "cpuMs": {
+              "TaskDuration": 382.3,
+              "ScriptDuration": 99.8,
+              "LayoutDuration": 0,
+              "RecalcStyleDuration": 76.3
+            },
+            "addonDeltaMs": {
+              "TaskDuration": -88.4,
+              "ScriptDuration": 45.5,
+              "LayoutDuration": 0,
+              "RecalcStyleDuration": -35.7
+            },
+            "obs": {
+              "frames": 182,
+              "frameP50": 16.70000000001164,
+              "frameP95": 16.79999999998836,
+              "frameP99": 16.800000000046566,
+              "drops": 1,
+              "lt": 1,
+              "ltMs": 80,
+              "ltMax": 80
+            }
+          },
+          "termTabId": "EKgjNQb_2026-11-20-22-04-54"
+        }
+      },
+      "stackedControl": {
+        "cpuMs": {
+          "TaskDuration": 470.7,
+          "ScriptDuration": 54.3,
+          "LayoutDuration": 0,
+          "RecalcStyleDuration": 112
+        },
+        "obs": {
+          "frames": 298,
+          "frameP50": 16.699999999953434,
+          "frameP95": 16.79999999998836,
+          "frameP99": 16.800000000046566,
+          "drops": 2,
+          "lt": 0,
+          "ltMs": 0,
+          "ltMax": 0
+        },
+        "wall": 5005,
+        "note": "DB 大表在前台、无后台终端"
+      }
+    },
+    "S6/hl-off": {
+      "cellStats": {
+        "found": true,
+        "len": 204800,
+        "kwSpans": 0,
+        "children": 0
+      },
+      "gridBox": {
+        "found": true,
+        "w": 1266,
+        "h": 337
+      },
+      "scroll": {
+        "ok": true,
+        "ms": 1095.7999999523163,
+        "cls": "ant-table-tbody-virtual-holder",
+        "sh": 777,
+        "ch": 298
+      },
+      "pane": {
+        "open": true,
+        "len": 204800,
+        "kwSpans": 0,
+        "head": "PAYLOAD-1 ERROR host 10.1.2.1 WARN lorem"
+      },
+      "cpuMs": {
+        "TaskDuration": 1296.3,
+        "ScriptDuration": 165.9,
+        "LayoutDuration": 785,
+        "RecalcStyleDuration": 17.8
+      },
+      "obs": {
+        "frames": 58,
+        "frameP50": 16.70000000001164,
+        "frameP95": 216.60000000003492,
+        "frameP99": 316.5999999999767,
+        "drops": 7,
+        "lt": 7,
+        "ltMs": 1063,
+        "ltMax": 247
+      },
+      "mem": {
+        "heap": 46935032,
+        "dom": 1103,
+        "rows": 0,
+        "bufLen": -1,
+        "baseY": -1,
+        "viewportY": -1,
+        "cols": -1,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      }
+    },
+    "S6/hl-on": {
+      "cellStats": {
+        "found": true,
+        "len": 204800,
+        "kwSpans": 0,
+        "children": 0
+      },
+      "gridBox": {
+        "found": true,
+        "w": 1266,
+        "h": 337
+      },
+      "scroll": {
+        "ok": true,
+        "ms": 918.1000000238419,
+        "cls": "ant-table-tbody-virtual-holder",
+        "sh": 777,
+        "ch": 298
+      },
+      "pane": {
+        "open": true,
+        "len": 204800,
+        "kwSpans": 0,
+        "head": "PAYLOAD-1 ERROR host 10.1.2.1 WARN lorem"
+      },
+      "cpuMs": {
+        "TaskDuration": 1109.2,
+        "ScriptDuration": 137.1,
+        "LayoutDuration": 668.6,
+        "RecalcStyleDuration": 17.6
+      },
+      "obs": {
+        "frames": 57,
+        "frameP50": 16.699999999953434,
+        "frameP95": 200.09999999997672,
+        "frameP99": 233.39999999996508,
+        "drops": 6,
+        "lt": 7,
+        "ltMs": 886,
+        "ltMax": 187
+      },
+      "mem": {
+        "heap": 58903733,
+        "dom": 1112,
+        "rows": 0,
+        "bufLen": -1,
+        "baseY": -1,
+        "viewportY": -1,
+        "cols": -1,
+        "entries": -1,
+        "decoDom": 0,
+        "track": "none"
+      }
+    },
+    "S6/summary": {
+      "config": {
+        "rows": 20,
+        "fieldBytes": 204800
+      },
+      "modes": {
+        "off": {
+          "cellStats": {
+            "found": true,
+            "len": 204800,
+            "kwSpans": 0,
+            "children": 0
+          },
+          "gridBox": {
+            "found": true,
+            "w": 1266,
+            "h": 337
+          },
+          "scroll": {
+            "ok": true,
+            "ms": 1095.7999999523163,
+            "cls": "ant-table-tbody-virtual-holder",
+            "sh": 777,
+            "ch": 298
+          },
+          "pane": {
+            "open": true,
+            "len": 204800,
+            "kwSpans": 0,
+            "head": "PAYLOAD-1 ERROR host 10.1.2.1 WARN lorem"
+          },
+          "cpuMs": {
+            "TaskDuration": 1296.3,
+            "ScriptDuration": 165.9,
+            "LayoutDuration": 785,
+            "RecalcStyleDuration": 17.8
+          },
+          "obs": {
+            "frames": 58,
+            "frameP50": 16.70000000001164,
+            "frameP95": 216.60000000003492,
+            "frameP99": 316.5999999999767,
+            "drops": 7,
+            "lt": 7,
+            "ltMs": 1063,
+            "ltMax": 247
+          },
+          "mem": {
+            "heap": 46935032,
+            "dom": 1103,
+            "rows": 0,
+            "bufLen": -1,
+            "baseY": -1,
+            "viewportY": -1,
+            "cols": -1,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          }
+        },
+        "on": {
+          "cellStats": {
+            "found": true,
+            "len": 204800,
+            "kwSpans": 0,
+            "children": 0
+          },
+          "gridBox": {
+            "found": true,
+            "w": 1266,
+            "h": 337
+          },
+          "scroll": {
+            "ok": true,
+            "ms": 918.1000000238419,
+            "cls": "ant-table-tbody-virtual-holder",
+            "sh": 777,
+            "ch": 298
+          },
+          "pane": {
+            "open": true,
+            "len": 204800,
+            "kwSpans": 0,
+            "head": "PAYLOAD-1 ERROR host 10.1.2.1 WARN lorem"
+          },
+          "cpuMs": {
+            "TaskDuration": 1109.2,
+            "ScriptDuration": 137.1,
+            "LayoutDuration": 668.6,
+            "RecalcStyleDuration": 17.6
+          },
+          "obs": {
+            "frames": 57,
+            "frameP50": 16.699999999953434,
+            "frameP95": 200.09999999997672,
+            "frameP99": 233.39999999996508,
+            "drops": 6,
+            "lt": 7,
+            "ltMs": 886,
+            "ltMax": 187
+          },
+          "mem": {
+            "heap": 58903733,
+            "dom": 1112,
+            "rows": 0,
+            "bufLen": -1,
+            "baseY": -1,
+            "viewportY": -1,
+            "cols": -1,
+            "entries": -1,
+            "decoDom": 0,
+            "track": "none"
+          }
+        }
+      }
+    },
+    "decomposition": {
+      "s1": {
+        "deco": {
+          "sum60s": {
+            "TaskDuration": 59711.5,
+            "ScriptDuration": 15516,
+            "LayoutDuration": 15379.2,
+            "RecalcStyleDuration": 10093.9
+          },
+          "deltaVsOff": {
+            "TaskDuration": 36709.3,
+            "ScriptDuration": 7258.5,
+            "LayoutDuration": 8911.5,
+            "RecalcStyleDuration": 8834.7
+          },
+          "frames": 2671,
+          "drops": 891,
+          "frameP95": 33.400000000001455,
+          "longtasks": 2
+        },
+        "stream": {
+          "sum60s": {
+            "TaskDuration": 39496.4,
+            "ScriptDuration": 11722.7,
+            "LayoutDuration": 12017.8,
+            "RecalcStyleDuration": 4575.2
+          },
+          "deltaVsOff": {
+            "TaskDuration": 16494.2,
+            "ScriptDuration": 3465.2,
+            "LayoutDuration": 5550.1,
+            "RecalcStyleDuration": 3316
+          },
+          "frames": 3565,
+          "drops": 35,
+          "frameP95": 16.800000000017462,
+          "longtasks": 0
+        },
+        "off": {
+          "sum60s": {
+            "TaskDuration": 23002.2,
+            "ScriptDuration": 8257.5,
+            "LayoutDuration": 6467.7,
+            "RecalcStyleDuration": 1259.2
+          },
+          "deltaVsOff": {
+            "TaskDuration": 0,
+            "ScriptDuration": 0,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0
+          },
+          "frames": 3597,
+          "drops": 3,
+          "frameP95": 16.79999999998836,
+          "longtasks": 0
+        }
+      },
+      "s4": {
+        "deco": {
+          "taskEarly": 217.6,
+          "taskFull": 1007.7,
+          "ratio": 4.63,
+          "deltaFullVsEarly": 790.1
+        },
+        "stream": {
+          "taskEarly": 140.2,
+          "taskFull": 104,
+          "ratio": 0.74,
+          "deltaFullVsEarly": -36.2
+        },
+        "off": {
+          "taskEarly": 92.7,
+          "taskFull": 72.6,
+          "ratio": 0.78,
+          "deltaFullVsEarly": -20.1
+        },
+        "decoOnly": {
+          "highlightCostEarly": 124.9,
+          "highlightCostFull": 935.1,
+          "highlightGrowth": 7.49,
+          "driverGrowthOff": 0.78,
+          "streamGrowth": 0.74
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "C1-1",
+      "name": "S1 deco: 60s 内 buffer 触顶，续跑 20s 长度恒定",
+      "ok": true,
+      "detail": {
+        "bufLenSeries": [
+          101,
+          2101,
+          4111,
+          8106,
+          10041
+        ],
+        "tailLens": [
+          10041,
+          10041,
+          10041,
+          10041,
+          10041
+        ],
+        "capExpected": 10001,
+        "capReached": true,
+        "tailStable": true,
+        "scrollback": 10000
+      }
+    },
+    {
+      "id": "C1-2",
+      "name": "S1 deco: 触顶续跑堆不单调增长（末两点差 ≤ 5MB）",
+      "ok": true,
+      "detail": {
+        "tailHeapsMB": [
+          42.64,
+          42.51,
+          42.82,
+          42.77,
+          41.95
+        ],
+        "deltaMB": -0.83
+      }
+    },
+    {
+      "id": "C1-3",
+      "name": "S1 deco: 无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C2-1",
+      "name": "S2 deco: 保留窗口内逐行字节完全一致（无损坏行）",
+      "ok": true,
+      "detail": {
+        "n": 10040,
+        "expectedRetained": 10000,
+        "bad": 0,
+        "firstBad": null
+      }
+    },
+    {
+      "id": "C2-2",
+      "name": "S2 deco: 保留行号连续（无丢行/重行）",
+      "ok": true,
+      "detail": {
+        "first": 92731,
+        "last": 102770,
+        "gaps": 0,
+        "expectedLast": 102770
+      }
+    },
+    {
+      "id": "C2-4",
+      "name": "S2 deco: 两次切轨均到达目标轨",
+      "ok": true,
+      "detail": [
+        {
+          "ms": 76.20000004768372,
+          "ok": true
+        },
+        {
+          "ms": 34.80000001192093,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "C2-3",
+      "name": "S2 deco: 全程无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C3-3",
+      "name": "S3 deco: 20 次轮转无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C3-1",
+      "name": "S3 deco: 切回活动 tab 后真实文字 span 颜色正确（DOM，附像素交叉验证）",
+      "ok": true,
+      "detail": {
+        "spans": {
+          "ok": true,
+          "spanCount": 761,
+          "error": true,
+          "ip": true,
+          "warn": true,
+          "activeRows": 41
+        },
+        "px": {
+          "error": 5080,
+          "ip": 3520,
+          "warn": 3680
+        }
+      }
+    },
+    {
+      "id": "C3-2",
+      "name": "S3 deco: 非活动 tab 静置 3s 的 flush 增量为 0（不持续扫描）",
+      "ok": true,
+      "detail": {
+        "deltas": {
+          "oIqVHn-_2026-11-20-21-59-55": 0,
+          "gpYntrG_2026-11-20-21-59-56": 0,
+          "ZmcVg7z_2026-11-20-21-59-57": 0,
+          "Yj-GNkv_2026-11-20-21-59-58": 0,
+          "z0eNoLp_2026-11-20-21-59-59": 0
+        },
+        "activeDeltaAfterWrite": 3,
+        "maxIdleDelta": 0
+      }
+    },
+    {
+      "id": "C4-1",
+      "name": "S4 deco: 满缓冲追加后尾部新行着色（DOM span + 像素交叉验证）",
+      "ok": true,
+      "detail": {
+        "cover": {
+          "kind": "deco",
+          "entries": 125,
+          "tailEntries": 39,
+          "bufLen": 10041,
+          "maxRow": 10039
+        },
+        "spans": {
+          "spanCount": 801,
+          "error": true,
+          "ip": true,
+          "warn": true,
+          "activeRows": 41
+        },
+        "px": {
+          "error": 5080,
+          "ip": 4400,
+          "warn": 3680
+        }
+      }
+    },
+    {
+      "id": "C4-3",
+      "name": "S4 deco: 满缓冲追加的 TaskDuration ≤ 未满缓冲同操作 2×",
+      "ok": false,
+      "detail": {
+        "cpuFull": 1007.7,
+        "cpuEarly": 217.6
+      }
+    },
+    {
+      "id": "C4-2",
+      "name": "S4 deco: 回滚/追加全程无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C1-1",
+      "name": "S1 stream: 60s 内 buffer 触顶，续跑 20s 长度恒定",
+      "ok": true,
+      "detail": {
+        "bufLenSeries": [
+          101,
+          2101,
+          4101,
+          8101,
+          10041
+        ],
+        "tailLens": [
+          10041,
+          10041,
+          10041,
+          10041,
+          10041
+        ],
+        "capExpected": 10001,
+        "capReached": true,
+        "tailStable": true,
+        "scrollback": 10000
+      }
+    },
+    {
+      "id": "C1-2",
+      "name": "S1 stream: 触顶续跑堆不单调增长（末两点差 ≤ 5MB）",
+      "ok": true,
+      "detail": {
+        "tailHeapsMB": [
+          44.3,
+          44.72,
+          44.8,
+          44.95,
+          44.88
+        ],
+        "deltaMB": -0.07
+      }
+    },
+    {
+      "id": "C1-3",
+      "name": "S1 stream: 无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C2-1",
+      "name": "S2 stream: 保留窗口内逐行字节完全一致（无损坏行）",
+      "ok": true,
+      "detail": {
+        "n": 10040,
+        "expectedRetained": 10000,
+        "bad": 0,
+        "firstBad": null
+      }
+    },
+    {
+      "id": "C2-2",
+      "name": "S2 stream: 保留行号连续（无丢行/重行）",
+      "ok": true,
+      "detail": {
+        "first": 92731,
+        "last": 102770,
+        "gaps": 0,
+        "expectedLast": 102770
+      }
+    },
+    {
+      "id": "C2-4",
+      "name": "S2 stream: 两次切轨均到达目标轨",
+      "ok": true,
+      "detail": [
+        {
+          "ms": 30.900000035762787,
+          "ok": true
+        },
+        {
+          "ms": 91.19999998807907,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "C2-3",
+      "name": "S2 stream: 全程无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C3-3",
+      "name": "S3 stream: 20 次轮转无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C3-1",
+      "name": "S3 stream: 切回活动 tab 后真实文字 span 颜色正确（DOM，附像素交叉验证）",
+      "ok": true,
+      "detail": {
+        "spans": {
+          "ok": true,
+          "spanCount": 201,
+          "error": true,
+          "ip": true,
+          "warn": true,
+          "activeRows": 41
+        },
+        "px": {
+          "error": 5080,
+          "ip": 4080,
+          "warn": 4040
+        }
+      }
+    },
+    {
+      "id": "C3-2",
+      "name": "S3 stream: 非活动 tab 静默判据（deco 专有）",
+      "ok": null,
+      "skip": true,
+      "detail": "stream 无 flush 计数器；以 idle CPU 观测代替（见 data）"
+    },
+    {
+      "id": "C4-1",
+      "name": "S4 stream: 满缓冲追加后尾部新行着色（DOM span + 像素交叉验证）",
+      "ok": true,
+      "detail": {
+        "cover": {
+          "kind": "stream"
+        },
+        "spans": {
+          "spanCount": 241,
+          "error": true,
+          "ip": true,
+          "warn": true,
+          "activeRows": 41
+        },
+        "px": {
+          "error": 5080,
+          "ip": 4400,
+          "warn": 3360
+        }
+      }
+    },
+    {
+      "id": "C4-3",
+      "name": "S4 stream: 满缓冲追加的 TaskDuration ≤ 未满缓冲同操作 2×",
+      "ok": true,
+      "detail": {
+        "cpuFull": 104,
+        "cpuEarly": 140.2
+      }
+    },
+    {
+      "id": "C4-2",
+      "name": "S4 stream: 回滚/追加全程无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C1-1",
+      "name": "S1 off: 60s 内 buffer 触顶，续跑 20s 长度恒定",
+      "ok": true,
+      "detail": {
+        "bufLenSeries": [
+          101,
+          2100,
+          4100,
+          8099,
+          10041
+        ],
+        "tailLens": [
+          10041,
+          10041,
+          10041,
+          10041,
+          10041
+        ],
+        "capExpected": 10001,
+        "capReached": true,
+        "tailStable": true,
+        "scrollback": 10000
+      }
+    },
+    {
+      "id": "C1-2",
+      "name": "S1 off: 触顶续跑堆不单调增长（末两点差 ≤ 5MB）",
+      "ok": true,
+      "detail": {
+        "tailHeapsMB": [
+          44.32,
+          44.22,
+          44.24,
+          44.27,
+          44.26
+        ],
+        "deltaMB": -0.01
+      }
+    },
+    {
+      "id": "C1-3",
+      "name": "S1 off: 无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C3-3",
+      "name": "S3 off: 20 次轮转无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C3-1",
+      "name": "S3 off: 切回活动 tab 后高亮着色",
+      "ok": null,
+      "skip": true,
+      "detail": "off 基线无高亮通道（只采切 tab 成本/内存）"
+    },
+    {
+      "id": "C3-2",
+      "name": "S3 off: 非活动 tab 静置不扫描",
+      "ok": null,
+      "skip": true,
+      "detail": "off 基线无 addon，无 flush 计数器可观测"
+    },
+    {
+      "id": "C4-1",
+      "name": "S4 off: 满缓冲追加后尾部新行着色",
+      "ok": null,
+      "skip": true,
+      "detail": "off 基线无高亮通道（只采 CPU/内存/帧）"
+    },
+    {
+      "id": "C4-3",
+      "name": "S4 off: 满缓冲追加的 TaskDuration ≤ 未满缓冲同操作 2×",
+      "ok": true,
+      "detail": {
+        "cpuFull": 72.6,
+        "cpuEarly": 92.7
+      }
+    },
+    {
+      "id": "C4-2",
+      "name": "S4 off: 回滚/追加全程无未捕获异常",
+      "ok": true,
+      "detail": {
+        "exceptions": 0
+      }
+    },
+    {
+      "id": "C5-1",
+      "name": "S5 hl-off: 打开 50000×13（id + 12 业务列）表，服务端 COUNT(*) 匹配",
+      "ok": true,
+      "detail": {
+        "openMs": 2548,
+        "headCols": 20,
+        "cells": 14,
+        "rowsPerPage": 22,
+        "dataRows": 9,
+        "exactCount": 50000,
+        "exactText": "本页 200 行 · 精确行数: 50000 精确",
+        "pagesExpected": 250,
+        "serverTotal": 200,
+        "totalTextRaw": "本页 200 行 精确",
+        "buildMsNotCounted": 230
+      }
+    },
+    {
+      "id": "C5-2",
+      "name": "S5 hl-off: 排序后首行值变化（服务端 ORDER BY 生效）",
+      "ok": true,
+      "detail": {
+        "firstBefore": "401",
+        "firstAfterSort": "1"
+      }
+    },
+    {
+      "id": "C5-3",
+      "name": "S5 hl-off: 页内过滤真的缩小显示集（命中随关键字变化、渲染行=命中数、服务端 COUNT 不变）且高亮与开关一致",
+      "ok": true,
+      "detail": {
+        "rowsBeforeFilter": 9,
+        "rowsAfterFilter": 9,
+        "filterCount": "150 / 200",
+        "fcHit": 150,
+        "fcTotal": 200,
+        "broadAllMatch": true,
+        "rare": {
+          "kw": "svc-13",
+          "count": "2 / 200",
+          "renderedRows": 2,
+          "sampled": [
+            "132947614779621716219svc-13host-13region-2env-1WARN event 13 host 10.1.2.13 code 13INFO detail 13 retry 6 path /api/v1/items/13DEBUG trace 13 span 13 dur 13mspa",
+            "11071090201906799044930svc-13host-4region-0env-2INFO event 110 host 10.1.2.110 code 110DEBUG detail 110 retry 5 path /api/v1/items/110ERROR trace 110 span 110 d"
+          ]
+        },
+        "rareHit": 2,
+        "rareAllMatch": true,
+        "rareTry": [
+          {
+            "kw": "svc-13",
+            "count": "2 / 200",
+            "renderedRows": 2,
+            "sampled": [
+              "132947614779621716219svc-13host-13region-2env-1WARN event 13 host 10.1.2.13 code 13INFO detail 13 retry 6 path /api/v1/items/13DEBUG trace 13 span 13 dur 13mspa",
+              "11071090201906799044930svc-13host-4region-0env-2INFO event 110 host 10.1.2.110 code 110DEBUG detail 110 retry 5 path /api/v1/items/110ERROR trace 110 span 110 d"
+            ]
+          }
+        ],
+        "kwSpans": 0,
+        "kwSpansRare": 0,
+        "exactBefore": 50000,
+        "exactAfter": 50000,
+        "exactTextAfter": "本页 200 行 · 精确行数: 50000 精确",
+        "pagerBefore": "第 1 页",
+        "pagerAfter": "第 1 页",
+        "fset": "set"
+      }
+    },
+    {
+      "id": "C5-1",
+      "name": "S5 hl-on: 打开 50000×13（id + 12 业务列）表，服务端 COUNT(*) 匹配",
+      "ok": true,
+      "detail": {
+        "openMs": 1968,
+        "headCols": 20,
+        "cells": 14,
+        "rowsPerPage": 22,
+        "dataRows": 9,
+        "exactCount": 50000,
+        "exactText": "本页 200 行 · 精确行数: 50000 精确",
+        "pagesExpected": 250,
+        "serverTotal": 200,
+        "totalTextRaw": "本页 200 行 精确",
+        "buildMsNotCounted": 230
+      }
+    },
+    {
+      "id": "C5-2",
+      "name": "S5 hl-on: 排序后首行值变化（服务端 ORDER BY 生效）",
+      "ok": true,
+      "detail": {
+        "firstBefore": "401",
+        "firstAfterSort": "50000"
+      }
+    },
+    {
+      "id": "C5-3",
+      "name": "S5 hl-on: 页内过滤真的缩小显示集（命中随关键字变化、渲染行=命中数、服务端 COUNT 不变）且高亮与开关一致",
+      "ok": true,
+      "detail": {
+        "rowsBeforeFilter": 9,
+        "rowsAfterFilter": 9,
+        "filterCount": "150 / 200",
+        "fcHit": 150,
+        "fcTotal": 200,
+        "broadAllMatch": true,
+        "rare": {
+          "kw": "svc-13",
+          "count": "2 / 200",
+          "renderedRows": 2,
+          "sampled": [
+            "499689659298672593122384svc-13host-42region-6env-0ERROR event 49968 host 10.1.2.243 code 468WARN detail 49968 retry 2 path /api/v1/items/49968INFO trace 49968 s",
+            "4987128449399598753973673svc-13host-51region-8env-2DEBUG event 49871 host 10.1.2.146 code 371ERROR detail 49871 retry 3 path /api/v1/items/49871WARN trace 49871"
+          ]
+        },
+        "rareHit": 2,
+        "rareAllMatch": true,
+        "rareTry": [
+          {
+            "kw": "svc-13",
+            "count": "2 / 200",
+            "renderedRows": 2,
+            "sampled": [
+              "499689659298672593122384svc-13host-42region-6env-0ERROR event 49968 host 10.1.2.243 code 468WARN detail 49968 retry 2 path /api/v1/items/49968INFO trace 49968 s",
+              "4987128449399598753973673svc-13host-51region-8env-2DEBUG event 49871 host 10.1.2.146 code 371ERROR detail 49871 retry 3 path /api/v1/items/49871WARN trace 49871"
+            ]
+          }
+        ],
+        "kwSpans": 18,
+        "kwSpansRare": 5,
+        "exactBefore": 50000,
+        "exactAfter": 50000,
+        "exactTextAfter": "本页 200 行 · 精确行数: 50000 精确",
+        "pagerBefore": "第 1 页",
+        "pagerAfter": "第 1 页",
+        "fset": "set"
+      }
+    },
+    {
+      "id": "C5-4",
+      "name": "S5 叠加：后台终端静置 5s 的 deco flush 增量为 0（后台不持续扫描）",
+      "ok": true,
+      "detail": {
+        "xZZPTVF_2026-11-20-22-04-18": null,
+        "i4fMpeQ_2026-11-20-22-04-32": 0
+      }
+    },
+    {
+      "id": "C6-1",
+      "name": "S6 hl-off: 打开 20×200KB 表并可展开大字段预览",
+      "ok": true,
+      "detail": {
+        "click": "clicked",
+        "pane": {
+          "open": true,
+          "len": 204800
+        },
+        "scrollOk": true
+      }
+    },
+    {
+      "id": "C6-2",
+      "name": "S6 hl-off: 200KB 单元格按 maxHighlightLength 跳过扫描（无 .db-kw，文本未丢）",
+      "ok": true,
+      "detail": {
+        "cellStats": {
+          "found": true,
+          "len": 204800,
+          "kwSpans": 0,
+          "children": 0
+        },
+        "fieldBytes": 204800
+      }
+    },
+    {
+      "id": "C6-1",
+      "name": "S6 hl-on: 打开 20×200KB 表并可展开大字段预览",
+      "ok": true,
+      "detail": {
+        "click": "clicked",
+        "pane": {
+          "open": true,
+          "len": 204800
+        },
+        "scrollOk": true
+      }
+    },
+    {
+      "id": "C6-2",
+      "name": "S6 hl-on: 200KB 单元格按 maxHighlightLength 跳过扫描（无 .db-kw，文本未丢）",
+      "ok": true,
+      "detail": {
+        "cellStats": {
+          "found": true,
+          "len": 204800,
+          "kwSpans": 0,
+          "children": 0
+        },
+        "fieldBytes": 204800
+      }
+    },
+    {
+      "id": "C6-3",
+      "name": "S6: 高亮开/关两档单元格 DOM 一致（同一跳过策略，成本与高亮通道无关）",
+      "ok": true,
+      "detail": {
+        "on": {
+          "found": true,
+          "len": 204800,
+          "kwSpans": 0,
+          "children": 0
+        },
+        "off": {
+          "found": true,
+          "len": 204800,
+          "kwSpans": 0,
+          "children": 0
+        }
+      }
+    }
+  ],
+  "exceptions": []
+}
