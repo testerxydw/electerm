@@ -19,7 +19,16 @@
  *   轨内   - deco：打桩 _flush（次数/耗时）与 _computeWindow（单帧扫描行数/段数）
  *           stream：打桩 highlightChunk（次数/耗时/行数）
  *
- * 用法：node self-test/highlight-track-stress-cdp-probe.js <port> <shot-dir> <dom|webgl> <full|quick>
+ * 进程树口径（proc-tree-sampler.js）：
+ *   上面的 CPU 全是**渲染进程主线程**的账。WebGL（SwiftShader）的栅格化在
+ *   gpu-process、合成在 viz 线程，页内指标完全看不到 —— 只看页内会把「成本搬到
+ *   别的进程」误读成「成本下降」。因此另起 node 侧采样器（1s，timer 不在页内，
+ *   主线程饱和也不会失真）按 PGID 扫 /proc，采整棵树：
+ *     CPU  = Σ(utime+stime) 的窗口增量（tick × 1000/CLK_TCK），按进程类型分桶
+ *     RSS  = VmRSS / VmHWM，按进程类型给峰值
+ *   PGID 由启动器回传（argv[6] 或 QA_PGID），覆盖 Xvfb + electron 全部子进程。
+ *
+ * 用法：node self-test/highlight-track-stress-cdp-probe.js <port> <shot-dir> <dom|webgl> <full|quick> [pgid]
  * 环境变量：QA_SCENARIOS=S1,S3（默认 S1,S2,S3,S4,S5,S6）
  *           QA_TRACKS=deco,stream,off（默认三档；off = 无高亮基线）
  *           QA_S1_SCROLLBACK=5000（覆盖 S1 的 scrollback，默认 10000）
@@ -33,11 +42,15 @@ const zlib = require('node:zlib')
 const WebSocket = require('ws')
 // node:sqlite 是 Node 22 内置（实验性 API），只用于造本轮隔离临时目录里的夹具库。
 const { DatabaseSync } = require('node:sqlite')
+// 进程树级 CPU/RSS 采样（见文件头「进程树口径」）：必须跑在 node 侧。
+const { ProcTreeSampler } = require('./proc-tree-sampler')
 
 const PORT = process.argv[2] || '9340'
 const SHOT_DIR = process.argv[3] || path.join(__dirname, '2026-11-20-highlight-stress-shots')
 const RENDERER = process.argv[4] || 'dom'
 const MODE = process.argv[5] || 'full'
+// 进程树采样的 PGID（启动器 setsid 的进程组）——由启动器回传，探针不自己猜。
+const PGID = Number(process.argv[6] || process.env.QA_PGID || 0) || 0
 const QUICK = MODE === 'quick'
 const WARMUP_MS = QUICK ? 500 : 3000
 const SCENARIOS = (process.env.QA_SCENARIOS || 'S1,S2,S3,S4,S5,S6')
@@ -47,6 +60,21 @@ const SCENARIOS = (process.env.QA_SCENARIOS || 'S1,S2,S3,S4,S5,S6')
 // 「终端 + 写驱动」的共性成本从「高亮成本」里拆出来。
 const TRACKS = (process.env.QA_TRACKS || 'deco,stream,off')
   .split(',').map(s => s.trim()).filter(Boolean)
+
+// 流轨 A/B 开关（只用于「stream 轨还能省多少」的对比实验，默认不注入）。
+// QA_STREAM_OPTS='{"mergeRuns":true}' 会把开关写进页内 globalThis.__STREAM_OPT_FLAGS__，
+// stream 轨的 addon 在构造时读取；off/deco 轨不受影响。窗口内实际生效值会回读进报告
+// （data.streamOpts），避免「以为开了其实没开」。
+const STREAM_OPTS = (() => {
+  const raw = process.env.QA_STREAM_OPTS
+  if (!raw) return null
+  try {
+    return JSON.parse(raw)
+  } catch (e) {
+    console.error('BAD QA_STREAM_OPTS: ' + raw)
+    process.exit(2)
+  }
+})()
 
 // 场景规模（quick 只用于冒烟通路，数字不可当 full 结论）
 const SIZE = {
@@ -292,6 +320,53 @@ const shotPixels = async (cdp, file) => {
 // ---------------- 结果收集 ----------------
 const results = []
 const data = {}
+
+// ---------------- 进程树采样（整棵 electron 树，node 侧 1s timer） ----------------
+// 所有窗口都靠 mark() 强制补采对齐；未拿到 PGID 时全部退化为 no-op（报告里写明原因）。
+const sampler = new ProcTreeSampler({ pgid: PGID, intervalMs: 1000 })
+const mark = name => sampler.mark(name)
+
+// Chromium 自家账本（SystemInfo.getProcessInfo）——只做交叉校验，不做主口径：
+// 它给 cpuTime(秒)/每进程 type，但没有 RSS/HWM，且不含 Xvfb。
+const browserProcInfo = async () => {
+  try {
+    const ver = await getJson(`http://127.0.0.1:${PORT}/json/version`)
+    const wsUrl = ver && ver.webSocketDebuggerUrl
+    if (!wsUrl) return { ok: false, why: 'no browser target ws' }
+    const bc = new Cdp(wsUrl)
+    await bc.ready
+    const r = await bc.call('SystemInfo.getProcessInfo', {})
+    try { bc.ws.close() } catch (e) {}
+    const list = (r && r.result && r.result.processInfo) || null
+    if (!list) return { ok: false, why: 'SystemInfo.getProcessInfo 不可用: ' + JSON.stringify(r && r.error) }
+    // 实测返回值：'browser' / 'renderer' / 'GPU'（注意是大写）/ 'network.mojom.NetworkService'
+    const norm = t => {
+      const s = String(t || '')
+      if (/^gpu$/i.test(s)) return 'gpu-process'
+      if (/mojom|utility|network\./i.test(s)) return 'utility'
+      if (/^browser$/i.test(s)) return 'browser'
+      if (/^renderer$/i.test(s)) return 'renderer'
+      if (/zygote/i.test(s)) return 'zygote'
+      return s || 'unknown'
+    }
+    const byType = {}
+    for (const p of list) {
+      const t = norm(p.type)
+      byType[t] = (byType[t] || 0) + (Number(p.cpuTime) || 0)
+    }
+    return { ok: true, byType, n: list.length }
+  } catch (e) {
+    return { ok: false, why: String(e && e.message).slice(0, 200) }
+  }
+}
+
+const procInfoDelta = (a, b) => {
+  if (!a || !b || !a.ok || !b.ok) return { ok: false, why: (a && a.why) || (b && b.why) }
+  const out = {}
+  for (const k of Object.keys(b.byType)) out[k] = round((b.byType[k] || 0) - (a.byType[k] || 0), 3)
+  return { ok: true, byType: out, total: round(Object.values(out).reduce((s, v) => s + v, 0), 3) }
+}
+
 const check = (id, name, ok, detail) => {
   results.push({ id, name, ok: !!ok, detail })
   console.log((ok ? 'PASS  ' : 'FAIL  ') + id + ' ' + name +
@@ -674,6 +749,7 @@ const RULES = [
 ]
 
 const setUp = (track, scrollback, extra) => `(() => {
+  globalThis.__STREAM_OPT_FLAGS__ = ${JSON.stringify(STREAM_OPTS)}
   window.store.updateConfig(Object.assign({
     terminalDecorationHighlight: ${track !== 'stream'},
     rendererType: ${JSON.stringify(RENDERER === 'webgl' ? 'webGL' : 'dom')},
@@ -790,7 +866,15 @@ const freshTerm = async (cdp, track, scrollback, title, extra) => {
   }
   const trackPatch = await cdp.eval('window.__patchTrack()')
   const mem = await cdp.jeval('window.__mem()')
-  return { ok: true, trackPatch, mem }
+  // 回读窗口内实际生效的 A/B 开关（null = 未注入，走默认全 false）
+  const streamOpts = await cdp.jeval(`
+    (() => {
+      const inst = window.__inst()
+      const a = inst && inst.highlightAddon
+      return JSON.stringify(a && a._opt ? { ...a._opt } : null)
+    })()
+  `)
+  return { ok: true, trackPatch, mem, streamOpts }
 }
 
 // ---------------- S1 持续输出 ----------------
@@ -801,6 +885,7 @@ const runS1 = async (cdp, track) => {
   const t = await freshTerm(cdp, track, cfg.scrollback, `s1-${track}`)
   if (!t.ok) { skip('C1-0', `S1 就绪 (${track})`, JSON.stringify(t)); return null }
   out.trackPatch = t.trackPatch
+  out.streamOpts = t.streamOpts
   out.cols = t.mem.cols
   if (t.mem.cols < 120) console.log('  WARN cols=' + t.mem.cols + '（长行可能换行）')
 
@@ -811,6 +896,7 @@ const runS1 = async (cdp, track) => {
   await cdp.eval('window.__patchTrack()')
 
   const total1 = Math.floor(cfg.rate * cfg.durationMs / 1000)
+  mark(`s1:${track}:write-begin`)
   const t0 = await cdp.eval('performance.now()')
   await cdp.eval(`window.__startWriter(${JSON.stringify({
     rate: cfg.rate, total: total1, durationMs: cfg.durationMs, lineLen: 60, startIndex: 0
@@ -838,6 +924,7 @@ const runS1 = async (cdp, track) => {
     prevSnap = snap
     prevTs = now
   }
+  mark(`s1:${track}:write-end`)
   const endWrite = await cdp.jeval('window.__writerState()')
   out.writePhase = { requested: total1, ...endWrite }
   await cdp.eval('window.__drain()')
@@ -853,6 +940,7 @@ const runS1 = async (cdp, track) => {
   out.capReached = capReached
 
   // 续跑 20s
+  mark(`s1:${track}:tail-begin`)
   const tailStart = await cdp.eval('performance.now()')
   const total2 = Math.floor(cfg.rate * cfg.tailMs / 1000)
   await cdp.eval(`window.__startWriter(${JSON.stringify({
@@ -881,6 +969,7 @@ const runS1 = async (cdp, track) => {
   await cdp.eval('window.__drain()')
   await sleep(800)
   out.afterTail = await cdp.jeval('window.__mem()')
+  mark(`s1:${track}:tail-end`)
 
   // 判据 C1-1：60s 内打满 scrollback，且触顶后的续跑期长度恒定（末两点相等）
   const tailLens = out.tail.map(x => x.mem.bufLen)
@@ -1166,6 +1255,7 @@ const runS4 = async (cdp, track) => {
   await sleep(WARMUP_MS)
   await cdp.eval('window.__patchTrack()')
   {
+    mark(`s4:${track}:early-begin`)
     const snap0 = await perfSnapshot(cdp)
     const ts0 = await cdp.eval('performance.now()')
     const w = await cdp.jeval(`window.__writeRange(0, ${cfg.append}, ${cfg.chunk}, 's4app')`)
@@ -1174,6 +1264,7 @@ const runS4 = async (cdp, track) => {
     await sleep(1200)
     const ts1 = await cdp.eval('performance.now()')
     const snap1 = await perfSnapshot(cdp)
+    mark(`s4:${track}:early-end`)
     out.appendEarly = {
       write: w,
       cpuMs: perfDelta(snap0, snap1),
@@ -1237,6 +1328,7 @@ const runS4 = async (cdp, track) => {
   }
   // (c) 满缓冲追加
   {
+    mark(`s4:${track}:full-begin`)
     const lenBefore = await cdp.eval('window.__bufLen()')
     const snap0 = await perfSnapshot(cdp)
     const ts0 = await cdp.eval('performance.now()')
@@ -1245,6 +1337,7 @@ const runS4 = async (cdp, track) => {
     await sleep(1200)
     const ts1 = await cdp.eval('performance.now()')
     const snap1 = await perfSnapshot(cdp)
+    mark(`s4:${track}:full-end`)
     const mem = await cdp.jeval('window.__mem()')
     const cover = await cdp.jeval(`(() => {
       const inst = window.__inst()
@@ -1972,9 +2065,429 @@ const runS6 = async (cdp) => {
   return out
 }
 
+// ---------------- S7：SGR / 染色 run 的成本斜率 ----------------
+// 目的：把 stream 轨的「高亮增量」拆到「每行多出几个染色 run / 几个 SGR」这一层。
+// 做法：卸载高亮 addon（off 基线态），由探针自己写**已经带色**的行，只改两件事：
+//   k  = 一行里有几个染色 run（xterm 侧 = 一行被切成几段属性相间的 cell）
+//   sgr= 每个 run 后面跟什么（ESC[0m / ESC[39m / 什么都不跟）
+// 可见文本长度恒为 60 字符，行数、速率、scrollback 与 S1 一致（200 行/s）。
+const S7_HELPERS = `(() => {
+  // 固定可见宽度 60；k 个 9 字符的 run（'abcd' + 5 字符色块）
+  window.__s7Line = (v, i) => {
+    const head = 'S7 ' + i + ' '
+    let out = head
+    let visible = head.length
+    const seq = v.seq || ''
+    const close = v.close || ''
+    for (let r = 0; r < v.k; r++) {
+      if (v.contig && r > 0) {
+        out += seq + 'ERROR'
+      } else {
+        out += 'abcd' + seq + 'ERROR' + close
+      }
+      visible += 9
+    }
+    if (v.k > 0 && v.contig) {
+      out += v.finalClose || ''
+    }
+    out += 'x'.repeat(Math.max(0, 60 - visible))
+    return out
+  }
+  window.__s7Write = (v, lines) => new Promise(resolve => {
+    const t = window.__t()
+    let n = 0
+    const t0 = performance.now()
+    const tick = () => {
+      const want = Math.min(lines, Math.floor((performance.now() - t0) / 1000 * 200))
+      let guard = 0
+      while (n < want && guard++ < 2000) {
+        t.write(window.__s7Line(v, n) + '\\r\\n')
+        n++
+      }
+      if (n >= lines) return resolve(JSON.stringify({ lines: n, ms: performance.now() - t0 }))
+      requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
+  return 's7-helpers'
+})()`
+
+const S7_VARIANTS = (t = {}) => [
+  { label: 'k0 无色', k: 0 },
+  { label: 'k1 = 2 SGR', k: 1, seq: t.red, close: t.reset },
+  { label: 'k3 = 6 SGR（当前 stream 形态）', k: 3, seq: t.red, close: t.reset },
+  { label: 'k3 = 6 SGR（39 恢复 = singleReset 形态）', k: 3, seq: t.red, close: t.fg39 },
+  { label: 'k3 连排 = 4 SGR（省掉 run 间恢复）', k: 3, seq: t.red, contig: true, finalClose: t.fg39 },
+  { label: 'k3 连排同色 = 2 SGR（mergeRuns 最理想）', k: 3, seq: t.red, contig: true, finalClose: t.reset },
+  { label: 'k6 = 12 SGR', k: 6, seq: t.red, close: t.reset },
+  { label: 'k6 连排 = 7 SGR', k: 6, seq: t.red, contig: true, finalClose: t.fg39 },
+  { label: 'k0 无色（复测漂移）', k: 0 }
+]
+
+const runS7 = async (cdp, track) => {
+  // 3 轮交错复测（第 2 轮倒序），每轮每个变体 3s / 600 行；取跨轮中位。
+  // 单轮 3s 窗口的噪声 ≥ 5%（首尾同变体漂移实测 174µs/行），不交错复测无法分辨
+  // 5% 级别的差异。
+  const out = { variants: [], rounds: 4, lines: 600, rate: 200 }
+  // scrollback 取 S1 的 2 倍：27 个变体 × 600 行 = 16200 行，必须全程不触发 trim，
+  // 否则「后半轮成本更高」会把斜率算进缓冲淘汰（实测同一变体漂移 12.8%）。
+  const s7Scrollback = SIZE.s1.scrollback * 2
+  const t = await freshTerm(cdp, 'off', s7Scrollback, 'S7-sgr-cost')
+  if (!t.ok) {
+    skip('C7-0', 'S7 就绪（off 基线态）', JSON.stringify(t))
+    return null
+  }
+  out.trackPatch = t.trackPatch
+  out.scrollback = s7Scrollback
+  await cdp.eval(S7_HELPERS)
+  const variants = S7_VARIANTS({
+    red: '\u001b[38;2;255;85;85m',
+    reset: '\u001b[0m',
+    fg39: '\u001b[39m'
+  })
+  // 预热：400 行无色 + 一次 drain
+  await cdp.eval(`window.__s7Write(${JSON.stringify({ k: 0 })}, 200)`)
+  await cdp.eval('window.__drain()')
+  await sleep(1200)
+  const raw = []
+  const runRound = async (ri, record) => {
+    const reversed = ri % 2 === 1
+    const order = reversed ? variants.slice().reverse() : variants
+    for (let p = 0; p < order.length; p++) {
+      const v = order[p]
+      await cdp.eval('window.__resetObs()')
+      const before = await perfSnapshot(cdp)
+      const w = await cdp.jeval(`window.__s7Write(${JSON.stringify(v)}, ${out.lines})`)
+      await cdp.eval('window.__drain()')
+      const after = await perfSnapshot(cdp)
+      const cpu = perfDelta(before, after)
+      if (record) {
+        raw.push({
+          round: ri,
+          pos: p,
+          reversed,
+          label: v.label,
+          lines: w.lines,
+          cpuMs: cpu,
+          perLineTaskUs: round(cpu.TaskDuration / w.lines * 1000, 1),
+          perLineLayoutUs: round(cpu.LayoutDuration / w.lines * 1000, 1),
+          perLineRecalcUs: round(cpu.RecalcStyleDuration / w.lines * 1000, 1),
+          perLineScriptUs: round(cpu.ScriptDuration / w.lines * 1000, 1)
+        })
+      }
+      await sleep(400)
+    }
+  }
+  // 预热一轮（不记录）：首轮的解析/渲染代码路径是冷的，实测首轮比后续轮贵 40%
+  await runRound(0, false)
+  for (let ri = 0; ri < out.rounds; ri++) {
+    await runRound(ri, true)
+  }
+  const medOf = arr => {
+    const a = arr.slice().sort((x, y) => x - y)
+    return a.length ? a[Math.floor(a.length / 2)] : -1
+  }
+  // 轮内线性漂移归一：同一轮里「k0 无色」与「k0 无色（复测）」是同一内容，
+  // 两点的差就是这一轮的缓慢漂移（堆增长 / 缓冲变长），按位置线性插值后从
+  // 每个变体里扣掉。否则斜率会被卷积进漂移（实测未归一前同一变体跨轮极差 33.6%）。
+  const DRIFT_A = 'k0 无色'
+  const DRIFT_B = 'k0 无色（复测漂移）'
+  for (const row of raw) {
+    const peers = raw.filter(r => r.round === row.round)
+    const a = peers.find(r => r.label === DRIFT_A)
+    const b = peers.find(r => r.label === DRIFT_B)
+    if (!a || !b || a.pos === b.pos) {
+      row.taskNorm = row.perLineTaskUs
+      continue
+    }
+    const perStep = (b.perLineTaskUs - a.perLineTaskUs) / (b.pos - a.pos)
+    row.driftPerStep = round(perStep, 1)
+    row.taskNorm = round(row.perLineTaskUs - perStep * (row.pos - a.pos), 1)
+  }
+  out.variants = variants.map(v => {
+    const rows = raw.filter(r => r.label === v.label)
+    return {
+      label: v.label,
+      k: v.k,
+      sgrPerLine: (v.seq ? v.k : 0) + (v.finalClose ? 1 : v.close ? v.k : 0),
+      samples: rows.map(r => r.perLineTaskUs),
+      samplesNorm: rows.map(r => r.taskNorm),
+      perLineTaskUs: round(medOf(rows.map(r => r.taskNorm)), 1),
+      perLineLayoutUs: round(medOf(rows.map(r => r.perLineLayoutUs)), 1),
+      perLineRecalcUs: round(medOf(rows.map(r => r.perLineRecalcUs)), 1),
+      perLineScriptUs: round(medOf(rows.map(r => r.perLineScriptUs)), 1)
+    }
+  })
+  console.log('  （跨轮中位，µs/行）')
+  for (const v of out.variants) {
+    console.log(`  ${v.label}: Task ${v.perLineTaskUs} · Layout ${v.perLineLayoutUs} · Recalc ${v.perLineRecalcUs} · Script ${v.perLineScriptUs}`)
+  }
+  out.raw = raw
+  out.mem = await cdp.jeval('window.__mem()')
+
+  const pick = label => out.variants.find(v => v.label === label)
+  const k0 = pick('k0 无色')
+  const k1 = pick('k1 = 2 SGR')
+  const k3 = pick('k3 = 6 SGR（当前 stream 形态）')
+  const k3c = pick('k3 连排 = 4 SGR（省掉 run 间恢复）')
+  const k6 = pick('k6 = 12 SGR')
+  const k6c = pick('k6 连排 = 7 SGR')
+  // 斜率：每多一个染色 run 的边际成本 / 每多一个 SGR 的边际成本
+  out.slope = {
+    taskUsPerRun: k3 && k0 ? round((k3.perLineTaskUs - k0.perLineTaskUs) / 3, 1) : null,
+    taskUsPerSgr: k3 && k0 ? round((k3.perLineTaskUs - k0.perLineTaskUs) / 6, 1) : null,
+    taskUsPerRun6: k6 && k0 ? round((k6.perLineTaskUs - k0.perLineTaskUs) / 6, 1) : null,
+    layoutUsPerRun: k3 && k0 ? round((k3.perLineLayoutUs - k0.perLineLayoutUs) / 3, 1) : null,
+    recalcUsPerRun: k3 && k0 ? round((k3.perLineRecalcUs - k0.perLineRecalcUs) / 3, 1) : null,
+    k0: k0 ? k0.perLineTaskUs : null,
+    k1: k1 ? k1.perLineTaskUs : null,
+    k3: k3 ? k3.perLineTaskUs : null,
+    k3contig: k3c ? k3c.perLineTaskUs : null,
+    k6: k6 ? k6.perLineTaskUs : null,
+    k6contig: k6c ? k6c.perLineTaskUs : null
+  }
+  // C7-1：成本随染色 run 数单调上升（0 < 3 < 6）
+  const mono = !!k0 && !!k3 && !!k6 &&
+    k0.perLineTaskUs < k3.perLineTaskUs &&
+    k3.perLineTaskUs < k6.perLineTaskUs
+  check('C7-1', 'S7: 每行成本随染色 run 数单调上升（0 < 3 < 6 runs）', mono, out.slope)
+  // C7-2：三个 k0 样本的跨轮极差 ≤ 5%（复测一致性；否则斜率不可信）
+  const k0rows = out.raw.filter(r => r.label === 'k0 无色').map(r => r.taskNorm)
+  const spread = k0rows.length
+    ? round((Math.max(...k0rows) - Math.min(...k0rows)) / Math.max(...k0rows) * 100, 1)
+    : null
+  out.k0SpreadPct = spread
+  check('C7-2', 'S7: 同一变体跨轮极差 ≤ 5%', spread !== null && spread <= 5, { k0Samples: k0rows, spreadPct: spread })
+  data['S7/summary'] = out
+  return out
+}
+
+// ---------------- S8：同一个实例内的 A/B 交错对比 ----------------
+// 为什么需要它：S1 的「stream − off」是两次独立 80s 窗口做差，实测同一配置连跑两轮
+// 的增量能差 10s（off 基线本身在 21.9–30.3s 之间漂），根本分辨不了 5% 级的优化。
+// S8 在**同一个终端实例**里交替切换开关（A,B,A,B,A,B），窗口 6s / 200 行每秒，
+// 逐窗口算「Task µs/行」，取同臂多窗口中位后做差 —— 系统漂移被交替结构抵消。
+const S8_HELPERS = `(() => {
+  window.__s8Apply = flags => {
+    const inst = window.__inst()
+    const a = inst && inst.highlightAddon
+    if (!a || !a._opt) return 'no-addon'
+    Object.assign(a._opt, {
+      mergeRuns: false, singleReset: false, lineCache: false, noEscFastPath: false, prefilter: false
+    }, flags || {})
+    a._lineCache = a._opt.lineCache ? new Map() : null
+    // update() 会按新开关重建首字符预筛并清空缓存（等价于「用这套开关新建一个 addon」）
+    a.update(window.store.config.keywords || [])
+    return JSON.stringify({ ...a._opt })
+  }
+  return 's8-helpers'
+})()`
+
+const S8_PAIRS = [
+  ['全开 vs 全关', { mergeRuns: true, singleReset: true, lineCache: true, noEscFastPath: true, prefilter: true }],
+  ['singleReset', { singleReset: true }],
+  ['mergeRuns', { mergeRuns: true }],
+  ['lineCache', { lineCache: true }],
+  ['noEscFastPath', { noEscFastPath: true }],
+  ['prefilter', { prefilter: true }]
+]
+
+const runS8 = async (cdp) => {
+  const WINDOW_MS = 6000
+  const RATE = 200
+  const ARMS = 6
+  const out = { windowMs: WINDOW_MS, rate: RATE, arms: ARMS, pairs: [] }
+  // scrollback 要装下 6 对 × 6 窗 × 1200 行 = 43200 行，避免 trim 混进对比
+  const t = await freshTerm(cdp, 'stream', 60000, 'S8-ab')
+  if (!t.ok) {
+    skip('C8-0', 'S8 就绪（stream 轨）', JSON.stringify(t))
+    return null
+  }
+  out.streamOptsAtStart = t.streamOpts
+  await cdp.eval(S8_HELPERS)
+  // 预热
+  await cdp.eval('window.__s8Apply({})')
+  await cdp.eval(`window.__startWriter(${JSON.stringify({ rate: RATE, total: RATE * 4, durationMs: 4000, lineLen: 60, startIndex: 0 })})`)
+  await waitPageElapsed(cdp, await cdp.eval('performance.now()'), 4200)
+  await cdp.eval('window.__drain()')
+  await sleep(800)
+
+  let lineBase = 100000
+  for (const [name, flags] of S8_PAIRS) {
+    const arms = []
+    for (let arm = 0; arm < ARMS; arm++) {
+      const on = arm % 2 === 1 // A,B,A,B,A,B → 奇数臂 = 开
+      const applied = await cdp.jeval(`window.__s8Apply(${JSON.stringify(on ? flags : {})})`)
+      await sleep(350)
+      const before = await perfSnapshot(cdp)
+      const written0 = lineBase
+      await cdp.eval(`window.__startWriter(${JSON.stringify({
+        rate: RATE, total: RATE * WINDOW_MS / 1000, durationMs: WINDOW_MS, lineLen: 60, startIndex: written0
+      })})`)
+      // 等写手跑完（外加 300ms 让最后一帧落地）
+      for (;;) {
+        const ws = await cdp.jeval('window.__writerState()')
+        if (!ws.running) break
+        await sleep(120)
+      }
+      await sleep(300)
+      await cdp.eval('window.__drain()')
+      const after = await perfSnapshot(cdp)
+      const w = await cdp.jeval('window.__writerState()')
+      lineBase += w.written
+      const cpu = perfDelta(before, after)
+      arms.push({
+        arm,
+        on,
+        lines: w.written,
+        applied: applied && applied.noEscFastPath !== undefined ? applied : null,
+        taskUsPerLine: round(cpu.TaskDuration / w.written * 1000, 1),
+        layoutUsPerLine: round(cpu.LayoutDuration / w.written * 1000, 1),
+        recalcUsPerLine: round(cpu.RecalcStyleDuration / w.written * 1000, 1),
+        scriptUsPerLine: round(cpu.ScriptDuration / w.written * 1000, 1)
+      })
+      await sleep(250)
+    }
+    const medOf = arr => {
+      const a = arr.slice().sort((x, y) => x - y)
+      return a.length ? a[Math.floor(a.length / 2)] : -1
+    }
+    const offArms = arms.filter(a => !a.on)
+    const onArms = arms.filter(a => a.on)
+    const rec = {
+      name,
+      offTaskUsPerLine: round(medOf(offArms.map(a => a.taskUsPerLine)), 1),
+      onTaskUsPerLine: round(medOf(onArms.map(a => a.taskUsPerLine)), 1),
+      offLayoutUsPerLine: round(medOf(offArms.map(a => a.layoutUsPerLine)), 1),
+      onLayoutUsPerLine: round(medOf(onArms.map(a => a.layoutUsPerLine)), 1),
+      offRecalcUsPerLine: round(medOf(offArms.map(a => a.recalcUsPerLine)), 1),
+      onRecalcUsPerLine: round(medOf(onArms.map(a => a.recalcUsPerLine)), 1),
+      offScriptUsPerLine: round(medOf(offArms.map(a => a.scriptUsPerLine)), 1),
+      onScriptUsPerLine: round(medOf(onArms.map(a => a.scriptUsPerLine)), 1),
+      offSamples: offArms.map(a => a.taskUsPerLine),
+      onSamples: onArms.map(a => a.taskUsPerLine),
+      arms
+    }
+    rec.deltaTaskUsPerLine = round(rec.onTaskUsPerLine - rec.offTaskUsPerLine, 1)
+    rec.deltaPct = round((rec.onTaskUsPerLine / rec.offTaskUsPerLine - 1) * 100, 1)
+    out.pairs.push(rec)
+    console.log(`  ${name}: off ${rec.offTaskUsPerLine} / on ${rec.onTaskUsPerLine} µs/行 → ${rec.deltaTaskUsPerLine > 0 ? '+' : ''}${rec.deltaTaskUsPerLine} (${rec.deltaPct > 0 ? '+' : ''}${rec.deltaPct}%)`)
+  }
+  out.mem = await cdp.jeval('window.__mem()')
+  // C8-1：同一对的 off 臂之间极差 ≤ 8%（否则交替结构也没压住噪声，结论不可用）
+  const spreads = out.pairs.map(p => {
+    const a = p.offSamples
+    return round((Math.max(...a) - Math.min(...a)) / Math.max(...a) * 100, 1)
+  })
+  out.offSpreadPct = spreads
+  check('C8-1', 'S8: 每对 off 臂（3 次）极差 ≤ 8%', spreads.every(x => x <= 8), { spreads })
+  data['S8/summary'] = out
+  return out
+}
+
+// bundle 溯源：结论必须能追溯到「哪个 bundle 跑出来的」。
+// 本项目历史上出现过「拿 18:16 的 bundle 的数字讨论 22:24 的修复」这种情况，
+// 所以把产物 mtime 写进 meta，并与参照 commit（a1e74154，deco 行号域修复）比较。
+const REF_COMMIT = { id: 'a1e74154', time: '2026-11-20 22:24:00 +0800', timeMs: Date.parse('2026-11-20T22:24:00+08:00') }
+const bundleInfo = () => {
+  const root = path.join(__dirname, '..', 'work', 'app')
+  const pick = rel => {
+    try {
+      const st = fs.statSync(path.join(root, rel))
+      return { file: `work/app/${rel}`, mtime: st.mtime.toISOString(), mtimeMs: st.mtimeMs }
+    } catch (e) {
+      return null
+    }
+  }
+  let newestJs = null
+  try {
+    const dir = path.join(root, 'assets', 'js')
+    for (const f of fs.readdirSync(dir)) {
+      if (!f.endsWith('.js')) continue
+      const st = fs.statSync(path.join(dir, f))
+      if (!newestJs || st.mtimeMs > newestJs.mtimeMs) {
+        newestJs = { file: `work/app/assets/js/${f}`, mtime: st.mtime.toISOString(), mtimeMs: st.mtimeMs }
+      }
+    }
+  } catch (e) {}
+  const main = pick('app.js')
+  const anchor = newestJs || main
+  return {
+    appJs: main,
+    newestBundleJs: newestJs,
+    refCommit: REF_COMMIT,
+    bundleAfterRef: !!(anchor && anchor.mtimeMs > REF_COMMIT.timeMs),
+    note: 'newestBundleJs 才是前端代码的实际产物时间；app.js 是 Electron 主进程入口，不随前端改动更新'
+  }
+}
+
+// 采样自检闸：3s 内必须证明「进程树采样真的生效」，否则整轮判无效。
+// 目的：绝不产出「看起来正常、但 procTree 其实是空壳」的 JSON。
+const samplerSelfCheck = async () => {
+  await sleep(3000)
+  mark('selfcheck')
+  const w = sampler.window('probe-attach', 'selfcheck')
+  const types = (w && w.types) || []
+  const pidCount = w && w.ok ? Object.keys(w.pids || {}).length : 0
+  const hasRenderer = types.includes('renderer')
+  const hasBrowser = types.includes('browser')
+  const hasGpu = types.includes('gpu-process')
+  const problems = []
+  if (!sampler.enabled) problems.push('sampler 未启用（没拿到 PGID）')
+  if (!w || !w.ok) problems.push('窗口 ok!==true')
+  if (!w || !(w.samples > 0)) problems.push('samples===0')
+  if (pidCount < 2) problems.push(`进程数 ${pidCount} < 2`)
+  if (!hasBrowser) problems.push('缺 browser 进程')
+  if (!hasRenderer) problems.push('缺 renderer 进程')
+  // WebGL 轮必须有 gpu-process；DOM 轮（--disable-gpu）允许没有，但要在报告里写明
+  if (RENDERER === 'webgl' && !hasGpu) problems.push('WebGL 轮缺 gpu-process')
+  return {
+    ok: problems.length === 0,
+    enabled: sampler.enabled,
+    pgid: PGID,
+    windowOk: !!(w && w.ok),
+    samples: w ? w.samples : 0,
+    pidCount,
+    types,
+    hasBrowser,
+    hasRenderer,
+    hasGpuProcess: hasGpu,
+    gpuProcessNote: hasGpu ? null : '该轮窗口内没有 gpu-process（DOM/--disable-gpu 下可能不存在），gpu 列记 n/a',
+    problems
+  }
+}
+
 // ---------------- main ----------------
 const main = async () => {
   fs.mkdirSync(SHOT_DIR, { recursive: true })
+  // 采样器要早开：它只读 /proc，不依赖页面；先开才能覆盖到每个场景的窗口边界
+  const samplerOn = sampler.start()
+  mark('probe-attach')
+  // 采样自检闸：不通过就整轮无效退出（非 0），不产出空壳 procTree 的 JSON
+  const selfCheck = await samplerSelfCheck()
+  if (!selfCheck.ok) {
+    const badFile = path.join(SHOT_DIR, `stress-${RENDERER}-${MODE}${process.env.QA_REPORT_SUFFIX || ''}.json`)
+    fs.writeFileSync(badFile, JSON.stringify({
+      meta: {
+        date: new Date().toISOString(),
+        port: PORT,
+        rendererRequested: RENDERER,
+        mode: MODE,
+        pgid: PGID,
+        bundle: bundleInfo()
+      },
+      invalid: true,
+      invalidReason: 'sampler-selfcheck-failed',
+      selfCheck,
+      summary: { total: 0, passed: 0, failed: 0, skipped: 0, invalid: true }
+    }, null, 2))
+    console.error('PROBE INVALID: 进程树采样自检未通过 —— 本轮判无效，不产出场景数据')
+    console.error('  problems: ' + JSON.stringify(selfCheck.problems))
+    console.error('  selfCheck: ' + JSON.stringify(selfCheck))
+    sampler.stop()
+    process.exit(3)
+  }
+  const procInfoStart = await browserProcInfo()
   const targets = await getJson(`http://127.0.0.1:${PORT}/json`)
   const page = targets.find(t => t.type === 'page' && t.webSocketDebuggerUrl)
   if (!page) throw new Error('no page target')
@@ -1996,6 +2509,11 @@ const main = async () => {
     node: process.version,
     helpers,
     dbHelpers,
+    streamOptsRequested: STREAM_OPTS,
+    pgid: PGID,
+    procTreeSampler: samplerOn,
+    samplerSelfCheck: selfCheck,
+    bundle: bundleInfo(),
     flags: RENDERER === 'webgl'
       ? 'swiftshader/angle + --enable-precise-memory-info'
       : '--disable-gpu + --enable-precise-memory-info'
@@ -2003,13 +2521,16 @@ const main = async () => {
 
   const run = async (id, fn, ...args) => {
     if (!SCENARIOS.includes(id)) return
+    const tag = id + (typeof args[0] === 'string' ? ':' + args[0] : '')
     console.log(`\n=== ${id} (${RENDERER}/${MODE}) ===`)
+    mark('scn:' + tag + ':begin')
     try {
       await fn(cdp, ...args)
     } catch (e) {
       skip('X-' + id, `${id} 执行异常`, String(e && e.message).slice(0, 400))
       console.log(e && e.stack)
     }
+    mark('scn:' + tag + ':end')
   }
 
   for (const track of TRACKS) {
@@ -2021,6 +2542,8 @@ const main = async () => {
   }
   await run('S5', runS5)
   await run('S6', runS6)
+  await run('S7', runS7)
+  await run('S8', runS8)
 
   // 基线拆解：off 轨 = 终端 + 写驱动 + 渲染的共性成本；deco/stream − off = 高亮成本。
   // 只做算术，不改判据。S1 用 60s 窗口内 Task/Script/Recalc 的累计（末点减首点前快照不好拿，
@@ -2078,6 +2601,92 @@ const main = async () => {
     }
     data.decomposition = dec
   }
+
+  // ---------------- 进程树口径：全树 CPU-seconds / 峰值 RSS ----------------
+  // 上面所有 cpuMs 都是**渲染进程主线程**的账（CDP Performance.getMetrics）。
+  // 这里补上「全进程树」的账：WebGL 的栅格化在 gpu-process、合成在 viz 线程，
+  // 只看渲染进程会把「成本搬到别的进程」误读成「成本下降」。
+  const procInfoEnd = await browserProcInfo()
+  mark('probe-end')
+  const procReport = sampler.stop()
+  const procWindows = {}
+  const pwin = (name, a, b) => {
+    procWindows[name] = sampler.window(a, b)
+    return procWindows[name]
+  }
+  pwin('launch', 'probe-attach', 'probe-end')
+  for (const track of TRACKS) {
+    pwin(`s1:${track}:write`, `s1:${track}:write-begin`, `s1:${track}:write-end`)
+    pwin(`s1:${track}:tail`, `s1:${track}:tail-begin`, `s1:${track}:tail-end`)
+    pwin(`s4:${track}:early`, `s4:${track}:early-begin`, `s4:${track}:early-end`)
+    pwin(`s4:${track}:full`, `s4:${track}:full-begin`, `s4:${track}:full-end`)
+  }
+  for (const track of TRACKS) {
+    const s1 = data[`S1/${track}`]
+    if (s1) {
+      s1.procTree = {
+        write: procWindows[`s1:${track}:write`],
+        tail: procWindows[`s1:${track}:tail`]
+      }
+    }
+    const s4 = data[`S4/${track}`]
+    if (s4) {
+      s4.procTree = {
+        early: procWindows[`s4:${track}:early`],
+        full: procWindows[`s4:${track}:full`]
+      }
+      // deco 退化是否成立，用**全树 CPU** 再算一遍（旧报告用的是页内 Task）
+      const r = (a, b) => (a && b && a > 0 ? round(b / a, 2) : -1)
+      s4.procTreeGrowth = {
+        taskPageRatio: s4.appendEarly && s4.appendFull
+          ? r(s4.appendEarly.cpuMs.TaskDuration, s4.appendFull.cpuMs.TaskDuration)
+          : -1,
+        treeCpuRatio: r(
+          procWindows[`s4:${track}:early`] && procWindows[`s4:${track}:early`].cpuSeconds.total,
+          procWindows[`s4:${track}:full`] && procWindows[`s4:${track}:full`].cpuSeconds.total
+        )
+      }
+    }
+  }
+  data.procTree = {
+    ...procReport,
+    // 窗口摘要（series 原始点也留着，便于事后复核）
+    windows: procWindows,
+    // Chromium 自家账本（SystemInfo.getProcessInfo）同口径交叉校验；不可用则 ok=false
+    chromCross: procInfoDelta(procInfoStart, procInfoEnd),
+    chromCrossRaw: { start: procInfoStart, end: procInfoEnd }
+  }
+  // 终端表：renderer × track 的进程树 CPU-seconds 与峰值 RSS
+  console.log('\n=== 进程树 CPU（CPU-seconds，按进程类型）/ 峰值 RSS（MB） ===')
+  for (const track of TRACKS) {
+    for (const win of ['write', 'tail']) {
+      const w = procWindows[`s1:${track}:${win}`]
+      if (!w || !w.ok) continue
+      const c = w.cpuSeconds.byType
+      console.log(`  S1/${RENDERER}/${track}/${win} ${w.durS}s: total ${w.cpuSeconds.total}` +
+        ` (browser ${c.browser || 0} · gpu ${c['gpu-process'] === undefined ? 'n/a' : c['gpu-process']}` +
+        ` · renderer ${c.renderer || 0} · utility ${c.utility || 0} · app-node ${c['app-node'] || 0}` +
+        ` · pty-shell ${c['pty-shell'] || 0} · xvfb ${c.xvfb || 0})` +
+        // 两套汇总：electron 树（不含 Xvfb/pty-shell，用于做对比）/ 含 Xvfb 全树（绝对占用参考）
+        ` [electron树 ${w.cpuSeconds.electron} · 含Xvfb全树 ${w.cpuSeconds.total}]` +
+        ` | RSS峰值 ${w.rssPeakTotalMB}MB (gpu ${w.rssPeakMB['gpu-process'] || 0} · renderer ${w.rssPeakMB.renderer || 0})`)
+    }
+    for (const win of ['early', 'full']) {
+      const w = procWindows[`s4:${track}:${win}`]
+      if (!w || !w.ok) continue
+      const c = w.cpuSeconds.byType
+      console.log(`  S4/${RENDERER}/${track}/${win} ${w.durS}s: total ${w.cpuSeconds.total}` +
+        ` (browser ${c.browser || 0} · gpu ${c['gpu-process'] === undefined ? 'n/a' : c['gpu-process']}` +
+        ` · renderer ${c.renderer || 0} · utility ${c.utility || 0} · app-node ${c['app-node'] || 0}` +
+        ` · pty-shell ${c['pty-shell'] || 0} · xvfb ${c.xvfb || 0})` +
+        // 两套汇总：electron 树（不含 Xvfb/pty-shell，用于做对比）/ 含 Xvfb 全树（绝对占用参考）
+        ` [electron树 ${w.cpuSeconds.electron} · 含Xvfb全树 ${w.cpuSeconds.total}]` +
+        ` | RSS峰值 ${w.rssPeakTotalMB}MB`)
+    }
+  }
+  console.log(`  交叉校验 SystemInfo.getProcessInfo: ${JSON.stringify(procInfoDelta(procInfoStart, procInfoEnd))}`)
+  console.log(`  采样器自身开销: 单次扫描中位 ${procReport.scanMs.median}ms / 最大 ${procReport.scanMs.max}ms，` +
+    `共 ${procReport.samples} 拍`)
 
   const failed = results.filter(r => r.ok === false)
   const skipped = results.filter(r => r.skip)

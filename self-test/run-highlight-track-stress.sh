@@ -87,10 +87,13 @@ run_one () {
   if [ "$ready" -ne 1 ]; then echo "ERROR: debug port timeout (renderer=$RENDERER)"; trap - EXIT; cleanup_one; return 4; fi
   sleep 3
 
-  echo "running stress probe: renderer=$RENDERER mode=$MODE ..."
+  echo "running stress probe: renderer=$RENDERER mode=$MODE pgid=$PGID ..."
+  # PGID 回传给探针：进程树采样器按 /proc/<pid>/stat 的 pgrp 字段枚举整棵
+  # electron 树（含 Xvfb），拿 gpu-process 的 CPU —— 页内 Performance.getMetrics
+  # 只能看到渲染进程主线程，WebGL 的栅格化成本全在 gpu-process 里，必须另采。
   env -u ELECTRON_RUN_AS_NODE -u NODE_OPTIONS \
     TMPDIR="$D/tmp" \
-    node "$HERE/$PROBE" "$PORT" "$HERE/$SHOT_DIR" "$RENDERER" "$MODE"
+    node "$HERE/$PROBE" "$PORT" "$HERE/$SHOT_DIR" "$RENDERER" "$MODE" "$PGID"
   local RC=$?
   trap - EXIT
   cleanup_one
