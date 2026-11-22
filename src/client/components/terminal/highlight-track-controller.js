@@ -17,12 +17,13 @@ import { resolveHighlightOptions } from '../../common/keyword-limits.js'
 
 /**
  * 当前 config 是否走渲染期 decoration 轨。
- * 与设置面板 value={... !== false ? 'deco' : 'stream'} 同口径：
- * 默认 deco（含旧 config 无此键），只有显式 false 才是 stream。
+ * 与设置面板 value={... === true ? 'deco' : 'stream'} 同口径：
+ * 默认 stream（含旧 config 无此键），只有显式 true 才是 deco。
+ * 依据与实测见 doc/highlight-testing-log.md（deco 持续/满缓冲成本显著更高）。
  * @param {object} config 终端 config
  * @returns {boolean}
  */
-export const isDecorationTrack = (config) => config?.terminalDecorationHighlight !== false
+export const isDecorationTrack = (config) => config?.terminalDecorationHighlight === true
 
 /**
  * 两轨共用的注入点（SSOT）：限制/预算从 keyword-limits 解析，主题色与主题 id

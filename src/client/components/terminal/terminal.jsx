@@ -327,8 +327,8 @@ class Term extends Component {
     // keywords，所以同一次 commit 里关键字也变了时不走下面的 update 旧轨分支。
     const prevKw = prevProps.config?.keywords || []
     const curKw = this.props.config?.keywords || []
-    const prevDeco = prevProps.config?.terminalDecorationHighlight !== false
-    const curDeco = this.props.config?.terminalDecorationHighlight !== false
+    const prevDeco = prevProps.config?.terminalDecorationHighlight === true
+    const curDeco = this.props.config?.terminalDecorationHighlight === true
     const trackChanged = prevDeco !== curDeco
     const pending = !!this.highlightPending
     if (trackChanged && this.term && (this.highlightAddon || pending)) {

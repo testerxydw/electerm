@@ -41,7 +41,12 @@ const path = require('node:path')
 const zlib = require('node:zlib')
 const WebSocket = require('ws')
 // node:sqlite 是 Node 22 内置（实验性 API），只用于造本轮隔离临时目录里的夹具库。
-const { DatabaseSync } = require('node:sqlite')
+// 该机默认 node 可能是 v20（无 node:sqlite）：守卫导入，缺失时 S5 跳过而不是
+// 整组探针启动即崩（非 sqlite 的 S1/S2/S3/S4/S6 仍可跑，覆盖高亮主路径）。
+let DatabaseSync = null
+try {
+  ({ DatabaseSync } = require('node:sqlite'))
+} catch (_) {}
 // 进程树级 CPU/RSS 采样（见文件头「进程树口径」）：必须跑在 node 侧。
 const { ProcTreeSampler } = require('./proc-tree-sampler')
 
@@ -1699,6 +1704,10 @@ const exactTotal = async (cdp, expect, timeout = 40000) => {
 }
 
 const runS5 = async (cdp) => {
+  if (!DatabaseSync) {
+    skip('S5', 'S5 sqlite 大表高亮', 'node:sqlite 不可用（需 Node>=22）——跳过')
+    return
+  }
   const cfg = SIZE.s5
   const dbFile = path.join(process.env.TMPDIR || os.tmpdir(), `electerm-stress-big-${process.pid}.sqlite`)
   const t0 = Date.now()

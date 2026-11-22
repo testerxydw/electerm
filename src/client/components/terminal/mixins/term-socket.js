@@ -281,9 +281,9 @@ export const socketMixin = {
     // guarantees the remote pty/ssh channel is told the true current size.
     resizeTerm(this.pid, term.cols, term.rows)
     term.displayRaw = displayRaw
-    // 双轨开关：默认走渲染期 decoration（default-setting.js 里
-    // terminalDecorationHighlight: true；旧 config 无此键也视为 true），
-    // 显式 false 走流式 KeywordHighlighterAddon（term.write 包装改写）。
+    // 双轨开关：默认走流式（default-setting.js 里 terminalDecorationHighlight: false，
+    // 旧 config 无此键也视为 stream），显式 true 走渲染期 DecorationHighlightAddon。
+    // 依据与实测见 doc/highlight-testing-log.md（deco 持续/满缓冲成本显著更高）。
     // 命中裁决同源（keyword-scan SSOT），两轨可随时切换。
     // 构造逻辑收口到 highlight-track-controller.js（SSOT）：componentDidUpdate
     // 里运行中切轨复用同一份，避免两处各写一份构造参数。

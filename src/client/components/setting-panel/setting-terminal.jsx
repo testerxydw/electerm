@@ -636,7 +636,7 @@ export default class SettingTerminal extends Component {
                   size='small'
                   className='mg1l'
                   style={{ minWidth: 170 }}
-                  value={this.props.config.terminalDecorationHighlight !== false ? 'deco' : 'stream'}
+                  value={this.props.config.terminalDecorationHighlight === true ? 'deco' : 'stream'}
                   onChange={v => this.saveConfig({ terminalDecorationHighlight: v === 'deco' })}
                   popupMatchSelectWidth={false}
                 >

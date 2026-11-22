@@ -233,3 +233,46 @@ npm run compile && node self-test/modal-scroll-cdp-probe.js
 | 3 | A7 字节 +16% 的全树 CPU 影响复测 | 暂缓（span 数已锁 0 增加） |
 | 4 | 「整树 11.00×」字段口径对齐（E8） | 文档已降级为 ≥4×，待原始窗口核对 |
 | 5 | T03–T07（defaults 键集全量对照等） | 独立批次，未实施 |
+
+---
+
+## 10. 复核记录（2026-11-21）：默认轨翻回 stream 与全量 CDP 复测
+
+> 任务：决策文档 §4 判定「stream 默认、deco 可选不推荐」，但代码默认仍是 deco
+> （`default-setting.js` 曾为 `true`、`isDecorationTrack` 曾用 `!== false`）。本次把
+> 默认轨与文档对齐，并跑全量 CDP 高亮复测验证翻轨无回归。
+
+### 10.1 代码对齐（stream 默认）
+
+| 文件 | 改动 |
+|---|---|
+| `src/client/common/default-setting.js` | `terminalDecorationHighlight: false`（默认 stream） |
+| `src/client/components/terminal/highlight-track-controller.js` | `isDecorationTrack = (c) => c?.terminalDecorationHighlight === true`（只有显式 true 才 deco；旧 config 无键 → stream） |
+| `src/client/components/setting-panel/setting-terminal.jsx` | 下拉 value 判据 `!== false` → `=== true` |
+| `src/client/components/terminal/terminal.jsx` | 运行中切轨 diff 判据同步 `=== true` |
+| `src/client/components/terminal/mixins/term-socket.js` | 注释改「默认走流式」 |
+| `doc/highlight-decoration-migration-plan.md` | 第 3 步勾选与双轨说明改为「维持 stream 默认」 |
+
+语义：默认/旧 config = stream；显式 `true` = deco 可选轨。deco 的正面能力（字节零污染、非活动 tab 零扫描、entries 有界）不变，只是不再默认。
+
+### 10.2 契约
+
+`src/test/unit-ci/highlight-track-switch.spec.js` 新增「无键/默认 config 走 stream，显式 true 才走 deco」，把默认轨钉成回归断言（12/12）。
+
+### 10.3 CDP 全量复测（隔离实例 + xvfb + 动态端口 + span/像素双判据）
+
+**DOM stream（默认轨）**：18 pass / 0 fail / 5 skip
+- 覆盖：S1 满缓冲触顶+堆稳定、S2 双轨互切字节零污染、S3 多 tab 轮转+真实 span 颜色（像素交叉验证 ERROR/IP/WARN 三色）、S4 满缓冲追加尾部着色、全程无未捕获异常。
+- 5 skip 均预期：off 基线无高亮通道、deco 专有「非活动静默」在 stream 无计数器、sqlite 场景（S5/S6）本机 node v20 无 `node:sqlite`。
+
+**DOM deco（可选轨，显式 true）**：8 pass / **1 fail**
+- 功能全通过（span 颜色、非活动 tab 零扫描、满缓冲尾部着色）。
+- **C4-3 满缓冲 TaskDuration 886.1ms vs 240.5ms = 3.68× > 2× 门槛** —— 复现了本文 §3.2 记载的 deco 满缓冲退化（此前 7.49×），**非本次翻轨引入**，反证「stream 应默认」。
+
+### 10.4 顺手修的测试基建
+
+`self-test/highlight-track-stress-cdp-probe.js` 的 `node:sqlite` 原为顶层无条件 `require`，本机默认 node v20 无该内置模块 → **整组探针启动即崩（RC_ALL=1）**。已改为守卫导入 + S5/S6 无 sqlite 时跳过：非 sqlite 的 S1–S4 现可在默认 node 跑通，S5/S6 需 node≥22（文档已注明）。
+
+### 10.5 结论
+
+默认轨翻回 stream 后：**stream 全功能 CDP 0 fail**；deco 可选轨功能可用、其满缓冲退化被测试门槛如实验出，与决策文档一致。本次收口 = 让「默认 = 文档判定」成立，并用契约 + CDP 双保险锁住。

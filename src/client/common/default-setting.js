@@ -44,10 +44,11 @@ export default {
   defaultEditor: '',
   terminalWordSeparator: './\\()"\'-:,.;<>~!@#$%^&*|+=[]{}`~ ?',
   confirmBeforeExit: false,
-  // 终端关键字高亮渲染模式：true = 渲染期 decoration（默认，不改写字节流），
-  // false = 兼容旧流式方案（term.write 包装改写，见 highlight-addon.js）
-  // 2026-11-20 起重设计默认开启；根因/方案见 doc/highlight-decoration-redesign.md
-  terminalDecorationHighlight: true,
+  // 终端关键字高亮渲染模式：false = stream（默认，改写字节流但已过保真修复，
+  // 实测高亮成本贴 DOM 地板）；true = decoration（渲染期装饰，字节零污染，但
+  // 持续输出/满缓冲场景高亮成本显著更高，作为可选轨）。依据与实测见
+  // doc/highlight-testing-log.md / doc/highlight-route-decision.md。
+  terminalDecorationHighlight: false,
   initDefaultTabOnStart: true,
   screenReaderMode: false,
   autoRefreshWhenSwitchToSftp: false,

@@ -142,6 +142,17 @@ describe('highlight track switch', () => {
     assert.equal(term.write('ERROR'), 'ERROR', '恢复后不再染色，也没有包装残留')
   })
 
+  test('无键/默认 config 走 stream（默认轨），显式 true 才走 deco', async () => {
+    const { createHighlightAddon, isDecorationTrack } = await loadController()
+    // 决策 doc/highlight-route-decision.md：stream 默认；只有显式 true 才 deco
+    assert.equal(isDecorationTrack({}), false, '旧 config 无此键 → stream')
+    assert.equal(isDecorationTrack(undefined), false)
+    assert.equal(isDecorationTrack({ terminalDecorationHighlight: true }), true)
+    assert.equal(isDecorationTrack({ terminalDecorationHighlight: false }), false)
+    const addon = await createHighlightAddon({}, RULES, opts())
+    assert.equal(addon.constructor.name, 'KeywordHighlighterAddon', '无键默认构造 stream 轨')
+  })
+
   test('deco: activate 订阅两事件且首次排一帧 flush，dispose 退订并清装饰', async () => {
     const { createHighlightAddon } = await loadController()
     const term = makeFakeTerm([line('ERROR here')])
