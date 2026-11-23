@@ -1516,9 +1516,10 @@ const en = {
   cleanArchiveDone: 'Removed {count} files, freed {size}',
   cleanArchiveEmpty: 'Nothing to clean',
   // 终端关键字高亮渲染模式（设置 → 终端）
+  // 默认值与 default-setting.js 的 terminalDecorationHighlight: false 一致：stream 是默认轨
   decorationHighlightMode: 'Highlight render mode',
-  renderModeDecoration: 'Render decoration (default)',
-  renderModeStreaming: 'Rewrite stream (compat)'
+  renderModeDecoration: 'Render decoration (compat)',
+  renderModeStreaming: 'Rewrite stream (default)'
 }
 
 // 简体中文
@@ -3018,9 +3019,10 @@ const zhCn = {
   cleanArchiveDone: '已删除 {count} 个文件，释放 {size}',
   cleanArchiveEmpty: '没有需要清理的归档',
   // 终端关键字高亮渲染模式（设置 → 终端）
+  // 默认值与 default-setting.js 的 terminalDecorationHighlight: false 一致：改写输出流是默认轨
   decorationHighlightMode: '高亮渲染模式',
-  renderModeDecoration: '渲染期装饰（默认）',
-  renderModeStreaming: '改写输出流（兼容）'
+  renderModeDecoration: '渲染期装饰（兼容）',
+  renderModeStreaming: '改写输出流（默认）'
 }
 
 module.exports = {

@@ -467,3 +467,29 @@ describe('highlight track switch', () => {
     assert.ok(r.addon.compiledPatterns[0].re.test('LATESTWORD'), '最终轨以 K2 收敛')
   })
 })
+
+// 文案标注 ↔ 实际默认值一致性：设置面板的「（默认）」必须标在真正默认的那条轨上。
+// 依据：default-setting.js 的 terminalDecorationHighlight: false（stream 默认），
+// 曾出现过「stream 默认却把（默认）标在 decoration」的漂移，故锁死。
+describe('高亮渲染模式文案标注与默认值一致', () => {
+  const fs = require('node:fs')
+  const path = require('node:path')
+  const ROOT = path.join(__dirname, '../../..')
+  const extra = require(path.join(ROOT, 'src/app/common/locales-extra.js'))
+  // 客户端 ESM 不可直接 require（constants.js 顶层读 window），按源码字符串锁默认值
+  const defaultSetting = fs.readFileSync(
+    path.join(ROOT, 'src/client/common/default-setting.js'), 'utf8'
+  )
+
+  test('实际默认轨是 stream（terminalDecorationHighlight: false）', () => {
+    assert.match(defaultSetting, /terminalDecorationHighlight:\s*false\b/)
+  })
+
+  for (const [lang, words] of Object.entries({ en: extra.en, zh_cn: extra.zh_cn })) {
+    test(`${lang} 的（默认）标注只出现在 stream 选项`, () => {
+      const mark = lang === 'en' ? /\(default\)/i : /（默认）/
+      assert.match(words.renderModeStreaming, mark)
+      assert.doesNotMatch(words.renderModeDecoration, mark)
+    })
+  }
+})
