@@ -30,6 +30,7 @@ import widgetsExtend from './widgets'
 import mcpHandlerExtend from './mcp-handler'
 import mcpClientExtend from './mcp-client'
 import workspaceExtend from './workspace'
+import windtermImportExtend from './windterm-import'
 import isColorDark from '../common/is-color-dark'
 import { getReverseColor } from '../common/reverse-color'
 import { uniq } from 'lodash-es'
@@ -424,5 +425,6 @@ widgetsExtend(Store)
 mcpHandlerExtend(Store)
 mcpClientExtend(Store)
 workspaceExtend(Store)
+windtermImportExtend(Store)
 
 export const StateStore = Store

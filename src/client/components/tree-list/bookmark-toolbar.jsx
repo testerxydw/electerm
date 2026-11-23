@@ -34,6 +34,7 @@ export default function BookmarkToolbar (props) {
     bookmarks
   } = props
   const beforeUpload = beforeBookmarkUpload
+  const windtermWebDisabled = !!(window.et && window.et.isWebApp)
 
   const handleDownload = () => {
     const txt = JSON.stringify({
@@ -126,6 +127,12 @@ export default function BookmarkToolbar (props) {
       icon: <CodeOutlined />
     },
     {
+      label: e('windtermImportEntry'),
+      disabled: windtermWebDisabled,
+      onClick: () => { window.store.showWindtermImportModal = true },
+      icon: <ImportOutlined />
+    },
+    {
       label: e('dupBookmarks'),
       onClick: () => setDupOpen(true),
       icon: <CopyOutlined />
@@ -174,6 +181,12 @@ export default function BookmarkToolbar (props) {
             <Button onClick={onSshConfigs}>
               <CodeOutlined />
             </Button>
+            <Button
+              icon={<ImportOutlined />}
+              onClick={() => { window.store.showWindtermImportModal = true }}
+              disabled={windtermWebDisabled}
+              title={windtermWebDisabled ? e('windtermWebDisabled') : e('windtermImportEntry')}
+            />
             <Button
               icon={<ApiOutlined />}
               onClick={openQuickConnect}

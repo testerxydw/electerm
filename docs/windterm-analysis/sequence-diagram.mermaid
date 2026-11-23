@@ -1,0 +1,79 @@
+sequenceDiagram
+    actor U as 用户
+    participant TB as 入口按钮
+    participant M as WindtermImportModal
+    participant API as window.api / window.pre
+    participant MAIN as Electron 主进程 dialog
+    participant FS as window.fs / 主进程 fs
+    participant P as WindTermConfigParser
+    participant MP as Mapper + Planner
+    participant S as store/windterm-import
+    participant T as runImportTask
+    participant ST as window.store
+    participant W as store/watch
+    participant DB as NeDB via dbAction
+    participant CREDS as windtermOp（主进程白名单动作）
+    participant CRYPTO as windterm-crypto（纯函数）
+    participant VAULT as vault service / vault-secrets
+
+    U->>TB: 点击「导入 WindTerm 配置」
+    TB->>ST: showWindtermImportModal = true
+    ST-->>M: 挂载并渲染向导
+    U->>M: 点击「选择 profiles 目录」
+    M->>API: openDialog(openDirectory + showHiddenFiles)
+    API->>MAIN: ipc invoke show-open-dialog-sync
+    MAIN-->>API: 目录路径或 null
+    API-->>M: 目录路径
+    M->>FS: readFile(terminal/user.sessions)
+    M->>FS: readFile(terminal/quickbar.config)
+    FS-->>M: 两个 UTF-8 文本
+    alt 检测到 U+FFFD 或解析失败
+        M->>FS: readFileAsBase64 + TextDecoder(gb18030)
+        FS-->>M: 重解码文本
+    end
+    U->>M: （可选）输入 WindTerm 主密码
+    M->>M: 读 vaultOp('status')，显示 Vault 已解锁/锁定/未启用
+    M->>P: parseSessions / parseQuickCommands
+    P-->>M: DTO 数组 + 不支持项列表
+    alt 主密码为空（等价原 P0）
+        M->>M: 不读 user.config / onekeys.config；凭据全部手工补填
+    else 主密码非空（P0 增强）
+        M->>FS: readFile(user.config) + readFile(terminal/onekeys.config)
+        FS-->>M: 只抽 fingerprint / uuid / auth（expect.* 剥离）
+        M->>API: runGlobalAsync('windtermOp','decryptCredentials',{password,fingerprint,onekeys})
+        API->>CREDS: sender 校验 + 导出白名单分发（ipc.js:735-740）
+        CREDS->>CRYPTO: decryptOneKeys PBKDF2-SHA3-512 → AES-256-CBC
+        CRYPTO->>CRYPTO: zeroKey(key / iv / password Buffer)
+        CRYPTO-->>CREDS: items（明文仅在主进程栈内） + counts
+        CREDS->>VAULT: status / isUnlocked
+        alt enabled + unlocked
+            CREDS->>VAULT: withDek(dek => sealRow(fields, dek))
+            VAULT-->>CREDS: _vault 封套（明文已 strip）
+            CREDS-->>M: mode=sealed，items 仅含封套 + 非敏感字段
+        else enabled + locked
+            CREDS-->>M: reason=vault-locked，items 无凭据字段
+        else disabled
+            CREDS-->>M: mode=legacy，items 含 password（既有路径）
+        end
+    end
+    M->>MP: buildPlan(sessions, quicks, store) + credentialMap
+    MP->>MP: 映射字段/生成 uid/判重/标跳过原因
+    MP-->>M: ImportPlan + 凭据三态（将导入 / 手工补填 / 不可用）
+    M-->>U: 预览表格 + 勾选 + 冲突原因 + 凭据列
+    U->>M: 调整勾选并点击「确认导入」
+    M->>S: applyPlan(勾选后的计划)
+    S->>T: runImportTask(batch 200, stopWatchers 3 个)
+    loop 每批
+        T->>ST: push bookmarks / groups / quickCommands
+    end
+    alt 取消或异常
+        T->>S: onAbort 恢复快照
+        S->>W: reseed() 对齐 watcher 快照
+    else 正常完成
+        T->>W: 重启 watcher
+        W->>DB: autoRun diff → insert/update + order
+        DB-->>W: 写入完成
+        W-->>ST: bookmarksMap 更新 / lastDataUpdateTime
+    end
+    S-->>M: ImportResult（新增/跳过 + 凭据导入/补填/失败/锁定跳过）
+    M-->>U: 关闭弹窗并 toast 汇总

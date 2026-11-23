@@ -171,9 +171,18 @@ export default class QuickCommandsList extends List {
 
   renderTransport = () => {
     return (
-      <QmTransport
-        store={this.props.store}
-      />
+      <>
+        <QmTransport
+          store={this.props.store}
+        />
+        <Button
+          onClick={() => { window.store.showWindtermImportModal = true }}
+          disabled={!!(window.et && window.et.isWebApp)}
+          title={window.et && window.et.isWebApp ? e('windtermWebDisabled') : e('windtermImportEntry')}
+        >
+          {e('windtermImportEntry')}
+        </Button>
+      </>
     )
   }
 

@@ -1,0 +1,194 @@
+classDiagram
+    class WindTermSessionDTO {
+        +string uuid
+        +string label
+        +string protocol
+        +string target
+        +int port
+        +string group
+        +string icon
+        +string oneKey
+    }
+    class WindTermQuickDTO {
+        +string uuid
+        +string label
+        +string text
+        +string group
+        +string type
+        +string icon
+    }
+    class Bookmark {
+        +string id
+        +string title
+        +string type
+        +string host
+        +int port
+        +string color
+        +string importedFrom
+        +string windtermUuid
+    }
+    class BookmarkGroup {
+        +string id
+        +string title
+        +string[] bookmarkIds
+        +string[] bookmarkGroupIds
+        +string importedFrom
+    }
+    class QuickCommand {
+        +string id
+        +string name
+        +CommandStep[] commands
+        +string[] labels
+        +string shortcut
+        +bool inputOnly
+        +string importedFrom
+        +string windtermUuid
+    }
+    class CommandStep {
+        +string type
+        +string command
+        +bool enter
+        +int delay
+    }
+    class ImportPlan {
+        +Bookmark[] bookmarks
+        +BookmarkGroup[] groups
+        +QuickCommand[] quickCommands
+        +SkippedItem[] skipped
+        +Warnings warnings
+    }
+    class WindTermConfigLocator {
+        +detectCandidates(dir) string[]
+        +resolveTerminalDir(dir) string
+    }
+    class WindTermJsonReader {
+        +readText(path, encoding) Promise~string~
+        +parseTolerant(text) any
+        +validateShape(root, kind) bool
+    }
+    class WindTermConfigParser {
+        +parseSessions(root) WindTermSessionDTO[]
+        +parseQuickCommands(root) WindTermQuickDTO[]
+    }
+    class decodeWindTermEscapes {
+        <<function>>
+        +decode(text) string
+    }
+    class WindTermBookmarkMapper {
+        +map(dto) Bookmark
+        +buildGroups(dtos, bookmarks) BookmarkGroup[]
+    }
+    class WindTermQuickCommandMapper {
+        +map(dto) QuickCommand
+    }
+    class WindTermImportPlanner {
+        +buildPlan(sessions, quicks, store) ImportPlan
+        +markDuplicates(plan, store) void
+    }
+    class WindTermImportStore {
+        +bool showWindtermImportModal
+        +openModal() void
+        +applyPlan(plan) Promise~ImportResult~
+        +rollback(snapshot) void
+    }
+    class runImportTask {
+        <<function>>
+        +run(options) Promise~TaskResult~
+    }
+    class ExistingStore {
+        +bookmarks
+        +bookmarkGroups
+        +quickCommands
+        +addItems(items, type) void
+        +addBookmarkGroup(group) void
+        +addQuickCommand(qm) void
+    }
+
+    class WindTermOneKeyDTO {
+        +string uuid
+        +string auth
+        +string name
+        +string type
+    }
+    class CredentialFields {
+        +string username
+        +string password
+        +bool passwordEnabled
+        +int oneKeyType
+        +object vault
+        +string noteKey
+    }
+    class DecryptCredentialsRequest {
+        +string password
+        +string fingerprint
+        +WindTermOneKeyDTO[] onekeys
+    }
+    class DecryptCredentialsResult {
+        +bool ok
+        +string reason
+        +object vault
+        +object totals
+        +CredentialFields[] items
+        +string messageKey
+    }
+    class WindTermCrypto {
+        <<function>>
+        +decryptOneKeys(req) object
+        +deriveKey(password, fingerprint) Buffer
+        +zeroSensitive(buffers) void
+    }
+    class WindtermCredentialIpc {
+        <<service>>
+        +decryptCredentials(req) Promise~DecryptCredentialsResult~
+    }
+    class WindTermVaultSealer {
+        <<service>>
+        +sealFields(fields, dek) CredentialFields
+        +modeFor(status) string
+    }
+    class WindTermCredentialMapper {
+        <<function>>
+        +merge(plan, result) void
+        +statusFor(uuid) string
+    }
+    class VaultService {
+        +status() object
+        +isUnlocked() bool
+        +withDek(fn) any
+    }
+    class VaultSecrets {
+        +sealRow(row, dek) object
+        +stripSecrets(row) object
+    }
+
+    WindTermConfigParser ..> WindTermSessionDTO : produces
+    WindTermConfigParser ..> WindTermQuickDTO : produces
+    WindTermConfigParser ..> WindTermJsonReader : uses
+    WindTermConfigParser ..> WindTermConfigLocator : uses
+    WindTermQuickCommandMapper ..> decodeWindTermEscapes : uses
+    WindTermBookmarkMapper ..> Bookmark : produces
+    WindTermBookmarkMapper ..> BookmarkGroup : produces
+    WindTermQuickCommandMapper ..> QuickCommand : produces
+    QuickCommand "1" *-- "1..*" CommandStep
+    WindTermImportPlanner ..> WindTermBookmarkMapper : uses
+    WindTermImportPlanner ..> WindTermQuickCommandMapper : uses
+    WindTermImportPlanner ..> ImportPlan : produces
+    WindTermImportStore ..> WindTermImportPlanner : uses
+    WindTermImportStore ..> runImportTask : uses
+    WindTermImportStore ..> ExistingStore : writes
+    ExistingStore "1" o-- "0..*" Bookmark
+    ExistingStore "1" o-- "0..*" BookmarkGroup
+    ExistingStore "1" o-- "0..*" QuickCommand
+
+    WindtermCredentialIpc ..> WindTermCrypto : uses
+    WindtermCredentialIpc ..> VaultService : queries status
+    WindtermCredentialIpc ..> WindTermVaultSealer : uses
+    WindtermCredentialIpc ..> DecryptCredentialsResult : produces
+    WindTermVaultSealer ..> VaultService : withDek
+    WindTermVaultSealer ..> VaultSecrets : sealRow
+    WindTermCrypto ..> CredentialFields : produces (main process only)
+    DecryptCredentialsRequest "1" *-- "0..*" WindTermOneKeyDTO
+    DecryptCredentialsResult "1" *-- "0..*" CredentialFields
+    WindTermCredentialMapper ..> DecryptCredentialsResult : consumes
+    WindTermCredentialMapper ..> ImportPlan : injects credential status
+    WindTermImportPlanner ..> WindTermCredentialMapper : uses

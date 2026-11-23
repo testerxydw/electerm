@@ -44,6 +44,7 @@ import QuickCommandsFooterBox from '../quick-commands/quick-commands-box'
 import ConnectionHoppingWarning from './connection-hopping-warnning'
 import SshConfigLoadNotify from '../ssh-config/ssh-config-load-notify'
 import LoadSshConfigs from '../ssh-config/load-ssh-configs'
+import WindtermImportModal from '../windterm-import/windterm-import-modal'
 import AIChat from '../ai/ai-chat-entry'
 import MoveItemModal from '../tree-list/move-item-modal'
 import InputContextMenu from '../common/input-context-menu'
@@ -493,6 +494,7 @@ export default auto(function Index (props) {
           showSshConfigModal={store.showSshConfigModal}
           sshConfigs={store.sshConfigs}
         />
+        <WindtermImportModal showWindtermImportModal={store.showWindtermImportModal} />
         <ConnectionHoppingWarning {...warningProps} />
         <TerminalCmdSuggestions {...cmdSuggestionsProps} />
         <TransferQueue />

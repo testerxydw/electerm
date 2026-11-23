@@ -1,0 +1,40 @@
+{
+  "_synthetic": true,
+  "_testPassword": "windterm-unit-test-password",
+  "_testFingerprint": "synthetic-fingerprint-not-a-real-profile",
+  "note": "Synthetic ciphertext generated from a known test password. No real credential data.",
+  "config": [
+    {
+      "uuid": "onekey-valid-1",
+      "auth": "N9B5HsTJVt2kDMz1TFEv0Mg7BXa2G8cCf/s3phI9JKuHwbYQvgkPmKspQIx0qrE4hZeoP3+h8X49rNoRt+QvusGAYodadfInfaqDAsaMynNu71wg8rcZU0pOhU5Hn9cheDi0JSHJolWV8BXpMngNjIBNDax6D5ZzBQ1O4Ks+3xBeBO8Z/hJjnSHGEn0D4jXsy6gCA7P+ZfoHIlYY4aVdhA==",
+      "name": "synthetic",
+      "type": "SshOneKey",
+      "expect.username": "discard",
+      "expect.password": "discard"
+    },
+    {
+      "uuid": "onekey-disabled",
+      "auth": "N9B5HsTJVt2kDMz1TFEv0L5QvHWIjQQ0UYK/2BUiVedMPvVa4tPzo385PMJ+3KI7dR6yq95TAVoLTS8I8lS4n/WnX5aHtKPE+99+PmerdzODCxp387VizgO+5fO+HyX3MQdc5PrbZXKWftNCDmiEzA==",
+      "name": "synthetic",
+      "type": "SshOneKey"
+    },
+    {
+      "uuid": "onekey-badb64",
+      "auth": "!!!not-base64!!!",
+      "name": "synthetic",
+      "type": "SshOneKey"
+    },
+    {
+      "uuid": "onekey-badjson",
+      "auth": "WBAVgFC87ESDyu+FnxUzdQ==",
+      "name": "synthetic",
+      "type": "SshOneKey"
+    },
+    {
+      "uuid": "onekey-valid-2",
+      "auth": "N9B5HsTJVt2kDMz1TFEv0BTfust9e8lP7DCQVUb4OjnLR30cGPN6qGoqBIH3xEO0Cbma1KdJTTrU4Goi/Kliycon4raZ/aeeknDHQ/S4y6C4ulxOkExvPrjRxk1ELK5xbuIMvE/KrFmZJZCSWMkmrw==",
+      "name": "synthetic",
+      "type": "SshOneKey"
+    }
+  ]
+}

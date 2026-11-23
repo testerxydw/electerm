@@ -388,6 +388,9 @@ function initIpc () {
     // G6 主密码 Vault：DEK 只在主进程内存，渲染层只能报动作（status/unlock/…），
     // 既拿不到 DEK 也拿不到恢复码原文；口令走 IPC 但不进日志，见 ./vault.js。
     vaultOp: async (action, arg) => require('./vault-instance').vaultOp(action, arg),
+    // WindTerm 凭据导入：主密码只在这里进主进程一次，解密 + Vault 封存都在
+    // ./windterm-credential；返回值无主密码、无 DEK，失败项只有枚举 reason。
+    windtermOp: async (action, arg) => require('./windterm-credential').windtermOp(action, arg),
     // S2-2 AI 图片本体的磁盘层：渲染层只报 id 与 dataUrl，配额/保留期/回收都在主进程，
     // 目录也不交给渲染层拼（它会变成任意路径读写）。
     aiImageOp: async (action, arg) => {
