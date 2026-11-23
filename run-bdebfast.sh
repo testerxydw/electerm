@@ -166,15 +166,32 @@ DEPS_STAMP=node_modules/.deps-stamp
 deps_fingerprint () {
   cat package.json package-lock.json | sha256sum | cut -d' ' -f1
 }
-if [ ! -d node_modules ] || [ ! -d node_modules/shelljs ]; then
-  echo "========== [0/5] 依赖缺失, 恢复 node_modules =========="
+# npm reify 中断会遗留临时退役目录（.包名-8位hash，如 .undici-3VSuHxAn），
+# 下次 install 尝试把同名包 rename 到该路径时报 ENOTEMPTY 直接失败。
+# 这些是旧版包的临时副本（可再生），install 前直删（AGENTS.md §1）。
+# 命名形态严格匹配 .*-???????? 且限 type d，不会碰到 .bin/.deps-stamp 等正常点目录。
+clean_npm_retire_dirs () {
+  [ -d node_modules ] || return 0
+  local n
+  n=$(find node_modules -type d -name '.*-????????' -prune 2>/dev/null | wc -l)
+  if [ "$n" -gt 0 ]; then
+    echo "[deps] 清理 $n 个 npm 退役残留目录"
+    find node_modules -type d -name '.*-????????' -prune -exec /bin/rm -rf -- {} + 2>/dev/null || true
+  fi
+}
+install_root_deps () {
+  clean_npm_retire_dirs
   # 上游 @types/node 与 vite8 peer 冲突, 仓库约定用 --legacy-peer-deps
   # --no-save: 不让 npm 回写 package-lock.json(否则每次打包都改脏上游受控文件)
   npm install --legacy-peer-deps --no-save --no-audit --no-fund
+}
+if [ ! -d node_modules ] || [ ! -d node_modules/shelljs ]; then
+  echo "========== [0/5] 依赖缺失, 恢复 node_modules =========="
+  install_root_deps
   deps_fingerprint > "$DEPS_STAMP"
 elif [ ! -f "$DEPS_STAMP" ] || [ "$(cat "$DEPS_STAMP")" != "$(deps_fingerprint)" ]; then
   echo "========== [0/5] 依赖清单有变化(常见于合并上游), 同步根 node_modules =========="
-  npm install --legacy-peer-deps --no-save --no-audit --no-fund
+  install_root_deps
   deps_fingerprint > "$DEPS_STAMP"
 fi
 if [ ! -d node_modules/electron/dist ]; then
