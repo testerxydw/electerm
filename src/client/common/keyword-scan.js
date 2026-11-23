@@ -55,6 +55,22 @@ export const defaultCoverageThreshold = HIGHLIGHT_LIMITS.coverageThreshold
 //             家族优先级（rank 供同起点裁决决胜，tiers 供行级覆盖率闸判定去留）
 const scanCache = new WeakMap()
 
+// 提取一段正则源码里的命名组名，检测是否存在重复。命名组语法 `(?<name>...)`；
+// `(?:` / `(?#` / `(?=` / `(?!` / `(?<=` / `(?<!` 都不以 `(?<` 紧跟名字，不会误判。
+function hasDuplicateNamedGroup (source) {
+  const seen = new Set()
+  const re = /\(\?<([^>]+)>/g
+  let m
+  while ((m = re.exec(source)) !== null) {
+    const name = m[1]
+    if (seen.has(name)) {
+      return true
+    }
+    seen.add(name)
+  }
+  return false
+}
+
 export function buildScan (patterns) {
   if (!patterns || patterns.length === 0) {
     return null
@@ -90,13 +106,21 @@ export function buildScan (patterns) {
   }
   let struct = null
   if (ok) {
-    try {
-      const combined = new RegExp(sources.join('|'), 'gi')
-      struct = { combined, sticky, colorCodes, colors, tiers, ranks }
-    } catch (e) {
-      // 用户规则里有重名命名分组等导致无法合并：退回逐规则扫描（collectMatches 判断）
-      console.error('Invalid combined keyword regex, falling back to per-rule scan:', e)
-      struct = null
+    // V8 对「重复命名组名」的判定跨 Node 版本不一致：Node 20 对任何重名（跨/同
+    // alternative）抛 SyntaxError，Node 24 起按新规范允许（命名组按 alternative 分组
+    // 命名空间）。但合并大正则一旦有重名，sticky 逐条裁决仍会语义混乱，设计契约是
+    // 「重名命名组 → 无法合并 → 退回逐规则扫描」。这里显式扫描重名，不依赖 new
+    // RegExp 抛错，让该契约在 Node 20 / 24 下行为一致。
+    const merged = sources.join('|')
+    if (!hasDuplicateNamedGroup(merged)) {
+      try {
+        const combined = new RegExp(merged, 'gi')
+        struct = { combined, sticky, colorCodes, colors, tiers, ranks }
+      } catch (e) {
+        // 其它无法合并的原因（仍会走到这）→ 退回逐规则扫描
+        console.error('Invalid combined keyword regex, falling back to per-rule scan:', e)
+        struct = null
+      }
     }
   }
   scanCache.set(patterns, struct)
