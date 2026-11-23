@@ -15,7 +15,6 @@ const { describe, it } = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
-const os = require('node:os')
 
 const ROOT = path.join(__dirname, '../../..')
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8')
@@ -97,45 +96,41 @@ describe('sync-locales 查询链：国内镜像优先 + 失败降级', () => {
   })
 })
 
+// latest 从产品当前锁版本派生：补丁号 +1。版本升级后用例自动跟随，
+// 不写死数字，也不伪造临时 package.json。
+const pkg = JSON.parse(read('package.json'))
+const lockedVersion = pkg.dependencies['@electerm/electerm-locales']
+const [ma, mi, pa] = lockedVersion.split('.').map(Number)
+const nextVersion = `${ma}.${mi}.${pa + 1}`
+
 describe('sync-locales run()：完整决策链（注入 exec + dryRun，不改真实文件）', () => {
   it('dryRun 检测到新版只报告、不写文件', () => {
     const logs = []
     const writes = []
     const exec = (cmd, args) => {
-      if (args.includes('version')) return '2.3.40'
+      if (args.includes('version')) return nextVersion
       writes.push([cmd, args])
       return ''
     }
-    // 夹具与产品版本解耦：本地锁版本写死低于注入的 latest(2.3.40)，
-    // 否则产品 locales 升到 >=2.3.40 后 decide() 必然判 current，用例假红。
-    // 用 os.tmpdir() 真实文件（dryRun 不写），跑完即删（AGENTS.md §1-2）。
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'electerm-sync-locales-'))
-    const pkgPath = path.join(dir, 'package.json')
-    fs.writeFileSync(pkgPath, JSON.stringify({
-      dependencies: { '@electerm/electerm-locales': '2.3.39' }
-    }))
-    try {
-      const res = sync.run({
-        pkgPath,
-        lockPath: path.join(dir, 'package-lock.json'),
-        dryRun: true,
-        exec,
-        registries: ['https://mirror'],
-        log: s => logs.push(s)
-      })
-      assert.equal(res.action, 'bump')
-      assert.equal(res.from, '2.3.39')
-      assert.equal(res.to, '2.3.40')
-      assert.equal(res.dryRun, true)
-      assert.equal(writes.length, 0, 'dryRun 不得执行任何 npm install')
-      assert.ok(logs.some(l => l.includes('2.3.40')))
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true })
-    }
+    // 读真实 package.json，dryRun 不写文件
+    const res = sync.run({
+      pkgPath: path.join(ROOT, 'package.json'),
+      lockPath: path.join(ROOT, 'package-lock.json'),
+      dryRun: true,
+      exec,
+      registries: ['https://mirror'],
+      log: s => logs.push(s)
+    })
+    assert.equal(res.action, 'bump')
+    assert.equal(res.from, lockedVersion)
+    assert.equal(res.to, nextVersion)
+    assert.equal(res.dryRun, true)
+    assert.equal(writes.length, 0, 'dryRun 不得执行任何 npm install')
+    assert.ok(logs.some(l => l.includes(nextVersion)))
   })
 
   it('已是最新时不触发 bump', () => {
-    const exec = (cmd, args) => args.includes('version') ? '2.3.39' : ''
+    const exec = (cmd, args) => args.includes('version') ? lockedVersion : ''
     const res = sync.run({
       pkgPath: path.join(ROOT, 'package.json'),
       dryRun: true,
@@ -144,6 +139,7 @@ describe('sync-locales run()：完整决策链（注入 exec + dryRun，不改�
       log: () => {}
     })
     assert.equal(res.action, 'current')
+    assert.equal(res.version, lockedVersion)
   })
 
   it('查询失败时降级 skip，不抛异常', () => {
