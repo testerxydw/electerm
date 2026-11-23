@@ -15,6 +15,7 @@ const { describe, it } = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
+const os = require('node:os')
 
 const ROOT = path.join(__dirname, '../../..')
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8')
@@ -105,20 +106,32 @@ describe('sync-locales run()：完整决策链（注入 exec + dryRun，不改�
       writes.push([cmd, args])
       return ''
     }
-    // 注入一个只读 pkgPath（真实存在但 dryRun 不写），用真实文件读取
-    const res = sync.run({
-      pkgPath: path.join(ROOT, 'package.json'),
-      lockPath: path.join(ROOT, 'package-lock.json'),
-      dryRun: true,
-      exec,
-      registries: ['https://mirror'],
-      log: s => logs.push(s)
-    })
-    assert.equal(res.action, 'bump')
-    assert.equal(res.to, '2.3.40')
-    assert.equal(res.dryRun, true)
-    assert.equal(writes.length, 0, 'dryRun 不得执行任何 npm install')
-    assert.ok(logs.some(l => l.includes('2.3.40')))
+    // 夹具与产品版本解耦：本地锁版本写死低于注入的 latest(2.3.40)，
+    // 否则产品 locales 升到 >=2.3.40 后 decide() 必然判 current，用例假红。
+    // 用 os.tmpdir() 真实文件（dryRun 不写），跑完即删（AGENTS.md §1-2）。
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'electerm-sync-locales-'))
+    const pkgPath = path.join(dir, 'package.json')
+    fs.writeFileSync(pkgPath, JSON.stringify({
+      dependencies: { '@electerm/electerm-locales': '2.3.39' }
+    }))
+    try {
+      const res = sync.run({
+        pkgPath,
+        lockPath: path.join(dir, 'package-lock.json'),
+        dryRun: true,
+        exec,
+        registries: ['https://mirror'],
+        log: s => logs.push(s)
+      })
+      assert.equal(res.action, 'bump')
+      assert.equal(res.from, '2.3.39')
+      assert.equal(res.to, '2.3.40')
+      assert.equal(res.dryRun, true)
+      assert.equal(writes.length, 0, 'dryRun 不得执行任何 npm install')
+      assert.ok(logs.some(l => l.includes('2.3.40')))
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
   })
 
   it('已是最新时不触发 bump', () => {
