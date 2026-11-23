@@ -145,6 +145,39 @@ describe('单条解密', () => {
     assert.deepEqual(failed.map(item => item.reason).sort(), ['bad-base64', 'bad-json'])
   })
 
+  it('同一把 key/iv 复用解出多条不同密文（key/iv 是全局 fingerprint 派生、与单条无关）', () => {
+    // 这是把"复用假设"从隐式钉成显式契约：WindTerm 的 onekey 密文用同一把派生 key/iv，
+    // 不按条目各自加盐（否则 decryptWithKey 里逐条复用 derived.key/iv 会整批失败）。
+    // 用 fixture 里两条不同 valid 密文验证同一派生 key/iv 都能解出合法 JSON。
+    const d = w.deriveKeyIv(password, fingerprint)
+    const valid = fixture.config.filter(row => row.uuid.startsWith('onekey-valid'))
+    assert.ok(valid.length >= 2, 'fixture 需至少两条 valid 密文来验证复用')
+    for (const row of valid) {
+      const r = w.decryptOne(d.key, d.iv, row.auth)
+      assert.equal(r.ok, true, `${row.uuid} 应用同一派生 key/iv 解出`)
+      // 解密产物绝不含 uuidSalt / expect.* / session 整包：它们既不回流也不参与派生
+      assert.equal(Object.prototype.hasOwnProperty.call(r.fields, 'uuidSalt'), false)
+      assert.equal(Object.prototype.hasOwnProperty.call(r.fields, 'expect'), false)
+      assert.equal(Object.prototype.hasOwnProperty.call(r.fields, 'session'), false)
+    }
+    w.zeroKey(d.key)
+    w.zeroKey(d.iv)
+  })
+
+  it('全是坏 base64/非 JSON（无 AES 失败）→ bad-config 而非 wrong-password', () => {
+    // 未启用主密码 / 字段布局差异 / 配置损坏时，auth 连合法密文形态都不像
+    // （bad-base64 / bad-json），没有任何 decrypt-failed → 归 bad-config，不误判成密码错。
+    const r = w.decryptOneKeys({
+      password,
+      fingerprint,
+      onekeys: fixture.config.slice(2, 4) // onekey-badb64 + onekey-badjson
+    })
+    assert.equal(r.ok, false)
+    assert.equal(r.reason, 'bad-config')
+    assert.equal(r.counts.decrypted, 0)
+    assert.equal(r.counts.failed, 2)
+  })
+
   it('错误口令全批失败：0 成功、reason=wrong-password、不回任何值', () => {
     const r = w.decryptOneKeys({
       password: 'definitely-wrong-password',

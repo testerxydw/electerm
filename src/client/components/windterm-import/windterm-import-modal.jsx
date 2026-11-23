@@ -102,6 +102,8 @@ export default function WindtermImportModal (props) {
   const [warningType, setWarningType] = useState('warning')
   const [warningVars, setWarningVars] = useState(null)
   const [busy, setBusy] = useState(false)
+  // 连续错误口令次数：>=3 时禁用预览按钮并提示检查来源（KDF 重路径，防连按 Enter 排队）
+  const [wrongCount, setWrongCount] = useState(0)
 
   useEffect(() => {
     vaultOp('status').then(setVaultStatus).catch(() => setVaultStatus(null))
@@ -232,6 +234,13 @@ export default function WindtermImportModal (props) {
         if (credAlert) {
           raise(credAlert.key, credAlert.type, credAlert.vars)
         }
+        // 错误口令重试节流：每次 100000 轮 PBKDF2（真机还是分片纯 JS，更贵），
+        // 连续 3 次 wrong-password 后禁用预览按钮，提示检查来源，避免连按 Enter 排队多次全量派生。
+        if (credResult && credResult.ok === false && credResult.reason === 'wrong-password') {
+          setWrongCount(c => c + 1)
+        } else {
+          setWrongCount(0)
+        }
       }
       setCredentialResult(credResult)
       setPlan(buildWindtermPlan({
@@ -309,8 +318,8 @@ export default function WindtermImportModal (props) {
                   <div>{e('windtermMasterPassword')}</div>
                   <Input.Password
                     value={password}
-                    onChange={ev => setPassword(ev.target.value)}
-                    onPressEnter={() => buildPreview()}
+                    onChange={ev => { setPassword(ev.target.value); setWrongCount(0) }}
+                    onPressEnter={() => { if (wrongCount < 3) buildPreview() }}
                     autoComplete='off'
                     placeholder={e('windtermMasterPassword')}
                   />
@@ -320,7 +329,14 @@ export default function WindtermImportModal (props) {
                       <div className='windterm-import-hint'>{e(vaultHint(vaultStatus))}</div>
                       )
                     : null}
-                  <Button type='primary' onClick={() => buildPreview()}>
+                  {wrongCount >= 3
+                    ? <div className='windterm-import-hint'>{e('windtermWrongMasterPasswordRetry')}</div>
+                    : null}
+                  <Button
+                    type='primary'
+                    disabled={wrongCount >= 3}
+                    onClick={() => { if (wrongCount < 3) buildPreview() }}
+                  >
                     {e('windtermPreview')}
                   </Button>
                   {vaultLocked

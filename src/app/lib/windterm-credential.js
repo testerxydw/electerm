@@ -10,8 +10,7 @@
  *   disabled         → legacy：回明文 password，沿用既有 enc:+safeStorage 落库路径。
  */
 const {
-  decryptOneKeysAsync,
-  mapCredentialFields
+  decryptOneKeysAsync
 } = require('../common/windterm-crypto')
 const { sealRow } = require('./vault-secrets')
 
@@ -144,13 +143,10 @@ async function decryptCredentials (arg, deps = defaultDeps()) {
         manualFill++
         continue
       }
-      // 主进程内部再过一次映射层：解出的 JSON 结构可能被版本差异改变，
-      // 绝不把原始 parsed 对象整包交给渲染层（会夹带 uuidSalt / expect.*）。
-      const fields = mapCredentialFields({
-        session: { user: source.fields.username },
-        Password: source.fields.password,
-        PasswordEnabled: source.fields.passwordEnabled
-      })
+      // source.fields 已是 mapCredentialFields(parsed) 的最终形态
+      // （decryptOne 内已剥离 uuidSalt / expect.* / session 整包），
+      // 这里直接复用，不再重包二次映射。
+      const fields = source.fields
       const item = {
         uuid: source.uuid,
         ok: true,

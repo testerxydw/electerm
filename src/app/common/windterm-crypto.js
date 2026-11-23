@@ -296,10 +296,15 @@ async function deriveKeyIvAsync (password, fingerprint, deps = {}) {
  * 这里先拒绝非法形态，避免“错误密码”与“坏密文”被混成同一个 reason。
  */
 function decodeBase64 (text) {
-  if (typeof text !== 'string' || text.length === 0 || text.length % 4 !== 0) {
+  if (typeof text !== 'string' || text.length === 0) {
     return null
   }
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(text)) {
+    return null
+  }
+  // 无 padding 的合法 base64 长度可为 4k+2 / 4k+3；只有 4k+1 是铁定非法。
+  // 去掉尾部 = 后再判，别把无 padding 密文误伤成 bad-base64。
+  if (text.replace(/=+$/, '').length % 4 === 1) {
     return null
   }
   const buf = Buffer.from(text, 'base64')
@@ -439,7 +444,15 @@ function decryptWithKey (derived, onekeys, deps = {}) {
   return { items, counts: { total: onekeys.length, decrypted, failed } }
 }
 
-/** 结果归类：一条都没解出且存在 AES 失败 → 按主密码错误处理 */
+/**
+ * 结果归类：一条都没解出时，按失败原因分布区分「主密码错误」与「配置/格式差异」。
+ * 判定只依据枚举 reason，不猜字段、不试算法：
+ *   - 存在 AES padding 失败（decrypt-failed）→ 密码很可能不对 → 'wrong-password'；
+ *   - 否则（全是 bad-base64 / bad-json / missing-field）→ 这些条目连合法密文形态
+ *     都不像，多半是「未启用主密码（auth 为明文/空）/ 不同版本字段布局 / 配置损坏」，
+ *     三种都无法在本层区分，统一按 'bad-config' 降级手工补填，不误判成密码错。
+ *   环境性「运行时不支持算法」已在更早的 hasUsableKdf 用 'kdf-unavailable' 单独拆出。
+ */
 function classify (base, counts, items) {
   if (counts.decrypted === 0 && counts.failed > 0) {
     // fixture 里同时存在坏 base64 / 非 JSON 条目，不能因为它们把错误口令误判成配置坏。
