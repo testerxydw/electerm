@@ -1,5 +1,6 @@
 # WindTerm 为什么「走 deco」还能又快又省 —— 机制对照与本项目路线
 
+> 文档状态：现行 ｜ 现行结论见 doc/highlight.md ｜ 更新 2026-11-23
 > 2026-11-20。本文所有 xterm 侧结论均来自本仓库实际 fork
 > （`node_modules/@xterm/xterm` = `@electerm/xterm@6.1.0-beta.292-electerm.4`）源码与
 > `doc/highlight-track-stress-report.md` 的实机数据；WindTerm 侧来自其公开架构文档与

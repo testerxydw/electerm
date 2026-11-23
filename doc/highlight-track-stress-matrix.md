@@ -1,5 +1,6 @@
 # 高亮双轨 · 压力场景测试矩阵（S1–S6）
 
+> 文档状态：实测证据原文 ｜ 现行结论见 doc/highlight.md ｜ 更新 2026-11-23
 > 2026-11-20，QA（Edward）独立执行。本文是**先设计后执行**的场景矩阵，实测结果回填在
 > `doc/highlight-track-stress-report.md`（本文件末尾 §8 只放 PASS/FAIL/SKIP 汇总）。
 >

@@ -1,5 +1,6 @@
 # stream 轨还能省多少：+16.5s 的分解与 5 个候选优化的 A/B
 
+> 文档状态：实测证据原文 ｜ 现行结论见 doc/highlight.md ｜ 更新 2026-11-23
 > 2026-11-20 夜，工程师（Alex）执行。仓库 `master @ f4d43b33` + 本轮工作区改动。
 > 本文只写**实测数字**；跑不出来的写「测不出 + 原因」，不估算。
 > 原始 JSON：`self-test/2026-11-20-stream-opt-shots/`；脚本：`self-test/highlight-stream-opt-*.mjs`。

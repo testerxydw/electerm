@@ -1,5 +1,6 @@
 # 高亮双轨 · 压力场景实测报告（S1–S6）
 
+> 文档状态：实测证据原文 ｜ 现行结论见 doc/highlight.md ｜ 更新 2026-11-23
 > 2026-11-20 晚，QA（Edward）独立执行。设计与判据见 `doc/highlight-track-stress-matrix.md`。
 > **本文只写实测数字**：探针 `self-test/highlight-track-stress-cdp-probe.js` + 隔离启动器
 > `self-test/run-highlight-track-stress.sh`，原始 JSON 在 `self-test/2026-11-20-highlight-stress-shots/`。
