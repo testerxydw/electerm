@@ -198,6 +198,10 @@ class Term extends Component {
       this.reconcileRenderer(reason)
         .catch(error => console.error('renderer reconcile failed', error))
     })
+    // Attached before the terminal exists: the guard bails out on a missing
+    // `term`, and a right click during the (async) xterm bootstrap has nothing
+    // to report to yet either. See mixins/term-context-menu.jsx.
+    this.attachRightClickGuard()
     // xterm and every addon are dynamic imports: a failed chunk fetch would
     // otherwise end as a silent unhandled rejection with a permanently blank
     // terminal pane
@@ -393,6 +397,7 @@ class Term extends Component {
     document.removeEventListener('visibilitychange', this.onWindowBack)
     window.removeEventListener('focus', this.onWindowBack)
     refs.remove(this.id)
+    this.detachRightClickGuard()
     // this tab id will never be connected again (reload mints a new one)
     clearNeedsInteractiveInput(this.props.tab.id)
     window.cancelAnimationFrame(this.timers.focusRefreshRaf)
@@ -625,6 +630,8 @@ class Term extends Component {
             // alert says what went wrong, these are the way out of it. The two
             // do not stack - the alert is pinned to the top of the pane and
             // this one is centred, so the message stays readable.
+            active={isActive}
+            terminalInput={this.term?.textarea}
             stopped={this.state.sessionStopped}
             countdown={this.state.reconnectCountdown}
             reloadShortcut={this.getShortcut('app_reloadCurrentTab')}

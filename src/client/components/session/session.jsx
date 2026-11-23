@@ -30,6 +30,8 @@ import { getRightClickBehavior } from '../../common/right-click-behavior.js'
 import SessionRecIndicator from '../common/session-rec-indicator'
 import BroadcastBar from './broadcast-bar.jsx'
 import SessionControl from './session-control'
+import NativeRdpSession from '../rdp/native-rdp-session.jsx'
+import { isNativeRdpTab } from '../rdp/native-rdp.js'
 import LazyBoundary from '../common/lazy-boundary'
 import './session.styl'
 
@@ -262,6 +264,9 @@ export default class SessionWrapper extends Component {
           />
         </LazyBoundary>
       )
+    }
+    if (isNativeRdpTab(tab)) {
+      return <NativeRdpSession tab={tab} editTab={this.props.editTab} />
     }
     if (type === terminalRdpType || type === terminalVncType || type === terminalSpiceType) {
       // 尺寸一律走 SessionShell 的 ResizeObserver（实测），不要再下发

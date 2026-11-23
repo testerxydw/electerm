@@ -132,7 +132,8 @@ const bookmarkSchema = {
     profile: 'string - profile id',
     proxy: 'string - proxy address (socks5://...)',
     domain: 'string - login domain',
-    scaleViewport: 'boolean - scale the remote desktop to fit the window, default is true'
+    scaleViewport: 'boolean - scale the remote desktop to fit the window, default is true',
+    nativeRdp: 'boolean - Windows only: open with the local RDP client (mstsc.exe) instead of the built-in one, default is false'
   },
   ftp: {
     type: 'ftp',
