@@ -4,7 +4,7 @@
 
 import List from '../setting-panel/list'
 import { PlusOutlined, CopyOutlined, TagsOutlined } from '@ant-design/icons'
-import { Select, Button } from 'antd'
+import { Select, Button, Badge } from 'antd'
 import classnames from 'classnames'
 import highlight from '../common/highlight'
 import QmTransport from './quick-command-transport'
@@ -14,11 +14,18 @@ import copy from 'json-deep-copy'
 import uid from '../../common/uid'
 import QmLabelGroup from './qm-label-group'
 import { groupByLabel, hasLabels } from '../../common/quick-command-groups'
+import { countDuplicateQuickCommands } from '../../common/quick-command-dedup'
+import DuplicateQuickCommandsModal from './duplicate-quick-commands-modal'
 
 const { Option } = Select
 const e = window.translate
 
 export default class QuickCommandsList extends List {
+  constructor (props) {
+    super(props)
+    this.state = { ...this.state, dupOpen: false }
+  }
+
   del = (item, e) => {
     e.stopPropagation()
     this.props.store.delQuickCommand(item)
@@ -170,10 +177,13 @@ export default class QuickCommandsList extends List {
   }
 
   renderTransport = () => {
+    const { store } = this.props
+    const dupCount = countDuplicateQuickCommands(store.quickCommands)
+    const closeDuplicates = () => this.setState({ dupOpen: false })
     return (
       <>
         <QmTransport
-          store={this.props.store}
+          store={store}
         />
         <Button
           onClick={() => { window.store.showWindtermImportModal = true }}
@@ -182,6 +192,25 @@ export default class QuickCommandsList extends List {
         >
           {e('windtermImportEntry')}
         </Button>
+        <Badge count={dupCount} size='small' offset={[-2, 4]}>
+          <Button
+            icon={<CopyOutlined />}
+            onClick={() => this.setState({ dupOpen: true })}
+            title={e('dupQuickCommands')}
+            className='dup-quick-commands-entry'
+          />
+        </Badge>
+        {
+          this.state.dupOpen
+            ? (
+              <DuplicateQuickCommandsModal
+                open
+                quickCommands={store.quickCommands}
+                onClose={closeDuplicates}
+              />
+              )
+            : null
+        }
       </>
     )
   }
