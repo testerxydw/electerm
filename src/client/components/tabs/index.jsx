@@ -40,12 +40,9 @@ export default class Tabs extends Component {
       overflow: false,
       // tabs-wrapper 总宽（不含 extraTabWidth）：commit 后实测写入，
       // 未测前为 null，render 用保守估算兜底（见 getTabsWidthAll）
-      wrapWidth: null,
-      // 窗口角控件组是否压住本格子标签栏右缘（决定 166px 预留与
-      // tabs-extra 让位是否需要），commit 后实测写入
-      cornerOverlap: true
+      wrapWidth: null
     }
-    // 上次测量时的布局输入快照：只在真正影响标签宽度/角控件重叠的输入变化时重测
+    // 上次测量时的布局输入快照：只在真正影响标签宽度的输入变化时重测
     this.measuredLayoutKey = ''
   }
 
@@ -158,26 +155,6 @@ export default class Tabs extends Component {
     const w = tabMargin * len + 10 + this.tabsWidth()
     if (w !== this.state.wrapWidth) {
       this.setState({ wrapWidth: w })
-    }
-    // 窗口角控件组(fixed)是否压住本格子标签栏右缘: 右面板打开会把终端区
-    // 右缘推离窗口角, 此时 166px 预留与 tabs-extra 让位区域暴露为空白,
-    // 需要释放; 面板关闭或标签栏横贯全宽(单格/全宽行布局)时仍需预留。
-    // 未知时保守按重叠处理(渲染首帧), commit 后实测修正。
-    // 实测坑：.tabs 本身横贯全宽（不随右面板收窄），"bar.right 贴窗口右缘"
-    // 恒成立 → 预留从未释放。右面板(z 200)打开时窗口角控件(z 20)压在面板
-    // 上方而非 tab 栏可见区，故可见右缘 = 面板左缘。
-    const bar = this.tabsRef.current && this.tabsRef.current.getBoundingClientRect()
-    const rightPanel = window.store.rightPanelVisible
-      ? document.querySelector('.right-side-panel')
-      : null
-    const visibleRight = rightPanel && rightPanel.getBoundingClientRect().width > 0
-      ? rightPanel.getBoundingClientRect().left
-      : window.innerWidth
-    const overlap = !bar
-      ? true
-      : Math.abs(bar.right - visibleRight) < 2
-    if (overlap !== this.state.cornerOverlap) {
-      this.setState({ cornerOverlap: overlap })
     }
     return true
   }
@@ -321,9 +298,19 @@ export default class Tabs extends Component {
     )
   }
 
+  getTabsExtraStyle = () => {
+    if (this.props.isMobile || !window.store.rightPanelVisible) {
+      return null
+    }
+    const isSinglePane = (splitConfig[this.props.layout]?.children || 1) === 1
+    return {
+      right: isSinglePane ? window.store.rightPanelWidth : 0
+    }
+  }
+
   renderNoExtra () {
     return (
-      <div className='tabs-extra pd1x'>
+      <div className='tabs-extra pd1x' style={this.getTabsExtraStyle()}>
         {this.renderLayoutMenu()}
       </div>
     )
@@ -347,7 +334,7 @@ export default class Tabs extends Component {
       placement: 'bottomRight'
     }
     return (
-      <div className='tabs-extra pd1x'>
+      <div className='tabs-extra pd1x' style={this.getTabsExtraStyle()}>
         {this.renderAddBtn()}
         <LeftOutlined
           className='mg1l iblock pointer font12 tab-scroll-icon'
@@ -393,16 +380,15 @@ export default class Tabs extends Component {
     const left = overflow
       ? '100%'
       : tabsWidthAll
-    // 右侧控件区预留仅在窗口角控件组压住本格子标签栏右缘时需要；
-    // 右面板打开时控件组在窗口角, 预留区域会暴露为空白, 全部释放。
-    // 非主格子无窗口角控件, 维持上游恒扣 166px 的既有行为
+    // 右栏可见时，标签可用宽已扣除右栏，窗口三键由 .tabs-corner 单独覆盖在
+    // 右栏上方；其余控件退到右栏左缘，不再重复预留三键宽度。
     const isPrimary = this.shouldRenderWindowControl()
-    const reserve = isPrimary && this.state.cornerOverlap !== false
-    const w1 = reserve
+    const reserveWindowControls = isPrimary && !window.store.rightPanelVisible
+    const w1 = reserveWindowControls
       ? (isMacJs && (window.store.isSystemTitleBar || window.et.isWebApp) ? 30 : this.getExtraTabWidth())
       : 0
     const style = {
-      width: width - w1 - (reserve || !isPrimary ? 166 : 0)
+      width: Math.max(0, width - w1 - 166)
     }
     return (
       <div
@@ -451,12 +437,6 @@ export default class Tabs extends Component {
   }
 
   renderLayoutMenu = () => {
-    // 系统标题栏模式没有可钉住的窗口顶带，布局菜单留在标签栏右缘；
-    // 自定义标题栏 / WCO 模式下它移入窗口角控件组（renderCornerControls），
-    // 两种模式互斥渲染，避免重复
-    if (!window.store.hasNativeTitleStrip) {
-      return null
-    }
     return (
       <LayoutMenu
         layout={this.props.layout}
@@ -465,19 +445,13 @@ export default class Tabs extends Component {
     )
   }
 
-  // 窗口角固定控件组：布局菜单 + 自绘窗口三键，fixed 定位恒在窗口右上角，
-  // 不随右侧面板开合移动（面板打开时落在面板上方的标题装饰带上）。
-  // 仅主格子渲染一份；系统标题栏模式不渲染（见 renderLayoutMenu 分流）
+  // 只有窗口三键允许覆盖右栏；布局菜单留在 tabs-extra，随左右侧栏避让。
   renderCornerControls = () => {
     if (window.store.hasNativeTitleStrip || !this.shouldRenderWindowControl()) {
       return null
     }
     return (
       <div className='tabs-corner'>
-        <LayoutMenu
-          layout={this.props.layout}
-          visible
-        />
         <WindowControl
           store={window.store}
         />
@@ -500,34 +474,25 @@ export default class Tabs extends Component {
     return batch === batchToRender[layout]
   }
 
-  // The pane whose tab bar sits under Windows' native caption buttons is the
-  // same pane that owns the window controls; only it has to clear that strip.
-  // The pinned right panel takes that role over: it is a full-height dock
-  // owning the right column (layout.jsx reserves rightPanelWidth), so the
-  // buttons land on the strip the panel reserves (side-panel-r/
-  // right-side-panel.styl) and the tab bar stops at the panel's left edge.
-  // Clearing the strip there protects nothing — it just leaves a dead gap the
-  // width of the caption buttons at the end of the tab bar.
+  // 右栏可见时，无论是否固定都独占右侧列；原生三键由右栏顶部承载，
+  // 标签操作区只需退到右栏左缘，不再预留 caption strip。
   wcoBarNeedsClearance = () => {
     const {
       isMobile,
       isWindowControlsOverlay,
-      rightPanelPinned,
       rightPanelVisible
     } = window.store
     if (!isWindowControlsOverlay || !this.shouldRenderWindowControl()) {
       return false
     }
-    const pinnedRightPanel = !isMobile && rightPanelVisible && rightPanelPinned
-    return !pinnedRightPanel
+    return !(!isMobile && rightPanelVisible)
   }
 
   getExtraTabWidth = () => {
     if (!this.shouldRenderWindowControl()) {
       return 0
     }
-    // not the overlay: the buttons are ours, drawn inside this pane's tab bar,
-    // so they take their room whether the right panel is docked or not
+    // 自绘三键固定在窗口右上角；右栏可见时由 tabs-extra 整体退让，不重复扣减。
     if (!window.store.isWindowControlsOverlay) {
       return windowControlWidth
     }
@@ -536,22 +501,14 @@ export default class Tabs extends Component {
       : 0
   }
 
-  // The pane that owns the window-level corner controls (.tabs-corner: layout
-  // menu + custom window buttons) gets .has-corner, so its tabs-extra reserves
-  // their width (see tabs.styl). Native title strip
-  // modes keep the layout menu inside tabs-extra instead — there is no
-  // window-owned top strip to pin the corner controls to.
-  // wco-bar additionally covers the Windows native-caption overlay, cleared
-  // only when the tab bar really reaches the window's right edge.
+  // 自绘三键所在格子固定为 .has-corner；右栏可见时 tabs-extra 通过内联
+  // right 退到右栏左缘，其余格子保持在自身标签栏右缘。
   tabsClassName = (extra) => {
     return classNames('tabs', extra, {
       'wco-bar': this.wcoBarNeedsClearance(),
-      // has-corner 同时驱动 tabs-extra 的让位宽度（tabs.styl）；窗口角控件组
-      // 不压住本格子右缘（右面板挤压终端区）时无需让位，避免暴露空白
       'has-corner': !this.props.isMobile &&
         !window.store.hasNativeTitleStrip &&
-        this.shouldRenderWindowControl() &&
-        this.state.cornerOverlap !== false
+        this.shouldRenderWindowControl()
     })
   }
 

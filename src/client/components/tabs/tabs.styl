@@ -21,8 +21,8 @@
 .not-system-ui.not-mac.not-webapp
   .tabs.has-corner
     .tabs-extra
-      // 布局按钮(~44px) + 自绘窗口三键(94px)，溢出控制区整体让位
-      right 140px
+      // 布局菜单已移入 tabs-extra，这里只需让位自绘窗口三键。
+      right 94px
 // Windows system title bar: native min/max/close are drawn over the tab bar's
 // top-right (window controls overlay). The strip they occupy is whatever the
 // titlebar area does not cover; 140px is the fallback for when the env() vars
@@ -30,20 +30,9 @@
 // common/constants.js (the JS side of the same measurement).
 .wco
   --wco-controls-width calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 140px)))
-  // 窗口角控件组让开原生按钮；其格子内的溢出控制区同步让位
-  .tabs-corner
-    right var(--wco-controls-width)
-  // Only the pane whose tab bar sits under those buttons has to clear them —
-  // the same pane that owns the window controls (shouldRenderWindowControl in
-  // index.jsx), and only while the bar really reaches the window's right edge.
-  // A pinned right panel ends it earlier, and wcoBarNeedsClearance () in
-  // index.jsx drops the class then. In a split layout the other panes' tab
-  // bars are not under the buttons, so their own buttons stay at their own
-  // right edge.
-  .tabs.has-corner,
-  .tabs.wco-bar
+  .tabs.has-corner
     .tabs-extra
-      right calc(var(--wco-controls-width) + 44px)
+      right var(--wco-controls-width)
 .tabs-inner
   position relative
   z-index 2
@@ -216,14 +205,8 @@
   .tabs-add-btn
     margin-top 0
 
-// 窗口角控件组（布局菜单 + 自绘三键）：fixed 定位恒在窗口右上角，不随
-// 右侧面板开合移动；面板打开时落在面板上方的标题装饰带上。仅在自定义
-// 标题栏 / WCO 模式渲染（系统标题栏无可钉住的窗口顶带，见 index.jsx）。
-// 承载它的格子（.has-corner）的溢出控制区按各模式的控件组宽度让位
-.tabs.has-corner
-  .tabs-extra
-    // 默认仅布局按钮宽（mac 无自绘三键）
-    right 44px
+// 只有自绘窗口三键固定在窗口右上角；布局菜单及其余顶部控件都在
+// tabs-extra 内，随左右侧栏避让。
 .tabs-corner
   position fixed
   top 0
@@ -232,9 +215,6 @@
   display flex
   align-items flex-start
   height var(--tabs-bar-h)
-  .tabs-dd-icon
-    font-size 12px
-    line-height var(--tabs-bar-h)
   .window-controls
     position static
 
