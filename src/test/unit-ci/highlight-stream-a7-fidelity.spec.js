@@ -224,6 +224,14 @@ describe('A7-4 各类重置/保存恢复序列之后命中', () => {
     await assertTailMatchesReference({ raw, tailFrom: 6, message: 'A7-4/0m' })
   })
 
+  test('00m 之后命中 → tail 回到默认前景色', async () => {
+    const raw = '\u001b[01;34m\u001b[00mERROR p tail'
+    const { KeywordHighlighterAddon } = await loadAddon()
+    const act = await renderRow(highlight(raw, {}, KeywordHighlighterAddon))
+    assert.equal(act[7].fg, 'default')
+    await assertTailMatchesReference({ raw, tailFrom: 6, message: 'A7-4/00m' })
+  })
+
   test('39m 之后命中 → tail 回到默认前景色', async () => {
     const raw = '\u001b[31m\u001b[39mERROR p tail'
     const { KeywordHighlighterAddon } = await loadAddon()

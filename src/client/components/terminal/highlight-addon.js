@@ -559,12 +559,12 @@ export class KeywordHighlighterAddon {
     const parts = params.split(';')
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i]
-      if (p === '' || p === '0') {
+      if (p === '' || Number(p) === 0) {
         // 空参数等价 0（full reset）：后续参数可能重新设色，继续往下读
         this._clearFg()
         continue
       }
-      if (p === '39') {
+      if (Number(p) === 39) {
         this._clearFg()
         continue
       }
