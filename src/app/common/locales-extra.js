@@ -1371,6 +1371,11 @@ const en = {
   dupBookmarkEditTip: 'Rename it and it stops being a duplicate',
   noDuplicateBookmarks: 'No duplicate bookmarks',
   deleteSelected: 'Delete selected',
+  dupQuickCommands: 'Duplicate quick commands',
+  dupQuickCommandKeepTip: 'Kept by default: the first of each group. Tick the extras you want to delete.',
+  dupQuickCommandEditTip: 'Rename it or change its steps and it stops being a duplicate',
+  noDuplicateQuickCommands: 'No duplicate quick commands',
+  quickCommandDuplicatesSkipped: '{count} duplicate quick commands skipped (same name and command sequence)',
   // G8 审计中心：三来源（连接历史/传输历史/日志目录）合成一条时间线
   auditCenter: 'Audit center',
   auditTime: 'Time',
@@ -2915,6 +2920,11 @@ const zhCn = {
   dupBookmarkEditTip: '改个名字就不再算重复了',
   noDuplicateBookmarks: '没有重复书签',
   deleteSelected: '删除所选',
+  dupQuickCommands: '重复快速命令',
+  dupQuickCommandKeepTip: '默认每组保留第一条；勾上你确定要删的其余条。',
+  dupQuickCommandEditTip: '改个名字或修改步骤后就不再算重复了',
+  noDuplicateQuickCommands: '没有重复快速命令',
+  quickCommandDuplicatesSkipped: '已跳过 {count} 条重复快速命令（同名且命令序列相同）',
   // G8 审计中心：三来源（连接历史/传输历史/日志目录）合成一条时间线
   auditCenter: '审计中心',
   auditTime: '时间',

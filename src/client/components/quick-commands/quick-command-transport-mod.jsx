@@ -2,6 +2,8 @@ import BookmarkTransport from '../tree-list/bookmark-transport'
 import download from '../../common/download'
 import time from '../../common/time'
 import { runImportTask } from '../../common/import-task'
+import { pickNewQuickCommands } from '../../common/quick-command-dedup'
+import message from '../common/message'
 
 const e = window.translate
 
@@ -15,9 +17,14 @@ export default class QmTransport extends BookmarkTransport {
       : await window.fs.readFile(file.filePath)
     try {
       const arr = JSON.parse(txt)
+      if (!Array.isArray(arr)) {
+        throw new Error('Invalid quick commands file')
+      }
       const state = store[this.name]
-      const existing = new Set(state.map(v => v.id))
-      const fresh = arr.filter(bg => !existing.has(bg.id))
+      const { fresh, skipped } = pickNewQuickCommands(arr, state)
+      if (skipped.length) {
+        message.info(e('quickCommandDuplicatesSkipped').replace('{count}', String(skipped.length)))
+      }
       if (!fresh.length) {
         return false
       }

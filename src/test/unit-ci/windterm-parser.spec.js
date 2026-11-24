@@ -235,4 +235,39 @@ describe('映射与判重', () => {
       importedFrom: 'windterm', windtermUuid: 'q1', name: 'renamed', commands: [{ command: 'x' }]
     }, dto), true)
   })
+
+  it('导入计划按映射后的完整步骤判重，并跳过批内重复 uuid', () => {
+    const dto = { uuid: 'q1', label: 'Deploy', text: 'make\r' }
+    const existing = {
+      id: 'old',
+      name: 'deploy',
+      commands: [{ type: 'command', command: 'make', enter: false }]
+    }
+    const result = plan.buildWindtermPlan({
+      sessions: [],
+      quickCommands: [dto, { ...dto }],
+      store: { bookmarks: [], quickCommands: [existing] },
+      makeId: (() => {
+        let id = 0
+        return () => 'new-' + (++id)
+      })()
+    })
+    assert.equal(result.quickCommands.length, 0)
+    assert.deepEqual(result.skipped, [
+      { kind: 'quickCommand', uuid: 'q1', reason: 'duplicate' },
+      { kind: 'quickCommand', uuid: 'q1', reason: 'duplicate' }
+    ])
+
+    const batch = plan.buildWindtermPlan({
+      sessions: [],
+      quickCommands: [dto, { ...dto }],
+      store: { bookmarks: [], quickCommands: [] },
+      makeId: (() => {
+        let id = 0
+        return () => 'new-' + (++id)
+      })()
+    })
+    assert.equal(batch.quickCommands.length, 1)
+    assert.equal(batch.skipped.length, 1)
+  })
 })

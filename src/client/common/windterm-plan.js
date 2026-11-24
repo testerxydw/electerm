@@ -69,9 +69,10 @@ export function buildWindtermPlan (options = {}) {
   const groups = buildGroups(sessions, bookmarks, { makeId })
 
   const quickCommands = []
+  const consideredQuickCommands = [...existingQuickCommands]
   quickDtos.forEach(dto => {
     const qm = mapQuickCommand(dto, { makeId })
-    const duplicate = existingQuickCommands.find(item => isImportedQuickCommand(item, dto))
+    const duplicate = consideredQuickCommands.find(item => isImportedQuickCommand(item, qm))
     if (duplicate) {
       skipped.push({ kind: 'quickCommand', uuid: dto.uuid, reason: 'duplicate' })
       return
@@ -82,6 +83,7 @@ export function buildWindtermPlan (options = {}) {
       _status: windtermItemStatus.add,
       _reason: ''
     })
+    consideredQuickCommands.push(qm)
   })
 
   return {
