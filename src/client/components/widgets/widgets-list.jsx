@@ -1,6 +1,7 @@
 /**
  * widgets list
  */
+import ListItemActions from '../common/list-item-actions'
 import React, { useState, useEffect } from 'react'
 import {
   Button,
@@ -139,6 +140,7 @@ export default auto(function WidgetsList ({ activeItemId, store, onClickItem }) 
     const item = installed.find(w => w.id === result.id)
     if (item) {
       onClickWidget(item)
+      await window.store.startInstalledAssetWidget(item)
     }
   }
 
@@ -240,7 +242,9 @@ export default auto(function WidgetsList ({ activeItemId, store, onClickItem }) 
         >
           {tag}{titleHighlight || e('new')}
         </div>
-        {renderWidgetActions(widget)}
+        <ListItemActions>
+          {renderWidgetActions(widget)}
+        </ListItemActions>
       </div>
     )
   }

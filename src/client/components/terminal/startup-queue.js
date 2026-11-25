@@ -26,6 +26,7 @@ import {
 import {
   createRestoreCwdCommand,
   createWindowsRestoreCwdCommand,
+  isPowerShellExecutable,
   isRestorableTerminalTab
 } from './ssh-reload-state.js'
 import { getPowerShellSpawnArgs } from '../../common/powershell-integration.js'
@@ -138,8 +139,8 @@ export class StartupQueue {
   }
 
   /**
-   * Resolve once the shell has drawn a prompt of its own: something we had not
-   * seen before arrived, and the shell has been quiet for `quietMs` since.
+   * Wait for output followed by `quietMs` of silence. An SSH prompt may have
+   * arrived before shell detection finished or SFTP follow was enabled.
    *
    * Both halves matter. Silence alone is not "ready" - a shell that is still
    * booting (profile loading, conpty starting OpenConsole) is silent too, and
@@ -174,7 +175,7 @@ export class StartupQueue {
       // The output predating this wait counts only when the caller asked for
       // it and the addon really did receive data (hasReceivedInitialData
       // distinguishes "output already arrived" from "nothing yet").
-      let sawNew = countPriorOutput && addon.hasReceivedInitialData === true && prior <= startedAt
+      let sawOutput = countPriorOutput && addon.hasReceivedInitialData === true && prior <= startedAt
       let done = false
       const finish = (result) => {
         if (done) {
@@ -192,9 +193,9 @@ export class StartupQueue {
         const seen = addon.getLastOutputTime ? addon.getLastOutputTime() : now
         if (seen > last) {
           last = seen
-          sawNew = true
+          sawOutput = true
         }
-        if (sawNew && now - last >= quietMs) {
+        if (sawOutput && now - last >= quietMs) {
           return finish(true)
         }
         if (now - startedAt >= timeoutMs) {
@@ -241,10 +242,6 @@ export class StartupQueue {
     }
     const { shell, args } = this.getLocalExec()
     return getPowerShellSpawnArgs(shell, args) !== null
-  }
-
-  isPosixShell = () => {
-    return this.isRemoteShell() || (this.isLocal() && !isWin)
   }
 
   sleep = (ms) => {
@@ -296,9 +293,11 @@ export class StartupQueue {
       // refuse (control characters, over-long), and interpolating the raw value
       // instead would hand `startDirectory` - which a quick-connect link can
       // set - straight to the shell as a command.
-      cwdCommand = this.isPosixShell()
+      const shell = localShell || this.getLocalExec().shell
+      const usePosix = this.isRemoteShell() || (this.isLocal() && !isWin && !isPowerShellExecutable(shell))
+      cwdCommand = usePosix
         ? createRestoreCwdCommand(startFolder)
-        : createWindowsRestoreCwdCommand(startFolder, localShell || term.props.config.execWindows)
+        : createWindowsRestoreCwdCommand(startFolder, shell)
     }
     if (cwdCommand) {
       scripts.unshift({ script: cwdCommand, delay: 0 })
@@ -354,7 +353,7 @@ export class StartupQueue {
         // A fresh prompt makes the shell emit OSC 633 ;P Cwd= right away, so
         // the file manager picks the current path up without waiting for the
         // user's next command.
-        if (sendEnter && this.addon) {
+        if (sendEnter && this.shellInjected && this.addon && !this.addon._lineHasUnsubmittedInput?.()) {
           this.addon._sendData('\r')
         }
       }
@@ -648,7 +647,7 @@ export class StartupQueue {
           if (done || this.addon !== addon || addon.disposed) {
             return finish()
           }
-          if (!ready) {
+          if (!ready || (this.isSsh() && addon._lineHasUnsubmittedInput?.())) {
             // Booting shell, or one that never settles. Skip the injection:
             // a plain terminal is a far better outcome than a screen full of
             // script.

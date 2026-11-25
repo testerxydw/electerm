@@ -1,13 +1,6 @@
-
-.tree-control-btn
-  display inline-flex
-  align-items center
-  justify-content center
-  margin-left 3px
-  width 16px
-  line-height 30px
-  height 30px
 .tree-item
+  flex 1
+  min-width 0
   display flex
   position relative
   // 对齐草图 .node：行高 30px、圆角 8px、内边距更舒展
@@ -77,8 +70,6 @@
   font-size 11px
   margin-right 4px
 
-.sidebar-panel .tree-item-title
-   max-width 100%
 .with-plus
   &:after
     content '+'
@@ -86,19 +77,6 @@
     font-size 16px
     top 2px
     right 2px
-.add-menu-wrap
-  .tree-item-title
-    padding-right 20px
-  .is-category
-    .tree-item-title
-      padding-right 40px
-  .edit-icon.tree-control-btn
-  .open-all-icon.tree-control-btn
-    position absolute
-    right 0
-    top 0
-  .open-all-icon.tree-control-btn
-    right 20px
 .group-container
   padding-left 12px
   position relative
@@ -196,30 +174,17 @@
   right 0
 
 .tree-list-row
+  display flex
   box-sizing border-box
   width 100%
   position relative
   &.is-hidden
     visibility hidden
-  &:hover
-    .tree-item-title
-      padding-right 60px
-    .tree-item-op-wrap
-      opacity 1
-      pointer-events auto
-    // hover 时操作按钮接管行尾，徽标让位隐藏
-    .db-engine-badge
-      opacity 0
-.add-menu-wrap
-.sidebar-panel
-  .tree-list-row
-    &:hover
-      .tree-item-title
-        padding-right 20px
-      .db-engine-badge
-        opacity 0
 
 .tree-list-row-group
+  display flex
+  flex 1
+  min-width 0
   position relative
   padding-left 12px
 
@@ -229,37 +194,30 @@
   z-index 4
 
 .tree-item-op-wrap
-  position absolute
-  top 0
-  bottom 0
-  right 4px
-  display flex
+  display none
+  flex none
   align-items center
-  z-index 3
+  gap 3px
+  padding 0 4px 0 3px
+  > *
+    display inline-flex
+    align-items center
+    justify-content center
+    width 16px
+    height 30px
+    cursor pointer
+
+.tree-list-row:hover .tree-item-op-wrap
+.tree-item-op-wrap:has(.ant-dropdown-open)
+.tree-item-op-wrap.is-active
+.is-touch-device .tree-item-op-wrap
+  display flex
+
+.tree-list-row:hover .db-engine-badge
+.tree-item-op-wrap:has(.ant-dropdown-open) .db-engine-badge
+.tree-item-op-wrap.is-active .db-engine-badge
+.is-touch-device .tree-list-row .db-engine-badge
   opacity 0
-  pointer-events none
-  transition opacity var(--dur-1) var(--ease)
-  &.is-active
-    opacity 1
-    pointer-events auto
-// touch screens have no hover — always reveal the hover-only action icons
-.is-touch-device
-  .tree-list-row
-    .tree-item-title
-      padding-right 60px
-    .tree-item-op-wrap
-      opacity 1
-      pointer-events auto
-    // 操作按钮常显时徽标同样让位
-    .db-engine-badge
-      opacity 0
-  .add-menu-wrap
-  .sidebar-panel
-    .tree-list-row
-      .tree-item-title
-        padding-right 20px
-      .db-engine-badge
-        opacity 0
 
 // T5-5a 书签树空态: 搜索无结果 / 无任何书签时的引导区
 // (SVG 插画色取自 var(), 深浅主题自适应; 树区居中, header 保持可用)
