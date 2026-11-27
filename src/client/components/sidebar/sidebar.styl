@@ -18,6 +18,8 @@
 .sidebar-panel
   // 对齐标签栏下缘（与右面板统一）：面板永不盖标题栏
   top var(--tabs-bar-h)
+  display flex
+  flex-direction column
 .sidebar
   position absolute
   left 0
@@ -48,18 +50,17 @@
 .sidebar.type-history
   z-index 250
 .sidebar-pin-top
-  position absolute
-  left 0
-  right 0
-  top 0
-  height 112px
+  flex none
+  min-height 112px
+.sidebar-panel-control
+  display flex
+  flex-wrap wrap
+  justify-content flex-end
+  row-gap 8px
 .sidebar-panel-bookmarks
 .sidebar-panel-history
-  position absolute
-  left 0
-  right 0
-  top 112px
-  bottom 0
+  flex 1
+  min-height 0
   overflow hidden
   display flex
   flex-direction column
