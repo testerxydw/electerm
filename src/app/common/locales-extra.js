@@ -20,6 +20,7 @@
 const en = {
   zoom: 'Zoom',
   Done: 'Done',
+  'A configured proxy URL takes precedence.': 'A configured proxy URL takes precedence.',
   confirm: 'Confirm',
   op: 'Op',
   'SSH Agent Path': 'SSH agent path',
@@ -1573,6 +1574,7 @@ const en = {
 const zhCn = {
   zoom: '缩放',
   Done: '完成',
+  'A configured proxy URL takes precedence.': '已配置的代理 URL 优先使用。',
   confirm: '确认',
   op: '操作',
   'SSH Agent Path': 'SSH Agent 路径',
