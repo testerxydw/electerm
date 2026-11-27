@@ -86,10 +86,12 @@ describe('db-engine: 组件与接线契约', () => {
 describe('db-engine: 形态 styl 契约', () => {
   it('树徽标=描边形态 + hover/touch 让位隐藏', () => {
     assert.match(treeStyl, /\.db-engine-badge[\s\S]*?border 1px solid currentColor/)
-    // hover 时操作按钮接管行尾，徽标必须隐藏（三处：标准行/sidebar/add-menu、touch）
-    const hoverBlocks = treeStyl.match(/&:hover[\s\S]{0,260}?\.db-engine-badge\s*\n\s*opacity 0/g) || []
-    assert.ok(hoverBlocks.length >= 2, 'hover 让位隐藏规则缺失')
-    assert.match(treeStyl, /\.is-touch-device[\s\S]*?\.db-engine-badge\s*\n\s*opacity 0/,
+    // hover 时操作按钮接管行尾，徽标必须隐藏（标准行/sidebar/add-menu、touch）
+    assert.match(treeStyl, /\.tree-list-row:hover \.db-engine-badge\n(?:\.[^\n]+\n){3} {2}opacity 0/,
+      'hover 让位隐藏规则缺失')
+    assert.match(treeStyl, /\.tree-item-op-wrap:has\(\.ant-dropdown-open\) \.db-engine-badge\n(?:\.[^\n]+\n){2} {2}opacity 0/,
+      '操作菜单展开时徽标须让位')
+    assert.match(treeStyl, /\.is-touch-device \.tree-list-row \.db-engine-badge\s*\n\s*opacity 0/,
       'touch 设备徽标须让位')
   })
 

@@ -12,7 +12,7 @@ const log = require('../common/log')
 const { algDefault, algAlt } = require('./ssh2-alg')
 const { createHostVerifier } = require('./ssh-known-hosts')
 const { maybeProxyCommand } = require('./ssh-proxy-command')
-const sshTunnelFuncs = require('./ssh-tunnel')
+const { SshTunnelManager } = require('./ssh-tunnel-manager')
 const deepCopy = require('json-deep-copy')
 const { TerminalBase } = require('./session-base')
 const { commonExtends } = require('./session-common')
@@ -119,11 +119,9 @@ class TerminalSshBase extends TerminalBase {
     // Set once a prompt was cancelled or taken back. Retrying from here would
     // ask the very same question, and no retry can answer it on its own.
     this.interactiveAborted = false
-    // Live tunnels of this session: id -> the close() handle ssh-tunnel hands
-    // back, plus the configured spec (so a stopped one can be started again)
-    // and the rows last reported to the renderer.
-    this.tunnelHandles = new Map()
-    this.tunnelSpecs = new Map()
+    // Bookmark/runtime-panel ids differ from the manager's generated ids. Keep
+    // one bridge so both tunnel UIs address the same manager entries.
+    this.tunnelIds = new Map()
     this.tunnelResults = []
     // Per connection: did the auth handler actually send the `password` method?
     // The 2FA reconnect below is only worth its extra login when it did.
@@ -728,37 +726,77 @@ class TerminalSshBase extends TerminalBase {
       : sshTunnel.sshTunnelLocalPort
   }
 
-  async runTunnel (sshTunnel, id) {
-    const row = {
-      id,
-      sshTunnel
+  getTunnelSpec (id) {
+    const tunnels = Array.isArray(this.initOptions?.sshTunnels)
+      ? this.initOptions.sshTunnels
+      : []
+    const configured = tunnels.find((tunnel, i) => {
+      return tunnel && (tunnel.id || `tunnel-${i}`) === id
+    })
+    if (configured) return configured
+    return this.tunnelResults.find(row => row && row.id === id)?.sshTunnel
+  }
+
+  tunnelRow (entry) {
+    const { id: managerId, sshTunnel: managedTunnel, ...state } = entry
+    let id = managerId
+    let sshTunnel = managedTunnel
+    for (const [panelId, mappedId] of this.tunnelIds) {
+      if (mappedId !== managerId) continue
+      id = panelId
+      const configured = this.getTunnelSpec(panelId)
+      if (configured) sshTunnel = { ...configured, ...managedTunnel }
+      break
     }
-    const func = sshTunnelFuncs[sshTunnel.sshTunnel]
-    if (typeof func !== 'function') {
-      // an unknown type from a deeplink or an older bookmark would otherwise
-      // throw synchronously and take the whole session down
-      return {
-        ...row,
-        error: `unknown ssh tunnel type: ${sshTunnel.sshTunnel}`
+    const row = { id, sshTunnel, ...state }
+    // The runtime panel predates the manager and reads stopped/error; the newer
+    // control reads status. Supplying both keeps either UI on the same truth.
+    if (state.status !== 'running') row.stopped = true
+    return row
+  }
+
+  syncTunnelResults (push = true) {
+    const entries = this.tunnelManager ? this.tunnelManager.list() : []
+    const activeIds = new Set(entries.map(entry => entry.id))
+    this.tunnelResults = entries.map(entry => this.tunnelRow(entry))
+    // The manager clears its entries when the transport closes. Keep configured
+    // rows visible as stopped instead of making the panel invent live state.
+    for (const [id, managerId] of this.tunnelIds) {
+      if (activeIds.has(managerId)) continue
+      const sshTunnel = this.getTunnelSpec(id)
+      if (sshTunnel) {
+        this.tunnelResults.push({ id, sshTunnel, status: 'stopped', stopped: true })
       }
     }
-    return func({
-      ...sshTunnel,
-      conn: this.conn
-    })
-      .then(handle => {
-        // what makes "stop this tunnel" possible at all - without it a tunnel
-        // could only be taken down by killing the session that opened it
-        this.tunnelHandles.set(id, handle.close)
-        return row
-      })
-      .catch(err => {
-        log.error('error when do sshTunnel', err)
-        return {
-          ...row,
-          error: err.message
+    if (!this.ws) {
+      this.sshTunnelResults = this.tunnelResults
+    } else if (push) {
+      this.pushTunnelResults()
+    }
+    return this.tunnelResults
+  }
+
+  async manageTunnel ({ command, tunnelId, tunnel }) {
+    if (!this.tunnelManager || !this.conn) throw new Error('SSH session disconnected')
+    let managerId = tunnelId
+    if (command === 'add') {
+      if (!tunnel || typeof tunnel.sshTunnel !== 'string') throw new Error('Invalid SSH tunnel')
+      await this.tunnelManager.add(tunnel, true)
+    } else if (command === 'start' || command === 'stop') {
+      managerId = this.tunnelIds.get(tunnelId) || tunnelId
+      await this.tunnelManager.change(command, managerId)
+    } else if (command === 'remove') {
+      managerId = this.tunnelIds.get(tunnelId) || tunnelId
+      await this.tunnelManager.remove(managerId)
+      if (!this.tunnelManager.list().some(entry => entry.id === managerId)) {
+        for (const [id, mappedId] of this.tunnelIds) {
+          if (mappedId === managerId) this.tunnelIds.delete(id)
         }
-      })
+      }
+    } else if (command !== 'list') {
+      throw new Error('Unknown tunnel command')
+    }
+    return this.syncTunnelResults(false)
   }
 
   pushTunnelResults () {
@@ -772,15 +810,6 @@ class TerminalSshBase extends TerminalBase {
       action: 'ssh-tunnel-result',
       tabId: this.initOptions?.srcTabId
     })
-  }
-
-  setTunnelRow (row) {
-    const i = this.tunnelResults.findIndex(r => r && r.id === row.id)
-    if (i < 0) {
-      this.tunnelResults.push(row)
-    } else {
-      this.tunnelResults[i] = row
-    }
   }
 
   /**
@@ -799,58 +828,56 @@ class TerminalSshBase extends TerminalBase {
     throw new Error(`unknown tunnel op: ${op}`)
   }
 
-  stopTunnel (id) {
-    const close = this.tunnelHandles.get(id)
-    if (!close) {
+  async stopTunnel (id) {
+    const managerId = this.tunnelIds.get(id)
+    const entry = managerId && this.tunnelManager
+      ? this.tunnelManager.list().find(item => item.id === managerId)
+      : null
+    if (!entry || entry.status !== 'running') {
       throw new Error(`tunnel is not running: ${id}`)
     }
-    close()
-    this.tunnelHandles.delete(id)
-    this.setTunnelRow({
-      id,
-      sshTunnel: this.tunnelSpecs.get(id),
-      stopped: true
-    })
-    this.pushTunnelResults()
-    return this.tunnelResults
+    await this.tunnelManager.change('stop', managerId)
+    return this.syncTunnelResults()
   }
 
   async startTunnel (id) {
-    const sshTunnel = this.tunnelSpecs.get(id)
+    const sshTunnel = this.getTunnelSpec(id)
     if (!sshTunnel) {
       throw new Error(`tunnel is not configured for this session: ${id}`)
-    }
-    // restarting what is already up would bind the same port twice: the second
-    // one fails with EADDRINUSE and the panel shows a working tunnel as an error
-    if (this.tunnelHandles.has(id)) {
-      return this.tunnelResults
     }
     if (!this.tunnelListenPort(sshTunnel)) {
       throw new Error(`tunnel has no listen port: ${id}`)
     }
-    if (!this.conn) {
+    if (!this.tunnelManager || !this.conn) {
       throw new Error('ssh connection is closed')
     }
-    const row = await this.runTunnel(sshTunnel, id)
-    this.setTunnelRow(row)
-    this.pushTunnelResults()
-    return this.tunnelResults
+    let managerId = this.tunnelIds.get(id)
+    if (managerId) {
+      const entry = this.tunnelManager.list().find(item => item.id === managerId)
+      if (!entry) throw new Error('ssh connection is closed')
+      // Starting what already runs would bind the same port twice.
+      if (entry.status === 'running' || entry.status === 'starting' || entry.status === 'stopping') {
+        return this.syncTunnelResults(false)
+      }
+      await this.tunnelManager.change('start', managerId)
+    } else {
+      await this.tunnelManager.add(sshTunnel, false)
+      const entries = this.tunnelManager.list()
+      managerId = entries[entries.length - 1]?.id
+      if (managerId) this.tunnelIds.set(id, managerId)
+    }
+    return this.syncTunnelResults()
   }
 
   closeTunnels () {
-    if (!this.tunnelHandles.size) {
-      return
+    if (!this.tunnelManager) return
+    // Start every stop together: a remote cancellation that never answers must
+    // not prevent local listeners later in the list from being released.
+    for (const { id } of this.tunnelManager.list()) {
+      this.tunnelManager.remove(id).catch(err => {
+        log.error('error closing ssh tunnel', err)
+      })
     }
-    for (const close of this.tunnelHandles.values()) {
-      close()
-    }
-    this.tunnelHandles.clear()
-    for (const row of this.tunnelResults) {
-      if (row && !row.error) {
-        row.stopped = true
-      }
-    }
-    this.pushTunnelResults()
   }
 
   async onInitSshReady () {
@@ -873,27 +900,19 @@ class TerminalSshBase extends TerminalBase {
       return this
     }
     const { sshTunnels = [] } = initOptions
-    // the form gives every entry an id; a bookmark that predates it (or a
-    // deeplink) has none, so fall back to the position in the list - the same
-    // fallback the renderer uses when it builds a row for a tunnel that never
-    // reported back.
+    this.tunnelManager = new SshTunnelManager(this.conn)
+    this.conn.once('close', () => this.syncTunnelResults())
+    // The form gives every entry an id; older bookmarks and deeplinks use their
+    // position. Only the manager knows whether a configured tunnel is alive.
     for (let i = 0; i < sshTunnels.length; i++) {
       const sshTunnel = sshTunnels[i]
-      if (!sshTunnel || !sshTunnel.sshTunnel) {
-        continue
-      }
-      const id = sshTunnel.id || `tunnel-${i}`
-      this.tunnelSpecs.set(id, sshTunnel)
-      if (!this.tunnelListenPort(sshTunnel)) {
-        continue
-      }
-      this.setTunnelRow(await this.runTunnel(sshTunnel, id))
+      if (!sshTunnel?.sshTunnel || !this.tunnelListenPort(sshTunnel)) continue
+      const before = new Set(this.tunnelManager.list().map(entry => entry.id))
+      await this.tunnelManager.add(sshTunnel, false)
+      const entry = this.tunnelManager.list().find(item => !before.has(item.id))
+      if (entry) this.tunnelIds.set(sshTunnel.id || `tunnel-${i}`, entry.id)
     }
-    if (!this.ws) {
-      this.sshTunnelResults = this.tunnelResults
-    } else {
-      this.pushTunnelResults()
-    }
+    this.syncTunnelResults()
     return this.openShell(shellWindow, shellOpts)
   }
 

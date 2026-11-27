@@ -40,6 +40,16 @@
 ## 赞助商
 
 <div align="center">
+  <a href="https://www.shengsuanyun.com/zh/?from=Electerm">
+    <img src="https://github.com/electerm/electerm-resource/blob/master/static/images/shengsuanyun.png?raw=true" alt="胜算云" width="210" />
+  </a>
+</div>
+
+感谢胜算云对本项目的赞助！胜算云是面向 AI 原生团队的模型 API 聚合平台，汇集 Claude、ChatGPT、Gemini 等海内外大语言模型及多媒体模型，支持统一接入与按量调用。平台坚持合规 API 服务，杜绝逆向工程和资源稀释。此外，平台提供企业级定制网关，包括团队成本与权限管理、智能路由、安全防护及 BYOK 密钥托管，并提供发票服务。新用户通过[此链接](https://www.shengsuanyun.com/zh/?from=Electerm)注册，即可领取 5 元体验额度。
+
+----
+
+<div align="center">
   <a href="https://www.packyapi.ai/register?aff=DOZI">
     <img src="https://github.com/electerm/electerm-resource/blob/master/static/images/packy-api.png?raw=true" alt="PackyCode" width="210" />
   </a>
@@ -84,6 +94,7 @@
 
 - Mac OS用户: `brew install --cask electerm`
 - Snap: `sudo snap install electerm --classic`
+- 手动下载 Linux 的 `tar.gz` 后，请先将压缩包的 SHA-256 与官方发布页上的值进行比对，再解压并在解压目录中运行 `./electerm`。如果系统限制使用用户命名空间，启动器会请求管理员授权，以离线安装包内的 Chromium 沙箱辅助程序。
 - 一些Linux发行版的内置软件商店(Ubuntu, Deepin, Mint...).
 - 不支持`rpm`, `deb`, or `snap` 的Linux发行版可以尝试 `tar.gz`版本.
 - Windows用户可以从[windows store](https://www.microsoft.com/store/apps/9NCN7272GTFF), 命令行安装工具 [winget](https://github.com/microsoft/winget-cli)，以及[scoop](https://github.com/lukesampson/scoop) :

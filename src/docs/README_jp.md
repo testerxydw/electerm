@@ -39,6 +39,16 @@
 ## スポンサー
 
 <div align="center">
+  <a href="https://www.shengsuanyun.com/zh/?from=Electerm">
+    <img src="https://github.com/electerm/electerm-resource/blob/master/static/images/shengsuanyun.png?raw=true" alt="胜算云" width="210" />
+  </a>
+</div>
+
+Electerm をご支援くださっている胜算云に感謝します。胜算云は AI ネイティブなチーム向けに、Claude、ChatGPT、Gemini をはじめとする中国国内外の大規模言語モデルやマルチメディアモデルを、単一の API から従量課金で利用できるサービスを提供しています。規約に準拠した API を使用し、リバースエンジニアリングやリソースの過剰な分配を排除しています。企業向けには、チームのコスト・権限管理、インテリジェントルーティング、セキュリティ対策、持ち込み API キー（BYOK）の管理に対応したゲートウェイを個別に構築できます。請求書の発行にも対応しています。[こちらから新規登録](https://www.shengsuanyun.com/zh/?from=Electerm)すると、5 人民元分のトライアルクレジットを受け取れます。
+
+----
+
+<div align="center">
   <a href="https://www.packyapi.ai/register?aff=DOZI">
     <img src="https://github.com/electerm/electerm-resource/blob/master/static/images/packy-api.png?raw=true" alt="PackyCode" width="210" />
   </a>
@@ -82,6 +92,7 @@
 
 - Mac ユーザーの場合: `brew install --cask electerm`
 - snap の場合: `sudo snap install electerm --classic`
+- Linux の `tar.gz` 版を手動でダウンロードした場合は、展開前にアーカイブの SHA-256 が公式リリースページの値と一致することを確認してください。展開先で `./electerm` を実行します。ユーザー名前空間の利用が制限されている場合、ランチャーは管理者の承認を求め、同梱の Chromium サンドボックスヘルパーをオフラインでインストールします。
 - 一部の Linux ディストリビューションでは、OS 標準のアプリストアから入手できます(Ubuntu, Deepin, Mint...)。
 - 一部の Linux OS では `rpm`、`deb`、`snap` 版が動作しない場合があります。その場合は `tar.gz` または `.appImage` 版をお試しください。
 - Windows ユーザーは [Windows ストア](https://www.microsoft.com/store/apps/9NCN7272GTFF)からインストールできます。コマンドラインインストーラーの [winget](https://github.com/microsoft/winget-cli) や [scoop](https://github.com/lukesampson/scoop) もおすすめです:

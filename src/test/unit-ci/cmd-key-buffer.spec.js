@@ -12,9 +12,14 @@ const src = fs.readFileSync(
   path.resolve(__dirname, '../../client/components/terminal/mixins/term-suggestions.js'),
   'utf8'
 )
+const typedLineSrc = fs.readFileSync(
+  path.resolve(__dirname, '../../client/components/terminal/typed-line.js'),
+  'utf8'
+)
 const patched = src
   .replace(/import \{ debounce \} from 'lodash-es'/, 'const { debounce } = { debounce: (fn) => fn }')
   .replace(/import \{ refsStatic \} from '[^']*ref\.js'/, 'const { refsStatic } = { refsStatic: { get: () => null } }')
+  .replace(/import \{[\s\S]*?\} from '\.\.\/typed-line\.js'/, 'const { emptyTypedLine, applyTypedInput, isExitCommandLine } = __typedLine')
   .replace('export const suggestionsMixin', 'const suggestionsMixin')
   // 上游 #4629 新增的时间窗常量同样是 ESM 导出, vm 沙箱里需一并去掉
   .replace('export const exitCloseWindow', 'const exitCloseWindow')
@@ -37,7 +42,11 @@ function makeCtx ({ oscActive = false, bufferInput = '' } = {}) {
     closeSuggestions () {},
     addCmdHistory: (cmd) => recorded.push(cmd)
   }
+  const typedLine = vm.runInNewContext(
+    typedLineSrc.replace(/^export /gm, '') + '\n({ emptyTypedLine, applyTypedInput, isExitCommandLine })'
+  )
   const sandbox = {
+    __typedLine: typedLine,
     window: { store: { addCmdHistory: (cmd) => recorded.push(cmd) } },
     console,
     setTimeout,

@@ -25,6 +25,8 @@ import { ColorCard } from '../common/color-card.jsx'
 import classnames from 'classnames'
 import { pick } from 'lodash-es'
 import Input from '../common/input-auto-focus'
+import formatSshTunnel, { sshTunnelStatusText } from '../../common/format-ssh-tunnel'
+import { statusMap, splitConfig, terminalDatabaseType, dbTypeLabelMap } from '../../common/constants'
 import createName, { createTitleTag } from '../../common/create-title'
 import { addClass, removeClass } from '../../common/class'
 import isDark from '../../common/is-color-dark'
@@ -32,7 +34,6 @@ import { action } from 'manate'
 import iconsMap from '../sys-menu/icons-map.jsx'
 import { shortcutDescExtend } from '../shortcuts/shortcut-handler.js'
 import { isDropAfterHalf } from '../../common/drop-position'
-import { splitConfig, terminalDatabaseType, dbTypeLabelMap } from '../../common/constants'
 import { DbEngineMark, isDbSession } from '../../common/db-engine-mark'
 import { dbConnTarget, isDbFileType } from '../../common/db-file'
 import getSourceBookmark from '../../common/get-source-bookmark'
@@ -634,32 +635,14 @@ class Tab extends Component {
   }
 
   renderTitle = (sshTunnelResults, title) => {
-    const list = sshTunnelResults.map(({ sshTunnel: obj, error }, i) => {
-      const {
-        sshTunnelLocalPort,
-        sshTunnelRemoteHost = '127.0.0.1',
-        sshTunnelRemotePort,
-        sshTunnel,
-        sshTunnelLocalHost = '127.0.0.1',
-        name
-      } = obj
-      let tunnel
-      if (sshTunnel === 'dynamicForward') {
-        tunnel = `socks5://${sshTunnelLocalHost}:${sshTunnelLocalPort}`
-      } else if (sshTunnel === 'remoteDynamicForward') {
-        tunnel = `socks5://${sshTunnelRemoteHost}:${sshTunnelRemotePort} (${e('remote')})`
-      } else {
-        tunnel = sshTunnel === 'forwardRemoteToLocal'
-          ? `-> ${e('remote')}:${sshTunnelRemoteHost}:${sshTunnelRemotePort} -> ${sshTunnelLocalHost}:${sshTunnelLocalPort}`
-          : `-> ${e('local')}:${sshTunnelLocalHost}:${sshTunnelLocalPort} -> ${sshTunnelRemoteHost}:${sshTunnelRemotePort}`
-      }
-      if (error) {
-        tunnel = `error: ${tunnel}`
-      }
-      if (name) {
-        tunnel = `[${name}] ${tunnel}`
-      }
-      return <div key={tunnel + '-' + i} className='ssh-tunnel-item'>{tunnel}</div>
+    const list = sshTunnelResults.map(({ id, sshTunnel, status, error }, i) => {
+      const statusText = sshTunnelStatusText(status)
+      return (
+        <div key={id || i} className='ssh-tunnel-item'>
+          {sshTunnel.name && `[${sshTunnel.name}] `}{formatSshTunnel(sshTunnel)}
+          {statusText && ` · ${statusText}`}{error && ` · ${error}`}
+        </div>
+      )
     })
     return (
       <>
@@ -741,7 +724,7 @@ class Tab extends Component {
     )
     const title = createName(tab)
     let tooltipTitle = title
-    if (sshTunnelResults) {
+    if (status === statusMap.success && sshTunnelResults?.length) {
       tooltipTitle = this.renderTitle(sshTunnelResults, title)
     } else if (tab.type === terminalDatabaseType) {
       tooltipTitle = this.renderDbTitle(tab, title)

@@ -103,7 +103,7 @@ describe('请求解锁总线', () => {
 
 describe('onSelectBookmark 门禁（源码契约）', () => {
   const src = fs.readFileSync(SETTING, 'utf8')
-  const body = src.match(/Store\.prototype\.onSelectBookmark = async function \(id\) \{[\s\S]*?\n {2}\}/)
+  const body = src.match(/Store\.prototype\.onSelectBookmark = async function \(id, batch, sshSftpSplitView\) \{[\s\S]*?\n {2}\}/)
 
   it('接上了总线与词条，且仍是 async', () => {
     assert.match(src, /import \{ requestUnlock \} from '\.\.\/common\/vault-unlock'/)

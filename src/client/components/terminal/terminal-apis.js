@@ -38,6 +38,10 @@ export function tunnelOp (pid, op, tunnelId, options) {
   }, options)
 }
 
+export function manageSshTunnel (pid, request) {
+  return fetch({ action: 'manage-ssh-tunnel', pid, request })
+}
+
 export function resizeTerm (pid, cols, rows) {
   return fetch({
     pid,

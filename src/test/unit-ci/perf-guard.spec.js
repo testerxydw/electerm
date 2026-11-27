@@ -150,26 +150,22 @@ describe('main.jsx 深拷贝治理', () => {
   })
 })
 
-describe('批次 E：tabs 测量只在有效变化时触发', () => {
+describe('批次 E：tabs 溢出测量按需执行', () => {
   const src = () => loadSrc(path.join(ROOT, 'src/client/components/tabs/index.jsx'))
 
-  test('componentDidUpdate 用布局输入快照 gate', () => {
+  test('同一标签行不重复挂载观察器，布局变化仍由 ResizeObserver 重测', () => {
     const code = src()
-    assert.ok(code.includes('measuredLayoutKey'), 'layout key missing')
-    assert.ok(code.includes('store.leftSideBarWidth'), 'left bar width missing from key')
-    assert.ok(code.includes('store.rightPanelWidth'), 'right panel width missing from key')
-    assert.ok(code.includes('window.innerWidth'), 'window width missing from key')
-    assert.ok(code.includes('if (this.measureWrapWidth())'), 'failed measure must retry next update')
+    assert.ok(code.includes('if (row === this.observedRow) return'), 'row dedupe missing')
+    assert.ok(code.includes('this.resizeObserver = new ResizeObserver(this.updateOverflow)'), 'resize observer removed')
+    assert.ok(code.includes('this.resizeObserver.observe(row)'), 'row is not observed')
   })
 
-  test('测量未就绪返回 false，标题变化仍由 ResizeObserver 重测', () => {
+  test('溢出状态未变化时不触发 setState', () => {
     const code = src()
-    const fn = code.match(/measureWrapWidth = \(\) => \{[\s\S]*?\n\s{2}\}/)
-    assert.ok(fn, 'measureWrapWidth not found')
-    assert.ok(fn[0].includes('return false'), 'not-ready path must return false')
-    assert.ok(fn[0].includes('return true'), 'successful path must return true')
-    assert.ok(code.includes('this.resizeObserver = new ResizeObserver(this.handleTabsResize)'), 'resize observer removed')
-    assert.ok(code.includes('this.measureWrapWidth()'), 'resize handler must remeasure')
+    const fn = code.match(/updateOverflow = \(\) => \{[\s\S]*?\n\s{2}\}/)
+    assert.ok(fn, 'updateOverflow not found')
+    assert.ok(fn[0].includes('if (overflow !== this.state.overflow)'), 'unchanged overflow must not render')
+    assert.ok(fn[0].includes('this.setState({ overflow })'), 'changed overflow must render')
   })
 })
 

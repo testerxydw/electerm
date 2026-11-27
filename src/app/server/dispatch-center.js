@@ -5,13 +5,12 @@
 
 const fs = require('./fs')
 const log = require('../common/log')
-const { Upgrade } = require('./download-upgrade')
-const { transferKeys } = require('./transfer-keys')
 const fetch = require('./fetch')
 const sync = require('./sync')
 const {
   createTerm,
   testTerm,
+  manageTunnel,
   resize,
   runCmd,
   execCmd,
@@ -21,7 +20,6 @@ const {
   setTerminalLogPath,
   startTerminalLogFile
 } = require('./terminal-api')
-const globalState = require('./global-state')
 const wsDec = require('./ws-dec')
 // verify 独立模块：db-client-ws 也用它，留在本文件会成循环依赖环
 // （db-client-ws 拿到半成品 exports，verifyWs undefined，见 ws-verify.js 头注）
@@ -33,44 +31,6 @@ const dbClientWs = require('./db-client-ws')
 const initWs = function (app) {
   // D2：数据库客户端通道（连接池/事务/隧道全在本进程）
   dbClientWs(app)
-
-  // upgrade
-  app.ws('/upgrade/:id', (ws, req) => {
-    verify(req)
-    wsDec(ws)
-    const { id } = req.params
-    ws.on('close', () => {
-      const inst = globalState.getUpgradeInst(id)
-      if (inst) {
-        inst.destroy()
-      }
-    })
-    ws.on('message', async (message) => {
-      const msg = JSON.parse(message)
-      const { action } = msg
-
-      if (action === 'upgrade-new') {
-        const { id } = msg
-        const opts = Object.assign({}, msg, {
-          ws
-        })
-        const inst = new Upgrade(opts)
-        globalState.setUpgradeInst(id, inst)
-        await inst.init()
-      } else if (action === 'upgrade-func') {
-        const { id, func, args } = msg
-        const inst = globalState.getUpgradeInst(id)
-        if (!inst) {
-          return
-        }
-        if (!transferKeys.includes(func) || typeof inst[func] !== 'function') {
-          log.error('invalid upgrade function:', func)
-          return
-        }
-        inst[func](...args)
-      }
-    })
-  })
 
   // common functions
   app.ws('/common/s', (ws, req) => {
@@ -90,6 +50,8 @@ const initWs = function (app) {
           createTerm(ws, msg)
         } else if (action === 'test-terminal') {
           testTerm(ws, msg)
+        } else if (action === 'manage-ssh-tunnel') {
+          manageTunnel(ws, msg)
         } else if (action === 'resize-terminal') {
           resize(ws, msg)
         } else if (action === 'toggle-terminal-log') {

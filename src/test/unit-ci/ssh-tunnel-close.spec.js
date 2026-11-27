@@ -80,27 +80,27 @@ function connectClient (port) {
   })
 }
 
-describe('tunnel close handles', () => {
-  it('forwardLocalToRemote: close frees the local port and drops the conn listener', async () => {
+describe('tunnel stop functions', () => {
+  it('forwardLocalToRemote: stop frees the local port and drops the conn listener', async () => {
     const port = await freePort()
     const conn = fakeConn()
-    const handle = await tunnel.forwardLocalToRemote({
+    const stop = await tunnel.forwardLocalToRemote({
       conn,
       sshTunnelLocalPort: port,
       sshTunnelRemotePort: 22
     })
-    assert.equal(typeof handle.close, 'function')
+    assert.equal(typeof stop, 'function')
     const client = await connectClient(port)
     await wait(30)
 
-    handle.close()
+    await stop()
     await wait(30)
 
     assert.equal(client.destroyed, true)
     assert.equal(conn.listenerCount('close'), 0)
     await assertPortFree(port)
     // a second stop (the connection closing right after) must not throw
-    handle.close()
+    await stop()
   })
 
   it('forwardLocalToRemote: the ssh connection closing releases the port too', async () => {
@@ -116,11 +116,11 @@ describe('tunnel close handles', () => {
     await assertPortFree(port)
   })
 
-  it('forwardRemoteToLocal: close cancels the remote bind and kills both sides', async () => {
+  it('forwardRemoteToLocal: stop cancels the remote bind and kills both sides', async () => {
     const localPort = await freePort()
     const echo = await listeningServer(localPort)
     const conn = fakeConn()
-    const handle = await tunnel.forwardRemoteToLocal({
+    const stop = await tunnel.forwardRemoteToLocal({
       conn,
       sshTunnelRemotePort: 8080,
       sshTunnelLocalPort: localPort
@@ -130,7 +130,7 @@ describe('tunnel close handles', () => {
     conn.emit('tcp connection', { destIP: '127.0.0.1', destPort: 8080 }, () => channel)
     await wait(30)
 
-    handle.close()
+    await stop()
     await wait(30)
 
     assert.equal(channel.destroyed, true)
@@ -143,41 +143,42 @@ describe('tunnel close handles', () => {
     await wait(20)
     assert.equal(late.destroyed, false)
     echo.close()
-    handle.close()
   })
 
-  it('forwardRemoteToLocal: a dead connection cannot be unforwarded, close still works', async () => {
+  it('forwardRemoteToLocal: a dead connection has already cleaned up on close', async () => {
     const localPort = await freePort()
     const conn = fakeConn()
     conn.unforwardIn = () => {
       // ssh2 throws 'Not connected' once the socket is gone
       throw new Error('Not connected')
     }
-    const handle = await tunnel.forwardRemoteToLocal({
+    const stop = await tunnel.forwardRemoteToLocal({
       conn,
       sshTunnelRemotePort: 8081,
       sshTunnelLocalPort: localPort
     })
-    assert.doesNotThrow(() => handle.close())
+
+    conn.emit('close')
+    await assert.rejects(stop(), /Not connected/)
     assert.equal(conn.listenerCount('tcp connection'), 0)
   })
 
-  it('dynamicForward: close frees the SOCKS port', async () => {
+  it('dynamicForward: stop frees the SOCKS port', async () => {
     const port = await freePort()
     const conn = fakeConn()
-    const handle = await tunnel.dynamicForward({ conn, sshTunnelLocalPort: port })
-    assert.equal(typeof handle.close, 'function')
+    const stop = await tunnel.dynamicForward({ conn, sshTunnelLocalPort: port })
+    assert.equal(typeof stop, 'function')
 
-    handle.close()
+    await stop()
     await wait(30)
     await assertPortFree(port)
     assert.equal(conn.listenerCount('close'), 0)
-    handle.close()
+    await stop()
   })
 
-  it('remoteDynamicForward: close cancels the remote bind and stops serving channels', async () => {
+  it('remoteDynamicForward: stop cancels the remote bind and stops serving channels', async () => {
     const conn = fakeConn()
-    const handle = await tunnel.remoteDynamicForward({
+    const stop = await tunnel.remoteDynamicForward({
       conn,
       sshTunnelRemotePort: 1090
     })
@@ -186,7 +187,7 @@ describe('tunnel close handles', () => {
     conn.emit('tcp connection', { destPort: 1090 }, () => channel)
     await wait(20)
 
-    handle.close()
+    await stop()
     await wait(20)
 
     assert.equal(channel.destroyed, true)
@@ -198,7 +199,6 @@ describe('tunnel close handles', () => {
     conn.emit('tcp connection', { destPort: 1090 }, () => late)
     await wait(20)
     assert.equal(late.destroyed, false)
-    handle.close()
   })
 
   it('a failed tunnel leaves no listener and no port behind', async () => {

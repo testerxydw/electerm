@@ -4,7 +4,8 @@
 
 import {
   settingMap,
-  lastWorkspaceKey
+  lastWorkspaceKey,
+  splitConfig
 } from '../common/constants'
 import getInitItem from '../common/init-setting-item'
 import generate from '../common/uid'
@@ -73,10 +74,17 @@ export default Store => {
   Store.prototype.loadWorkspace = function (workspaceId) {
     const { store } = window
     const workspace = store.workspaces.find(w => w.id === workspaceId)
-    if (!workspace) {
-      return
+    store.loadWorkspaceState(workspace)
+  }
+
+  Store.prototype.loadWorkspaceState = function (workspace) {
+    const { store } = window
+    if (!workspace || !Object.hasOwn(splitConfig, workspace.layout) || !workspace.tabsByBatch ||
+      typeof workspace.tabsByBatch !== 'object' || Array.isArray(workspace.tabsByBatch)) {
+      return false
     }
     store.openWorkspaceState(workspace)
+    return true
   }
 
   /**
@@ -93,18 +101,11 @@ export default Store => {
     // Open tabs for each batch
     for (const [batchStr, tabInfos] of Object.entries(tabsByBatch)) {
       const batch = parseInt(batchStr, 10)
+      if (!Array.isArray(tabInfos)) continue
       for (const tabInfo of tabInfos) {
-        if (tabInfo.srcId) {
-          // Open from bookmark
-          window.openTabBatch = batch
-          store.onSelectBookmark(tabInfo.srcId)
-          // Apply saved sshSftpSplitView state to the newly created tab
-          if (tabInfo.sshSftpSplitView !== undefined) {
-            store.updateTab(store.activeTabId, {
-              sshSftpSplitView: tabInfo.sshSftpSplitView
-            })
-          }
-        } else if (tabInfo.type === 'local') {
+        if (tabInfo?.srcId) {
+          store.onSelectBookmark(tabInfo.srcId, batch, tabInfo.sshSftpSplitView)
+        } else if (tabInfo?.type === 'local') {
           // Local shell tab: reopen with the default shell in its batch
           store.addTab(undefined, undefined, batch)
         }
@@ -140,11 +141,10 @@ export default Store => {
       const state = JSON.parse(raw)
       // 空快照 (无可恢复的书签 tab) 走默认启动逻辑, 避免恢复后零 tab
       const hasTabs = !!state.tabsByBatch &&
-        Object.values(state.tabsByBatch).some(list => list.length)
-      if (!hasTabs) {
+        Object.values(state.tabsByBatch).some(list => Array.isArray(list) && list.length)
+      if (!hasTabs || !store.loadWorkspaceState(state)) {
         return false
       }
-      store.openWorkspaceState(state)
       return true
     } catch (e) {
       return false

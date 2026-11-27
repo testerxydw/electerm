@@ -5,7 +5,8 @@
 import { dbNames, fetchInitDataAll } from '../common/db'
 import deepCopy from 'json-deep-copy'
 import parseInt10 from '../common/parse-int10'
-import { infoTabs, statusMap, defaultEnvLang } from '../common/constants'
+import { infoTabs, statusMap, defaultEnvLang, startupWorkspaceLsKey } from '../common/constants'
+import { safeGetItemJSON } from '../common/safe-local-storage'
 import generate from '../common/id-with-stamp'
 import { refsStatic } from '../components/common/ref'
 import defaultSettings from '../common/default-setting'
@@ -217,6 +218,7 @@ export async function addTabFromCommandLine (store, opts) {
       store.ipcOpenTab(parsedFallback)
     } else if (
       options.initFolder &&
+      !store.config.restoreSessionOnStart &&
       !(store.config.onStartSessions || []).length &&
       store.config.initDefaultTabOnStart
     ) {
@@ -231,12 +233,15 @@ export async function addTabFromCommandLine (store, opts) {
 export default (Store) => {
   Store.prototype.openInitSessions = function () {
     const { store } = window
-    const onStartSessions = store.config.onStartSessions
+    const { restoreSessionOnStart, onStartSessions, initDefaultTabOnStart } = store.config
 
     // 优先恢复上次会话快照 (退出前自动保存; 显式配置了启动会话时以配置为准)
     let restored = false
     if (store.config.restoreLastSession) {
       restored = store.restoreLastWorkspace()
+    }
+    if (!restored && restoreSessionOnStart) {
+      restored = store.loadWorkspaceState(safeGetItemJSON(startupWorkspaceLsKey))
     }
 
     if (!restored) {
@@ -249,7 +254,7 @@ export default (Store) => {
         for (const s of arr) {
           store.onSelectBookmark(s)
         }
-        if (!arr.length && store.config.initDefaultTabOnStart) {
+        if (!arr.length && initDefaultTabOnStart) {
           store.initFirstTab()
         }
       }

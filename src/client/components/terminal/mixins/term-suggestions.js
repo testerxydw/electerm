@@ -1,12 +1,10 @@
 import { debounce } from 'lodash-es'
 import { refsStatic } from '../../common/ref.js'
-
-/**
- * Lines that end the shell on purpose. `userTypeExit` decides whether a closed
- * socket closes the tab straight away or shows the "session stopped" notice,
- * so anything a user would type to leave has to be listed here.
- */
-const exitCommandReg = /^(?:exit|logout)(?:\s|$)/
+import {
+  emptyTypedLine,
+  applyTypedInput,
+  isExitCommandLine
+} from '../typed-line.js'
 
 // 终端提示符结束标记（含尾部空格）：从行文本中提取用户键入命令时
 // 定位命令起点用，getCurrentInput / 键入缓冲回退读 buffer 共用
@@ -186,41 +184,43 @@ export const suggestionsMixin = {
   },
 
   /**
-   * Handle special input events for command history tracking
+   * Drop the composed line: a new session starts empty.
+   */
+  resetTypedLine () {
+    this.typedLine = emptyTypedLine()
+  },
+
+  /**
+   * Track the composed line from the keystrokes and remember whether the
+   * submitted one ends the session. History still reads the rendered buffer
+   * (`getCurrentInput`), which needs a prompt it can recognise.
    */
   handleInputEvent (d) {
+    const line = this.typedLine || emptyTypedLine()
     // Ctrl+D on an empty line is EOF, which ends the shell like `exit`. Typed
     // anywhere else it is delete-char, so only an empty line counts.
     if (d === '\x04') {
-      this.setUserTypeExit(!this.getCurrentInput().trim())
-    }
-    // 非行尾输入直接返回：行提交（单键回车或粘贴段内换行）统一走下面的
-    // 键入缓冲处理，兼顾多行粘贴与上游的 exit 状态重新计算
-    if (!d.includes('\r') && !d.includes('\n')) {
+      this.setUserTypeExit(line.trusted === true && !line.text.trim())
       return
     }
-    const manual = this.shouldUseManualHistory()
-    if (manual) {
-      // 键入缓冲攒下的行（单键回车或粘贴多行段）；单键回车但缓冲为空
-      // （方向键导航历史后）回退读 buffer —— 远端已回显完整命令行
-      const submits = this._pendingSubmit || []
-      if (!submits.length && (d === '\r' || d === '\n')) {
-        const fb = this._keyBuf || this.getCurrentInput()
-        if (fb && fb.trim()) {
-          submits.push(fb.trim())
+    if (d.includes('\r') || d.includes('\n')) {
+      if (this.shouldUseManualHistory()) {
+        const submits = this._pendingSubmit || []
+        if (!submits.length && (d === '\r' || d === '\n')) {
+          const fb = this._keyBuf || this.getCurrentInput()
+          if (fb && fb.trim()) {
+            submits.push(fb.trim())
+          }
         }
+        submits.forEach(cmd => window.store.addCmdHistory(cmd))
       }
-      submits.forEach(cmd => window.store.addCmdHistory(cmd))
+      this._pendingSubmit = []
+      this.setUserTypeExit(isExitCommandLine(line))
+      this.resetTypedLine()
+      this.closeSuggestions()
+      return
     }
-    this._pendingSubmit = []
-    // Recomputed on every submitted line rather than only ever set: an
-    // `exit` that did not actually end the shell must not silence the next
-    // real disconnect.
-    const currentCmd = this._keyBuf || this.getCurrentInput()
-    this.setUserTypeExit(
-      !!currentCmd && exitCommandReg.test(currentCmd.trim())
-    )
-    this.closeSuggestions()
+    this.typedLine = applyTypedInput(line, d)
   },
 
   onData (d) {
