@@ -48,6 +48,7 @@ export default class TerminalCmdSuggestions extends Component {
     const { cmd } = this.state
     if (window.store.aiConfigMissing()) {
       window.store.toggleAIConfig()
+      return
     }
     this.setState({
       loadingAiSuggestions: true

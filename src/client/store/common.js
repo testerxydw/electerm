@@ -34,6 +34,7 @@ import { action } from 'manate'
 import uid from '../common/uid'
 import deepCopy from 'json-deep-copy'
 import { aiConfigsArr, optionalAIConfigsArr } from '../components/ai/ai-config-props'
+import { isAICredentialMissing } from '../common/ai-credential'
 
 const e = window.translate
 const { assign } = Object
@@ -789,7 +790,7 @@ export default Store => {
   Store.prototype.aiConfigMissing = function () {
     return aiConfigsArr
       .filter(k => !optionalAIConfigsArr.includes(k))
-      .some(k => !window.store.config[k])
+      .some(k => !window.store.config[k]) || isAICredentialMissing(window.store.config)
   }
 
   Store.prototype.clearHistory = function () {

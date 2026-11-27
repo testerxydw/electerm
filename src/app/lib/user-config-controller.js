@@ -23,28 +23,31 @@ exports.saveUserConfig = async (userConfig) => {
   const q = {
     _id: userConfigId
   }
-  delete userConfig.host
-  delete userConfig.terminalTypes
-  delete userConfig.tokenElecterm
-  delete userConfig.server
-  delete userConfig.port
-  globalState.update('config', userConfig)
+  const config = Object.fromEntries(
+    Object.entries(userConfig).filter(([, value]) => value !== undefined)
+  )
+  delete config.host
+  delete config.terminalTypes
+  delete config.tokenElecterm
+  delete config.server
+  delete config.port
+  globalState.update('config', config)
   // `debug` is the one setting that changes the log level itself, and the app
   // is already running when it is flipped -- apply it here so the trace shows
   // up without a restart (the server child picks it up per session, see
   // ../server/session-ssh.js)
-  if ('debug' in userConfig) {
-    log.setDebugMode(!!userConfig.debug)
+  if ('debug' in config) {
+    log.setDebugMode(!!config.debug)
   }
   const conf = await getDbConfig()
-  if (hasNoEncryptFields(userConfig)) {
+  if (hasNoEncryptFields(config)) {
     const q1 = {
       _id: userNoEncryptConfigId
     }
     const noEncryptConfig = {}
     for (const f of configNoEncryptFields) {
-      if (f in userConfig) {
-        noEncryptConfig[f] = userConfig[f]
+      if (f in config) {
+        noEncryptConfig[f] = config[f]
       }
     }
     await dbAction('data', 'update', q1, noEncryptConfig, {
@@ -54,7 +57,7 @@ exports.saveUserConfig = async (userConfig) => {
   return dbAction('data', 'update', q, {
     ...q,
     ...conf,
-    ...userConfig
+    ...config
   }, {
     upsert: true
   })

@@ -22,6 +22,7 @@ import message from '../common/message'
 import { showErrorModal } from '../common/error-modal'
 import { getAIPresets, getAIModelOptions, findAIPreset, getPresetBaseURLs, normalizeAIBaseURL } from './ai-presets'
 import { appendMandatoryGuardrails } from './ai-guardrails'
+import { isAICredentialMissing, preserveAIKey } from '../../common/ai-credential'
 import McpServersSection from './mcp-server-config'
 import './ai-config.styl'
 
@@ -95,25 +96,6 @@ const authHeaderOptions = [
   { value: 'Authorization' }
 ]
 
-// Twin of isLoopbackURL in src/app/lib/ai.js (main process is CJS, renderer is
-// ESM, so the two cannot share a module — keep the bodies identical;
-// ai-credential-failclosed.spec.js diffs them on a shared corpus).
-// Keyless providers such as Ollama or LM Studio live on loopback, so "empty
-// key" is legitimate there.
-// SECURITY: compare the parsed hostname, never a string prefix —
-// `http://127.0.0.1:8080@evil.com/v1` has host evil.com (the part before the
-// last `@` is userinfo), and a prefix match would treat it as loopback. An
-// unparsable URL counts as remote, i.e. the key stays required.
-function isLoopbackBaseURL (baseURL) {
-  let hostname = ''
-  try {
-    hostname = new URL(String(baseURL || '')).hostname.toLowerCase()
-  } catch (_) {
-    return false
-  }
-  return ['localhost', '127.0.0.1', '0.0.0.0', '[::1]', '::1'].includes(hostname)
-}
-
 export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig }) {
   const [form] = Form.useForm()
   const [testing, setTesting] = useState(false)
@@ -134,7 +116,7 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
   const credentialUnavailable = useMemo(() => {
     const v = initialValues || {}
     const configured = !!(v.baseURLAI || v.modelAI || v.nameAI)
-    return configured && !v.apiKeyAI && !isLoopbackBaseURL(v.baseURLAI)
+    return configured && isAICredentialMissing(v)
   }, [initialValues])
 
   useEffect(() => {
@@ -154,8 +136,9 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
   }
 
   const handleSubmit = async (values) => {
-    onSubmit(values)
-    addHistoryItem(STORAGE_KEY_CONFIG, values, EVENT_NAME_CONFIG)
+    const nextValues = preserveAIKey(values, initialValues)
+    onSubmit(nextValues)
+    addHistoryItem(STORAGE_KEY_CONFIG, nextValues, EVENT_NAME_CONFIG)
   }
 
   const handleTest = async () => {

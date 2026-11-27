@@ -280,21 +280,21 @@ describe('loopback 判定两处实现必须一致（防正则漂移）', () => {
     undefined
   ]
 
-  it('app 侧 isLoopbackURL 与 client 侧 isLoopbackBaseURL 判定完全一致', () => {
+  it('app 侧 isLoopbackURL 与 client 侧 isLoopbackAIBaseURL 判定完全一致', () => {
     const appPred = extractPredicate(
       fs.readFileSync(AI_PATH, 'utf8'), 'isLoopbackURL'
     )
     const clientPred = extractPredicate(
-      fs.readFileSync(path.join(REPO, 'src/client/components/ai/ai-config.jsx'), 'utf8'),
-      'isLoopbackBaseURL'
+      fs.readFileSync(path.join(REPO, 'src/client/common/ai-credential.js'), 'utf8'),
+      'isLoopbackAIBaseURL'
     )
     const diff = corpus.filter(u => appPred(u) !== clientPred(u))
     assert.deepEqual(diff, [], `两处判定不一致的输入：${JSON.stringify(diff)}`)
   })
 
   it('默认 baseURLAI 不是环回，配置缺失时「重填 key」提示才有机会出现', () => {
-    // ai-config.jsx 的 credentialUnavailable = configured && !apiKeyAI &&
-    // !isLoopbackBaseURL(baseURLAI)。userConfig 整行解不开时读出来是 {}，
+    // ai-config.jsx 的 credentialUnavailable = configured &&
+    // isAICredentialMissing(v)。userConfig 整行解不开时读出来是 {}，
     // getConfig 用默认值兜底，所以默认值必须是远端地址，提示才会亮。
     const defs = require(path.join(REPO, 'src/app/common/config-default'))
     const pred = extractPredicate(fs.readFileSync(AI_PATH, 'utf8'), 'isLoopbackURL')

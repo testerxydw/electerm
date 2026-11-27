@@ -12,9 +12,8 @@ export const aiConfigsArr = [
   'supportsImageAI'
 ]
 
-// Keys that may legitimately be empty. `aiConfigMissing` only forces the
-// config modal open when one of the *other* keys is unset, so anything
-// optional has to be listed here or the modal would pop up forever.
+// Keys that may legitimately be empty. Remote credentials are checked
+// separately by `aiConfigMissing`; loopback providers may stay keyless.
 export const optionalAIConfigsArr = [
   'apiKeyAI',
   'proxyAI',

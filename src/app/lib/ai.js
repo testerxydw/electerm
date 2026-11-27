@@ -36,7 +36,7 @@ const MISSING_CREDENTIAL_ERROR =
 // treated as remote (fail-closed) — demanding a key is the cheap side of that
 // trade. `URL.hostname` keeps the brackets on IPv6 (`[::1]`), so the whitelist
 // carries both forms.
-// Twin: isLoopbackBaseURL in src/client/components/ai/ai-config.jsx (main
+// Twin: isLoopbackAIBaseURL in src/client/common/ai-credential.js (main
 // process is CJS, renderer is ESM, so the two cannot share a module — keep the
 // bodies byte-identical, ai-credential-failclosed.spec.js diffs them).
 function isLoopbackURL (baseURL) {
