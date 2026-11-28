@@ -228,7 +228,7 @@ if (forcePrepare || !appReady() || depsDrift) {
   // prepare 重建的 work/app 独立依赖树在 [1/5] patch-locales 之后才存在，
   // 必须在此补 patch, 否则测试包缺新增翻译 key
   run('node src/build/patch-locales.js')
-  run(`npx electron-rebuild -f -m "${workApp}"`)
+  run(`"${path.join(root, 'node_modules/.bin/electron-rebuild')}" -f -m "${workApp}"`)
   // 清理 windows 专用文件（省体积）：带通配符走 shell，被 shim 拦也不该中断 prepare
   // （只影响包体积，不影响可用性）
   try {
