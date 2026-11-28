@@ -126,6 +126,33 @@ function buildAgentSandbox (entry) {
     fs.writeFileSync(target, rewriteSpecifiers(fs.readFileSync(file, 'utf8')))
     created.push(target)
   }
+  const uiStubs = [
+    ['client/components/common/message.js', 'export default { warning () {} }\n'],
+    [
+      'client/components/ai/agent-approval.js',
+      'export function requestAgentApproval () { return Promise.resolve(\'deny\') }\n' +
+      'export function AgentApproval () { return null }\n'
+    ],
+    [
+      'client/components/common/ref.js',
+      'export const refs = new Map()\n' +
+      'export const refsStatic = new Map()\n' +
+      'export const refsTransfers = new Map()\n' +
+      'export const refsTabs = new Map()\n' +
+      'export const filesRef = new Map()\n'
+    ],
+    [
+      'client/components/terminal/terminal-apis.js',
+      'export async function runCmd () { throw new Error("terminal transport unavailable in tests") }\n' +
+      'export async function execCmd () { throw new Error("terminal transport unavailable in tests") }\n'
+    ]
+  ]
+  for (const [relativePath, source] of uiStubs) {
+    const target = path.join(tmpRoot, relativePath)
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.writeFileSync(target, source)
+    created.push(target)
+  }
   const relEntry = path.relative(repoRoot, entryFile)
   return {
     url: pathToFileURL(path.join(tmpRoot, relEntry)).href,

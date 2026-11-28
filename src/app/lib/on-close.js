@@ -6,6 +6,8 @@ const { dbAction } = require('./db')
 const log = require('../common/log')
 const globalState = require('./glob-state')
 
+let quitting = false
+
 exports.getExitStatus = async () => {
   const res = await dbAction('data', 'findOne', {
     _id: 'exitStatus'
@@ -13,7 +15,45 @@ exports.getExitStatus = async () => {
   return res && res.value ? res.value : ''
 }
 
-exports.onClose = async function (e) {
+exports.onBeforeQuit = function (e) {
+  if (quitting) {
+    return
+  }
+  e.preventDefault()
+  quitting = true
+  const app = globalState.get('app')
+  const finish = async () => {
+    let timer
+    const timeout = new Promise(resolve => {
+      timer = setTimeout(resolve, 5000)
+    })
+    try {
+      await Promise.race([
+        Promise.resolve().then(() => require('./db-client-remote').closeAllDbTabs()),
+        timeout
+      ])
+    } catch (_) {
+    } finally {
+      clearTimeout(timer)
+      const childPid = globalState.get('childPid')
+      if (childPid) {
+        try {
+          process.kill(childPid)
+        } catch (_) {}
+        globalState.set('childPid', null)
+      }
+      globalState.set('serverInited', false)
+    }
+    log.debug('Closing app')
+    app?.quit()
+  }
+  finish().catch(() => app?.exit(1))
+}
+
+exports.onClose = function (e) {
+  if (quitting) {
+    return
+  }
   const config = globalState.get('config')
   if (config.confirmBeforeExit && globalState.get('closeAction')) {
     const win = globalState.get('win')
@@ -24,45 +64,5 @@ exports.onClose = async function (e) {
     globalState.set('closeAction', '')
     return e.preventDefault()
   }
-  log.debug('Closing app')
-  // 关闭所有数据库连接（如有），await 确保连接池清理完成后才退出。
-  // D2：db-client 在 server 子进程，清理经 WS RPC 执行——
-  // server 侧执行完才回 ok，随后才 kill childPid，清理时序与迁移前一致。
-  // 开过 db tab 才会有这条 ws 连接；没开过则 RPC 会因 server config 缺失
-  // 或连接失败抛错，由下面的 catch 忽略（本就没有要清理的连接）。
-  try {
-    await require('./db-client-remote').closeAllDbTabs()
-  } catch (err) {
-    // ignore db client cleanup errors
-  }
-  const childPid = globalState.get('childPid')
-  childPid && process.kill(childPid)
-  globalState.set('serverInited', false)
-  process.on('uncaughtException', function () {
-    const childPid = globalState.get('childPid')
-    childPid && process.kill(childPid)
-    process.exit(0)
-  })
-  log.debug('Child process killed')
-  // await dbAction('data', 'update', {
-  //   _id: 'exitStatus'
-  // }, {
-  //   value: 'ok',
-  //   _id: 'exitStatus'
-  // }, {
-  //   upsert: true
-  // })
-  // await dbAction('data', 'update', {
-  //   _id: 'sessions'
-  // }, {
-  //   value: null,
-  //   _id: 'sessions'
-  // }, {
-  //   upsert: true
-  // })
-  // log.debug('session saved')
-  clearTimeout(globalState.get('timer'))
-  globalState.set('win', null)
-  const app = globalState.get('app')
-  app.quit && app.quit()
+  globalState.get('app')?.quit()
 }

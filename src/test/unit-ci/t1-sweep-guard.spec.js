@@ -79,17 +79,24 @@ describe('T1 sweep: S0 SessionShell rename', () => {
   })
 })
 
-describe('T1 sweep: P2-15 on-close awaits db cleanup', () => {
-  test('closeAllDbTabs is awaited (reverse: no fire-and-forget call)', () => {
+describe('T1 sweep: app shutdown owns async cleanup before Electron exits', () => {
+  test('before-quit waits for bounded database cleanup, kills the backend, then quits again', () => {
     const src = fs.readFileSync(ON_CLOSE, 'utf8')
-    const calls = src.split('\n').filter(l => l.includes('closeAllDbTabs'))
-    assert.ok(calls.length > 0, 'closeAllDbTabs call must exist')
-    for (const line of calls) {
-      assert.ok(
-        /await\s+.*closeAllDbTabs/.test(line),
-        'every closeAllDbTabs call must be awaited, got: ' + line.trim()
-      )
-    }
+    assert.match(src, /exports\.onBeforeQuit = function \(e\) \{/)
+    assert.match(src, /e\.preventDefault\(\)/)
+    assert.match(src, /Promise\.race\(\[\s*Promise\.resolve\(\)\.then\(\(\) => require\('\.\/db-client-remote'\)\.closeAllDbTabs\(\)\),\s*timeout\s*\]\)/)
+    assert.ok(src.indexOf('process.kill(childPid)') < src.indexOf('app?.quit()'), 'backend must stop before the final quit')
+    const closeBody = src.slice(src.indexOf('exports.onClose'))
+    assert.ok(!closeBody.includes('async function'), 'Electron does not await async close listeners')
+    assert.ok(closeBody.includes("globalState.get('app')?.quit()"), 'window close must delegate to the app lifecycle')
+  })
+
+  test('before-quit is registered and global state stores the Electron app, not its startup promise', () => {
+    const createApp = fs.readFileSync(path.join(SRC, 'app/lib/create-app.js'), 'utf8')
+    const entry = fs.readFileSync(path.join(SRC, 'app/app.js'), 'utf8')
+    assert.match(createApp, /app\.on\('before-quit', onBeforeQuit\)/)
+    assert.match(entry, /globalState\.set\('app', app\)/)
+    assert.doesNotMatch(entry, /const app = createApp\(/)
   })
 })
 

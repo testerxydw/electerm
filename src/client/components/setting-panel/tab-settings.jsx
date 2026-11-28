@@ -1,9 +1,8 @@
 import { auto } from 'manate/react'
-import message from '../common/message'
 import SettingCommon from './setting-common'
 import SettingTerminal from './setting-terminal'
+import SettingAI from './setting-ai'
 import SettingCol from './col'
-import SettingAi from '../ai/ai-config'
 import SyncSetting from '../setting-sync/setting-sync'
 import Shortcuts from '../shortcuts/shortcuts'
 import SettingPasswords from './setting-passwords'
@@ -14,14 +13,14 @@ import {
   settingMap,
   settingSyncId,
   settingTerminalId,
-  settingAiId,
+  settingAIId,
   settingShortcutsId,
   settingPasswordsId,
   settingSshKeyId,
   settingVaultId
 } from '../../common/constants'
-import { aiConfigsArr } from '../ai/ai-config-props'
 import { pick } from 'lodash-es'
+import { isAIDisabled } from '../../common/ai-feature'
 
 export default auto(function TabSettings (props) {
   const {
@@ -37,25 +36,6 @@ export default auto(function TabSettings (props) {
   } = props
   let elem = null
 
-  function getInitialValues () {
-    const res = pick(props.store.config, aiConfigsArr)
-    if (!res.languageAI) {
-      res.languageAI = window.store.getLangName()
-    }
-    return res
-  }
-
-  function handleConfigSubmit (values) {
-    window.store.updateConfig(values)
-    message.success('Saved')
-  }
-
-  const aiConfProps = {
-    initialValues: getInitialValues(),
-    onSubmit: handleConfigSubmit,
-    showAIConfig: true
-  }
-
   const sid = settingItem.id
   if (sid === settingSyncId) {
     const syncProps = pick(store, [
@@ -67,10 +47,10 @@ export default auto(function TabSettings (props) {
       'syncServerStatus'
     ])
     elem = <SyncSetting {...syncProps} />
-  } else if (sid === settingAiId) {
-    elem = <SettingAi {...aiConfProps} />
   } else if (sid === settingTerminalId) {
     elem = <SettingTerminal {...listProps} config={store.config} />
+  } else if (sid === settingAIId && !isAIDisabled()) {
+    elem = <SettingAI autoCompress={store.aiAutoCompress} />
   } else if (sid === settingShortcutsId) {
     const shortcutsProps = {
       quickCommands: store.quickCommands,

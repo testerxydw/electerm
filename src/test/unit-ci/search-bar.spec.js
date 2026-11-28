@@ -122,7 +122,7 @@ describe('TermSearch: inline migration contract', () => {
 
   test('empty input clears decorations instead of searching', () => {
     const src = termSearchSrc()
-    assert.match(src, /if \(v\) \{\s*\n\s*controller\.prev\(v\)\s*\n\s*\} else \{\s*\n\s*clearSearch\(\)/, 'handleChange empty branch')
+    assert.match(src, /if \(v\) \{\s*\n\s*runSearchDebounced\(v\)\s*\n\s*\} else \{\s*\n\s*clearSearch\(\)/, 'handleChange empty branch')
   })
 })
 

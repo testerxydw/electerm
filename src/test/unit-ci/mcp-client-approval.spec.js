@@ -139,6 +139,28 @@ describe('T04-02（store 面）mcpClientRequestApproval', () => {
     assert.equal(world.confirmerCalls.length, 0)
   })
 
+  it('停止信号透传给确认器，已停止时不弹窗', async () => {
+    const world = makeWorld(false)
+    globalThis.window = world.window
+    const store = newStore()
+    const controller = new AbortController()
+
+    const pending = store.mcpClientRequestApproval('mcp__srv1234__ext_read', META_ASK, null, controller.signal)
+    assert.equal(world.confirmerCalls.length, 1)
+    assert.equal(world.confirmerCalls[0].signal, controller.signal)
+    controller.abort()
+    const res = await pending
+    assert.equal(res.approved, false)
+    assert.equal(res.cancelled, true)
+
+    controller.abort()
+    const stopped = await store.mcpClientRequestApproval(
+      'mcp__srv1234__ext_read', META_ASK, null, controller.signal
+    )
+    assert.equal(stopped.approved, false)
+    assert.equal(world.confirmerCalls.length, 1)
+  })
+
   it('fail-closed：window 上没有确认器 → 视为取消（宁拦不放）', async () => {
     const world = makeWorld(undefined)
     globalThis.window = world.window

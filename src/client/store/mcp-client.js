@@ -336,7 +336,10 @@ export default Store => {
    * @param {{requireApproval: boolean, reason?: string}} [decision] 调用方算好的决策
    * @returns {Promise<{approved: boolean, cancelled?: boolean, requireApproval?: boolean, reason?: string}>}
    */
-  Store.prototype.mcpClientRequestApproval = async function (toolName, meta = {}, decision = null) {
+  Store.prototype.mcpClientRequestApproval = async function (toolName, meta = {}, decision = null, signal = null) {
+    if (signal?.aborted) {
+      return { approved: false, cancelled: true, reason: decision?.reason || '' }
+    }
     let requireApproval
     let reason
     if (decision && typeof decision === 'object') {
@@ -363,7 +366,8 @@ export default Store => {
         toolName: (meta && meta.originalName) || toolName,
         trust: (meta && meta.trust) || 'ask',
         readOnlyHint: !!(meta && meta.annotations && meta.annotations.readOnlyHint === true),
-        reason
+        reason,
+        signal
       })
       return ok
         ? { approved: true, requireApproval: true }

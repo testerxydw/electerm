@@ -151,12 +151,14 @@ export const settingMap = buildConst([
   'addressBookmarks',
   'profiles',
   'widgets',
+  'aiConfigs',
   'workspaces',
   'triggers'
 ])
 
 export const staticNewItemTabs = new Set([
   'terminalThemes',
+  'aiConfigs',
   'quickCommands',
   'profiles',
   'triggers'
@@ -324,8 +326,8 @@ export const syncTokenCreateUrls = {
 }
 export const settingSyncId = 'setting-sync'
 export const settingTerminalId = 'setting-terminal'
+export const settingAIId = 'setting-ai'
 export const settingShortcutsId = 'setting-shortcuts'
-export const settingAiId = 'setting-ai'
 export const settingCommonId = 'setting-common'
 export const settingPasswordsId = 'setting-passwords'
 export const settingSshKeyId = 'setting-ssh-key'
@@ -368,7 +370,7 @@ export const srcsSkipUpgradeCheck = [
   '.snap',
   'skip-upgrade-check'
 ]
-export const termLSPrefix = 'term:sess:'
+export { termLSPrefix } from './safe-local-storage.js'
 export const batchInputLsKey = 'batch-inputs'
 // 终端渲染方式。注意 xterm 6.x 已移除独立的 canvas 渲染器插件，'canvas'
 // 与 'dom' 都走 xterm 内置的 DOM 渲染器（行为等价）；'webGL' 额外加载
@@ -515,6 +517,7 @@ export const syncDataMaps = {
   terminalThemes: ['terminalThemes'],
   quickCommands: ['quickCommands'],
   profiles: ['profiles'],
+  aiConfigs: ['aiConfigs'],
   addressBookmarks: ['addressBookmarks'],
   workspaces: ['workspaces'],
   triggers: ['triggers']

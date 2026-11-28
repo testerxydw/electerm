@@ -179,12 +179,24 @@ describe('sync local config keys', () => {
   it('契约：下载分支调用 stripLocalConfigKeys，上传白名单里没有它', () => {
     const source = fs.readFileSync(SYNC_PATH, 'utf8')
     // 下载分支（gist / cloud / webdav）与导入分支都必须先剥再写
-    const downloadCalls = source.match(/store\.setConfig\(\s*stripLocalConfigKeys\(userConfig\)\s*\)/g) || []
+    assert.match(
+      source,
+      /const clean = stripLocalConfigKeys\(store\.importLegacyAIConfig\(config\)\)/,
+      '集中导入入口必须先匹配旧 AI 身份，再剥离本机敏感配置'
+    )
+    const downloadCalls = source.match(/applyImportedConfig\(store, userConfig\)/g) || []
     assert.ok(
       downloadCalls.length >= 2,
-      `下载分支必须经 stripLocalConfigKeys，实际匹配 ${downloadCalls.length} 处`
+      `下载分支必须经过集中导入入口，实际匹配 ${downloadCalls.length} 处`
     )
-    assert.match(source, /store\.updateConfig\(stripLocalConfigKeys\(objs\.config\)\)/, '导入分支同样要剥')
+    assert.match(source, /store\.setConfig\(clean\)/, '剥离后的配置才允许写入')
+    const itemDownloads = source.match(/applyDownloadedItems\(store, n, arr, \{ fullAI: !!pass \}\)/g) || []
+    assert.equal(itemDownloads.length, 2, 'WebDAV 与 Gist 下载都只能对有同步密码的 AI 数据恢复完整凭据')
+    assert.match(
+      source,
+      /name === settingMap\.aiConfigs && fullAI\)[\s\S]*?store\.setItems\(name, rows\)/,
+      '加密 AI 下载必须整表恢复，普通同步仍走非敏感字段合并'
+    )
 
     // 上传侧是白名单 pick，不经过黑名单（本轮只堵「收」）
     const uploadStart = source.indexOf('Store.prototype.getSyncConfig = function')
@@ -204,8 +216,12 @@ describe('sync local config keys', () => {
         `${key} 不应出现在上传白名单里`
       )
     }
-    // roleAI 保留在上传白名单（用户自己的文本进自己的 gist 不是外发），
-    // 只在接收侧剥离——防止有人把它顺手摘掉导致行为变更无据可查
-    assert.match(uploadBody, /'roleAI'/, 'roleAI 应保留在上传白名单（收侧剥离即可）')
+    // roleAI 已归入各 AI profile，普通同步只上传非敏感的 activeAIConfigId。
+    assert.equal(
+      /'roleAI'/.test(uploadBody),
+      false,
+      'roleAI 不应出现在上传白名单里'
+    )
+    assert.match(uploadBody, /'activeAIConfigId'/, '普通同步只携带当前 profile 的非敏感标识')
   })
 })

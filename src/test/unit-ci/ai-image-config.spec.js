@@ -14,11 +14,12 @@ const path = require('node:path')
 const ROOT = path.join(__dirname, '../../..')
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8')
 
-const DEFAULTS = read('src/app/common/default-setting.js')
+const DEFAULTS = read('src/app/common/ai-config-defaults.json')
 const SYNC = read('src/client/store/sync.js')
 const CHAT = read('src/client/components/ai/ai-chat.jsx')
 const FORM = read('src/client/components/ai/ai-config.jsx')
 const LOCALES = read('src/app/common/locales-extra.js')
+const CONFIG_PROPS = read('src/client/components/ai/ai-config-props.js')
 
 const KEYS = [
   'aiSupportsImage',
@@ -30,7 +31,7 @@ const KEYS = [
 
 describe('supportsImageAI：默认值与同步', () => {
   test('默认是 auto（不给保证的默认值不能是 on/off 里的任何一个）', () => {
-    assert.match(DEFAULTS, /supportsImageAI: 'auto'/)
+    assert.equal(JSON.parse(DEFAULTS).supportsImageAI, 'auto')
   })
 
   test('进同步白名单：跟着模型走，又不是密钥', () => {
@@ -43,18 +44,21 @@ describe('supportsImageAI：默认值与同步', () => {
   })
 })
 
-describe('supportsImageAI：配置数组两头都要有', () => {
-  test('aiConfigsArr 有它，设置表单才会读写这个字段', async () => {
+describe('supportsImageAI：配置缺省不阻塞旧配置', () => {
+  test('默认配置与表单都能读写这个字段', async () => {
     const mod = await import('../../../src/client/components/ai/ai-config-props.js')
-    assert.ok(mod.aiConfigsArr.includes('supportsImageAI'))
+    assert.equal(mod.aiConfigDefaults.supportsImageAI, 'auto')
+    assert.match(FORM, /name='supportsImageAI'/)
   })
 
-  test('optionalAIConfigsArr 也要有它，否则空值时反复弹设置窗', async () => {
-    const mod = await import('../../../src/client/components/ai/ai-config-props.js')
-    assert.ok(
-      mod.optionalAIConfigsArr.includes('supportsImageAI'),
-      '漏了这一条：aiConfigMissing 把它当必填项，老配置没有该键会一直弹 AI 设置窗'
-    )
+  test('老配置没有能力位时仍可按 auto 工作', async () => {
+    const { isAIConfigMissing } = await import('../../../src/client/components/ai/ai-config-props.js')
+    assert.equal(isAIConfigMissing({
+      ...JSON.parse(DEFAULTS),
+      supportsImageAI: undefined,
+      apiKeyAI: 'test-key',
+      languageAI: 'English'
+    }), false)
   })
 })
 
@@ -70,10 +74,8 @@ describe('supportsImageAI：设置表单与提交条目', () => {
   })
 
   test('提交条目带上能力位：历史重放用当时的口径，事后改设置不改旧条目说法', () => {
-    const at = CHAT.indexOf("'supportsImageAI'")
-    assert.ok(at > 0, '提交条目没有 pick 能力位')
-    const block = CHAT.slice(Math.max(0, at - 500), at + 40)
-    assert.match(block, /pick\(props\.config, \[/, '能力位应在提交条目的 pick 里')
+    assert.match(CONFIG_PROPS, /supportsImageAI/)
+    assert.match(CHAT, /\.\.\.getAIHistoryConfig\(requestConfig\)/)
   })
 })
 

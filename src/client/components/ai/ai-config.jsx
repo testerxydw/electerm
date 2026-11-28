@@ -9,25 +9,23 @@ import {
   Space,
   Radio
 } from 'antd'
-import { useEffect, useMemo, useState } from 'react'
-import { ReloadOutlined } from '@ant-design/icons'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { CheckCircleOutlined, ReloadOutlined } from '@ant-design/icons'
+import equal from 'fast-deep-equal'
 import Link from '../common/external-link'
 import AiCache from './ai-cache'
 import {
   aiConfigWikiLink
 } from '../../common/constants'
 import Password from '../common/password'
-import AiHistory, { addHistoryItem } from './ai-history'
 import message from '../common/message'
 import { showErrorModal } from '../common/error-modal'
-import { getAIPresets, getAIModelOptions, findAIPreset, getPresetBaseURLs, normalizeAIBaseURL } from './ai-presets'
+import { getAIPresets, getAIModelOptions, findAIPreset, getPresetBaseURLs, normalizeAIBaseURL, requiresAIKey } from './ai-presets'
 import { appendMandatoryGuardrails } from './ai-guardrails'
-import { isAICredentialMissing, preserveAIKey } from '../../common/ai-credential'
+import { isAICredentialMissing, isLoopbackAIBaseURL, preserveAIKey } from '../../common/ai-credential'
 import McpServersSection from './mcp-server-config'
 import './ai-config.styl'
 
-const STORAGE_KEY_CONFIG = 'ai_config_history'
-const EVENT_NAME_CONFIG = 'ai-config-history-update'
 const STORAGE_KEY_MODELS = 'ai_models_cache'
 
 function readModelsCache () {
@@ -96,17 +94,22 @@ const authHeaderOptions = [
   { value: 'Authorization' }
 ]
 
-export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig }) {
+export default function AIConfigForm ({ initialValues, onSubmit, onApply, applied }) {
   const [form] = Form.useForm()
+  const previousValues = useRef(initialValues)
+  const applyOnSave = useRef(true)
   const [testing, setTesting] = useState(false)
   const [loadingModels, setLoadingModels] = useState(false)
   const [cachedModels, setCachedModels] = useState([])
   // True while the list came from an explicit fetch rather than from the cache
   const [modelsFetched, setModelsFetched] = useState(false)
   const baseURLAI = Form.useWatch('baseURLAI', form)
+  const apiPathAI = Form.useWatch('apiPathAI', form)
+  const authHeaderNameAI = Form.useWatch('authHeaderNameAI', form)
   const presets = useMemo(() => getAIPresets(), [])
   const currentPreset = findAIPreset(baseURLAI, presets)
   const baseURLOptions = getPresetBaseURLs(currentPreset).map(value => ({ value }))
+  const needsKey = !!baseURLAI && (requiresAIKey(baseURLAI) || !isLoopbackAIBaseURL(baseURLAI))
   // A saved config with an empty key means the stored credential could not be
   // decrypted on this machine (safe-storage fails closed and returns ''), not
   // that the user is setting up a keyless local provider. Submitting it would
@@ -115,15 +118,32 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
   // (isLoopbackURL) — Ollama / LM Studio answer without any credential.
   const credentialUnavailable = useMemo(() => {
     const v = initialValues || {}
-    const configured = !!(v.baseURLAI || v.modelAI || v.nameAI)
+    const configured = !!v.id && !!(v.baseURLAI || v.modelAI || v.nameAI)
     return configured && isAICredentialMissing(v)
   }, [initialValues])
+  const credentialTargetUnchanged = useMemo(() => {
+    const previous = initialValues || {}
+    return normalizeAIBaseURL(previous.baseURLAI) === normalizeAIBaseURL(baseURLAI) &&
+      previous.apiPathAI === apiPathAI &&
+      previous.authHeaderNameAI === authHeaderNameAI
+  }, [initialValues, baseURLAI, apiPathAI, authHeaderNameAI])
+  const canPreserveKey = credentialTargetUnchanged &&
+    typeof initialValues?.apiKeyAI === 'string' && !!initialValues.apiKeyAI.trim()
 
+  function withPreservedKey (values) {
+    return credentialTargetUnchanged
+      ? preserveAIKey(values, initialValues)
+      : { ...values }
+  }
+
+  // The settings list copies every row on rerender. Only a change to this
+  // saved profile should replace a draft (including a rotated or removed key).
   useEffect(() => {
-    if (initialValues) {
-      form.setFieldsValue(initialValues)
+    if (!equal(previousValues.current, initialValues)) {
+      previousValues.current = initialValues
+      form.resetFields()
     }
-  }, [initialValues])
+  }, [form, initialValues])
 
   // Restore the model list previously fetched for this API URL
   useEffect(() => {
@@ -135,15 +155,14 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
     return true
   }
 
-  const handleSubmit = async (values) => {
-    const nextValues = preserveAIKey(values, initialValues)
-    onSubmit(nextValues)
-    addHistoryItem(STORAGE_KEY_CONFIG, nextValues, EVENT_NAME_CONFIG)
+  function handleSubmit (values) {
+    onSubmit(withPreservedKey(values), applyOnSave.current)
+    applyOnSave.current = true
   }
 
   const handleTest = async () => {
     try {
-      const values = await form.validateFields()
+      const values = withPreservedKey(await form.validateFields())
       setTesting(true)
       const res = await window.pre.runGlobalAsync(
         'AIchat',
@@ -173,19 +192,14 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
     }
   }
 
-  function handleSelectHistory (item) {
-    if (item && typeof item === 'object') {
-      form.setFieldsValue(item)
-    }
-  }
-
   async function handleLoadModels () {
-    const values = form.getFieldsValue()
-    const baseURL = normalizeAIBaseURL(values.baseURLAI)
-    if (!baseURL) {
-      message.error('Please input API URL first')
+    try {
+      await form.validateFields(['baseURLAI', 'apiKeyAI'])
+    } catch {
       return
     }
+    const values = withPreservedKey(form.getFieldsValue())
+    const baseURL = normalizeAIBaseURL(values.baseURLAI)
     setLoadingModels(true)
     try {
       const res = await window.pre.runGlobalAsync(
@@ -220,7 +234,7 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
 
   function handleSelectPreset (preset) {
     const fields = ['nameAI', 'baseURLAI', 'apiPathAI', 'modelAI', 'authHeaderNameAI', 'apiKeyAI']
-    const values = {}
+    const values = currentPreset?.id === preset.id ? {} : { apiKeyAI: '' }
     fields.forEach(f => {
       if (preset[f] !== undefined) {
         values[f] = preset[f]
@@ -243,7 +257,12 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
       label: p.modelAI ? `${p.nameAI} · ${p.modelAI}` : p.nameAI
     }))
     return (
-      <div className='alignright'>
+      <div className='ai-config-toolbar'>
+        {initialValues.id && (
+          <Button onClick={onApply} disabled={applied} icon={<CheckCircleOutlined aria-hidden />}>
+            {e(applied ? 'selected' : 'apply')}
+          </Button>
+        )}
         <Space className='mg1b width-100 ai-preset-row'>
           <span>{e('presets')}</span>
           <Select
@@ -256,18 +275,6 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
         </Space>
       </div>
     )
-  }
-
-  function renderHistoryItem (item) {
-    if (!item || typeof item !== 'object') return { label: 'Unknown', title: 'Unknown' }
-    const name = item.nameAI || ''
-    const model = item.modelAI || 'Default Model'
-    const rolePrefix = item.roleAI ? item.roleAI.substring(0, 15) + '...' : ''
-    const label = name || `[${model}] ${rolePrefix}`
-    const title = name
-      ? `${name}\nModel: ${item.modelAI}\nURL: ${item.baseURLAI}`
-      : `Model: ${item.modelAI}\nRole: ${item.roleAI}\nURL: ${item.baseURLAI}`
-    return { label, title }
   }
 
   function renderApiKeyLabel () {
@@ -323,9 +330,6 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
     )
   }
 
-  if (!showAIConfig) {
-    return null
-  }
   const defaultLangs = window.store.getLangNames().map(l => ({ value: l }))
   return (
     <>
@@ -344,18 +348,19 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
         className='mg2b'
       />
       {renderPresetSelect()}
-      <p>
-        Full Url: {initialValues?.baseURLAI}{initialValues?.apiPathAI}
+      <p className='ai-config-url'>
+        Full URL: {baseURLAI}{apiPathAI}
       </p>
       <Form
         form={form}
         onFinish={handleSubmit}
+        onFinishFailed={() => { applyOnSave.current = true }}
         initialValues={initialValues}
         layout='vertical'
         className='ai-config-form'
       >
         <Form.Item
-          label='Name'
+          label={e('name')}
           name='nameAI'
         >
           <Input
@@ -442,19 +447,25 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
             : undefined}
           rules={[{
             validator: (_, value) => {
-              if (!credentialUnavailable || (typeof value === 'string' && value.trim())) {
-                return Promise.resolve()
+              const blank = typeof value !== 'string' || !value.trim()
+              if ((needsKey || credentialUnavailable) && blank && !canPreserveKey) {
+                const error = credentialUnavailable
+                  ? new Error('Credential unavailable, please re-enter the API key')
+                  : new Error(e('required'))
+                return Promise.reject(error)
               }
-              return Promise.reject(new Error('Credential unavailable, please re-enter the API key'))
+              return Promise.resolve()
             }
           }]}
+          dependencies={['baseURLAI', 'authHeaderNameAI']}
         >
-          <Password placeholder='Enter your API key' />
+          <Password placeholder={needsKey ? e('required') : undefined} />
         </Form.Item>
 
         <Form.Item
           label='Auth Header'
           name='authHeaderNameAI'
+          rules={[{ required: true, message: e('required') }]}
           tooltip='Header format for API authentication. e.g. "Authorization: Bearer" sends "Authorization: Bearer <key>", "x-api-key" sends "x-api-key: <key>"'
         >
           <AutoComplete
@@ -516,8 +527,16 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
         </Form.Item>
 
         <Form.Item>
-          <Space>
+          <Space wrap>
             <Button type='primary' htmlType='submit'>
+              {e('saveAndApply')}
+            </Button>
+            <Button
+              onClick={() => {
+                applyOnSave.current = false
+                form.submit()
+              }}
+            >
               {e('save')}
             </Button>
             <Button
@@ -529,12 +548,6 @@ export default function AIConfigForm ({ initialValues, onSubmit, showAIConfig })
           </Space>
         </Form.Item>
       </Form>
-      <AiHistory
-        storageKey={STORAGE_KEY_CONFIG}
-        eventName={EVENT_NAME_CONFIG}
-        onSelect={handleSelectHistory}
-        renderItem={renderHistoryItem}
-      />
       <AiCache />
     </>
   )

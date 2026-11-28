@@ -21,6 +21,7 @@ import './footer.styl'
 import { statusMap, isShellSessionTab } from '../../common/constants'
 import BatchInput from './batch-input'
 import QuickCmdStrip from './quick-cmd-strip'
+import TerminalViewButton from './terminal-view-button'
 import encodes from '../bookmark-form/common/encodes'
 import { refs } from '../common/ref'
 import Qm from '../quick-commands/quick-commands-select'
@@ -394,6 +395,12 @@ export default auto(function FooterEntry (props) {
         {inActiveTerminal && renderTriggers()}
         {inActiveTerminal && renderBroadcastTrigger()}
         {inActiveTerminal && renderQuickCmdStrip()}
+        {inActiveTerminal && props.store.hasShellSession && !isLoading() && (
+          <TerminalViewButton
+            key={props.store.activeTabId}
+            pane={refs.get('term-' + props.store.activeTabId)}
+          />
+        )}
         {inActiveTerminal && renderEncodingInfo()}
         {/* 终端日志依赖真实终端实例：rdp/vnc/spice/database 页无终端，
             inTerminalTab 单口径会漏放按钮（点开是空白面板），加 hasShellSession */}

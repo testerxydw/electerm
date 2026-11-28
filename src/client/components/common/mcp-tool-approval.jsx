@@ -68,9 +68,22 @@ export default function confirmExternalToolApproval ({
   toolName = '',
   trust = 'ask',
   readOnlyHint = false,
-  reason = ''
+  reason = '',
+  signal = null
 }) {
+  if (signal?.aborted) return Promise.resolve(false)
   return new Promise((resolve) => {
+    let settled = false
+    const finish = (approved) => {
+      if (settled) return
+      settled = true
+      signal?.removeEventListener('abort', dismiss)
+      resolve(approved)
+    }
+    const dismiss = () => {
+      finish(false)
+      dialog.destroy()
+    }
     const blocked = reason === 'trust-readonly-blocks-write'
     const title = t('mcpToolConfirmTitle', 'Tool call needs your approval')
     const body = (
@@ -97,7 +110,7 @@ export default function confirmExternalToolApproval ({
           : null}
       </div>
     )
-    Modal.confirm({
+    const dialog = Modal.confirm({
       title,
       content: body,
       width: 520,
@@ -107,8 +120,13 @@ export default function confirmExternalToolApproval ({
       okButtonProps: blocked ? { style: { display: 'none' } } : undefined,
       okText: blocked ? undefined : t('ok', 'OK'),
       cancelText: t('cancel', 'Cancel'),
-      onOk: blocked ? undefined : () => resolve(true),
-      onCancel: () => resolve(false)
+      onOk: blocked
+        ? undefined
+        : () => {
+            finish(true)
+          },
+      onCancel: () => finish(false)
     })
+    signal?.addEventListener('abort', dismiss, { once: true })
   })
 }

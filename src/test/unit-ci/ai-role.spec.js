@@ -107,12 +107,12 @@ describe('AI 回复语言（ai-role）', () => {
   })
 
   test('源码契约：面板的发送闭包跟着配置快照重建', () => {
-    // 条目上的 roleAI/languageAI 取自发送那次渲染的 props.config，闭包不重建就带旧语言
+    // 条目上的 roleAI/languageAI 取自发送那次渲染的配置快照，闭包不重建就带旧语言
     const src = fs.readFileSync(
       path.join(SRC, 'client/components/ai/ai-chat.jsx'), 'utf8'
     )
     const deps = /const handleSubmit = useCallback\([\s\S]*?\}, \[([\s\S]*?)\]\)/.exec(src)
     assert.ok(deps, '没找到 handleSubmit 的 useCallback')
-    assert.match(deps[1], /props\.config/, '发送闭包的依赖里必须带上配置快照')
+    assert.match(deps[1], /props\.activeAIConfig/, '发送闭包的依赖里必须带上配置快照')
   })
 })

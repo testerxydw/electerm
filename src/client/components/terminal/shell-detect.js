@@ -5,29 +5,35 @@
  * the whole app runtime into the import graph. shell.js stays pure so the
  * startup queue can be imported (and unit tested) on its own.
  */
-import { runCmd } from './terminal-apis.js'
+import { execCmd, runCmd } from './terminal-apis.js'
 import { parseRemoteShell } from './shell.js'
+import { shellName } from './ssh-reload-state.js'
+
+// SSH exec runs under the account shell. Checking $SHELL avoids guessing
+// based on which shell binaries happen to be installed on the host.
+const accountShellCommand = 'printf "%s\\n" "$SHELL"'
+const approvalProbeTimeout = 2000
 
 export async function detectRemoteShell (pid) {
   // SSH exec runs under the account shell, so prefer the configured shell path
   // instead of probing for any shell binary installed on the host.
-  const cmd = 'printf "%s\n" "$SHELL"'
-
   // { silent: true } so this best-effort probe does not emit a transport-level
   // fetch warning; a single, clearer warning is logged below if it fails.
-  const r = await runCmd(pid, cmd, { silent: true })
-    .catch((err) => {
-      // Non-fatal: the interactive shell already opened, so the terminal keeps
-      // working. We just can't detect the remote shell type for OSC 633 shell
-      // integration. This commonly happens when the server limits concurrent
-      // sessions (sshd MaxSessions) or the account uses a forced/restricted
-      // command, which rejects the auxiliary exec channel with
-      // "(SSH) Channel open failure: open failed".
-      // null means "unknown" — distinct from a real 'sh' so the startup queue
-      // can still try a bash-flavoured injection (harmless on other shells).
-      console.warn('detectRemoteShell: exec channel rejected by server, shell type unknown —', err?.message || err)
-      return null
-    })
+  let r
+  try {
+    r = await runCmd(pid, accountShellCommand, { silent: true })
+  } catch (err) {
+    // Non-fatal: the interactive shell already opened, so the terminal keeps
+    // working. We just can't detect the remote shell type for OSC 633 shell
+    // integration. This commonly happens when the server limits concurrent
+    // sessions (sshd MaxSessions) or the account uses a forced/restricted
+    // command, which rejects the auxiliary exec channel with
+    // "(SSH) Channel open failure: open failed".
+    // null means "unknown" — distinct from a real 'sh' so the startup queue
+    // can still try a bash-flavoured injection (harmless on other shells).
+    console.warn('detectRemoteShell: exec channel rejected by server, shell type unknown —', err?.message || err)
+    return null
+  }
 
   const shell = (r || '').trim().toLowerCase()
 
@@ -39,4 +45,23 @@ export async function detectRemoteShell (pid) {
   // is "unknown", not "sh": injecting there types a Bourne script into a CLI
   // that cannot run it (issue #4610).
   return parseRemoteShell(r)
+}
+
+// Approval requires a verified executable; a refused channel cannot grant an exemption.
+export async function probeAccountShell (pid) {
+  let timer
+  try {
+    // The SSH channel-open timeout can exceed the command timeout.
+    const result = await Promise.race([
+      execCmd(pid, accountShellCommand, approvalProbeTimeout, { silent: true }),
+      new Promise(resolve => { timer = setTimeout(resolve, approvalProbeTimeout) })
+    ])
+    if (result?.exitCode !== 0 || result.timedOut || result.stderr) return ''
+    const path = result.stdout.trim()
+    return /^\/(?:[\w.+-]+\/)*[\w.+-]+$/.test(path) ? shellName(path) : ''
+  } catch {
+    return ''
+  } finally {
+    clearTimeout(timer)
+  }
 }

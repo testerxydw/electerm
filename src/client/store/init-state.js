@@ -123,6 +123,7 @@ export default () => {
     broadcastPickerOpen: false,
     // 打开广播弹层时的默认档：continuous（顶栏/右键/快捷键） / once（底栏入口）
     broadcastPickerMode: 'continuous',
+    aiConfigs: [],
     aiChatHistory: [],
     agentRunning: false,
     // SEC-13（T04）：本次 run 读过外部工具结果后置 true，面板渲染常驻提示条；
@@ -196,7 +197,6 @@ export default () => {
     cmdHistoryInRightPanel: ls.getItem(cmdHistoryInRightPanelKey) === 'true',
     quickCommandsInRightPanel: ls.getItem(quickCommandsInRightPanelKey) === 'true',
     _rightPanelWidth: parseInt(ls.getItem(rightSidebarWidthKey), 10) || 308,
-    showAIConfigModal: false,
 
     // for settings related
     settingItem: initSettingItem([], settingMap.bookmarks),

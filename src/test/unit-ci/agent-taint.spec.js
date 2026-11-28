@@ -27,7 +27,7 @@ const { buildAgentSandbox } = require('../fixtures/agent-esm-sandbox')
 
 const SERVER_ID = 'srv1234'
 const ALIAS = `mcp__${SERVER_ID}__ext_read`
-const CANCELLED_NOTE = 'tool call cancelled: approval was denied'
+const STOPPED_MARKER = '(stopped)'
 
 async function loadAgent () {
   const sb = buildAgentSandbox()
@@ -74,6 +74,7 @@ function makeWorld (opts = {}) {
     config: { contextLengthAI: 128000 },
     aiAutoCompress: false,
     agentRunning: false,
+    activeTabId: 'tab-test',
     // T04 生命周期字段的真值初始化（与 init-state.js 对齐）
     agentTainted: false,
     agentTaintedServer: '',
@@ -117,7 +118,7 @@ function makeWorld (opts = {}) {
       throw new Error('unexpected runGlobalAsync: ' + name)
     }
   }
-  world.window = { et: {}, store, pre }
+  world.window = { et: {}, store, pre, translate: key => key }
   return world
 }
 
@@ -148,20 +149,17 @@ describe('T04-02（M6 接线）未确认不调 server / 确认后恰好 1 次', 
     globalThis.window = world.window
     try {
       await mod.runAgentLoop(world.chatEntry, world.config, { current: false }, () => {}, null)
-      assert.equal(world.providerRequests.length, 2)
+      assert.equal(world.providerRequests.length, 1, '拒绝后停止本轮，不再请求 provider')
 
       assert.equal(
         world.callToolCalls.length, 0,
         '未确认时不得调 server（假 client 调用计数必须为 0，不能只看弹窗文案）'
       )
-      const toolMsg = world.providerRequests[1].messages
-        .find(m => m && m.role === 'tool' && m.tool_call_id === 'c1')
-      assert.ok(toolMsg, '取消也要给模型一条 tool 结果')
+      assert.equal(world.chatEntry.toolCalls[0].status, 'stopped')
       assert.ok(
-        toolMsg.content.includes('cancelled'),
-        `tool 结果必须如实说明被取消：${toolMsg.content}`
+        world.chatEntry.response.includes(STOPPED_MARKER),
+        `界面必须如实标记本轮已停止：${world.chatEntry.response}`
       )
-      assert.equal(toolMsg.content, CANCELLED_NOTE)
       assert.equal(
         world.window.store.agentTainted, false,
         '被取消的调用没有真实结果，不得污染本 run'
@@ -243,9 +241,9 @@ describe('T04-03 集成面（M6b）：污染后内置写工具逐次确认', () 
         world.dbInsertCalls.length, 0,
         '污染门未确认时内置写工具不得执行（stub 计数 0）'
       )
-      const toolMsg = world.providerRequests[2].messages
-        .find(m => m && m.role === 'tool' && m.tool_call_id === 'c2')
-      assert.ok(toolMsg && toolMsg.content === CANCELLED_NOTE)
+      assert.equal(world.providerRequests.length, 2, '污染门拒绝后停止本轮，不再请求 provider')
+      assert.equal(world.chatEntry.toolCalls[1].status, 'stopped')
+      assert.ok(world.chatEntry.response.includes(STOPPED_MARKER))
     } finally {
       cleanup()
     }

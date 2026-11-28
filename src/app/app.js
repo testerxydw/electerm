@@ -1,7 +1,7 @@
 /**
  * app entry
  */
-const { dialog } = require('electron')
+const { dialog, app } = require('electron')
 const log = require('./common/log')
 const { createApp } = require('./lib/create-app')
 const globalState = require('./lib/glob-state')
@@ -14,7 +14,9 @@ log.debug('electerm start')
 // unreadable config, a bad platform integration) used to surface only as an
 // UnhandledPromiseRejection while the app silently never opened a window.
 // Fail loudly instead, so the next one of these is diagnosable from the message.
-const app = createApp().catch((err) => {
+const startup = createApp()
+globalState.set('app', app)
+startup.catch((err) => {
   log.error('Failed to start electerm:', err)
   try {
     dialog.showErrorBox(
@@ -24,4 +26,3 @@ const app = createApp().catch((err) => {
   } catch (_) {}
   process.exit(1)
 })
-globalState.set('app', app)

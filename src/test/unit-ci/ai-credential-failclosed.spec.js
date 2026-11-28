@@ -296,7 +296,7 @@ describe('loopback 判定两处实现必须一致（防正则漂移）', () => {
     // ai-config.jsx 的 credentialUnavailable = configured &&
     // isAICredentialMissing(v)。userConfig 整行解不开时读出来是 {}，
     // getConfig 用默认值兜底，所以默认值必须是远端地址，提示才会亮。
-    const defs = require(path.join(REPO, 'src/app/common/config-default'))
+    const defs = require(path.join(REPO, 'src/app/common/ai-config-defaults.json'))
     const pred = extractPredicate(fs.readFileSync(AI_PATH, 'utf8'), 'isLoopbackURL')
     assert.equal(pred(defs.baseURLAI), false, `默认 baseURLAI=${defs.baseURLAI} 竟是环回`)
     assert.ok(defs.modelAI, '默认 modelAI 必须非空，否则 configured 判不出 true')

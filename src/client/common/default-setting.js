@@ -86,12 +86,6 @@ export default {
   ],
   hideIP: false,
   dataSyncSelected: 'all',
-  nameAI: 'Shengsuanyun',
-  baseURLAI: 'https://router.shengsuanyun.com/api/v1',
-  modelAI: 'deepseek/deepseek-v4.1-flash',
-  roleAI: '终端专家,提供不同系统下命令,简要解释用法,用markdown格式',
-  apiPathAI: '/chat/completions',
-  proxyAI: '',
   sessionLogPath: '',
   // 会话录制 (T5-4f): 输出+键盘输入 / 剥离 shell 集成序列 / 密码提示自动避录
   recordInput: false,

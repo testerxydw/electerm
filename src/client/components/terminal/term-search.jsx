@@ -13,16 +13,19 @@ import { MatchWholWordIcon } from '../icons/match-whole-word'
 import { RegularExpIcon } from '../icons/regular-exp'
 import classNames from 'classnames'
 import copy from 'json-deep-copy'
+import { debounce } from 'lodash-es'
 import { refsStatic, refs } from '../common/ref'
 import './term-search.styl'
 
 const e = window.translate
+const searchDebounceMs = 150
 
 // 清空 xterm 搜索装饰与结果态
 function clearSearch () {
+  runSearchDebounced.cancel()
   const term = refs.get('term-' + window.store.activeTabId)
   if (term) {
-    term.searchAddon.clearDecorations()
+    term.searchAddon?.clearDecorations()
     term.setState({
       searchResults: [],
       matchIndex: -1
@@ -44,6 +47,7 @@ const controller = {
     }
   },
   prev (searchTerm) {
+    runSearchDebounced.cancel()
     refs.get('term-' + window.store.activeTabId)
       ?.searchPrev(
         typeof searchTerm === 'string' ? searchTerm : window.store.termSearch,
@@ -51,13 +55,20 @@ const controller = {
       )
   },
   next () {
+    runSearchDebounced.cancel()
     refs.get('term-' + window.store.activeTabId)
       ?.searchNext(
         window.store.termSearch,
         copy(window.store.termSearchOptions)
       )
+  },
+  close () {
+    clearSearch()
+    window.store.termSearchOpen = false
   }
 }
+
+const runSearchDebounced = debounce(v => controller.prev(v), searchDebounceMs)
 
 const searchControls = [{
   id: 'matchCase',
@@ -77,8 +88,17 @@ function TermSearch (props) {
   const { tab } = props
   useEffect(() => {
     refsStatic.add('term-search', controller)
-    return () => refsStatic.remove('term-search')
+    return () => {
+      refsStatic.remove('term-search')
+      runSearchDebounced.cancel()
+    }
   }, [])
+  useEffect(() => {
+    const term = refs.get('term-' + window.store.activeTabId)
+    if (window.store.termSearchOpen && term?.isViewPaused?.()) {
+      controller.close()
+    }
+  }, [props.tab?.id])
   const {
     termSearchOpen,
     termSearch,
@@ -123,15 +143,10 @@ function TermSearch (props) {
     const v = ev.target.value
     window.store.termSearch = v
     if (v) {
-      controller.prev(v)
+      runSearchDebounced(v)
     } else {
       clearSearch()
     }
-  }
-
-  function close () {
-    clearSearch()
-    window.store.termSearchOpen = false
   }
 
   return (
@@ -139,7 +154,7 @@ function TermSearch (props) {
       <SearchBar
         value={termSearch}
         onChange={handleChange}
-        onClose={close}
+        onClose={() => controller.close()}
         onPrev={() => controller.prev()}
         onNext={() => controller.next()}
         matchIndex={termSearchMatchIndex}

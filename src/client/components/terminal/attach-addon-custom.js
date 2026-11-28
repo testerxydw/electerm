@@ -744,6 +744,7 @@ export default class AttachAddonCustom {
       this._ackedBytes += bytes
       this._sendAck(bytes)
       term?.parent?.notifyOnData?.()
+      term?.parent?.onOutputActivity?.(this._lastFlushTime, this._lastInputTime, data.length)
       term?.parent?.onTerminalWrite?.()
       this._pump()
       this._armStatsSnapshot()

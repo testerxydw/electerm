@@ -76,7 +76,7 @@ describe('db-sql-ai 接线：会话页登记编辑器目标', () => {
       SESSION.indexOf('const askAiAboutSql') + 1200)
     assert.match(fn, /buildSqlAiPrompt\(\{[\s\S]*mode: 'explain'/, '提示词没走纯函数')
     assert.match(fn, /selection,/, '没把选区交给提示词（整段照旧会盖掉选区）')
-    assert.match(fn, /language: resolveAiLanguage\(\(window\.store\.config \|\| \{\}\)\.languageAI, window\.store\.getLangName\(\)\)/, '回复语言没跟配置走（或未落到统一解析）')
+    assert.match(fn, /language: resolveAiLanguage\(window\.store\.activeAIConfig\?\.languageAI, window\.store\.getLangName\(\)\)/, '回复语言没跟当前 AI 配置走（或未落到统一解析）')
     assert.match(fn, /window\.store\.setPendingAiPrompt\(\s*built\.prompt,\s*true,\s*buildDbAiSource\(tab,\s*ctx\)\s*\)/,
       '没走待填 prompt 状态（P-4：来源快照要作为第三参递进去）')
     assert.ok(!/setTimeout/.test(fn), '解释入口还在猜面板挂载时间')

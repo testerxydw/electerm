@@ -186,7 +186,7 @@ const bookmarkSchema = {
 
 export function buildPrompt (description) {
   const replyIn = replyLanguageInstruction(
-    window.store.config.languageAI, window.store.getLangName()
+    window.store.activeAIConfig?.languageAI, window.store.getLangName()
   )
   // 没有可用语言时整条不占号，否则给模型留一条空的 "13. "
   const languageRule = replyIn ? '\n13. ' + replyIn : ''

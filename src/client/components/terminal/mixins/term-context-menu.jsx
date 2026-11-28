@@ -112,6 +112,12 @@ export const contextMenuMixin = {
         extra: this.getShortcut('terminal_toggleBroadcast')
       }
     ]
+    if (this.state.viewPaused) {
+      return [
+        { key: 'onResumeView', icon: <iconsMap.PlayCircleFilled />, label: e('resume') },
+        ...items.filter(item => ['onCopy', 'onSelectAll', 'onSelectTextMode'].includes(item.key))
+      ]
+    }
     if (isSerial) {
       items.push(
         {
@@ -147,7 +153,7 @@ export const contextMenuMixin = {
     if (this.state.loading) {
       return
     }
-    if (behavior === rightClickBehaviors.paste) {
+    if (behavior === rightClickBehaviors.paste && !this.state.viewPaused) {
       return this.onPaste()
     }
   },
@@ -206,7 +212,7 @@ export const contextMenuMixin = {
   },
 
   copySelectionToClipboard () {
-    this.copyToClipboard(this.term.getSelection())
+    this.copyToClipboard(this.getVisibleTerminal().getSelection())
   },
 
   /**
@@ -222,13 +228,12 @@ export const contextMenuMixin = {
   },
 
   onCopy () {
-    const selected = this.term.getSelection()
-    copy(selected)
-    this.term.focus()
+    this.copySelectionToClipboard()
+    this.getVisibleTerminal().focus()
   },
 
   onSelectAll () {
-    this.term.selectAll()
+    this.getVisibleTerminal().selectAll()
   },
 
   pasteTextTooLong () {

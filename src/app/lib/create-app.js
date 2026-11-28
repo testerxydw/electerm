@@ -17,6 +17,9 @@ const { handleSingleInstance } = require('./single-instance')
 const { setupCrashReporter, setupCommandLineSwitches } = require('./crash-reporter')
 const { registerWidgetScheme, initWidgetProtocol } = require('../widgets/protocol')
 const attachRenderConsoleLog = require('./render-console-log')
+const { onBeforeQuit } = require('./on-close')
+
+app.on('before-quit', onBeforeQuit)
 
 let conf = {}
 

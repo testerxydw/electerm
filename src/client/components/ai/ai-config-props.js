@@ -1,30 +1,41 @@
-export const aiConfigsArr = [
-  'nameAI',
-  'baseURLAI',
-  'modelAI',
-  'roleAI',
-  'apiKeyAI',
-  'authHeaderNameAI',
-  'apiPathAI',
-  'languageAI',
-  'proxyAI',
-  'contextLengthAI',
-  'supportsImageAI'
-]
+import { defaultAIPresets, getAIPresets, requiresAIKey } from './ai-presets.js'
+import { isLoopbackAIBaseURL } from '../../common/ai-credential.js'
 
-// Keys that may legitimately be empty. Remote credentials are checked
-// separately by `aiConfigMissing`; loopback providers may stay keyless.
-export const optionalAIConfigsArr = [
-  'apiKeyAI',
-  'proxyAI',
-  'nameAI',
-  'contextLengthAI',
-  // 老配置里没有这一项，值为空时按 auto 走；列成"可空"才不会一开面板就反复弹设置窗
-  'supportsImageAI'
-]
+const { nameAI, baseURLAI, modelAI, apiPathAI, authHeaderNameAI } = defaultAIPresets[0]
 
-// 显式带 .js：node 的 ESM loader 不补扩展名，单测要能直接 import 这个模块
+// The renderer and the Electron backend also ship as standalone packages.
+export const aiConfigDefaults = {
+  nameAI,
+  baseURLAI,
+  modelAI,
+  apiPathAI,
+  authHeaderNameAI,
+  roleAI: '终端专家,提供不同系统下命令,简要解释用法,用markdown格式',
+  apiKeyAI: '',
+  proxyAI: '',
+  languageAI: '',
+  contextLengthAI: null,
+  supportsImageAI: 'auto'
+}
+
 export {
   defaultAIPresets,
   getAIPresets
-} from './ai-presets.js'
+}
+
+export function isAIConfigMissing (config) {
+  if (!config) return true
+  const required = ['baseURLAI', 'apiPathAI', 'modelAI', 'roleAI', 'authHeaderNameAI', 'languageAI']
+  // Presets are only a hint: custom remote endpoints must fail closed too.
+  if (requiresAIKey(config.baseURLAI) || !isLoopbackAIBaseURL(config.baseURLAI)) {
+    required.push('apiKeyAI')
+  }
+  return required.some(key => typeof config[key] !== 'string' || !config[key].trim())
+}
+
+// Keep the original provider label even after a config is renamed or removed.
+export function getAIHistoryConfig (config) {
+  if (!config) return {}
+  const { id, nameAI, modelAI, roleAI, baseURLAI, supportsImageAI } = config
+  return { aiConfigId: id, nameAI, modelAI, roleAI, baseURLAI, supportsImageAI }
+}

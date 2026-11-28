@@ -1,6 +1,22 @@
 import { z } from '../../common/zod'
+import message from '../common/message'
+import { refs } from '../common/ref'
 import { bookmarkSchemas } from '../../common/bookmark-schemas'
-import { isExternalAlias } from '../../common/external-tool-guard'
+import {
+  decideToolApproval,
+  isExternalAlias,
+  requiresTaintApproval
+} from '../../common/external-tool-guard'
+import { sensitiveReadPath } from '../../common/mcp-transfer-guard'
+import { requestAgentApproval } from './agent-approval'
+import { canRememberAgentCommand } from './agent-permissions'
+import { isReadOnlyAgentCommand, mentionsSensitivePath } from './agent-read-only-commands'
+import { getIdleShellType } from '../terminal/idle-shell'
+import {
+  readAgentApprovalMode,
+  readAgentCommandAllowlist,
+  rememberAgentCommand
+} from './agent-permission-preferences'
 
 function buildAddBookmarkParameters () {
   const typeProperties = {}
@@ -808,51 +824,152 @@ export const agentTools = [
   }
 ]
 
-// M10 基线锚点：内置工具名清单（36 个，见设计 §1-S6）。`agentTools` 的顺序
-// 与内容不许变；spec（mcp-builtin-tool-baseline.spec.js）拿它做快照与
-// executeToolCall 的 case 覆盖检查，也作为 getToolSet 内置优先的冲突名单传入。
+// 内置工具名清单从 schema 单一真相派生；外部 MCP 别名不在此列表中。
 export const agentToolNames = agentTools.map(tool => tool && tool.function && tool.function.name)
 
-/**
- * Execute one tool call.
- *
- * 路由（M24）：名字以 `mcp__` 开头 = 外部 MCP 工具别名，走
- * `store.mcpClientCallTool`（主进程做反查/校验/调用，**永不 throw**，失败也是
- * 结构化结果）；其余 36 个名字走内置 switch。外部分支必须在 switch 之前：
- * 内置名永远不含 `mcp__`（S7），不会被误分流。
- *
- * `opts`：`runId`（主进程按 run 取消挂起的调用，M30）、`timeoutMs`（per-call
- * 覆盖，M25 —— config-validate 把 server 级 timeoutMs 钳在 ≥5000，循环层的
- * 用例要更快收敛必须走这条覆盖）、`signal`（run 中止，M30）。
- * @param {string} toolName
- * @param {object} args
- * @param {{runId?: string, timeoutMs?: number, signal?: AbortSignal}} [opts]
- * @returns {Promise<string>} tool result text (always a string, like builtin tools)
- */
-export async function executeToolCall (toolName, args, opts = {}) {
-  if (isExternalAlias(toolName)) {
-    const store = window.store
-    const res = await store.mcpClientCallTool(toolName, args, {
-      runId: (opts && opts.runId) || '',
-      timeoutMs: opts && opts.timeoutMs,
-      signal: opts && opts.signal
-    })
-    if (res && res.ok) {
-      return typeof res.text === 'string' ? res.text : JSON.stringify(res.text)
+// New tools require review until their implementation has been classified.
+const readOnlyTools = new Set([
+  'list_tabs', 'get_active_tab', 'list_bookmarks',
+  'get_terminal_output', 'get_terminal_status',
+  'sftp_list', 'sftp_stat',
+  'sftp_transfer_list', 'sftp_transfer_history',
+  'get_background_task_status', 'get_background_task_log',
+  'db_get_context', 'db_list_tables', 'db_describe_table', 'db_read_result',
+  'db_structure_diff',
+  'redis_scan_keys', 'redis_get_key', 'redis_info', 'redis_slowlog'
+])
+
+async function approveAgentTool (name, args, properties, signal) {
+  const declaredArgs = Object.keys(args).every(key => Object.hasOwn(properties, key))
+  if (declaredArgs && readOnlyTools.has(name)) return true
+  if (declaredArgs && name === 'sftp_read_file' && typeof args.remotePath === 'string' &&
+      args.remotePath.trim() && !sensitiveReadPath(args.remotePath)) return true
+  if (readAgentApprovalMode() === 'auto') return true
+
+  const foreground = name === 'send_terminal_command'
+  let allowRemember = declaredArgs && (foreground || name === 'run_background_command') &&
+    canRememberAgentCommand(args.command)
+  if (allowRemember) {
+    const saved = readAgentCommandAllowlist().includes(args.command)
+    // A missing shell classification falls through to the approval dialog.
+    const shell = foreground && !saved ? await getIdleShellType(args.tabId).catch(() => '') : ''
+    try {
+      // Read the target's live OSC cwd after any asynchronous SSH probe.
+      const tracker = refs.get('term-' + args.tabId)?.cmdAddon
+      const cwd = tracker?.hasShellIntegration() ? tracker.getCwd() : ''
+      allowRemember = !mentionsSensitivePath(args.command, cwd)
+    } catch {
+      allowRemember = false
     }
-    const error = (res && res.error) || {
-      code: 'mcp_internal_error',
-      message: 'external tool call failed'
-    }
-    // M25：错误文案必须能让用户看出是哪台 server 出的问题。server 名取
-    // 渲染层缓存的 meta.serverName（主进程校验过的 config.name）。
-    const meta = (store.mcpExternalToolMeta && store.mcpExternalToolMeta[toolName]) || {}
-    const serverName = meta.serverName || ''
-    const message = error.message && serverName && !error.message.includes(serverName)
-      ? `${error.message} (server "${serverName}")`
-      : error.message
-    return JSON.stringify({ error: { ...error, message } })
+    if (allowRemember && (saved || (shell && isReadOnlyAgentCommand(args.command, shell)))) return true
   }
+
+  if (signal?.aborted) return false
+  const decision = await requestAgentApproval({ name, args, allowRemember, signal })
+  if (signal?.aborted) return false
+  if (decision === 'remember' && allowRemember && !rememberAgentCommand(args.command)) {
+    message.warning('Approved for this run. The command couldn’t be saved to the allowed commands list.')
+  }
+  return decision === 'once' || (decision === 'remember' && allowRemember)
+}
+
+async function approveMCPTool (store, toolName, meta, decision, signal) {
+  if (!decision.requireApproval) return true
+  if (signal?.aborted || typeof store.mcpClientRequestApproval !== 'function') return false
+  let onAbort
+  const aborted = new Promise(resolve => {
+    if (!signal) return
+    onAbort = () => resolve({ approved: false, cancelled: true })
+    signal.addEventListener('abort', onAbort, { once: true })
+  })
+  try {
+    const result = await Promise.race([
+      store.mcpClientRequestApproval(toolName, meta, decision, signal),
+      aborted
+    ])
+    return !signal?.aborted && !!result?.approved
+  } finally {
+    if (signal && onAbort) signal.removeEventListener('abort', onAbort)
+  }
+}
+
+async function dispatchExternalTool (toolName, args, opts, meta) {
+  const store = window.store
+  const res = await store.mcpClientCallTool(toolName, args, {
+    runId: opts.runId || '',
+    timeoutMs: opts.timeoutMs,
+    signal: opts.signal
+  })
+  if (opts.signal?.aborted || res?.error?.code === 'mcp_aborted') return null
+  if (res && res.ok) {
+    return typeof res.text === 'string' ? res.text : JSON.stringify(res.text)
+  }
+  const error = (res && res.error) || {
+    code: 'mcp_internal_error',
+    message: 'external tool call failed'
+  }
+  // 错误文案必须能让用户看出是哪台 server 出的问题。server 名取
+  // 渲染层缓存的 meta.serverName（主进程校验过的 config.name）。
+  const serverName = meta.serverName || ''
+  const message = error.message && serverName && !error.message.includes(serverName)
+    ? `${error.message} (server "${serverName}")`
+    : error.message
+  return JSON.stringify({ error: { ...error, message } })
+}
+
+// Review once at this entrance. External aliases must be routed before the
+// built-in lookup because they have schemas supplied by the frozen run toolset,
+// not by agentTools. Return null when review or cancellation stops the turn.
+export async function executeToolCall (toolName, args, opts = {}) {
+  const store = window.store
+  if (!args || typeof args !== 'object' || Array.isArray(args)) {
+    throw new Error('Tool arguments must be an object')
+  }
+  const approvalSignal = opts.approvalSignal || opts.signal
+  const external = isExternalAlias(toolName)
+  const meta = (opts.externalMeta && opts.externalMeta[toolName]) ||
+    (store.mcpExternalToolMeta && store.mcpExternalToolMeta[toolName]) || {}
+
+  if (external) {
+    // Only declared external aliases enter the trust gate. Hallucinated aliases
+    // retain the structured unknown_external_tool result from the MCP facade.
+    const declared = !!(opts.externalMeta && opts.externalMeta[toolName])
+    if (declared) {
+      const decision = decideToolApproval({ meta, trust: meta.trust })
+      const approved = await approveMCPTool(store, toolName, meta, decision, approvalSignal)
+      if (!approved || approvalSignal?.aborted || opts.signal?.aborted) return null
+    }
+    if (opts.signal?.aborted) return null
+    opts.onStart?.(args)
+    return dispatchExternalTool(toolName, args, opts, meta)
+  }
+
+  const tool = agentTools.find(tool => tool.function.name === toolName)
+  if (!tool) throw new Error(`Unknown agent tool: ${toolName}`)
+
+  // Resolve an implicit target once. Switching tabs while a dialog is open
+  // must not change which terminal or SFTP session receives the operation.
+  const { properties, required } = tool.function.parameters
+  if (properties.tabId && !required?.includes('tabId') && !args.tabId) {
+    if (!store.activeTabId) throw new Error('No active tab')
+    args = { ...args, tabId: store.activeTabId }
+  }
+
+  let approved
+  if (requiresTaintApproval(toolName, opts.tainted)) {
+    approved = await approveMCPTool(store, toolName, {}, {
+      requireApproval: true,
+      reason: 'external-taint'
+    }, approvalSignal)
+  } else {
+    approved = await approveAgentTool(toolName, args, properties, approvalSignal)
+  }
+  if (!approved || approvalSignal?.aborted || opts.signal?.aborted) return null
+  opts.onStart?.(args)
+  return dispatchToolCall(toolName, args)
+}
+
+async function dispatchToolCall (toolName, args) {
   const store = window.store
   switch (toolName) {
     case 'send_terminal_command': {

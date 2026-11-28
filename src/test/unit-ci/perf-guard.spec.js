@@ -100,11 +100,13 @@ describe('批次 B：config 快照缓存', () => {
     assert.ok(!/return deepCopy\(window\.store\._config\)/.test(block[0]), 'unconditional deepCopy returned')
   })
 
-  test('两条配置写入路径都递增版本', () => {
+  test('所有配置写入路径都递增版本', () => {
     const setting = loadSrc(path.join(ROOT, 'src/client/store/setting.js'))
     assert.ok(/setConfig[\s\S]*?_configVersion \+= 1/.test(setting), 'setConfig must bump version')
     const load = loadSrc(path.join(ROOT, 'src/client/store/load-data.js'))
     assert.ok(/store\._config = globs\.config[\s\S]{0,80}_configVersion \+= 1/.test(load), 'initApp must bump version')
+    const aiConfigs = loadSrc(path.join(ROOT, 'src/client/store/ai-configs.js'))
+    assert.ok(/store\._config = clean[\s\S]{0,80}_configVersion \+= 1/.test(aiConfigs), 'AI migration must bump version')
     const init = loadSrc(path.join(ROOT, 'src/client/store/init-state.js'))
     assert.ok(init.includes('_configVersion: 0'), 'initial version missing')
   })

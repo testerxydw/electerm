@@ -2,7 +2,7 @@ import {
   settingSyncId,
   settingShortcutsId,
   settingTerminalId,
-  settingAiId,
+  settingAIId,
   settingPasswordsId,
   settingSshKeyId,
   settingVaultId
@@ -17,6 +17,7 @@ export default () => {
       id: settingTerminalId,
       title: e('terminal')
     },
+    ...(isAIDisabled() ? [] : [{ id: settingAIId, title: 'AI' }]),
     {
       id: settingShortcutsId,
       title: e('settingShortcuts')
@@ -24,10 +25,6 @@ export default () => {
     {
       id: settingSyncId,
       title: e('settingSync')
-    },
-    {
-      id: settingAiId,
-      title: 'AI'
     },
     {
       id: settingPasswordsId,
@@ -42,14 +39,10 @@ export default () => {
       title: e('vault')
     }
   ]
-  let out = list
-  if (isAIDisabled()) {
-    out = out.filter(item => item.id !== settingAiId)
-  }
   // 保险库是主进程能力（KEK/DEK 只在主进程内存里）：Web 版没有这条通道，
   // 摆一个点开只会报错的页签不如不摆
   if (window.et && window.et.isWebApp) {
-    out = out.filter(item => item.id !== settingVaultId)
+    return list.filter(item => item.id !== settingVaultId)
   }
-  return out
+  return list
 }

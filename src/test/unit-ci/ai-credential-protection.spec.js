@@ -27,7 +27,8 @@ function loadController (savedConfig) {
       getDbConfig: async () => ({ ...savedConfig })
     },
     './glob-state': {
-      update: (...args) => stateUpdates.push(args)
+      get: () => ({}),
+      set: (...args) => stateUpdates.push(args)
     },
     '../common/log': {
       setDebugMode: () => {}
@@ -77,12 +78,21 @@ describe('AI 表单凭据保护', () => {
     assert.equal(preserveAIKey({}, { apiKeyAI: '   ' }).apiKeyAI, undefined)
   })
 
-  it('保存与历史记录都使用保留后的同一份值', () => {
+  it('保存使用保留后的同一份值，且不再把完整凭据写进配置历史', () => {
     const form = read('src/client/components/ai/ai-config.jsx')
-    assert.match(form, /const nextValues = preserveAIKey\(values, initialValues\)/)
-    assert.match(form, /onSubmit\(nextValues\)/)
-    assert.match(form, /addHistoryItem\(STORAGE_KEY_CONFIG, nextValues, EVENT_NAME_CONFIG\)/)
+    assert.match(form, /function withPreservedKey \(values\)/)
+    assert.match(form, /onSubmit\(withPreservedKey\(values\), applyOnSave\.current\)/)
+    assert.doesNotMatch(form, /addHistoryItem\(STORAGE_KEY_CONFIG/)
+    assert.doesNotMatch(form, /ai_config_history/)
     assert.match(form, /return configured && isAICredentialMissing\(v\)/)
+  })
+
+  it('只有端点、协议路径和鉴权头都没变时才保留旧 Key', () => {
+    const form = read('src/client/components/ai/ai-config.jsx')
+    assert.match(form, /normalizeAIBaseURL\(previous\.baseURLAI\) === normalizeAIBaseURL\(baseURLAI\)/)
+    assert.match(form, /previous\.apiPathAI === apiPathAI/)
+    assert.match(form, /previous\.authHeaderNameAI === authHeaderNameAI/)
+    assert.match(form, /return credentialTargetUnchanged\s*\? preserveAIKey\(values, initialValues\)\s*: \{ \.\.\.values \}/)
   })
 })
 
@@ -156,14 +166,14 @@ describe('远程 AI 缺 Key 时主动打开设置', () => {
     }
   })
 
-  it('store 的缺失判定包含远程凭据检查', () => {
-    const store = read('src/client/store/common.js')
+  it('store 的缺失判定包含当前配置的远程凭据检查', () => {
+    const store = read('src/client/store/ai-configs.js')
     const start = store.indexOf('Store.prototype.aiConfigMissing = function')
     assert.ok(start > -1)
     const end = store.indexOf('\n  }', start)
     assert.ok(end > start)
     const method = store.slice(start, end)
-    assert.match(method, /isAICredentialMissing\(window\.store\.config\)/)
+    assert.match(method, /isAIConfigMissing\(window\.store\.activeAIConfig\)/)
   })
 
   it('终端建议打开设置后立即返回，不再发送必然失败的请求', () => {

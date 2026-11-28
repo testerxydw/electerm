@@ -100,6 +100,7 @@ function makeWorld (opts = {}) {
     config: { contextLengthAI: 128000 },
     aiAutoCompress: false,
     agentRunning: false,
+    activeTabId: 'tab-test',
     // T04 生命周期字段（与 init-state.js 对齐；本文件只读不断言）
     agentTainted: false,
     agentTaintedServer: '',
@@ -180,7 +181,7 @@ function makeWorld (opts = {}) {
       throw new Error('unexpected runGlobalAsync: ' + name)
     }
   }
-  world.window = { et: {}, store, pre }
+  world.window = { et: {}, store, pre, translate: key => key }
   return world
 }
 
@@ -580,7 +581,7 @@ describe('M27 · 边界包装（agent 面）', () => {
             // 幻觉：provider 未声明就调了外部别名——路由仍会走外部分支，
             // 但本次 run 没有外部工具，包装函数必须一次都不执行（M10 第 7 条）
             tool_calls: [
-              { id: 'b1', function: { name: 'db_insert_sql', arguments: '{"sql":"select 1"}' } },
+              { id: 'b1', function: { name: 'list_tabs', arguments: '{}' } },
               { id: 'b2', function: { name: 'mcp__srv1234__hallucinated', arguments: '{}' } }
             ]
           }
@@ -588,8 +589,8 @@ describe('M27 · 边界包装（agent 面）', () => {
         { message: { role: 'assistant', content: 'done' } }
       ]
     })
-    // 内置 db_insert_sql 走 executeToolCall 内置分支 → store.mcpDbInsertSql
-    world.window.store.mcpDbInsertSql = (args) => ({ ok: true, echoed: args.sql })
+    // 内置 list_tabs 走 executeToolCall 内置分支 → store.mcpListTabs
+    world.window.store.mcpListTabs = () => [{ id: 'tab-test', title: 'test' }]
     globalThis.window = world.window
     try {
       await mod.runAgentLoop(world.chatEntry, world.config, { current: false }, () => {}, null)
@@ -601,7 +602,7 @@ describe('M27 · 边界包装（agent 面）', () => {
         !builtinMsg.content.includes('<untrusted-tool-result'),
         `无外部工具时不得包装（M10 第 7 条）：${String(builtinMsg.content).slice(0, 120)}`
       )
-      assert.deepEqual(JSON.parse(builtinMsg.content), { ok: true, echoed: 'select 1' },
+      assert.deepEqual(JSON.parse(builtinMsg.content), [{ id: 'tab-test', title: 'test' }],
         '内置结果保持 JSON 原样')
 
       const ghostMsg = msgs.find(msg => msg && msg.role === 'tool' && msg.tool_call_id === 'b2')
@@ -725,7 +726,7 @@ describe('M30 · 取消收敛（agent 级）', () => {
       assert.equal(world.callToolCalls[0].opts.signal.aborted, true,
         'runAbort（M30 run 级 AbortController）必须真的 abort，signal 传到了调用点')
       assert.ok(
-        world.chatEntry.response.includes('Agent stopped by user'),
+        world.chatEntry.response.includes('(stopped)'),
         `run 要按 stopped 收尾：${world.chatEntry.response}`
       )
       assert.equal(world.window.store.agentRunning, false, 'run 收敛后释放 agentRunning')

@@ -1727,7 +1727,7 @@ export default auto(function DbSession (props) {
       columns: ctx.columns,
       // N10a：连接级词典自动附带（空词典不出 <glossary> 块）
       dictionary: parseDictionaryText(loadDictionaryText(ctx.bookmarkId)),
-      language: resolveAiLanguage((window.store.config || {}).languageAI, window.store.getLangName())
+      language: resolveAiLanguage(window.store.activeAIConfig?.languageAI, window.store.getLangName())
     })
     // 来源快照跟着这句走（P-4）：AI 面板据此提示"这条会话是在哪个页签的哪张表上问的"。
     // 不绑定 —— 面板仍只有一个会话，快照只用于显示。

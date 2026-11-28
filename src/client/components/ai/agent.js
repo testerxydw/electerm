@@ -1,7 +1,7 @@
 import { agentTools, agentToolNames, executeToolCall } from './agent-tools'
 import { appendMandatoryGuardrails } from './ai-guardrails'
 import { replyLanguageInstruction } from '../../common/ai-role'
-import { isExternalAlias, decideToolApproval, requiresTaintApproval } from '../../common/external-tool-guard'
+import { isExternalAlias } from '../../common/external-tool-guard'
 import { wrapUntrusted, sanitizeUntrusted } from '../../common/untrusted-block'
 import { buildAgentMessages, summarizeContext, buildUserContent, CONTEXT_DANGER_PERCENT, countContextImages, isImageRequestRejected, stripImageParts } from './ai-context'
 import { resolveImage } from './ai-image-cache'
@@ -124,8 +124,8 @@ async function callBackendAIchatWithTools (messages, config, requestId, tools) {
 function publishContext (messages, config, usage, tools) {
   const info = summarizeContext(messages, {
     model: config.modelAI,
-    contextLength: window.store.config.contextLengthAI,
-    tools: tools || agentTools
+    contextLength: config.contextLengthAI,
+    tools
   })
   if (usage && usage.promptTokens) {
     info.measuredTokens = usage.promptTokens
@@ -139,10 +139,6 @@ const REMOVED_EXTERNAL_TOOL_NAME = 'removed_external_tool'
 // M29：占位 tool 结果正文。模型据此知道该工具这轮不可用，而不是看到一条
 // 指向未声明工具的悬空结果（有的 provider 会直接 400）。
 const REMOVED_EXTERNAL_TOOL_NOTE = 'tool no longer available'
-
-// T04 审批取消：未获授权的工具调用不执行，tool 结果如实告诉模型被取消
-// （实机步骤 #3④：未确认时模型收到 cancelled 并如实说明）。
-const TOOL_CALL_CANCELLED_NOTE = 'tool call cancelled: approval was denied'
 
 // SEC-13-② 实例审计日志（T04）：对象字段 runId/server/tool（判据断言对象
 // 字段，不做文本包含断言）。截断防膨胀；写入失败不影响 run。
@@ -248,17 +244,19 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
   const runId = uid()
   activeRunId = runId
   window.store.agentRunning = true
-  const isAborted = () => !!(abortRef && abortRef.current)
   // M30：run 级 AbortController —— 用户点停止时不只置位标志，还要让挂着的
   // 外部工具调用立刻收敛（stopAgentRun 会触发 abort 并按 runId 通知主进程）。
   const runAbort = new AbortController()
+  const approvalController = new AbortController()
   if (abortRef) {
     abortRef.runId = runId
     abortRef.abort = () => runAbort.abort()
+    abortRef.approvalController = approvalController
   }
-  // run 级冻结（M22）：整个循环只用这一份快照。
-  const { runTools, hasExternal, externalMeta } = await buildRunToolset(config)
-  const declaredNames = runTools.map(tool => tool && tool.function && tool.function.name)
+  const isAborted = () =>
+    runAbort.signal.aborted ||
+    approvalController.signal.aborted ||
+    !!abortRef?.current
   // Auto compression bookkeeping, read by the finally block as well: how many
   // times this run compacted itself, whether it failed on the way, and the
   // size at the last summary attempt (AUTO_COMPRESS_RETRY_GROWTH_PERCENT)
@@ -270,6 +268,10 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
   // 变量随 run 作用域重建，天然不跨轮；store.agentTainted 在 finally 归零。
   let tainted = false
   try {
+    // run 级冻结（M22）：整个循环只用这一份快照。放在 try 内，取工具失败
+    // 也会经过 finally 释放 agentRunning，不会把界面永久锁住。
+    const { runTools, hasExternal, externalMeta } = await buildRunToolset(config)
+    const declaredNames = runTools.map(tool => tool && tool.function && tool.function.name)
     let messages = buildAgentMessages({
       systemPrompt: buildAgentSystemPrompt(config, hasExternal),
       // M29：回放前把指向已消失外部别名的历史 tool_call 降级，provider 永远
@@ -286,7 +288,7 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
     const markStopped = () => {
       setIsStreaming(false)
       updateChatEntry(chatEntry, {
-        response: accumulatedContent + '\n\n*(Agent stopped by user)*'
+        response: accumulatedContent + `\n\n*(${window.translate('stopped')})*`
       })
     }
 
@@ -352,9 +354,6 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
         abortRef.requestId = requestId
       }
       let result = await callBackendAIchatWithTools(messages, config, requestId, runTools)
-      if (abortRef && abortRef.requestId === requestId) {
-        abortRef.requestId = null
-      }
 
       // Re-check after the await, before anything from the answer is used:
       // stopping cancels the request, and neither the partial answer nor the
@@ -366,6 +365,7 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
 
       // 带图请求被 400 拒：去掉图片分片再发一次（S2-3 / 设计 §6-14）。
       // 只重试一次，并把这次降级写进会话，用户能看到"图没真正发出去"。
+      // 重试使用新的 requestId 并重新登记，停止按钮才能中止第二次请求。
       if (result.error &&
         isImageRequestRejected(result.error) &&
         countContextImages(messages) > 0) {
@@ -373,14 +373,20 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
         accumulatedContent += (accumulatedContent ? '\n\n' : '') + IMAGE_FALLBACK_NOTE
         updateChatEntry(chatEntry, { response: accumulatedContent })
         publishContext(messages, config, lastUsage, runTools)
-        result = await callBackendAIchatWithTools(messages, config, requestId, runTools)
-        if (abortRef && abortRef.requestId === requestId) {
+        const retryRequestId = uid()
+        if (abortRef) {
+          abortRef.requestId = retryRequestId
+        }
+        result = await callBackendAIchatWithTools(messages, config, retryRequestId, runTools)
+        if (abortRef && abortRef.requestId === retryRequestId) {
           abortRef.requestId = null
         }
         if (isAborted()) {
           markStopped()
           return
         }
+      } else if (abortRef && abortRef.requestId === requestId) {
+        abortRef.requestId = null
       }
 
       if (result.usage) {
@@ -409,19 +415,22 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
       messages.push(assistantMessage)
       publishContext(messages, config, lastUsage, runTools)
 
-      if (assistantMessage.content) {
-        accumulatedContent += (accumulatedContent ? '\n\n' : '') + assistantMessage.content
-        updateChatEntry(chatEntry, {
-          response: accumulatedContent
-        })
-      }
-
-      if (!assistantMessage.tool_calls || assistantMessage.tool_calls.length === 0) {
+      const separator = accumulatedContent ? '\n\n' : ''
+      if (!assistantMessage.tool_calls?.length) {
+        // Keep the full text for conversation context. The transcript folds the
+        // earlier narration only when the provider actually sends a final answer.
+        const finalText = assistantMessage.content
         setIsStreaming(false)
         updateChatEntry(chatEntry, {
-          response: accumulatedContent
+          response: finalText ? accumulatedContent + separator + finalText : accumulatedContent,
+          finalResponseStart: finalText ? accumulatedContent.length + separator.length : 0
         })
         return
+      }
+
+      if (assistantMessage.content) {
+        accumulatedContent += separator + assistantMessage.content
+        updateChatEntry(chatEntry, { response: accumulatedContent })
       }
 
       for (const toolCall of assistantMessage.tool_calls) {
@@ -430,7 +439,14 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
           return
         }
 
-        let args
+        const name = toolCall.function.name
+        const index = toolCallsLog.length
+        let args = {}
+        // A fresh object lets the memoized card see each status change.
+        const record = (status, result = null) => {
+          toolCallsLog[index] = { id: toolCall.id, name, args, status, result }
+          updateChatEntry(chatEntry, { toolCalls: [...toolCallsLog] })
+        }
         try {
           args = JSON.parse(toolCall.function.arguments || '{}')
         } catch {
@@ -438,16 +454,7 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
           // garbled. Running the tool with `{}` would execute something the
           // model never asked for, so report it back and let it retry.
           const errorText = `Invalid tool arguments JSON: ${toolCall.function.arguments}`
-          toolCallsLog.push({
-            id: toolCall.id,
-            name: toolCall.function.name,
-            args: {},
-            status: 'error',
-            result: errorText
-          })
-          updateChatEntry(chatEntry, {
-            toolCalls: [...toolCallsLog]
-          })
+          record('error', errorText)
           messages.push({
             role: 'tool',
             tool_call_id: toolCall.id,
@@ -456,88 +463,46 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
           continue
         }
 
-        toolCallsLog.push({
-          id: toolCall.id,
-          name: toolCall.function.name,
-          args,
-          status: 'running',
-          result: null
-        })
-        updateChatEntry(chatEntry, {
-          toolCalls: [...toolCallsLog]
-        })
-
-        // T04 统一审批门（SEC-4 + SEC-5）：外部工具按 6 格决策表
-        // （decideToolApproval，签名不含 tainted）；本轮已污染时内置写工具
-        // （requiresTaintApproval）逐次确认。用户取消则**不执行**工具调用
-        // （T04-02：未确认时 server 调用计数 0；确认后恰好 1 次）。
-        // 只有**已声明**的外部别名才走外部门——幻觉别名保持既有路径
-        // （executeToolCall → unknown_external_tool），行为零变更。
-        const toolName = toolCall.function.name
-        const isDeclaredExternal = hasExternal &&
-          isExternalAlias(toolName) &&
-          !!externalMeta[toolName]
-        let decision = { requireApproval: false, reason: '' }
-        if (isDeclaredExternal) {
-          decision = decideToolApproval({
-            meta: externalMeta[toolName],
-            trust: externalMeta[toolName].trust
+        let result
+        let status
+        try {
+          result = await executeToolCall(name, args, {
+            signal: runAbort.signal,
+            approvalSignal: approvalController.signal,
+            runId,
+            externalMeta,
+            tainted,
+            onStart: resolvedArgs => {
+              args = resolvedArgs
+              record('running')
+            }
           })
-        } else if (requiresTaintApproval(toolName, tainted)) {
-          decision = { requireApproval: true, reason: 'external-taint' }
-        }
-        let finished = null
-        if (decision.requireApproval) {
-          const approval = (window.store && typeof window.store.mcpClientRequestApproval === 'function')
-            ? await window.store.mcpClientRequestApproval(toolName, externalMeta[toolName] || {}, decision)
-            // fail-closed：审批接线缺失时宁可取消也不放行
-            : { approved: false, cancelled: true }
-          if (!approval.approved) {
-            finished = { status: 'cancelled', result: TOOL_CALL_CANCELLED_NOTE }
+          if (result === null) {
+            approvalController.abort()
+            record('stopped')
+            markStopped()
+            return
           }
-        }
-        if (!finished) {
-          try {
-            const toolResult = await executeToolCall(toolName, args, {
-              runId,
-              signal: runAbort.signal
-            })
-            finished = { status: 'completed', result: toolResult }
-          } catch (err) {
-            finished = { status: 'error', result: err.message }
-          }
+          status = 'completed'
+          record(status, result)
+        } catch (err) {
+          result = err.message
+          status = 'error'
+          record(status, result)
         }
 
-        // Swap in a new entry object instead of mutating the running one: the
-        // tool call card is memo()'d on that object's identity, so an in-place
-        // mutation would leave the card showing "running" forever.
-        toolCallsLog[toolCallsLog.length - 1] = {
-          ...toolCallsLog[toolCallsLog.length - 1],
-          ...finished
-        }
-        updateChatEntry(chatEntry, {
-          toolCalls: [...toolCallsLog]
-        })
-
-        // M27 边界包装 + T04 消毒（M7）：**先消毒文本再包装**（顺序判据见
-        // untrusted-block.js 文件头——消毒在前，我们自己的闭合标记不被误伤）；
-        // 属性位转义在 wrapUntrusted 内（M7-③ 边界侧纵深防御）。取值来源
-        // 判据：server 属性取主进程校验过的 meta.serverName，**不是** server
-        // 自报的 serverInfo.name。hasExternal=false 时这个分支整段不进，
-        // 包装函数一次都不执行（M10 第 7 条）。审批取消的调用不进包装——
-        // 取消说明是我们自己的文本，不是外部内容，必须裸文"如实说明"。
-        let resultContent = finished.result
-        if (hasExternal && isExternalAlias(toolCall.function.name) &&
-          finished.status !== 'cancelled') {
-          const toolMeta = externalMeta[toolCall.function.name] || {}
+        // M27 边界包装 + T04 消毒（M7）：先消毒文本再包装；属性位转义在
+        // wrapUntrusted 内。停止/拒绝的调用不会到这里，也没有外部结果落地。
+        let resultContent = result
+        if (hasExternal && isExternalAlias(name)) {
+          const toolMeta = externalMeta[name] || {}
           resultContent = wrapUntrusted(sanitizeUntrusted(resultContent), {
             serverLabel: toolMeta.serverName || '',
             toolName: toolMeta.originalName || ''
           })
-          // SEC-5 / SEC-13：外部结果落地即污染本 run——面板提示条 +
-          // 实例审计日志（对象字段 runId/server/tool）。被审批取消或调用
-          // 出错的"结果"不算落地，不置 taint。
-          if (finished.status === 'completed') {
+          // SEC-5 / SEC-13：已完成的外部结果落地即污染本run。调用出错的结果
+          // 不计入，审批拒绝和停止更不会进入包装与审计。
+          if (status === 'completed') {
             tainted = true
             window.store.agentTainted = true
             window.store.agentTaintedServer = toolMeta.serverName || ''
@@ -563,8 +528,11 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
       response: accumulatedContent + '\n\n*(Agent reached maximum iterations)*'
     })
   } finally {
-    if (abortRef) {
+    if (abortRef && abortRef.runId === runId) {
       abortRef.requestId = null
+      abortRef.approvalController = null
+      abortRef.abort = null
+      abortRef.runId = null
     }
     // Only the run that still owns the flag may clear it -- a stopped run
     // unwinds a moment later and must not unlock a newer one.
@@ -607,6 +575,7 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
 export async function stopAgentRun (abortRef) {
   if (abortRef) {
     abortRef.current = true
+    abortRef.approvalController?.abort()
   }
   if (abortRef && typeof abortRef.abort === 'function') {
     try {
@@ -616,26 +585,30 @@ export async function stopAgentRun (abortRef) {
     }
   }
   const runId = abortRef && abortRef.runId
-  if (runId && typeof window !== 'undefined' && window.store &&
-    typeof window.store.mcpClientCancelRun === 'function') {
-    try {
-      await window.store.mcpClientCancelRun(runId)
-    } catch (error) {
-      console.error('Error cancelling agent MCP calls:', error)
-    }
-  }
   const requestId = abortRef && abortRef.requestId
   if (abortRef) {
     abortRef.requestId = null
   }
-  activeRunId = null
+  // Release the composer immediately, but keep run ownership until the loop's
+  // finally block so it can clear taint and audit UI without clearing a newer run.
   window.store.agentRunning = false
   window.store.aiContextInfo = null
-  if (requestId) {
-    try {
-      await window.pre.runGlobalAsync('abortAIRequest', requestId)
-    } catch (error) {
-      console.error('Error aborting agent request:', error)
-    }
+
+  const cancellations = []
+  if (runId && typeof window !== 'undefined' && window.store &&
+    typeof window.store.mcpClientCancelRun === 'function') {
+    cancellations.push(Promise.resolve()
+      .then(() => window.store.mcpClientCancelRun(runId))
+      .catch(error => {
+        console.error('Error cancelling agent MCP calls:', error)
+      }))
   }
+  if (requestId) {
+    cancellations.push(Promise.resolve()
+      .then(() => window.pre.runGlobalAsync('abortAIRequest', requestId))
+      .catch(error => {
+        console.error('Error aborting agent request:', error)
+      }))
+  }
+  await Promise.all(cancellations)
 }

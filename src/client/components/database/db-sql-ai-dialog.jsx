@@ -117,7 +117,7 @@ export default function DbSqlAiDialog (props) {
       message.warning(e('dbAiNeedInstruction'))
       return
     }
-    const config = window.store.config || {}
+    const config = window.store.activeAIConfig || {}
     const built = buildSqlAiPrompt({
       mode,
       instruction,
