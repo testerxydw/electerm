@@ -304,7 +304,7 @@ const appAsar = path.join(resDir, 'app.asar')
 rmForce(appAsar)
 // app.asar.unpacked 里是解包后的 .node（数千文件），最容易撞上 shim 的批量删除拦截
 rmForce(`${appAsar}.unpacked`)
-run(`npx asar pack "${workApp}" "${appAsar}" --unpack "*.node"`)
+run(`"${path.join(root, 'node_modules/.bin/asar')}" pack "${workApp}" "${appAsar}" --unpack "*.node"`)
 echo(`[deb-fast] 已生成 app.asar（${Math.round(fs.statSync(appAsar).size / 1024 / 1024)} MB）`)
 
 // 7. 写 DEBIAN/control
