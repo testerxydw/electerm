@@ -225,7 +225,13 @@ describe('bookmark keyboard nav', function () {
     await category.locator('.tree-expander').click()
     await expect(child).toHaveCount(0)
 
+    // app.exit() skips window-close cleanup, so stop the backend before exiting.
+    await electronApp.evaluate(({ app }, statePath) => {
+      const state = process.mainModule.require(statePath)
+      const childPid = state.get('childPid')
+      if (childPid) process.kill(childPid)
+      app.exit(0)
+    }, join(appOptions.args[0], 'lib/glob-state.js')).catch(console.log)
     fs.rmSync(appOptions.env.DATA_PATH, { recursive: true, force: true })
-    await electronApp.close().catch(console.log)
   })
 })
