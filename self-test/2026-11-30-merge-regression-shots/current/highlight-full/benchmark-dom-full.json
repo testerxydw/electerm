@@ -1,0 +1,684 @@
+{
+  "meta": {
+    "date": "2026-11-30T03:50:12.660Z",
+    "port": "45577",
+    "rendererRequested": "dom",
+    "mode": "full",
+    "samples": 5,
+    "warmupMs": 3000,
+    "node": "v20.15.1",
+    "flags": "--disable-gpu + --enable-precise-memory-info",
+    "rendererCanvas_deco": false,
+    "rendererCanvas_stream": false
+  },
+  "summary": {
+    "total": 33,
+    "failed": 0
+  },
+  "aggregates": {
+    "C01/deco/dom": {
+      "wallMs": 5996,
+      "wallP95": 6020,
+      "taskMs": 170.4,
+      "taskP95": 190,
+      "scriptMs": 17.6,
+      "layoutMs": 0,
+      "recalcMs": 0,
+      "longtasks": 0,
+      "longtasksP95": 0,
+      "longestTaskMs": 0,
+      "heapDeltaMB": 0.02,
+      "heapAfterMB": 41.13,
+      "decoDom": 0,
+      "entries": 0,
+      "frameP50": 16.7,
+      "frameP95": 16.7,
+      "frameP99": 16.8,
+      "drops": 0,
+      "dropsP95": 0,
+      "queueMs": -1
+    },
+    "C02/deco/dom": {
+      "wallMs": 8584,
+      "wallP95": 9116,
+      "taskMs": 7266.3,
+      "taskP95": 7808,
+      "scriptMs": 1855.2,
+      "layoutMs": 1676.2,
+      "recalcMs": 1126.6,
+      "longtasks": 5,
+      "longtasksP95": 7,
+      "longestTaskMs": 73,
+      "heapDeltaMB": 2.57,
+      "heapAfterMB": 32.24,
+      "decoDom": 100,
+      "entries": 50,
+      "frameP50": 33.2,
+      "frameP95": 50,
+      "frameP99": 66.6,
+      "drops": 161,
+      "dropsP95": 183,
+      "queueMs": -1
+    },
+    "C03/deco/dom": {
+      "wallMs": 10208,
+      "wallP95": 11218,
+      "taskMs": 9191.3,
+      "taskP95": 10504.6,
+      "scriptMs": 2593.4,
+      "layoutMs": 2126.8,
+      "recalcMs": 1460.8,
+      "longtasks": 6,
+      "longtasksP95": 11,
+      "longestTaskMs": 93,
+      "heapDeltaMB": -0.96,
+      "heapAfterMB": 62.02,
+      "decoDom": 192,
+      "entries": 64,
+      "frameP50": 33.2,
+      "frameP95": 50,
+      "frameP99": 83.4,
+      "drops": 193,
+      "dropsP95": 234,
+      "queueMs": -1
+    },
+    "C04/deco/dom": {
+      "wallMs": 2009,
+      "wallP95": 2011,
+      "taskMs": 442.1,
+      "taskP95": 1270.5,
+      "scriptMs": 151.2,
+      "layoutMs": 17.5,
+      "recalcMs": 8.7,
+      "longtasks": 0,
+      "longtasksP95": 1,
+      "longestTaskMs": 0,
+      "heapDeltaMB": 9.88,
+      "heapAfterMB": 77.68,
+      "decoDom": 80,
+      "entries": 144,
+      "frameP50": 16.7,
+      "frameP95": 16.8,
+      "frameP99": 33.3,
+      "drops": 2,
+      "dropsP95": 3,
+      "queueMs": 0.4
+    },
+    "C05/deco/dom": {
+      "wallMs": 2008,
+      "wallP95": 2010,
+      "taskMs": 436,
+      "taskP95": 460.6,
+      "scriptMs": 133.6,
+      "layoutMs": 93.1,
+      "recalcMs": 64,
+      "longtasks": 3,
+      "longtasksP95": 3,
+      "longestTaskMs": 118,
+      "heapDeltaMB": 12.59,
+      "heapAfterMB": 93.74,
+      "decoDom": 800,
+      "entries": 48,
+      "frameP50": 16.7,
+      "frameP95": 16.8,
+      "frameP99": 83.4,
+      "drops": 5,
+      "dropsP95": 6,
+      "queueMs": 0.3
+    },
+    "C06/deco/dom": {
+      "wallMs": 2301,
+      "wallP95": 2372,
+      "taskMs": 1346,
+      "taskP95": 1471.9,
+      "scriptMs": 808.7,
+      "layoutMs": 132.5,
+      "recalcMs": 78.4,
+      "longtasks": 0,
+      "longtasksP95": 0,
+      "longestTaskMs": 0,
+      "heapDeltaMB": -28.07,
+      "heapAfterMB": 36.84,
+      "decoDom": 116,
+      "entries": 144,
+      "frameP50": 16.7,
+      "frameP95": 16.8,
+      "frameP99": 33.4,
+      "drops": 5,
+      "dropsP95": 10,
+      "queueMs": -1
+    },
+    "C07/deco/dom": {
+      "wallMs": 3177,
+      "wallP95": 3266,
+      "taskMs": 1239.1,
+      "taskP95": 1253.7,
+      "scriptMs": 390.4,
+      "layoutMs": 206,
+      "recalcMs": 133.8,
+      "longtasks": 0,
+      "longtasksP95": 0,
+      "longestTaskMs": 0,
+      "heapDeltaMB": 4.68,
+      "heapAfterMB": 46.09,
+      "decoDom": 105,
+      "entries": 113,
+      "frameP50": 16.7,
+      "frameP95": 33.3,
+      "frameP99": 33.4,
+      "drops": 21,
+      "dropsP95": 26,
+      "queueMs": -1
+    },
+    "C01/stream/dom": {
+      "wallMs": 6044,
+      "wallP95": 6053,
+      "taskMs": 276.7,
+      "taskP95": 811.1,
+      "scriptMs": 14.4,
+      "layoutMs": 0,
+      "recalcMs": 0,
+      "longtasks": 0,
+      "longtasksP95": 1,
+      "longestTaskMs": 0,
+      "heapDeltaMB": -0.68,
+      "heapAfterMB": 22.46,
+      "decoDom": 0,
+      "entries": -1,
+      "frameP50": 16.7,
+      "frameP95": 16.8,
+      "frameP99": 16.8,
+      "drops": 1,
+      "dropsP95": 1,
+      "queueMs": -1
+    },
+    "C02/stream/dom": {
+      "wallMs": 6102,
+      "wallP95": 6556,
+      "taskMs": 3126.1,
+      "taskP95": 3387,
+      "scriptMs": 724.9,
+      "layoutMs": 696.2,
+      "recalcMs": 271.1,
+      "longtasks": 0,
+      "longtasksP95": 0,
+      "longestTaskMs": 0,
+      "heapDeltaMB": 2.05,
+      "heapAfterMB": 25.75,
+      "decoDom": 0,
+      "entries": -1,
+      "frameP50": 16.7,
+      "frameP95": 33.3,
+      "frameP99": 33.4,
+      "drops": 41,
+      "dropsP95": 62,
+      "queueMs": -1
+    },
+    "C03/stream/dom": {
+      "wallMs": 6933,
+      "wallP95": 6973,
+      "taskMs": 4479.6,
+      "taskP95": 4540.8,
+      "scriptMs": 1165.8,
+      "layoutMs": 1204.3,
+      "recalcMs": 464.5,
+      "longtasks": 0,
+      "longtasksP95": 0,
+      "longestTaskMs": 0,
+      "heapDeltaMB": 3.8,
+      "heapAfterMB": 49.17,
+      "decoDom": 0,
+      "entries": -1,
+      "frameP50": 16.7,
+      "frameP95": 33.3,
+      "frameP99": 33.4,
+      "drops": 30,
+      "dropsP95": 32,
+      "queueMs": -1
+    },
+    "C04/stream/dom": {
+      "wallMs": 2015,
+      "wallP95": 2022,
+      "taskMs": 274.8,
+      "taskP95": 659.6,
+      "scriptMs": 89.6,
+      "layoutMs": 10.8,
+      "recalcMs": 5.7,
+      "longtasks": 0,
+      "longtasksP95": 1,
+      "longestTaskMs": 0,
+      "heapDeltaMB": 11.39,
+      "heapAfterMB": 56.8,
+      "decoDom": 0,
+      "entries": -1,
+      "frameP50": 16.7,
+      "frameP95": 16.8,
+      "frameP99": 33.3,
+      "drops": 2,
+      "dropsP95": 2,
+      "queueMs": 5.2
+    },
+    "C05/stream/dom": {
+      "wallMs": 2022,
+      "wallP95": 2025,
+      "taskMs": 262.1,
+      "taskP95": 355.6,
+      "scriptMs": 64.3,
+      "layoutMs": 38.5,
+      "recalcMs": 32.9,
+      "longtasks": 0,
+      "longtasksP95": 4,
+      "longestTaskMs": 0,
+      "heapDeltaMB": 13.97,
+      "heapAfterMB": 60.23,
+      "decoDom": 0,
+      "entries": -1,
+      "frameP50": 16.7,
+      "frameP95": 16.8,
+      "frameP99": 50,
+      "drops": 3,
+      "dropsP95": 4,
+      "queueMs": 14.6
+    },
+    "C06/stream/dom": {
+      "wallMs": 2258,
+      "wallP95": 2263,
+      "taskMs": 166.3,
+      "taskP95": 205.6,
+      "scriptMs": 83.3,
+      "layoutMs": 10.7,
+      "recalcMs": 5.4,
+      "longtasks": 0,
+      "longtasksP95": 0,
+      "longestTaskMs": 0,
+      "heapDeltaMB": 18.41,
+      "heapAfterMB": 66.56,
+      "decoDom": 0,
+      "entries": -1,
+      "frameP50": 16.7,
+      "frameP95": 16.7,
+      "frameP99": 16.8,
+      "drops": 1,
+      "dropsP95": 1,
+      "queueMs": -1
+    },
+    "C07/stream/dom": {
+      "wallMs": 2973,
+      "wallP95": 3140,
+      "taskMs": 618.6,
+      "taskP95": 707.8,
+      "scriptMs": 167.2,
+      "layoutMs": 123,
+      "recalcMs": 48,
+      "longtasks": 0,
+      "longtasksP95": 0,
+      "longestTaskMs": 0,
+      "heapDeltaMB": 16.31,
+      "heapAfterMB": 49.01,
+      "decoDom": 0,
+      "entries": -1,
+      "frameP50": 16.7,
+      "frameP95": 33.3,
+      "frameP99": 33.4,
+      "drops": 10,
+      "dropsP95": 18,
+      "queueMs": -1
+    }
+  },
+  "switchResults": {
+    "F07-blankMs": 256,
+    "X01-blankMs": 31,
+    "X01": {
+      "before": 1000,
+      "after": 1000
+    },
+    "X02-blankMs": 234,
+    "X02": {
+      "before": 1000,
+      "after": 1000
+    },
+    "X06": {
+      "heapGrowthMB": 0.85,
+      "sgrAfter": 2,
+      "sgrBaseline": 2,
+      "finalTrack": "stream"
+    }
+  },
+  "results": [
+    {
+      "name": "F04 快速连点后最终轨道 = 最后一次配置值（限速 import 竞态）",
+      "ok": true,
+      "detail": {
+        "config": false,
+        "track": "stream"
+      }
+    },
+    {
+      "name": "C01 term ready (deco/dom)",
+      "ok": true
+    },
+    {
+      "name": "C02 term ready (deco/dom)",
+      "ok": true
+    },
+    {
+      "name": "C03 term ready (deco/dom)",
+      "ok": true
+    },
+    {
+      "name": "C04 term ready (deco/dom)",
+      "ok": true
+    },
+    {
+      "name": "C05 term ready (deco/dom)",
+      "ok": true
+    },
+    {
+      "name": "C06 term ready (deco/dom)",
+      "ok": true
+    },
+    {
+      "name": "C07 term ready (deco/dom)",
+      "ok": true
+    },
+    {
+      "name": "C01 term ready (stream/dom)",
+      "ok": true
+    },
+    {
+      "name": "C02 term ready (stream/dom)",
+      "ok": true
+    },
+    {
+      "name": "C03 term ready (stream/dom)",
+      "ok": true
+    },
+    {
+      "name": "C04 term ready (stream/dom)",
+      "ok": true
+    },
+    {
+      "name": "C05 term ready (stream/dom)",
+      "ok": true
+    },
+    {
+      "name": "C06 term ready (stream/dom)",
+      "ok": true
+    },
+    {
+      "name": "C07 term ready (stream/dom)",
+      "ok": true
+    },
+    {
+      "name": "X00 switch tab ready",
+      "ok": true
+    },
+    {
+      "name": "F01 stream->deco 实时生效（同 tab，无重开）",
+      "ok": true,
+      "detail": {
+        "isDeco": true,
+        "isStream": false,
+        "track": "deco",
+        "hasWriteRaw": false,
+        "hasOriginalWrite": false,
+        "entries": 1,
+        "disposables": 2,
+        "listenersParsed": 2,
+        "listenersScroll": 2,
+        "hasCanvas": false
+      }
+    },
+    {
+      "name": "F02 deco->stream 实时生效（无残留 deco 订阅）",
+      "ok": true,
+      "detail": {
+        "isDeco": false,
+        "isStream": true,
+        "track": "stream",
+        "hasWriteRaw": true,
+        "hasOriginalWrite": true,
+        "entries": -1,
+        "disposables": -1,
+        "listenersParsed": 1,
+        "listenersScroll": 2,
+        "hasCanvas": false
+      }
+    },
+    {
+      "name": "F05 关键字跨轨保留且命中集合一致",
+      "ok": true,
+      "detail": {
+        "keywords": [
+          "ERROR",
+          "10\\.1\\.2\\.3",
+          "WARN"
+        ],
+        "hits": 1
+      }
+    },
+    {
+      "name": "F07 静止终端切 deco 首帧补色（真实 span）",
+      "ok": true,
+      "detail": {
+        "blankMs": 256
+      }
+    },
+    {
+      "name": "F09 切轨时主题色/主题 id 注入函数 live",
+      "ok": true,
+      "detail": {
+        "color": {
+          "ERROR": "#123456"
+        },
+        "themeId": "qa-theme-probe"
+      }
+    },
+    {
+      "name": "X03 切换间隙写入字节不丢",
+      "ok": true,
+      "detail": {
+        "loadCount": 1,
+        "found": true
+      }
+    },
+    {
+      "name": "X01 2000 行中途切换：字节零丢失 + 轨道到位",
+      "ok": true,
+      "detail": {
+        "before": 1000,
+        "after": 1000,
+        "blankMs": 31
+      }
+    },
+    {
+      "name": "X02 2000 行中途切换：字节零丢失 + 轨道到位",
+      "ok": true,
+      "detail": {
+        "before": 1000,
+        "after": 1000,
+        "blankMs": 234
+      }
+    },
+    {
+      "name": "X04 两轨同语料 buffer 逐字节一致",
+      "ok": true,
+      "detail": {
+        "deco": 200,
+        "stream": 200
+      }
+    },
+    {
+      "name": "X04b deco 轨无 SGR 残留",
+      "ok": true
+    },
+    {
+      "name": "X05 中途切换一次后 buffer 与全程单轨逐字节相同",
+      "ok": true,
+      "detail": {
+        "mid": 200,
+        "single": 200
+      }
+    },
+    {
+      "name": "X06 高频切换 10s：最终轨道正确",
+      "ok": true,
+      "detail": {
+        "isDeco": false,
+        "isStream": true,
+        "track": "stream",
+        "hasWriteRaw": true,
+        "hasOriginalWrite": true,
+        "entries": -1,
+        "disposables": -1,
+        "listenersParsed": 1,
+        "listenersScroll": 2,
+        "hasCanvas": false
+      }
+    },
+    {
+      "name": "X06 无 write 包装叠加（SGR 组数与干净单轨相同）",
+      "ok": true,
+      "detail": {
+        "sgrAfter": 2,
+        "sgrBaseline": 2,
+        "sample": "\u001b[38;2;255;85;85mERROR\u001b[39m x06-nesting\r\n"
+      }
+    },
+    {
+      "name": "X06 无 listener 累积 / 堆回落（GC 后增长 < 12MB）",
+      "ok": true,
+      "detail": {
+        "heapStartMB": 22.16,
+        "heapEndMB": 23,
+        "heapGrowthMB": 0.85,
+        "listeners": [
+          1,
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "X07 scrollback 满时切换后新行仍着色（长度恒定）",
+      "ok": true,
+      "detail": {
+        "lenBefore": 241,
+        "lenAfter": 241,
+        "tail": 30
+      }
+    },
+    {
+      "name": "X08 baseY>0 切轨后 marker 锚定正确（N2）",
+      "ok": true,
+      "detail": {
+        "baseY": 580,
+        "length": 621,
+        "cursorY": 40,
+        "viewportY": 20,
+        "total": 89,
+        "anchored": 89,
+        "tailRows": 20,
+        "tailAnchored": 20,
+        "seen": true,
+        "samples": [
+          "ERROR x08-scrolled-tail 16",
+          "ERROR x08-scrolled-tail 17",
+          "ERROR x08-scrolled-tail 18",
+          "ERROR x08-scrolled-tail 19"
+        ]
+      }
+    },
+    {
+      "name": "E02 卸载期间切轨无未捕获异常",
+      "ok": true,
+      "detail": {
+        "before": 1,
+        "after": 1
+      }
+    }
+  ],
+  "exceptions": [
+    {
+      "exceptionId": 1,
+      "text": "Uncaught",
+      "lineNumber": 3,
+      "columnNumber": 75132,
+      "scriptId": "142",
+      "url": "http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js",
+      "stackTrace": {
+        "callFrames": [
+          {
+            "functionName": "get dimensions",
+            "scriptId": "142",
+            "url": "http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js",
+            "lineNumber": 3,
+            "columnNumber": 75132
+          },
+          {
+            "functionName": "_sync",
+            "scriptId": "142",
+            "url": "http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js",
+            "lineNumber": 3,
+            "columnNumber": 1753
+          },
+          {
+            "functionName": "",
+            "scriptId": "142",
+            "url": "http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js",
+            "lineNumber": 3,
+            "columnNumber": 1426
+          },
+          {
+            "functionName": "_runRefreshCallbacks",
+            "scriptId": "142",
+            "url": "http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js",
+            "lineNumber": 3,
+            "columnNumber": 71316
+          },
+          {
+            "functionName": "_innerRefresh",
+            "scriptId": "142",
+            "url": "http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js",
+            "lineNumber": 3,
+            "columnNumber": 71234
+          },
+          {
+            "functionName": "",
+            "scriptId": "142",
+            "url": "http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js",
+            "lineNumber": 3,
+            "columnNumber": 70913
+          }
+        ]
+      },
+      "exception": {
+        "type": "object",
+        "subtype": "error",
+        "className": "TypeError",
+        "description": "TypeError: Cannot read properties of undefined (reading 'dimensions')\n    at get dimensions (http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:75133)\n    at Tt._sync (http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:1754)\n    at http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:1427\n    at bn._runRefreshCallbacks (http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:71317)\n    at bn._innerRefresh (http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:71235)\n    at http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:70914",
+        "objectId": "-4111339739461296924.1.3",
+        "preview": {
+          "type": "object",
+          "subtype": "error",
+          "description": "TypeError: Cannot read properties of undefined (reading 'dimensions')\n    at get dimensions (http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:75133)\n    at Tt._sync (http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:1754)\n    at http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:1427\n    at bn._runRefreshCallbacks (http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:71317)\n    at bn._innerRefresh (http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:71235)\n    at http://127.0.0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:70914",
+          "overflow": false,
+          "properties": [
+            {
+              "name": "stack",
+              "type": "string",
+              "value": "TypeError: Cannot read properties of undefined (re….0.1:30976/chunk/xterm-5.20.0-B_7qnN5E.js:4:70914"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Cannot read properties of undefined (reading 'dimensions')"
+            }
+          ]
+        }
+      },
+      "executionContextId": 1
+    }
+  ]
+}

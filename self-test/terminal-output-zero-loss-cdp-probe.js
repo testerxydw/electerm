@@ -109,7 +109,7 @@ const SETUP = `(() => {
 const READY = `(() => {
   const inst = window.refs.get('term-' + window.__k.id)
   const addon = inst && inst.attachAddon
-  return !!(addon && !addon.disposed && addon.term && addon._socket && addon._socket.readyState === 1)
+  return !!(addon && !addon.disposed && addon.term && addon._socket && addon._socket.readyState === 1 && typeof addon._sendData === 'function')
 })()`
 
 // 间谍：累加 term.write 收到的全部原始字节（FIFO 入口前的真值）；

@@ -232,6 +232,7 @@ class ProcTreeSampler {
       }
       pids[name] = {
         type,
+        state: s.state,
         cpuSec: s.cpuTicks * MS_PER_TICK / 1000,
         rssMB: status ? status.rssMB : null,
         hwmMB: status ? status.hwmMB : null

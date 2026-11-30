@@ -1,0 +1,1239 @@
+{
+  "label": "upstream-real-config",
+  "root": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm-upstream-d08c1162",
+  "commit": "d08c116248b744b77310d874240edb18505a9bd6",
+  "sourceProfile": "/home/dp25/.config/electerm/users/default_user",
+  "out": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm/self-test/2026-11-30-upstream-real-config-shots",
+  "checks": {
+    "realProfileInventory": {
+      "bookmarks": 89,
+      "groups": 17,
+      "quickCommands": 73,
+      "themes": 2,
+      "byType": {
+        "ssh": 60,
+        "database": 25,
+        "rdp": 1,
+        "vnc": 1,
+        "local": 2
+      },
+      "byDbType": {
+        "mysql": 14,
+        "redis": 11
+      }
+    },
+    "realProfileLoaded": true,
+    "selectedBookmarks": {
+      "sshSelected": true,
+      "databaseSelected": true,
+      "databaseType": "mysql",
+      "sqlCapable": true
+    },
+    "databaseClientAvailable": false,
+    "layoutGeometry": {
+      "tabs": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 1679,
+          "height": 36,
+          "right": 1679,
+          "bottom": 36
+        },
+        "position": "relative",
+        "zIndex": "12",
+        "display": "block",
+        "overflow": "hidden"
+      },
+      "tabsInner": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 1419,
+          "height": 36,
+          "right": 1419,
+          "bottom": 36
+        },
+        "position": "relative",
+        "zIndex": "2",
+        "display": "inline-block",
+        "overflow": "scroll hidden"
+      },
+      "firstTab": {
+        "rect": {
+          "x": 6,
+          "y": 0,
+          "width": 200,
+          "height": 36,
+          "right": 206,
+          "bottom": 36
+        },
+        "position": "relative",
+        "zIndex": "1",
+        "display": "inline-block",
+        "overflow": "visible"
+      },
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 36,
+          "width": 43,
+          "height": 1013,
+          "right": 43,
+          "bottom": 1049
+        },
+        "position": "absolute",
+        "zIndex": "100",
+        "display": "flex",
+        "overflow": "visible"
+      },
+      "menu": {
+        "rect": {
+          "x": 7.5,
+          "y": 50,
+          "width": 28,
+          "height": 28,
+          "right": 35.5,
+          "bottom": 78
+        },
+        "position": "static",
+        "zIndex": "auto",
+        "display": "inline-flex",
+        "overflow": "visible"
+      },
+      "layoutWrap": {
+        "rect": {
+          "x": 43,
+          "y": 0,
+          "width": 1636,
+          "height": 1013,
+          "right": 1679,
+          "bottom": 1013
+        },
+        "position": "absolute",
+        "zIndex": "auto",
+        "display": "block",
+        "overflow": "visible"
+      },
+      "firstPane": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 1679,
+          "height": 1013,
+          "right": 1679,
+          "bottom": 1013
+        },
+        "position": "absolute",
+        "zIndex": "auto",
+        "display": "block",
+        "overflow": "hidden"
+      },
+      "tabCount": 1,
+      "firstTabVsSidebarOverlap": 0,
+      "firstTabVsMenuOverlap": 0,
+      "tabsVsSidebarOverlap": 0,
+      "topLeftHitTests": [
+        {
+          "x": 0,
+          "y": 4,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 12,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 20,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 20,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 30,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 30,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 34,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 34,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-7sXMX4g tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 38,
+          "tag": "div",
+          "className": "terminal-control fix",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 38,
+          "tag": "div",
+          "className": "terminal-control fix",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 38,
+          "tag": "div",
+          "className": "terminal-control fix",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 38,
+          "tag": "div",
+          "className": "term-sftp-tabs fleft",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 38,
+          "tag": "div",
+          "className": "term-sftp-tabs fleft",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 38,
+          "tag": "div",
+          "className": "term-sftp-tabs fleft",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 48,
+          "tag": "div",
+          "className": "terminal-control fix",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 48,
+          "tag": "div",
+          "className": "terminal-control fix",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 48,
+          "tag": "div",
+          "className": "terminal-control fix",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 48,
+          "tag": "span",
+          "className": "type-tab-txt",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 48,
+          "tag": "span",
+          "className": "type-tab-txt",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 48,
+          "tag": "span",
+          "className": "type-tab-txt",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        }
+      ]
+    },
+    "tabAvoidsSidebar": true,
+    "realSshRoundTrip": true,
+    "realDatabaseReadonlyQuery": "not run: target build has no database client",
+    "realDatabaseRoundTrip": false,
+    "noRendererExceptions": true
+  },
+  "screenshots": [
+    "01-upstream-real-profile-startup.png",
+    "02-upstream-tab-sidebar-clearance.png",
+    "03-upstream-top-left-detail.png",
+    "04-upstream-real-ssh-cleared.png"
+  ],
+  "pageErrorCount": 0,
+  "isolation": {
+    "runRoot": "/tmp/electerm-upstream-real-config-CzMIcN",
+    "dataPath": "/tmp/electerm-upstream-real-config-CzMIcN/data",
+    "electronUserData": "/tmp/electerm-upstream-real-config-CzMIcN/electron-profile",
+    "copied": [
+      "electerm.db",
+      "storage-key.enc",
+      ".ssh/known_hosts (public host keys only)"
+    ],
+    "startupConfig": "isolated synthetic config; restore and auto-run disabled",
+    "clearedFromCopy": [
+      "lastStates",
+      "autoRunWidgets",
+      "triggers"
+    ]
+  }
+}
