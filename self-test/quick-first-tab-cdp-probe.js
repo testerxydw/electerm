@@ -14,7 +14,7 @@ const os = require('node:os')
 const path = require('node:path')
 const http = require('node:http')
 const net = require('node:net')
-const { spawn } = require('node:child_process')
+const { spawn, execFileSync } = require('node:child_process')
 const { DatabaseSync } = require('node:sqlite')
 const WebSocket = require('ws')
 
@@ -32,6 +32,8 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const report = {
   label: 'quick-first-tab',
   root: ROOT,
+  commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(),
+  sourceProfile: SOURCE_PROFILE,
   out: OUT,
   pageErrorCount: 0,
   checks: {},
@@ -164,8 +166,11 @@ function seedIsolatedProfile (runRoot) {
   const userDir = path.join(data, 'users', 'default_user')
   fs.mkdirSync(userDir, { recursive: true })
   const mainPath = path.join(userDir, 'electerm.db')
+  const keyPath = path.join(userDir, 'storage-key.enc')
   snapshotSqlite(path.join(SOURCE_PROFILE, 'electerm.db'), mainPath)
+  fs.copyFileSync(path.join(SOURCE_PROFILE, 'storage-key.enc'), keyPath)
   fs.chmodSync(mainPath, 0o600)
+  fs.chmodSync(keyPath, 0o600)
 
   // 关掉会话还原/自动运行：否则隔离实例自己弹窗会盖住首 tab
   const main = new DatabaseSync(mainPath)
@@ -197,6 +202,14 @@ function seedIsolatedProfile (runRoot) {
     theme: 'dark'
   })
   dataDb.close()
+
+  const sshDir = path.join(home, '.ssh')
+  fs.mkdirSync(sshDir, { recursive: true })
+  const knownHosts = path.join(os.homedir(), '.ssh/known_hosts')
+  if (fs.existsSync(knownHosts)) {
+    fs.copyFileSync(knownHosts, path.join(sshDir, 'known_hosts'))
+    fs.chmodSync(path.join(sshDir, 'known_hosts'), 0o600)
+  }
 
   return { home, config, data, tmp, profile }
 }
@@ -239,3 +252,206 @@ async function connectCdp (port) {
     `Electron CDP connection timeout${lastError ? `: ${lastError.message}` : ''}`
   )
 }
+
+async function main () {
+  const requiredFiles = [
+    ELECTRON,
+    APP_JS,
+    path.join(SOURCE_PROFILE, 'electerm.db'),
+    path.join(SOURCE_PROFILE, 'storage-key.enc')
+  ]
+  for (const file of requiredFiles) {
+    if (!fs.existsSync(file)) throw new Error(`missing ${file}`)
+  }
+
+  const runRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'electerm-quick-first-tab-'))
+  fs.chmodSync(runRoot, 0o700)
+  let app
+  let cdp
+  try {
+    const envDirs = seedIsolatedProfile(runRoot)
+    report.isolation = {
+      runRoot,
+      dataPath: envDirs.data,
+      electronUserData: envDirs.profile,
+      copied: ['electerm.db', 'storage-key.enc', '.ssh/known_hosts (public host keys only)'],
+      startupConfig: 'isolated synthetic config; restore and auto-run disabled',
+      clearedFromCopy: ['lastStates', 'autoRunWidgets', 'triggers']
+    }
+    const port = await freePort()
+    const env = {
+      ...process.env,
+      HOME: envDirs.home,
+      USERPROFILE: envDirs.home,
+      XDG_CONFIG_HOME: envDirs.config,
+      DATA_PATH: envDirs.data,
+      TMPDIR: envDirs.tmp,
+      DISABLE_GPU: '1',
+      DISABLE_GPU_SANDBOX: '1'
+    }
+    delete env.ELECTRON_RUN_AS_NODE
+    delete env.NODE_OPTIONS
+    delete env.SSH_AUTH_SOCK
+    app = spawn('xvfb-run', [
+      '-a', '-s', '-screen 0 1680x1050x24', ELECTRON, APP_JS,
+      '--no-sandbox', '--disable-gpu', '--enable-precise-memory-info',
+      `--remote-debugging-port=${port}`, `--user-data-dir=${envDirs.profile}`,
+      '--window-size=1680,1050', '--window-position=0,0'
+    ], { cwd: ROOT, env, detached: true, stdio: 'ignore' })
+
+    cdp = await connectCdp(port)
+    await cdp.call('Page.enable')
+    await cdp.wait('!!(window.store?.configLoaded && window.et?.wsOpened)', 'application boot', 60000)
+    await sleep(1200)
+    await cdp.shot('01-sidebar-startup.png')
+
+    const inventory = await cdp.eval(`(() => {
+      const byType = {}
+      for (const b of window.store.bookmarks || []) {
+        byType[b.type] = (byType[b.type] || 0) + 1
+      }
+      return {
+        bookmarks: (window.store.bookmarks || []).length,
+        byType
+      }
+    })()`)
+    report.checks.realProfileInventory = inventory
+    report.checks.realProfileLoaded = inventory.bookmarks > 0
+
+    const selected = await cdp.eval(`(() => {
+      const bookmarks = window.store.bookmarks || []
+      const terminalTypes = new Set(['local', 'ssh', 'telnet', 'serial', 'rlogin'])
+      const bookmark = bookmarks.find(b => b.type === 'local') ||
+        bookmarks.find(b => b.type === 'ssh') ||
+        bookmarks.find(b => terminalTypes.has(b.type)) ||
+        bookmarks.find(b => b.type !== 'database')
+      if (!bookmark) return { selected: false }
+      window.store.tabs.slice().forEach(t => window.store.delTab(t.id))
+      window.store.addTab({ ...bookmark, type: bookmark.type })
+      const tab = window.store.tabs[window.store.tabs.length - 1]
+      window.store.changeActiveTabId(tab.id)
+      return {
+        selected: true,
+        type: bookmark.type,
+        tabId: tab.id
+      }
+    })()`)
+    report.checks.selectedBookmark = selected
+    await cdp.wait('document.querySelectorAll(\'.tab\').length === 1', 'single real bookmark tab', 15000)
+    await cdp.eval(`(() => {
+      if (!window.store._leftSideBarOpen) window.store.toggleLeftSideBar()
+    })()`)
+    await cdp.wait('!!(window.store._leftSideBarOpen && document.querySelector(\'.sidebar:not(.collapsed)\'))', 'open sidebar', 15000)
+    await sleep(500)
+
+    const geometry = await cdp.eval(`(() => {
+      const pick = selector => {
+        const el = document.querySelector(selector)
+        if (!el) return null
+        const r = el.getBoundingClientRect()
+        const cs = getComputedStyle(el)
+        return {
+          rect: { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right, bottom: r.bottom },
+          position: cs.position,
+          zIndex: cs.zIndex,
+          display: cs.display,
+          overflow: cs.overflow,
+          collapsed: el.classList.contains('collapsed')
+        }
+      }
+      const tabs = pick('.tabs')
+      const sidebar = pick('.sidebar')
+      const menu = pick('.menu-control')
+      const firstTab = pick('.tab')
+      const layoutWrap = pick('.layout-wrap')
+      const firstPane = pick('.layout-item.v1')
+      const overlap = (a, b) => {
+        if (!a || !b) return 0
+        const width = Math.max(0, Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.x, b.rect.x))
+        const height = Math.max(0, Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.y, b.rect.y))
+        return width * height
+      }
+      let firstTabTopLeftHit = false
+      if (firstTab) {
+        const x = Math.max(0, firstTab.rect.x + Math.min(8, firstTab.rect.width / 2))
+        const y = firstTab.rect.y + Math.min(8, firstTab.rect.height / 2)
+        const hit = document.elementFromPoint(x, y)
+        firstTabTopLeftHit = !!hit?.closest?.('.tab')
+      }
+      return {
+        tabs,
+        sidebar,
+        menu,
+        firstTab,
+        layoutWrap,
+        firstPane,
+        tabCount: document.querySelectorAll('.tab').length,
+        firstTabVsSidebarOverlap: overlap(firstTab, sidebar),
+        firstTabVsMenuOverlap: overlap(firstTab, menu),
+        tabsVsSidebarOverlap: overlap(tabs, sidebar),
+        firstTabOffscreenLeft: firstTab ? Math.max(0, -firstTab.rect.x) : null,
+        tabsOffscreenLeft: tabs ? Math.max(0, -tabs.rect.x) : null,
+        firstTabTopLeftHit
+      }
+    })()`)
+    report.checks.layoutGeometry = geometry
+    report.checks.singleRealBookmarkTab = selected.selected === true && geometry.tabCount === 1
+    report.checks.sidebarOpen = !!geometry.sidebar && !geometry.sidebar.collapsed && geometry.sidebar.rect.width > 0
+    report.checks.tabAvoidsSidebar = geometry.firstTabVsSidebarOverlap === 0 &&
+      geometry.firstTabVsMenuOverlap === 0 &&
+      geometry.tabsVsSidebarOverlap === 0
+    report.checks.firstTabFullyVisible = !!geometry.firstTab &&
+      !!geometry.tabs &&
+      geometry.firstTabOffscreenLeft === 0 &&
+      geometry.tabsOffscreenLeft === 0 &&
+      geometry.firstTab.rect.width > 0 &&
+      geometry.firstTab.rect.x >= 0 &&
+      geometry.firstTabTopLeftHit === true
+    await cdp.shot('02-sidebar-open-tab.png')
+    await cdp.shot('03-top-left-detail.png', { x: 0, y: 0, width: 920, height: 260 })
+    report.checks.noRendererExceptions = report.pageErrorCount === 0
+  } catch (err) {
+    report.failure = err.message
+    process.exitCode = 1
+  } finally {
+    if (app?.pid) {
+      try { process.kill(-app.pid, 'SIGTERM') } catch (_) {}
+      const started = Date.now()
+      while (Date.now() - started < 5000) {
+        try { process.kill(-app.pid, 0) } catch (_) { break }
+        await sleep(100)
+      }
+      try { process.kill(-app.pid, 'SIGKILL') } catch (_) {}
+    }
+    if (cdp) { try { cdp.ws.close() } catch (_) {} }
+    fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2))
+    fs.rmSync(runRoot, { recursive: true, force: true })
+  }
+
+  const requiredChecks = [
+    'realProfileLoaded',
+    'singleRealBookmarkTab',
+    'sidebarOpen',
+    'tabAvoidsSidebar',
+    'firstTabFullyVisible',
+    'noRendererExceptions'
+  ]
+  const ok = requiredChecks.every(key => report.checks[key] === true)
+  if (!ok && !process.exitCode) process.exitCode = 1
+  console.log(JSON.stringify({
+    commit: report.commit,
+    realProfileLoaded: report.checks.realProfileLoaded,
+    singleRealBookmarkTab: report.checks.singleRealBookmarkTab,
+    sidebarOpen: report.checks.sidebarOpen,
+    tabAvoidsSidebar: report.checks.tabAvoidsSidebar,
+    firstTabFullyVisible: report.checks.firstTabFullyVisible,
+    pageErrorCount: report.pageErrorCount,
+    failure: report.failure || null,
+    screenshots: report.screenshots
+  }, null, 2))
+}
+
+main().catch(err => {
+  console.error(err.message)
+  process.exitCode = 2
+})

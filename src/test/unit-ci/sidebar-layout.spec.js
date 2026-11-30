@@ -24,7 +24,7 @@ describe('sidebar-layout: 高度只由 CSS top+bottom 决定', () => {
     assert.ok(m, 'sidebar.styl 中未找到 .sidebar 规则块')
     // 上游口径（bc743898d #4843）：图标栏从标签栏下缘开始，不得回退成 top 0 盖住 tab
     assert.match(m[1], /top var\(--tabs-bar-h\)/, 'top 应为 --tabs-bar-h（避让顶部标签栏）')
-    assert.doesNotMatch(m[1], /^  top 0$/m, 'top 不得回退为窗口顶部（会盖住 tab）')
+    assert.doesNotMatch(m[1], /^ {2}top 0$/m, 'top 不得回退为窗口顶部（会盖住 tab）')
     assert.doesNotMatch(m[1], /--title-bar-height/, '不得引用已退役的 --title-bar-height')
     // 图标栏直通窗口底部（bottom 0，footer 已常驻让位图标栏宽度）；
     // 不得回退为 bottom var(--footer-stack-height)（会让头像悬空被截断）
