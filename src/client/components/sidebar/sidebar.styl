@@ -21,7 +21,8 @@
 .sidebar
   position absolute
   left 0
-  top 0
+  // 上游口径（bc743898d #4843）：图标栏从标签栏下缘开始，不再压在顶部 tab 条上
+  top var(--tabs-bar-h)
   // 用注入的宽度 token（原硬编码 36px，与 sidebarWidth=43 不一致 → 底部/面板 left 偏移 7px）
   width var(--left-side-bar-width, 50px)
   z-index 100

@@ -363,11 +363,16 @@ async function main () {
         firstTabVsSidebarOverlap: overlap(firstTab, sidebar),
         firstTabVsMenuOverlap: overlap(firstTab, menu),
         tabsVsSidebarOverlap: overlap(tabs, sidebar),
+        // 首格外溢判据：单格布局用 margin-left 负值把标签栏拉到窗口左缘，
+        // 容器一旦丢失 position absolute，首格 rect 会变成负 x，第一个 tab 被窗口裁掉
+        firstTabOffscreenLeft: firstTab ? Math.max(0, -firstTab.rect.x) : null,
+        tabsOffscreenLeft: tabs ? Math.max(0, -tabs.rect.x) : null,
         topLeftHitTests: points
       }
     })()`)
     report.checks.layoutGeometry = geometry
     report.checks.tabAvoidsSidebar = geometry.firstTabVsSidebarOverlap === 0 && geometry.firstTabVsMenuOverlap === 0 && geometry.tabsVsSidebarOverlap === 0
+    report.checks.firstTabFullyVisible = geometry.firstTabOffscreenLeft === 0 && geometry.tabsOffscreenLeft === 0
     await cdp.shot('02-upstream-tab-sidebar-clearance.png')
     await cdp.shot('03-upstream-top-left-detail.png', { x: 0, y: 0, width: 920, height: 260 })
 
@@ -451,6 +456,7 @@ async function main () {
     commit: report.commit,
     realProfileLoaded: report.checks.realProfileLoaded,
     tabAvoidsSidebar: report.checks.tabAvoidsSidebar,
+    firstTabFullyVisible: report.checks.firstTabFullyVisible,
     realSshRoundTrip: report.checks.realSshRoundTrip,
     databaseClientAvailable: report.checks.databaseClientAvailable,
     realDatabaseRoundTrip: report.checks.realDatabaseRoundTrip,

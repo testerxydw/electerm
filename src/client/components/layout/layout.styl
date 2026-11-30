@@ -1,9 +1,14 @@
+.layout-wrap
 .layout-item
   position absolute
   background var(--main)
-  overflow hidden
   &.drag-over
     border 2px solid var(--primary)
+// overflow 只给 .layout-item：单格标签条用 margin-left: -侧栏宽 把首格拉到
+// 窗口左缘（x<侧栏宽），.layout-wrap 若也裁剪，这 0~50px 的溢出会被剪掉，
+// 首个 tab 正好缺左栏那么宽（2026-11-30 实测复现）
+.layout-item
+  overflow hidden
 // 顶部标题栏装饰带: 多格分屏且侧面板打开时, 右侧面板上方一段没有格子
 // tabs 栏覆盖 —— 用与 .tabs 同色背景补齐, 视觉上标题栏横贯窗口不收缩
 // (面板 top = --tabs-bar-h, 与此带同高不重叠; 格子 tabs 栏绘制在其上层)

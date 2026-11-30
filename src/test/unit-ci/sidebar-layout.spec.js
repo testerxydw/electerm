@@ -22,8 +22,9 @@ describe('sidebar-layout: 高度只由 CSS top+bottom 决定', () => {
   it('sidebar.styl 的 .sidebar 必须同时有 top 与 bottom 定位', () => {
     const m = styl.match(/\.sidebar\n([\s\S]*?)\n\.sidebar-pin-top/)
     assert.ok(m, 'sidebar.styl 中未找到 .sidebar 规则块')
-    // 顶栏已还原 master 式：.sidebar 从窗口顶开始，不得再引入 title-bar 偏移
-    assert.match(m[1], /top\s+0/, 'top 应为 0（无独立顶栏）')
+    // 上游口径（bc743898d #4843）：图标栏从标签栏下缘开始，不得回退成 top 0 盖住 tab
+    assert.match(m[1], /top var\(--tabs-bar-h\)/, 'top 应为 --tabs-bar-h（避让顶部标签栏）')
+    assert.doesNotMatch(m[1], /^  top 0$/m, 'top 不得回退为窗口顶部（会盖住 tab）')
     assert.doesNotMatch(m[1], /--title-bar-height/, '不得引用已退役的 --title-bar-height')
     // 图标栏直通窗口底部（bottom 0，footer 已常驻让位图标栏宽度）；
     // 不得回退为 bottom var(--footer-stack-height)（会让头像悬空被截断）
