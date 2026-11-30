@@ -28,6 +28,8 @@ exports.onBeforeQuit = function (e) {
       timer = setTimeout(resolve, 5000)
     })
     try {
+      // No renderer context at quit: the transport resolves a live authorized
+      // document/common channel, never a static server token.
       await Promise.race([
         Promise.resolve().then(() => require('./db-client-remote').closeAllDbTabs()),
         timeout

@@ -73,7 +73,8 @@ class Term extends Component {
     super(props)
     applyMixins(this, mixins)
     this.state = {
-      loading: false,
+      loading: true,
+      reattaching: false,
       hasSelection: false,
       viewPaused: false,
       saveTerminalLogToFile: !!this.props.config.saveTerminalLogToFile,
@@ -388,6 +389,8 @@ class Term extends Component {
   }
 
   componentWillUnmount () {
+    this.fileSessionLifetime?.abort()
+    this.remoteInitAttempt = (this.remoteInitAttempt || 0) + 1
     // Renderer lifecycle first: it must stop reacting (and stop holding the
     // GPU context) before the terminal and socket it only borrows go away.
     // Only renderer resources are released here: socket.close() and
@@ -442,6 +445,7 @@ class Term extends Component {
       this.socket.close()
       this.socket = null
     }
+    this.sendControl = null
     if (this.attachAddon) {
       try {
         this.attachAddon.dispose?.()
@@ -588,8 +592,8 @@ class Term extends Component {
     const prps3 = {
       id: this.getDomId(),
       ref: this.domRef,
-      inert: this.state.viewPaused,
-      className: 'absolute term-wrap-2',
+      inert: this.state.viewPaused || loading || this.state.reattaching,
+      className: classnames('absolute term-wrap-2', { 'terminal-view-paused': this.state.viewPaused }),
       style: {
         left: 0,
         top: 0,
@@ -611,7 +615,7 @@ class Term extends Component {
       matches: this.state.searchResults,
       totalLines: this.state.totalLines
     }
-    const spin = loading ? <Spin className='loading-wrapper' spinning={loading} /> : null
+    const spin = loading || this.state.reattaching ? <Spin className='loading-wrapper' /> : null
     return (
       <Dropdown {...dropdownProps}>
         <div

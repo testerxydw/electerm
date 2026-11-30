@@ -1,5 +1,6 @@
 import { PureComponent, createRef } from 'react'
 import { createTerm } from '../terminal/terminal-apis'
+import { graphicsTarget } from '../terminal/terminal-transport.js'
 import deepCopy from 'json-deep-copy'
 import clone from '../../common/to-simple-obj'
 import { handleErr } from '../../common/fetch'
@@ -133,8 +134,6 @@ export default class VncSession extends PureComponent {
   // clipboard sync state (local -> remote direction)
   lastClip = null
   vncViewOnly = false
-  // why the last connection attempt failed, see captureFailure()
-  vncFailureReason = ''
 
   componentDidMount () {
     this.remoteInit()
@@ -144,15 +143,13 @@ export default class VncSession extends PureComponent {
   // 隐藏的 tab 只是 display:none，组件不卸载、ws 继续全速推帧，所以切走超过
   // 宽限期就断开（连子进程一起，服务器端 ws close 会 cleanup），回切时重连。
   _suspendRemote = () => {
-    if (!this.rfb) {
-      return
-    }
     // 挂起不是连接失败：挡住 onDisconnect，否则 tab 上会冒重连按钮
     this._suspending = true
+    this.channelLifetime?.abort()
     this._detachClipboardSync()
     this._releaseRfb()
     // 实例已放下，画质控件跟着置灰；回切时 remoteInit 从 state 重建，值不丢
-    this.setState({ connected: false })
+    if (!this._unmounting) this.setState({ connected: false })
   }
 
   _resumeRemote = () => {
@@ -168,6 +165,7 @@ export default class VncSession extends PureComponent {
   // 点一次重连就多留两份帧缓冲，看上去就是"重连之后内存反而涨了"。
   _releaseRfb = () => {
     const rfb = this.rfb
+    delete this.rfb
     if (rfb) {
       // noVNC 的 disconnect 只是把 _screen（含 canvas）从挂载点摘下来，
       // backing store 要等 GC 才归还；先归零可以让显存立刻释放。
@@ -183,13 +181,13 @@ export default class VncSession extends PureComponent {
       }
       rfb.disconnect()
     }
-    delete this.rfb
   }
 
   componentWillUnmount () {
     // 主动卸载时不再把"断开"误判为连接失败（否则正在删除的 tab 会闪 error）
     this._unmounting = true
     this._suspendGuard.stop()
+    this.channelLifetime?.abort()
     this._detachClipboardSync()
     this._releaseRfb()
     clearTimeout(this.timer)
@@ -263,7 +261,8 @@ export default class VncSession extends PureComponent {
   }
 
   remoteInit = async (term = this.term) => {
-    this.vncFailureReason = ''
+    this.channelLifetime?.abort()
+    const lifetime = this.channelLifetime = new AbortController()
     this.setState({
       loading: true,
       connected: false,
@@ -274,7 +273,9 @@ export default class VncSession extends PureComponent {
     const tab = window.store.applyProfile(deepCopy(this.props.tab || {}))
     // a bookmark that asks a password manager for its password, when it has
     // none saved: noVNC and the proxy both take it from here
-    Object.assign(tab, credentialOptions(await credentialsFromProvider(tab), 'vnc'))
+    const credentials = await credentialsFromProvider(tab)
+    if (lifetime.signal.aborted) return
+    Object.assign(tab, credentialOptions(credentials, 'vnc'))
     const {
       type,
       term: terminalType,
@@ -297,11 +298,12 @@ export default class VncSession extends PureComponent {
       termType: type,
       ...tab
     })
-    const r = await createTerm(opts)
+    if (lifetime.signal.aborted) return
+    const r = await createTerm(opts, lifetime.signal)
       .catch(err => {
-        const text = err.message
-        handleErr({ message: text })
+        if (!lifetime.signal.aborted) handleErr({ message: err.message })
       })
+    if (lifetime.signal.aborted) return
     this.setState({
       loading: false
     })
@@ -318,6 +320,8 @@ export default class VncSession extends PureComponent {
     try {
       await loadVncModule()
     } catch (e) {
+      if (lifetime.signal.aborted) return
+      lifetime.abort()
       console.error('[VNC-CLIENT] Failed to load VNC module:', e)
       this.setState({ loading: false })
       this.setStatus(statusMap.error)
@@ -330,7 +334,9 @@ export default class VncSession extends PureComponent {
     }
 
     const { width, height } = this.calcCanvasSize()
-    const wsUrl = this.buildWsUrl(port, 'vnc', `&width=${width}&height=${height}`)
+    if (lifetime.signal.aborted) return
+    const channel = graphicsTarget(r, 'vnc', { width, height },
+      () => this.buildWsUrl(port, 'vnc', `&width=${width}&height=${height}`))
     // noVNC sizes its own canvas (`_screen` fills whatever box it is mounted
     // into, the canvas is centered in it), so scaling is entirely driven by
     // `scaleViewport` plus the size of the mount node.
@@ -352,147 +358,162 @@ export default class VncSession extends PureComponent {
       vncOpts.credentials.password = password
     }
     const RFB = window.novnc.RFB
-    const rfb = new RFB(
-      this.getDom(),
-      wsUrl,
-      vncOpts
-    )
-    captureFailure(rfb, reason => {
-      this.vncFailureReason = reason
-    })
+    let rfb
+    try {
+      rfb = new RFB(
+        this.getDom(),
+        channel,
+        vncOpts
+      )
+      this.rfb = rfb
+      captureFailure(rfb, reason => {
+        rfb.__vncFailureReason = reason
+      })
 
-    // Monkey patch _handleExtendedDesktopSize to capture screen info
-    const originalHandleExtendedDesktopSize = rfb._handleExtendedDesktopSize
-    rfb._handleExtendedDesktopSize = function () {
-      try {
+      // Monkey patch _handleExtendedDesktopSize to capture screen info
+      const originalHandleExtendedDesktopSize = rfb._handleExtendedDesktopSize
+      rfb._handleExtendedDesktopSize = function () {
+        try {
         // Wait for header
-        if (this._sock.rQwait('ExtendedDesktopSize', 4)) {
-          return false
+          if (this._sock.rQwait('ExtendedDesktopSize', 4)) {
+            return false
+          }
+
+          const numberOfScreens = this._sock.rQpeek8()
+          const bytes = 4 + (numberOfScreens * 16)
+          if (this._sock.rQwait('ExtendedDesktopSize', bytes)) {
+            return false
+          }
+
+          const firstUpdate = !this._supportsSetDesktopSize
+          this._supportsSetDesktopSize = true
+
+          if (firstUpdate) {
+            this._requestRemoteResize()
+          }
+
+          const num = this._sock.rQshift8() // number-of-screens
+          this._sock.rQskipBytes(3) // padding
+
+          const screens = []
+          for (let i = 0; i < num; i += 1) {
+            const idBytes = this._sock.rQshiftBytes(4)
+            const id = (idBytes[0] << 24 | idBytes[1] << 16 | idBytes[2] << 8 | idBytes[3]) >>> 0
+
+            const x = this._sock.rQshift16() // x-position
+            const y = this._sock.rQshift16() // y-position
+            const w = this._sock.rQshift16() // width
+            const h = this._sock.rQshift16() // height
+
+            const flagsBytes = this._sock.rQshiftBytes(4)
+            const flags = (flagsBytes[0] << 24 | flagsBytes[1] << 16 | flagsBytes[2] << 8 | flagsBytes[3]) >>> 0
+
+            screens.push({ id, x, y, width: w, height: h, flags })
+
+            if (i === 0) {
+              this._screenID = idBytes
+              this._screenFlags = flagsBytes
+            }
+          }
+
+          // Store the screens in a custom property and dispatch event
+          this.screens = screens
+          this.dispatchEvent(new CustomEvent('screens', { detail: screens }))
+
+          // Handle the resize feedback logic from original code
+          if (this._FBU.x === 1 && this._FBU.y !== 0) {
+            let msg = ''
+            switch (this._FBU.y) {
+              case 1: msg = 'Resize is administratively prohibited'; break
+              case 2: msg = 'Out of resources'; break
+              case 3: msg = 'Invalid screen layout'; break
+              default: msg = 'Unknown reason'; break
+            }
+            console.warn('Server did not accept the resize request: ' + msg)
+          } else {
+            this._resize(this._FBU.width, this._FBU.height)
+          }
+
+          return true
+        } catch (e) {
+          console.error('Error in patched _handleExtendedDesktopSize', e)
+          return originalHandleExtendedDesktopSize.call(this)
+        }
+      }
+
+      // Monkey patch autoscale to support single screen scaling
+      const originalAutoscale = rfb._display.autoscale
+      rfb._display.autoscale = (containerWidth, containerHeight) => {
+        const { currentScreen, screens } = this.state
+
+        if (currentScreen === 'all' || !screens.length) {
+          return originalAutoscale.call(rfb._display, containerWidth, containerHeight)
         }
 
-        const numberOfScreens = this._sock.rQpeek8()
-        const bytes = 4 + (numberOfScreens * 16)
-        if (this._sock.rQwait('ExtendedDesktopSize', bytes)) {
-          return false
+        const screen = screens.find(s => s.id === currentScreen)
+        if (!screen) {
+          return originalAutoscale.call(rfb._display, containerWidth, containerHeight)
         }
 
-        const firstUpdate = !this._supportsSetDesktopSize
-        this._supportsSetDesktopSize = true
+        let scaleRatio = 1.0
+        if (containerWidth > 0 && containerHeight > 0) {
+          const targetAspectRatio = containerWidth / containerHeight
+          const screenAspectRatio = screen.width / screen.height
 
-        if (firstUpdate) {
-          this._requestRemoteResize()
-        }
-
-        const num = this._sock.rQshift8() // number-of-screens
-        this._sock.rQskipBytes(3) // padding
-
-        const screens = []
-        for (let i = 0; i < num; i += 1) {
-          const idBytes = this._sock.rQshiftBytes(4)
-          const id = (idBytes[0] << 24 | idBytes[1] << 16 | idBytes[2] << 8 | idBytes[3]) >>> 0
-
-          const x = this._sock.rQshift16() // x-position
-          const y = this._sock.rQshift16() // y-position
-          const w = this._sock.rQshift16() // width
-          const h = this._sock.rQshift16() // height
-
-          const flagsBytes = this._sock.rQshiftBytes(4)
-          const flags = (flagsBytes[0] << 24 | flagsBytes[1] << 16 | flagsBytes[2] << 8 | flagsBytes[3]) >>> 0
-
-          screens.push({ id, x, y, width: w, height: h, flags })
-
-          if (i === 0) {
-            this._screenID = idBytes
-            this._screenFlags = flagsBytes
+          if (screenAspectRatio >= targetAspectRatio) {
+            scaleRatio = containerWidth / screen.width
+          } else {
+            scaleRatio = containerHeight / screen.height
           }
         }
-
-        // Store the screens in a custom property and dispatch event
-        this.screens = screens
-        this.dispatchEvent(new CustomEvent('screens', { detail: screens }))
-
-        // Handle the resize feedback logic from original code
-        if (this._FBU.x === 1 && this._FBU.y !== 0) {
-          let msg = ''
-          switch (this._FBU.y) {
-            case 1: msg = 'Resize is administratively prohibited'; break
-            case 2: msg = 'Out of resources'; break
-            case 3: msg = 'Invalid screen layout'; break
-            default: msg = 'Unknown reason'; break
-          }
-          console.warn('Server did not accept the resize request: ' + msg)
-        } else {
-          this._resize(this._FBU.width, this._FBU.height)
-        }
-
-        return true
-      } catch (e) {
-        console.error('Error in patched _handleExtendedDesktopSize', e)
-        return originalHandleExtendedDesktopSize.call(this)
+        rfb._display._rescale(scaleRatio)
       }
+
+      const events = [
+        'connect',
+        'disconnect',
+        'credentialsrequired',
+        'securityfailure',
+        'clipboard',
+        'bell',
+        'desktopname',
+        'capabilities',
+        'screens',
+        'desktopsize',
+        'serververification'
+      ]
+      for (const event of events) {
+        const handler = this[`on${window.capitalizeFirstLetter(event)}`]
+        // 闭包捕获当前 rfb 实例，防止旧实例的迟到事件误伤新连接
+        rfb.addEventListener(event, e => {
+          if (event !== 'disconnect' && (this._unmounting || this.rfb !== rfb)) return
+          handler(e, rfb)
+        })
+      }
+      rfb.scaleViewport = this.getFit()
+      rfb.clipViewport = clipViewport
+      rfb.qualityLevel = qualityLevel
+      rfb.compressionLevel = compressionLevel
+      // 记的是"真正交给这个 rfb 实例的值"，运行中改画质时用它判等，
+      // 同值重复点同一档不再多推一帧 SetEncodings
+      this.appliedQuality = { qualityLevel, compressionLevel }
+      rfb.viewOnly = viewOnly
+      rfb.showDotCursor = showDotCursor
+      this.vncViewOnly = viewOnly
+    } catch (e) {
+      const aborted = lifetime.signal.aborted
+      if (this.rfb === rfb) this._releaseRfb()
+      if (aborted || this._unmounting) return
+      lifetime.abort()
+      console.error('[VNC-CLIENT] Failed to initialize RFB:', e)
+      this.setState({ loading: false, connected: false, failure: e.message })
+      this.setStatus(statusMap.error)
+      showErrorModal({ error: e.message })
     }
-
-    // Monkey patch autoscale to support single screen scaling
-    const originalAutoscale = rfb._display.autoscale
-    rfb._display.autoscale = (containerWidth, containerHeight) => {
-      const { currentScreen, screens } = this.state
-
-      if (currentScreen === 'all' || !screens.length) {
-        return originalAutoscale.call(rfb._display, containerWidth, containerHeight)
-      }
-
-      const screen = screens.find(s => s.id === currentScreen)
-      if (!screen) {
-        return originalAutoscale.call(rfb._display, containerWidth, containerHeight)
-      }
-
-      let scaleRatio = 1.0
-      if (containerWidth > 0 && containerHeight > 0) {
-        const targetAspectRatio = containerWidth / containerHeight
-        const screenAspectRatio = screen.width / screen.height
-
-        if (screenAspectRatio >= targetAspectRatio) {
-          scaleRatio = containerWidth / screen.width
-        } else {
-          scaleRatio = containerHeight / screen.height
-        }
-      }
-      rfb._display._rescale(scaleRatio)
-    }
-
-    const events = [
-      'connect',
-      'disconnect',
-      'credentialsrequired',
-      'securityfailure',
-      'clipboard',
-      'bell',
-      'desktopname',
-      'capabilities',
-      'screens',
-      'desktopsize',
-      'serververification'
-    ]
-    for (const event of events) {
-      const handler = this[`on${window.capitalizeFirstLetter(event)}`]
-      // 闭包捕获当前 rfb 实例，防止旧实例的迟到 disconnect 事件误伤新连接
-      rfb.addEventListener(event, e => handler(e, rfb))
-    }
-    rfb.scaleViewport = this.getFit()
-    rfb.clipViewport = clipViewport
-    rfb.qualityLevel = qualityLevel
-    rfb.compressionLevel = compressionLevel
-    // 记的是"真正交给这个 rfb 实例的值"，运行中改画质时用它判等，
-    // 同值重复点同一档不再多推一帧 SetEncodings
-    this.appliedQuality = { qualityLevel, compressionLevel }
-    rfb.viewOnly = viewOnly
-    rfb.showDotCursor = showDotCursor
-    this.vncViewOnly = viewOnly
-    this.rfb = rfb
   }
 
   onConnect = (event) => {
-    this.vncFailureReason = ''
+    this.rfb.__vncFailureReason = ''
     this.setStatus(statusMap.success)
     // Capture the remote desktop size from the RFB connection
     this.setState({
@@ -538,7 +559,7 @@ export default class VncSession extends PureComponent {
     if (event?.detail?.clean) {
       return
     }
-    const reason = this.vncFailureReason || 'connection closed'
+    const reason = rfb.__vncFailureReason || 'connection closed'
     console.error('[VNC-CLIENT] connection failed:', reason)
     this.setState({
       failure: reason
@@ -903,6 +924,7 @@ export default class VncSession extends PureComponent {
   }
 
   handleReInit = () => {
+    this.channelLifetime?.abort()
     this._detachClipboardSync()
     // 与卸载同口径：先归零两份 canvas 再断开，否则每重连一次就多滞留一帧显存
     this._releaseRfb()

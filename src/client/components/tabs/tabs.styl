@@ -15,9 +15,6 @@
 .not-system-ui.is-mac.not-webapp .layout-item.v1
   .tabs-inner
     margin-left 72px
-.not-system-ui.is-mac.not-webapp.pinned .layout-item.v1
-  .tabs-inner
-    margin-left 0
 .not-system-ui.not-mac.not-webapp
   .tabs.has-corner
     .tabs-extra
@@ -60,11 +57,30 @@
   z-index 3
   width max-content
 .tabs-row
+  --tab-curve 6px
   width max-content
+  padding-left var(--tab-curve)
   white-space nowrap
   // Reserve the inline add button's width when it moves to the toolbar.
   &.overflow
     padding-right 22px
+  .tab.active
+    z-index 1
+    border-top-left-radius var(--tab-curve)
+    border-top-right-radius var(--tab-curve)
+    // Keep ::after available for the drag insertion marker.
+    &::before
+      content ''
+      position absolute
+      pointer-events none
+      bottom 0
+      left calc(0px - var(--tab-curve))
+      right calc(0px - var(--tab-curve))
+      height var(--tab-curve)
+      background-image radial-gradient(circle at top left, transparent calc(var(--tab-curve) - 0.5px), var(--main) var(--tab-curve)), radial-gradient(circle at top right, transparent calc(var(--tab-curve) - 0.5px), var(--main) var(--tab-curve))
+      background-position left bottom, right bottom
+      background-size var(--tab-curve) 100%
+      background-repeat no-repeat
 .tab
   // flex 行内布局（编号徽标 → 标题 → 关闭）；状态点绝对定位左上角，不占行内宽度
   display inline-flex
@@ -107,7 +123,7 @@
       border-radius var(--radius-pill)
       font-weight bold
   &:hover
-    background var(--hover-bg)
+    background-color var(--hover-bg)
     .tab-close
       opacity 0.7
   &.dragover-tab::after

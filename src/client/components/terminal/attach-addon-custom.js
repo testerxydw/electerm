@@ -262,9 +262,13 @@ export default class AttachAddonCustom {
   }
 
   _initBase = async () => {
-    const AttachAddon = await loadAttachAddon()
-    const base = new AttachAddon(this._socket, { bidirectional: this._bidirectional })
-    this._sendData = base._sendData.bind(base)
+    await loadAttachAddon()
+    if (this.disposed) return
+    this._sendData = (data) => {
+      if (this.disposed || this._socket?.readyState !== 1) return false
+      const sent = this._socket.send(data)
+      return sent !== false
+    }
   }
 
   onInitialData = (callback) => {
@@ -397,8 +401,11 @@ export default class AttachAddonCustom {
   activate = async (terminal = this.term) => {
     // 消息监听必须在 await loadAttachAddon 之前挂上：动态 import 期间到达的帧
     // 仍能被接收，避免首屏 banner 在监听就绪前丢失。
-    this.addSocketListener(this._socket, 'message', this.onMsg)
+    this._disposables.push(this.addSocketListener(this._socket, 'message', this.onMsg))
+    this._disposables.push(this.addSocketListener(this._socket, 'close', () => this.dispose()))
+    this._disposables.push(this.addSocketListener(this._socket, 'error', () => this.dispose()))
     await this._initBase()
+    if (this.disposed) return
     // 广播目标按 tab 查找真实连接：注册点在 activate，未连上的 tab 天然收不到
     registerBroadcastAddon(this.infoTabId, this)
 
@@ -406,9 +413,6 @@ export default class AttachAddonCustom {
       this._disposables.push(terminal.onData((data) => this.sendToServer(data)))
       this._disposables.push(terminal.onBinary((data) => this.sendToServer(new Uint8Array(data))))
     }
-
-    this._disposables.push(this.addSocketListener(this._socket, 'close', () => this.dispose()))
-    this._disposables.push(this.addSocketListener(this._socket, 'error', () => this.dispose()))
   }
 
   onMsg = (ev) => {
@@ -958,7 +962,7 @@ export default class AttachAddonCustom {
     if (typeof data === 'string') {
       this.recorder?.onInput(data)
     }
-    this._sendData(data)
+    if (this._sendData(data) === false) return
     this._mirrorBroadcast(data, wasPasswordPrompt)
   }
 

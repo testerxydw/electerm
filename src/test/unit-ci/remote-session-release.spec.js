@@ -38,7 +38,7 @@ describe('SPICE 关闭：最后一条通道断开后结束 session server 进程
   const src = read(SERVER)
 
   test('spice 路由在最后一条通道关闭时调用 cleanup()', () => {
-    const spiceRoute = src.split("app.ws('/spice/:pid'")[1] || ''
+    const spiceRoute = src.split("route('spice'")[1] || ''
     assert.ok(spiceRoute, 'spice route must exist')
     assert.match(
       spiceRoute,
@@ -48,7 +48,7 @@ describe('SPICE 关闭：最后一条通道断开后结束 session server 进程
   })
 
   test('反向：spice 路由不能像 rdp/vnc 一样单条 close 直接 cleanup()', () => {
-    const spiceRoute = src.split("app.ws('/spice/:pid'")[1].split('} else {')[0]
+    const spiceRoute = src.split("route('spice'")[1].split('} else {')[0]
     const closes = spiceRoute.match(/ws\.on\('close'/g) || []
     assert.equal(closes.length, 1, 'spice 路由只能有一个受 wsMap 保护的 close 处理')
     assert.doesNotMatch(
@@ -94,15 +94,15 @@ describe('RDP 关闭：显式释放 WASM 会话与 canvas 显存', () => {
   test('connect 期间卸载要补做关闭（不能留下已握手的会话）', () => {
     assert.match(
       src,
-      /this\.session = await builder\.connect\(\)[\s\S]{0,900}if \(this\._unmounting\) \{[\s\S]{0,160}this\.cleanup\(\)/,
-      'connect 返回后必须检查卸载标志并 cleanup'
+      /const connectedSession = await builder\.connect\(\)[\s\S]{0,400}if \(lifetime\.signal\.aborted \|\| this\._unmounting \|\| this\.channelLifetime !== lifetime\) \{[\s\S]{0,100}connectedSession\.shutdown\(\)[\s\S]{0,160}await connectedSession\.run\(\)[\s\S]{0,180}connectedSession\.free\(\)/,
+      'connect 返回后必须检查本次连接生命周期，并完整释放已握手会话'
     )
   })
 
   test('createTerm / loadWasmModule 之后都有卸载短路', () => {
     const createGuard = next(src, 'if (!r) {', 'if (this._unmounting) {', 'createTerm 之后必须检查卸载')
     const wasmGuard = next(src, 'await loadWasmModule()', 'if (this._unmounting) {', 'loadWasmModule 之后必须检查卸载')
-    const connect = next(src, 'await loadWasmModule()', 'this.session = await builder.connect()', '必须建连')
+    const connect = next(src, 'await loadWasmModule()', 'const connectedSession = await builder.connect()', '必须建连')
     assert.ok(wasmGuard < connect, '短路必须在建连之前')
     assert.ok(createGuard > 0, 'createTerm 短路必须存在')
   })
@@ -168,10 +168,10 @@ describe('子进程兜底定时器：任何一条通道连上都不该误杀', (
   // 当年漏了 markConnected()，firstWsConnected 恒 false，2 分钟的孤儿兜底定时器
   // 会把正在使用中的子进程连同 sftp 通道一起 kill。
   test('每条 ws 路由都置位 firstWsConnected（反向：新增路由忘了标记）', () => {
-    const routes = src.split('app.ws(').slice(1)
+    const routes = src.split("route('").slice(1)
     assert.ok(routes.length >= 6, '路由数量应覆盖 rdp/vnc/spice/terminals/sftp/transfer')
     routes.forEach((route, i) => {
-      const name = (route.match(/^'([^']+)'/) || [])[1]
+      const name = (route.match(/^([^']+)'/) || [])[1]
       assert.match(
         route,
         /markConnected\(\)/,
@@ -180,8 +180,8 @@ describe('子进程兜底定时器：任何一条通道连上都不该误杀', (
     })
   })
 
-  test('兜底定时器只认 firstWsConnected，且 unref 不阻塞退出', () => {
-    assert.match(src, /if \(!firstWsConnected\) \{[\s\S]{0,120}cleanup\(\)/)
+  test('兜底定时器只认 terminalAttached，且 unref 不阻塞退出', () => {
+    assert.match(src, /if \(!terminalAttached\) \{[\s\S]{0,120}cleanup\(\)/)
     assert.match(src, /noConnectionTimer\.unref/)
   })
 })

@@ -2,9 +2,25 @@ const { fork } = require('child_process')
 const path = require('path')
 const log = require('../common/log')
 const { getFreePort } = require('../lib/free-port')
+const { sessionType } = require('./session')
+const { createDesktopSessionProxy } = require('./desktop-session-proxy')
+const authorization = require('./desktop-authorization')
+// Only the desktop backend whose parent supervises utility processes sets this.
+const createDesktopSession = process.env.ELECTERM_DESKTOP_SESSION_PORT === '1' && process.send
+  ? createDesktopSessionProxy(process)
+  : null
 
 // Map to store active terminal processes (pid -> {child, port, ws})
 const activeTerminals = new Map()
+
+// A native desktop session belongs to its document even while its worker
+// starts or tests a connection.
+const nativeDocumentWorkers = new Map()
+authorization.on('revoke', documentId => {
+  for (const [child, owner] of nativeDocumentWorkers) {
+    if (owner === documentId) child.kill()
+  }
+})
 
 // Track the last port assigned
 let lastPort = 30975
@@ -53,42 +69,54 @@ function getPort (fromPort = MIN_PORT) {
     })
 }
 
-async function runSessionServer (type, port) {
-  return new Promise((resolve, reject) => {
-    const cleanEnv = Object.assign({}, process.env)
-    delete cleanEnv.ELECTRON_RUN_AS_NODE
-    const child = fork(path.resolve(__dirname, './session-server.js'), {
-      env: Object.assign(
-        {
-          wsPort: port,
-          type
-        },
-        cleanEnv
-      ),
+function runSessionServer (type, port, desktopPid, documentId) {
+  let child
+  if (port === undefined) {
+    if (!createDesktopSession) throw new Error('Desktop session supervisor unavailable')
+    child = createDesktopSession(desktopPid, type, documentId)
+  } else {
+    const env = { ...process.env }
+    if (documentId) {
+      // A navigation may have committed while getPort() was waiting.
+      if (!authorization.isAuthorized(documentId)) throw new Error('auth required')
+      env.tokenElecterm = documentId
+    }
+    delete env.ELECTRON_RUN_AS_NODE
+    child = fork(path.resolve(__dirname, './session-server.js'), {
+      env: { wsPort: String(port), type, ...env },
       cwd: process.cwd()
-    }, (error, stdout, stderr) => {
-      if (error || stderr) {
-        console.error('Error in session server:', error || stderr)
-        throw error || stderr
-      }
     })
-    // a server that cannot bind used to leave this promise pending forever, so
-    // the tab just hung with no message -- surface it as a failed connection
-    child.on('message', (m) => {
-      if (!m) {
-        return
-      }
-      if (m.serverInited) {
-        resolve(child)
-      } else if (m.serverInited === false) {
-        reject(new Error(
-          `session server cannot listen on ${port}: ${m.error?.message || 'unknown error'}`
-        ))
-      }
-    })
-    child.once('exit', (code) => {
+    if (documentId) {
+      nativeDocumentWorkers.set(child, documentId)
+      child.once('close', () => nativeDocumentWorkers.delete(child))
+    }
+  }
+  return new Promise((resolve, reject) => {
+    const onExit = code => {
+      cleanup()
       reject(new Error(`session server exited before it was ready (code ${code})`))
-    })
+    }
+    const onError = err => {
+      cleanup()
+      child.kill()
+      reject(err)
+    }
+    const onReady = m => {
+      if (m?.serverInited === true) {
+        cleanup()
+        resolve(child)
+      } else if (m?.serverInited === false) {
+        onError(new Error(m.error?.message || 'Session worker failed to start'))
+      }
+    }
+    function cleanup () {
+      child.removeListener('message', onReady)
+      child.removeListener('exit', onExit)
+      child.removeListener('error', onError)
+    }
+    child.on('message', onReady)
+    child.once('exit', onExit)
+    child.once('error', onError)
   })
 }
 
@@ -203,43 +231,53 @@ function onChildExit (child) {
  * `child.send` throws once the IPC channel is closed.
  */
 function forwardInteractive (child, ws) {
+  const prompts = new Map()
+  child.once('exit', () => {
+    for (const prompt of prompts.values()) prompt.dispose()
+    prompts.clear()
+  })
   return (m) => {
     const { type, data } = m
     if (type !== 'common') {
       return
     }
-    ws.s(data)
-    if (data?.action !== 'session-interactive') {
+    const peer = ws.currentSessionPeer ? ws.currentSessionPeer() : ws
+    if (data?.action === 'session-interactive-close') {
+      const prompt = prompts.get(data.id)
+      // A prompt belongs to the port that displayed it, including when
+      // two ports briefly overlap during a handoff.
+      const recipient = prompt?.peer || peer
+      recipient?.s(data)
+      prompt?.dispose()
+      prompts.delete(data.id)
       return
     }
-    ws.once((reply) => {
+    peer?.s(data)
+    if (data?.action !== 'session-interactive') return
+    const answer = ({ results }) => {
+      prompts.delete(data.id)
       if (!child.connected) {
         return
       }
       try {
-        child.send(reply)
+        child.send({ id: data.id, results })
       } catch (err) {
         log.warn('send interactive reply to session process failed', err.message)
       }
-    }, data.id)
+    }
+    if (!peer) return answer({ results: [] })
+    const dispose = peer.once(answer, data.id)
+    if (dispose) prompts.set(data.id, { peer, dispose })
   }
 }
 
 exports.terminal = async function (initOptions, ws, uid) {
-  const type = initOptions.termType || initOptions.type || 'terminal'
-  const port = await getPort()
-  const child = await runSessionServer(type, port)
+  const type = sessionType(initOptions)
   const pid = initOptions.uid
-  const isSsh = ![
-    'telnet',
-    'serial',
-    'local',
-    'rdp',
-    'vnc',
-    'spice',
-    'ftp'
-  ].includes(type)
-  if (isSsh) {
+  const desktop = ws?.isDesktop === true
+  const port = desktop ? undefined : await getPort()
+  const child = await runSessionServer(type, port, pid, ws?.documentId)
+  if (type === 'ssh') {
     child.on('message', forwardInteractive(child, ws))
   }
   child.on('exit', () => {
@@ -260,6 +298,13 @@ exports.terminal = async function (initOptions, ws, uid) {
     }
   }
 
+  // A slow connection from a previous document must never replace a new
+  // session that has already reopened the same tab.
+  if (ws?.documentId && !authorization.isAuthorized(ws.documentId)) {
+    child.kill()
+    throw new Error('Desktop document unavailable')
+  }
+
   // Kill any existing child process for this pid before overwriting.
   // This can happen on reconnects where a new process is spawned for the same tab id.
   const existingEntry = activeTerminals.get(pid)
@@ -275,27 +320,16 @@ exports.terminal = async function (initOptions, ws, uid) {
     ws
   })
 
-  return {
-    pid,
-    port
-  }
+  return desktop ? { pid, attachToken: child.attachToken } : { pid, port }
 }
 
 exports.testConnection = async function (initOptions, ws, uid) {
-  const type = initOptions.termType || initOptions.type || 'terminal'
-  const port = await getPort()
-  const child = await runSessionServer(type, port)
+  const type = sessionType(initOptions)
+  const desktop = ws?.isDesktop === true
+  const port = desktop ? undefined : await getPort()
+  const child = await runSessionServer(type, port, uid, ws?.documentId)
 
-  const isSsh = ![
-    'telnet',
-    'serial',
-    'local',
-    'rdp',
-    'vnc',
-    'spice',
-    'ftp'
-  ].includes(type)
-  if (isSsh && ws) {
+  if (type === 'ssh' && ws) {
     child.on('message', forwardInteractive(child, ws))
   }
 

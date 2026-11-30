@@ -332,7 +332,7 @@ describe('G7 sshKeyOp 通道契约', () => {
     const src = codeOf(read('src/app/lib/ipc.js'))
     const start = src.indexOf('sshKeyOp: async')
     assert.ok(start > -1, 'asyncGlobals 里没有 sshKeyOp')
-    const end = src.indexOf('setPassword,', start)
+    const end = src.indexOf('auditOp: async', start)
     assert.ok(end > start, 'sshKeyOp 后面找不到下一个入口，切片切歪了')
     return src.slice(start, end)
   }

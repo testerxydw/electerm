@@ -858,6 +858,18 @@ describe('broadcast fanout (G1)', () => {
     assert.deepEqual(targetSent, [], 'OSC/DCS 应答是终端内部协商，不得打到目标机')
   })
 
+  test('a rejected local send is not mirrored to broadcast targets', async () => {
+    const { source, targetSent } = await makeFanout()
+    await source._initBase()
+    source._socket = { readyState: 1, send: () => false }
+    source.sendToServer('x')
+    assert.deepEqual(targetSent, [], 'detached transport must not leak input to other hosts')
+    source._socket.readyState = 3
+    source.sendToServer('y')
+    assert.deepEqual(targetSent, [], 'closed transport must not leak input to other hosts')
+    source.dispose()
+  })
+
   test('a mirrored send does not fan out again (depth guard)', async () => {
     const { target, targetSent } = await makeFanout()
     target._broadcastDepth = 1

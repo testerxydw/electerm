@@ -1,5 +1,6 @@
 import { PureComponent, createRef } from 'react'
 import { createTerm } from '../terminal/terminal-apis'
+import { graphicsTarget } from '../terminal/terminal-transport.js'
 import deepCopy from 'json-deep-copy'
 import { pick } from 'lodash-es'
 import clone from '../../common/to-simple-obj'
@@ -144,9 +145,6 @@ export default class RdpSession extends PureComponent {
   // 会一直为看不见的画面付费。切走超过宽限期就断掉（服务器端 ws close 会
   // 收掉子进程），回切时按 handleReInit 同口径重连。
   _suspendRemote = () => {
-    if (!this.session) {
-      return
-    }
     this.cleanup()
     this._releaseCanvas()
   }
@@ -179,6 +177,7 @@ export default class RdpSession extends PureComponent {
   }
 
   cleanup = () => {
+    this.channelLifetime?.abort()
     // a closed/reloaded tab must not leave the app menu ignoring its shortcuts
     this.setMenuShortcutsIgnored(false)
     if (this.session) {
@@ -261,6 +260,8 @@ export default class RdpSession extends PureComponent {
    * @param {object} [credOverride] user name and password from the form
    */
   remoteInit = async (credOverride) => {
+    this.channelLifetime?.abort()
+    const lifetime = this.channelLifetime = new AbortController()
     this.setState({
       loading: true
     })
@@ -274,6 +275,7 @@ export default class RdpSession extends PureComponent {
     // none saved (without NLA only the user name is used, see rdp-logon.js)
     if (!credOverride) {
       this.credentials = await credentialsFromProvider(tab)
+      if (lifetime.signal.aborted) return
       Object.assign(tab, credentialOptions(this.credentials, 'rdp'))
     }
     // keep resolved credentials for the connect-time prompt
@@ -299,11 +301,12 @@ export default class RdpSession extends PureComponent {
       ...tab
     })
 
-    const r = await createTerm(opts)
+    if (lifetime.signal.aborted) return
+    const r = await createTerm(opts, lifetime.signal)
       .catch(err => {
-        const text = err.message
-        handleErr({ message: text })
+        if (!lifetime.signal.aborted) handleErr({ message: err.message })
       })
+    if (lifetime.signal.aborted) return
     if (!r) {
       this.setState({ loading: false })
       this.setStatus(statusMap.error)
@@ -321,12 +324,12 @@ export default class RdpSession extends PureComponent {
     this.pid = pid
 
     const { width, height } = this.resolveConnectSize()
-    const extra = `&width=${width}&height=${height}`
-    const proxyAddress = this.buildWsUrl(port, 'rdp', extra)
 
     try {
       await loadWasmModule()
     } catch (e) {
+      if (lifetime.signal.aborted) return
+      lifetime.abort()
       this.log(`Failed to load WASM module: ${e.message}`, 'error')
       this.setState({ loading: false })
       this.setStatus(statusMap.error)
@@ -336,6 +339,9 @@ export default class RdpSession extends PureComponent {
       return
     }
 
+    if (lifetime.signal.aborted) return
+    const proxyAddress = graphicsTarget(r, 'rdp', { width, height },
+      () => this.buildWsUrl(port, 'rdp', `&width=${width}&height=${height}`))
     this.setStatus(statusMap.success)
 
     const mode = logonSettings(tab)
@@ -439,7 +445,22 @@ export default class RdpSession extends PureComponent {
         canvas.style.cursor = style || 'default'
       })
 
-      this.session = await builder.connect()
+      const connectedSession = await builder.connect()
+      if (lifetime.signal.aborted || this._unmounting || this.channelLifetime !== lifetime) {
+        this.fileTransfer?.cleanup()
+        this.fileTransfer = null
+        connectedSession.shutdown()
+        try {
+          await connectedSession.run()
+        } catch (_) {}
+        try {
+          connectedSession.free()
+        } catch (e) {
+          this.log(`session.free() error: ${e.message}`, 'error')
+        }
+        return
+      }
+      this.session = connectedSession
       // logged on with a password typed in the form: save or offer it; only
       // NLA proves it, without NLA it is not even sent
       if (credOverride?.password && mode.nla) {
@@ -447,14 +468,6 @@ export default class RdpSession extends PureComponent {
           username: tab.username,
           password: credOverride.password
         })
-      }
-
-      // 卸载发生在 connect 期间：cleanup() 当刻 session 还是 null，什么都关不掉。
-      // 交给 cleanup() 补做 shutdown（Rust 侧内存在 run() 结束后由 finally 释放），
-      // 否则这条已握手的代理连接会永久驻留（session server 也不会退出）
-      if (this._unmounting) {
-        this.cleanup()
-        return
       }
 
       const ds = this.session.desktopSize()
@@ -494,6 +507,8 @@ export default class RdpSession extends PureComponent {
         }
       })
     } catch (e) {
+      if (lifetime.signal.aborted) return
+      lifetime.abort()
       this.showError(e)
       this.setState({
         loading: false,

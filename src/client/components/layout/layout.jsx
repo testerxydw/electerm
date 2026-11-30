@@ -120,6 +120,7 @@ export default auto(function Layout (props) {
       left: leftSideBarWidth,
       width: Math.max(0, width - leftSideBarWidth),
       termLeft: l,
+      termRight: r,
       termWidth: Math.max(0, width - l - r)
     }
   }
@@ -128,6 +129,7 @@ export default auto(function Layout (props) {
   const {
     height,
     termLeft,
+    termRight,
     termWidth
   } = layoutSize
   // 标签栏层容器恒全宽（仅让位常驻图标栏）—— 标题栏永不随面板收缩。
@@ -171,7 +173,12 @@ export default auto(function Layout (props) {
     layout,
     wrapStyles: isSinglePane ? styles.wrapStyles : paneWrapStyles,
     handleStyles: isSinglePane ? styles.handleStyles : paneHandleStyles,
-    layoutStyle: pixedLayoutStyle,
+    layoutStyle: {
+      ...pixedLayoutStyle,
+      '--sidebar-inset': pixedLayoutStyle.left,
+      '--session-inset': `${termLeft}px`,
+      '--session-right-inset': `${termRight}px`
+    },
     handleMousedown
   }
   const sizes = calcSessionSize(layout, termWidth, height, ratios)

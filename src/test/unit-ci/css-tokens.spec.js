@@ -44,7 +44,11 @@ const whitelist = new Set([
   'shortcut-bar-kb-offset', // shortcut-bar.jsx:148
   'ai-watermark', // ai-chat-empty.jsx:23
   'wco-controls-width', // 上游 title-bar-overlay: tabs.styl L29 局部定义,依赖 env(titlebar-area-*)
-  'db-code-font' // db-session.jsx（S6）：DbSession 根部注入 tab.fontFamily || store._config.fontFamily，CSS 侧回落 --font-mono
+  'db-code-font', // db-session.jsx（S6）：DbSession 根部注入 tab.fontFamily || store._config.fontFamily，CSS 侧回落 --font-mono
+  'sidebar-inset', // layout.jsx：左侧栏相对会话区的运行时避让距离
+  'session-inset', // layout.jsx：左侧 split pane 的运行时宽度
+  'session-right-inset', // layout.jsx：右侧 split pane 的运行时宽度
+  'tab-curve' // tabs.styl：活动页签向外曲率，局部半径 token
 ])
 
 // 收集全部 var(--x) 引用（含 var(--x, fallback) 形式，取逗号前的变量名）

@@ -1,27 +1,14 @@
 /**
- * db-client ws 端点（资源优化 D2 批次一）。
- *
- * db-client 全家（连接池/事务/隧道/结构对比等 CPU 密集后处理）从主进程迁到
- * 本子进程运行：主进程只留一条 WS RPC（lib/db-client-remote.js），事件循环
- * 不再被大查询/导入/结构对比卡住。渲染层零改动 —— runGlobalAsync 的六入口
- * （testDbConnection/openDbTab/dbClientOp/setDbReadOnly/closeDbTab/
- * closeAllDbTabs）签名不变，ipc.js 内部改走 db-client-remote。
- *
- * 协议：{ id, action, args } → { id, ok, result } / { id, ok: false, error }。
- * action 白名单严格对应 db-client 的六个公开入口；db tab 状态（instances）
- * 在本进程存活 —— 主进程侧 ws 断线重连不丢状态。
+ * db-client runner shared by the authorized desktop common channel and the
+ * legacy /dbclient WebSocket. Connection pools, transactions, import/export
+ * tasks and their state stay in this backend process.
  */
 
 const log = require('../common/log')
 const wsDec = require('./ws-dec')
-// verify 独立模块（ws-verify.js）：不能反向 require 回 dispatch-center，
-// 那是循环依赖环，拿到的是半成品 exports（verifyWs undefined）
-const verifyWs = require('./ws-verify')
 
-// db-client 惰性 require：本端点加载不等于数据库栈加载（P2 纪律延用）。
-// dbExportOp/dbImportOp（D2 批次二）也在这里执行 —— exporter/importer 内部
-// require('./db-client') 的 getDbTabContext/dialectOf 是同步读实例内存，
-// 只有跟连接池同进程才成立；同机 fork 子进程写导出文件与主进程等价。
+// Lazy loading keeps the database stack off the backend startup path. The
+// returned own properties are the complete RPC allowlist.
 const actionsOf = () => {
   const dbClient = require('../lib/db-client')
   return {
@@ -36,31 +23,52 @@ const actionsOf = () => {
   }
 }
 
-module.exports = (app) => {
+async function runDbClient (op, args) {
+  const actions = actionsOf()
+  if (!Object.prototype.hasOwnProperty.call(actions, op) || typeof actions[op] !== 'function') {
+    throw new Error(`unknown dbclient action: ${op}`)
+  }
+  const values = args || []
+  if (!Array.isArray(values)) throw new Error('invalid dbclient args')
+  return actions[op](...values)
+}
+
+async function dispatchDbClient (peer, msg) {
+  const data = await runDbClient(msg?.op, msg?.args)
+  peer.s({ id: msg.id, data })
+}
+
+// Kept only for non-document deployments. The caller supplies the same
+// verifier as /common/s so this module never depends on dispatch-center (or on
+// a second ws-verify implementation).
+function registerDbClientWs (app, verify) {
   app.ws('/dbclient', (ws, req) => {
     try {
-      verifyWs(req)
-    } catch (e) {
-      log.error('dbclient ws verify failed:', e.message)
-      ws.close()
+      verify(req)
+    } catch (err) {
+      log.error('dbclient ws verify failed:', err.message)
+      ws.close(1008, err.message)
       return
     }
     wsDec(ws)
-    ws.on('message', async (message) => {
-      let id = null
+    ws.on('message', async message => {
+      let msg
       try {
-        const msg = JSON.parse(message)
-        id = msg.id
-        const fn = actionsOf()[msg.action]
-        if (typeof fn !== 'function') {
-          throw new Error(`unknown dbclient action: ${msg.action}`)
-        }
-        const result = await fn(...(msg.args || []))
-        ws.s({ id, ok: true, result })
-      } catch (e) {
-        log.error('dbclient ws op error:', e.message)
-        ws.s({ id, ok: false, error: e.message })
+        msg = JSON.parse(message)
+      } catch (err) {
+        ws.s({ id: null, error: { message: 'invalid dbclient request' } })
+        return
+      }
+      try {
+        // Preserve the original /dbclient wire contract for legacy clients.
+        const result = await runDbClient(msg?.action, msg?.args)
+        ws.s({ id: msg.id, ok: true, result })
+      } catch (err) {
+        log.error('dbclient ws op error:', err.message)
+        ws.s({ id: msg?.id, ok: false, error: err.message })
       }
     })
   })
 }
+
+module.exports = { dispatchDbClient, registerDbClientWs }

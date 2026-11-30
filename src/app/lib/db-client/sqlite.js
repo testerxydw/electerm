@@ -1025,8 +1025,7 @@ function statementColumns (stmt) {
   }
 }
 
-function toResult (stmt, rows, info) {
-  const meta = statementColumns(stmt)
+function toResult (stmt, rows, info, meta = statementColumns(stmt)) {
   return {
     rows: rowToPlain(rows),
     affected: info ? toNumber(info.changes) : undefined,
@@ -1048,7 +1047,8 @@ async function executeSql (conn, { sql, readOnly, params }) {
   const results = []
   for (const text of parts) {
     const stmt = db.prepare(text)
-    const hasColumns = statementColumns(stmt).length > 0
+    const meta = statementColumns(stmt)
+    const hasColumns = meta.length > 0
     if (hasColumns) {
       // 用 iterate 而不是 all：all() 会先把整个结果集读进内存再截断，
       // 一条误写的 `SELECT * FROM 大表` 仍然能把主进程卡住、把内存吃满。
@@ -1063,7 +1063,7 @@ async function executeSql (conn, { sql, readOnly, params }) {
         }
         rows.push(row)
       }
-      const res = toResult(stmt, rows, null)
+      const res = toResult(stmt, rows, null, meta)
       res.truncated = truncated
       res.rowLimit = MAX_SQL_ROWS
       results.push(res)

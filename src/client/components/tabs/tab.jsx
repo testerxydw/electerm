@@ -793,7 +793,7 @@ class Tab extends Component {
                     )
                   : null}
                 {tab.isPinned && <PushpinFilled className='tab-pin' />}
-                {tab.icon && <span className='mg1r'>{createTitleTag(tab)}</span>}
+                {tab.icon && createTitleTag(tab)}
                 {isDbSession(tab) && <DbEngineMark dbType={tab.dbType} />}
                 {
                   runningQm && (

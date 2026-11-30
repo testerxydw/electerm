@@ -139,7 +139,7 @@ function TreeListItem (props) {
     onDrop
   }
   const titleProps = {
-    className: 'tree-item-title elli',
+    className: 'tree-item-title',
     onClick: onSelect,
     'data-item-id': item.id,
     'data-is-group': isGroup ? 'true' : 'false',
@@ -155,7 +155,8 @@ function TreeListItem (props) {
         {...titleProps}
       >
         {depthMark}{!isGroup && props.hasActiveSession && <span className='tree-session-dot' />}
-        {isGroup ? groupTag : tag}{isDbSession(item) && <DbEngineMark dbType={item.dbType} />}{titleHighlight}
+        {isGroup ? groupTag : tag}{isDbSession(item) && <DbEngineMark dbType={item.dbType} />}
+        <span className='elli'>{titleHighlight}</span>
       </div>
       {isDbSession(item) && <DbEngineBadge dbType={item.dbType} />}
     </div>

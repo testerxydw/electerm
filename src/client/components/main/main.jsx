@@ -197,8 +197,7 @@ export default auto(function Index (props) {
     'not-mac': !isMac,
     'is-win': isWin,
     // The left sidebar dock is desktop-only (see sidebar/index.jsx). This
-    // class drives the docked-layout CSS — the footer's left offset and the
-    // sidebar panel's top padding — so it has to follow the same gate as the
+    // class drives the docked-layout CSS, so it has to follow the same gate as the
     // layout maths in layout.jsx, or a pin persisted from a desktop session
     // would restyle the mobile layout.
     pinned: pinned && !store.isMobile,
@@ -234,6 +233,7 @@ export default auto(function Index (props) {
   const ext1 = {
     className: cls,
     style: {
+      '--tabs-height': store.tabsHeight + 'px',
       '--left-side-bar-width': store.leftSideBarWidth + 'px',
       // 过渡期保留（T3 后清理）：底栏三合一后的常显区与钉住的快捷命令带
       '--footer-stack-height': `${footerHeight + monitorHeight}px`,
@@ -294,7 +294,6 @@ export default auto(function Index (props) {
       'showModal',
       'showInfoModal',
       'openedSideBar',
-      'height',
       'settingTab',
       'settingItem',
       'isSyncingSetting',
@@ -318,7 +317,6 @@ export default auto(function Index (props) {
   const infoModalProps = {
     ...pick(store, [
       'infoModalTab',
-      'showInfoModal',
       'commandLineHelp'
     ]),
     installSrc,

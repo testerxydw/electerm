@@ -1,4 +1,3 @@
-.layout-wrap
 .layout-item
   position absolute
   background var(--main)
@@ -11,7 +10,7 @@
 .layout-wrap::before
   content ''
   position absolute
-  left 0
+  left calc(0px - var(--sidebar-inset, 0px))
   right 0
   top 0
   height var(--tabs-bar-h)
@@ -58,3 +57,10 @@ body.split-dragging-x *
 body.split-dragging-y,
 body.split-dragging-y *
   cursor row-resize !important
+// Extend the top-left tab strip to the window edge. Its empty-session page
+// still starts beside the sidebar, aligned with occupied sessions.
+.layout-wrap-c1 .layout-item.v1
+  margin-left calc(0px - var(--sidebar-inset))
+  .no-sessions
+    left var(--session-inset, var(--sidebar-inset))
+    right var(--session-right-inset, 0px)

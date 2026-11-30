@@ -1,5 +1,6 @@
 import { PureComponent, createRef } from 'react'
 import { createTerm } from '../terminal/terminal-apis'
+import { graphicsTarget } from '../terminal/terminal-transport.js'
 import deepCopy from 'json-deep-copy'
 import clone from '../../common/to-simple-obj'
 import { handleErr } from '../../common/fetch'
@@ -137,6 +138,7 @@ export default class SpiceSession extends PureComponent {
   }
 
   cleanup = () => {
+    this.channelLifetime?.abort()
     if (this.spiceConn) {
       try {
         this.spiceConn.stop()
@@ -230,6 +232,7 @@ export default class SpiceSession extends PureComponent {
   }
 
   remoteInit = async () => {
+    const lifetime = this.channelLifetime = new AbortController()
     this.setState({
       loading: true
     })
@@ -253,11 +256,13 @@ export default class SpiceSession extends PureComponent {
       ...tab
     })
 
-    const r = await createTerm(opts)
+    if (lifetime.signal.aborted) return
+    const r = await createTerm(opts, lifetime.signal)
       .catch(err => {
         const text = err.message
         handleErr({ message: text })
       })
+    if (lifetime.signal.aborted) return
     if (!r) {
       this.setState({ loading: false })
       this.setStatus(statusMap.error)
@@ -270,6 +275,8 @@ export default class SpiceSession extends PureComponent {
     try {
       await loadSpiceModule()
     } catch (e) {
+      if (lifetime.signal.aborted) return
+      lifetime.abort()
       console.error('[SPICE] Failed to load SPICE module:', e)
       this.setState({ loading: false })
       this.setStatus(statusMap.error)
@@ -284,7 +291,9 @@ export default class SpiceSession extends PureComponent {
     this.setStatus(statusMap.success)
 
     const { width, height } = this.calcCanvasSize()
-    const wsUrl = this.buildWsUrl(port, 'spice', `&width=${width}&height=${height}`)
+    if (lifetime.signal.aborted) return
+    const wsUrl = graphicsTarget(r, 'spice', { width, height },
+      () => this.buildWsUrl(port, 'spice', `&width=${width}&height=${height}`))
 
     try {
       const SpiceMainConn = window.spiceHtml5.SpiceMainConn
@@ -319,6 +328,7 @@ export default class SpiceSession extends PureComponent {
         loading: false
       })
     } catch (e) {
+      lifetime.abort()
       console.error('[SPICE] Connection failed:', e)
       this.setState({ loading: false })
       this.setStatus(statusMap.error)

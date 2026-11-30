@@ -38,6 +38,7 @@ export const initMixin = {
     // really visible and re-applies the theme there.
     const tc = this.getRendererThemeConfig(themeConfig, rendererTypes.dom)
     const Terminal = await loadTerminal()
+    if (this.onClose) return
     const term = new Terminal({
       allowProposedApi: true,
       scrollback: config.scrollback,
@@ -54,8 +55,14 @@ export const initMixin = {
     })
 
     term.parent = this
+    this.term = term
     term.onSelectionChange(this.onSelection)
     term.open(this.domRef.current, true)
+    const isCurrent = () => {
+      if (!this.onClose && this.term === term) return true
+      term.dispose()
+      return false
+    }
     this.registerTerminalColorQueryHandlers(term, themeConfig)
     this.fixSelectionColors(term)
     // The theme is intentionally not re-applied here based on
@@ -65,9 +72,11 @@ export const initMixin = {
     // would contradict the DOM theme set just above.
 
     const FitAddon = await loadFitAddon()
+    if (!isCurrent()) return
     this.fitAddon = new FitAddon()
     this.cmdAddon = new CommandTrackerAddon()
     const SerializeAddon = await loadSerializeAddon()
+    if (!isCurrent()) return
     this.serializeAddon = new SerializeAddon()
     this.cmdAddon.onCommandExecuted((cmd) => {
       if (cmd && cmd.trim()) {
@@ -83,13 +92,16 @@ export const initMixin = {
     // without integration are covered by `exitCloseWindow` instead.
     this.cmdAddon.onPrompt(() => this.clearUserTypeExit())
     const SearchAddon = await loadSearchAddon()
+    if (!isCurrent()) return
     this.searchAddon = new SearchAddon({
       highlightLimit: termSearchHighlightLimit
     })
     const LigaturesAddon = await loadLigaturesAddon()
+    if (!isCurrent()) return
     const ligtureAddon = new LigaturesAddon()
     this.searchAddon.onDidChangeResults(this.onSearchResultsChange)
     const Unicode11Addon = await loadUnicode11Addon()
+    if (!isCurrent()) return
     const unicode11Addon = new Unicode11Addon()
     term.loadAddon(unicode11Addon)
     term.loadAddon(ligtureAddon)
@@ -102,13 +114,13 @@ export const initMixin = {
     term.loadAddon(this.osc52Addon)
     if (tab.enableTerminalImage) {
       const ImageAddon = await loadImageAddon()
+      if (!isCurrent()) return
       this.imageAddon = new ImageAddon({
         pixelLimit: 33554432
       })
       term.loadAddon(this.imageAddon)
     }
     term.onData(this.onData)
-    this.term = term
     // 单元格尺寸变化不改容器尺寸（字体/连字加载、字号缩放），只有
     // onDimensionsChange 能捕获；补一次 fit 才不会留下少几列的空带
     this.termDimensionsDisposable = term.onDimensionsChange(this.fitToContainer)
@@ -132,6 +144,7 @@ export const initMixin = {
       this.fitAddon.fit()
     }
     await this.restoreReloadScreen(term)
+    if (!isCurrent()) return
     await this.remoteInit(term)
   },
 
@@ -213,6 +226,8 @@ export const initMixin = {
    * instead of stacking a second one that would open the same folder twice.
    */
   async initLocalPathLinks (term) {
+    this.localPathLinkGeneration = (this.localPathLinkGeneration || 0) + 1
+    const generation = this.localPathLinkGeneration
     this.localPathLinkDisposable?.dispose()
     this.localPathLinkDisposable = null
     if (!this.canLinkLocalPaths()) {
@@ -220,6 +235,7 @@ export const initMixin = {
     }
     try {
       const { LocalPathLinkProvider } = await import('../local-path-link-provider.js')
+      if (this.onClose || this.term !== term || this.localPathLinkGeneration !== generation) return
       this.localPathLinkDisposable = term.registerLinkProvider(
         new LocalPathLinkProvider({
           term,

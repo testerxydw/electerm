@@ -1,37 +1,3 @@
-// About page. A title row per link: the name on top, the address muted below.
-// The address is its own line because a url inside a sentence wraps three
-// times on a phone; `.elli` (text utilities) pins it to one line, so this needs
-// no per-breakpoint rules — the same 48px row on a 375px phone and a 1280px
-// window. Spacing, font sizes and truncation come from the utility classes in
-// the JSX.
-
-// from https://freefrontend.com/css-border-animations/
-.morph-shape
- 	background var(--primary)
-  border-radius 60% 40% 30% 70% / 60% 30% 70% 40%
-  transition all 1s ease-in-out
-  z-index 5
-
-// commander's helpInformation() has ~100 character lines
-
-.about-row
-  display flex
-  align-items center
-  gap 10px
-  min-height 48px
-  color var(--text)
-  text-decoration none
-  border-bottom 1px solid var(--main-light)
-  &:last-child
-    border-bottom none
-
-.about-row-text
-  flex 1
-  min-width 0
-
-.about-row-sub
-  color var(--text-light)
-
 // 关于弹层：Tab 栏钉住、正文在弹框内滚动 —— deps 一两百行 / 命令行帮助超长，
 // 整体滚动会把 Tab 栏滚走，切页就找不到了。
 //
@@ -72,3 +38,101 @@
     z-index 2
     background var(--main)
     margin-bottom 8px
+
+  .ant-tabs-content
+    padding 2px 4px 24px
+    box-sizing border-box
+
+  .info-brand, .info-meta, .info-update
+    display flex
+    align-items center
+    gap 12px
+
+  .info-hero
+    text-align center
+    padding 12px 0 0
+
+    p
+      font-size 16px
+      margin 16px 0 8px
+
+  .info-brand, .info-meta
+    justify-content center
+    flex-wrap wrap
+
+  .info-logo
+    padding 12px 20px
+    border-radius 60% 40% 30% 70% / 60% 30% 70% 40%
+    background var(--primary)
+
+    > span
+      display block
+      width clamp(120px, 23vw, 200px)
+      aspect-ratio 766 / 266
+      mask-size contain
+      mask-repeat no-repeat
+      background var(--primary-contrast)
+
+  .info-brand small
+    padding 2px 8px
+    border-radius var(--radius-md)
+    background var(--surface-2)
+    color var(--text)
+    font-size 12px
+    font-weight normal
+
+  .info-update
+    flex-wrap wrap
+
+  .info-meta, .info-link-label small
+    color var(--text-light)
+    font-size 12px
+
+  .info-links
+    display grid
+    grid-template-columns repeat(auto-fit, minmax(unquote('min(100%, 240px)'), 1fr))
+    gap 8px
+    margin 20px 0
+
+    a
+      display flex
+      align-items center
+      gap 12px
+      padding 10px 12px
+      min-width 0
+      border 1px solid var(--border)
+      border-radius var(--radius-sm)
+      color var(--text)
+      &:hover, &:focus-visible
+        background var(--hover-bg)
+        color var(--primary)
+      &:focus-visible
+        outline 2px solid var(--primary)
+
+  .info-link-label
+    flex 1
+    min-width 0
+
+  .info-details
+    margin 0
+    overflow-wrap anywhere
+
+    > div
+      display grid
+      grid-template-columns minmax(0, 1fr) minmax(0, 2fr)
+      gap 16px
+      padding 8px 0
+      border-bottom 1px solid var(--border)
+
+    dt
+      font-weight 600
+
+    dd
+      margin 0
+      white-space pre-wrap
+      font-family var(--font-mono)
+
+  pre
+    margin 0
+    white-space pre-wrap
+    overflow-wrap anywhere

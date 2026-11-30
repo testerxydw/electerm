@@ -4,7 +4,8 @@
 .sidebar-panel
   position absolute
   left 0
-  top 0
+  // 对齐标签栏下缘（与右面板统一）：面板永不盖标题栏
+  top var(--tabs-bar-h)
   // 避让整个底部常显栈（footer + 监控条 + 快捷键条 + 软键盘），
   // 否则快捷键条（z-index 400）会压住面板底部
   bottom var(--bottom-reserved-h, var(--footer-stack-height, 30px))
@@ -12,14 +13,11 @@
   width 0
   overflow-y scroll
   background var(--surface-1)
+  display flex
+  flex-direction column
   .item-list-unit:hover
     .list-item-remove
       display none !important
-.sidebar-panel
-  // 对齐标签栏下缘（与右面板统一）：面板永不盖标题栏
-  top var(--tabs-bar-h)
-  display flex
-  flex-direction column
 .sidebar
   position absolute
   left 0
@@ -96,9 +94,6 @@
     flex 1
     overflow-y auto
     overflow-x hidden
-.not-system-ui.is-mac
-  .sidebar-bar
-    margin-top 20px
 .type-bookmarks
   .bookmarks-panel
     width 100%
@@ -170,7 +165,7 @@
       color var(--text-light)
 .sidebar-list
   position absolute
-  left var(--left-side-bar-width, 43px)
+  left var(--left-side-bar-width, 50px)
   // 避让标签栏（与 .sidebar-panel 一致）：top 0 会盖住 tab 栏挡点击
   top var(--tabs-bar-h)
   bottom 0

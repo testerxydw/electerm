@@ -46,10 +46,17 @@
     border 2px solid var(--primary)
 .tree-item-title
   flex-grow 1
+  display flex
+  align-items center
+  min-width 0
   line-height 30px
-  overflow hidden
-  white-space nowrap
-  text-overflow ellipsis
+  > :not(.elli)
+    flex-shrink 0
+  > .elli
+    min-width 0
+    overflow hidden
+    text-overflow ellipsis
+    white-space nowrap
 
 // database 书签引擎标识：圆柱图标 + 行尾描边徽标（色取 --db-engine-* token，
 // 由 db-engine-mark.jsx 内联注入，此处只管形态与间距）

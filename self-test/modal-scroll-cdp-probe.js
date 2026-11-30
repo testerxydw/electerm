@@ -159,7 +159,7 @@ const PROBE = `(() => {
     nav: () => document.querySelector('.info-modal .ant-tabs-nav'),
     tabsBody: () => document.querySelector('.info-modal .ant-tabs-body'),
     tabs: () => [...document.querySelectorAll('.info-modal .ant-tabs-tab')].filter(vis),
-    depRows: () => [...document.querySelectorAll('.info-modal .pd1b')].filter(vis),
+    depRows: () => [...document.querySelectorAll('.info-modal .info-details > div')].filter(vis),
     cmdPre: () => document.querySelector('.info-modal pre'),
 
     // 弹层内可滚元素（content 的后代）
@@ -779,11 +779,9 @@ async function main () {
 
     // ================================================================ S4 短内容
     // 用 Emulation 统一到大视口（--window-size 在部分环境不生效）。
-    // 注意：关于页 info 页签并非「零滚动短内容」——它含 logo + 11 行 about-row
-    // + 检查更新按钮，1680x1050 下自然高度仍略超 body 可用高度。用户诉求是
-    // 「滚动条只在容器内 / 无多余滚动条」，不是「内容绝不超高」，所以正确判据是：
-    // 内容超高时滚动唯一落在 .custom-modal-body 内、弹层外零可滚、无全屏滚动条。
-    // 真正的「短内容零回归 / sh==ch」由 S7 的 Modal.confirm({content:''}) 覆盖。
+    // 注意：关于页 info 页签在新版布局中可能已是短内容。无论是否超高，
+    // 都只允许 .custom-modal-body 这一条滚动通道；短内容则必须零滚动。
+    // 真正的「短内容零回归 / sh==ch」也由 S7 的 Modal.confirm({content:''}) 覆盖。
     await cdp.call('Emulation.setDeviceMetricsOverride',
       { width: 1680, height: 1050, deviceScaleFactor: 1, mobile: false })
     await sleep(600)
@@ -803,8 +801,10 @@ async function main () {
     const s4Single = s4.innerScrollables.length === 1 &&
       /custom-modal-body/.test(s4.innerScrollables[0].cls) &&
       s4.innerScrollables[0].oy === 'auto'
-    check('⑤ info 页签内容超高时滚动唯一落在 .custom-modal-body（无多余滚动条）',
-      s4Single,
+    const s4NoOverflow = s4.innerScrollables.length === 0 &&
+      s4.body.sh <= s4.body.ch + 1
+    check('⑤ info 页签无多余滚动条（超高时唯一 body，短内容零滚动）',
+      s4Single || s4NoOverflow,
       {
         sh: s4.body.sh,
         ch: s4.body.ch,
