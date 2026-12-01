@@ -2,6 +2,7 @@
  * sync data to github gist related
  */
 
+import { bindWebdavCredentials, webdavOrigin } from '../common/webdav-origin'
 import { get, pick, debounce } from 'lodash-es'
 import equal from 'fast-deep-equal'
 import copy from 'json-deep-copy'
@@ -129,6 +130,7 @@ function checkCloudPayloadSize (type, gistData) {
 }
 
 async function fetchData (type, func, args, token, proxy) {
+  if (type === syncTypes.webdav && !token) throw new Error('Enter the WebDAV credentials for this server before syncing.')
   const data = {
     type,
     action: 'sync',
@@ -164,7 +166,7 @@ function autoUploadEnabled (store) {
 export default (Store) => {
   let pendingAutoSyncEnable
 
-  Store.prototype.updateSyncSetting = async function (data) {
+  Store.prototype.updateSyncSetting = async function (data, enteredWebdavOrigin) {
     const { store } = window
     if (data.autoSync === false) pendingAutoSyncEnable = undefined
     if (data.autoSync && !store.config.syncSetting?.autoSync) {
@@ -179,6 +181,10 @@ export default (Store) => {
     }
     const current = store.config.syncSetting || {}
     const nd = Object.assign({}, copy(current), data)
+    if (['webdavServerUrl', 'webdavUsername', 'webdavPassword'].some(key => Object.hasOwn(data, key))) {
+      const submittedOrigin = data.webdavUsername && data.webdavPassword ? enteredWebdavOrigin : undefined
+      bindWebdavCredentials(current, nd, submittedOrigin)
+    }
     if (data.giteeGistId && !data.giteeSyncPassword) {
       delete nd.giteeSyncPassword
     }
@@ -205,6 +211,8 @@ export default (Store) => {
     if (type === syncTypes.webdav) {
       // WebDAV token format: serverUrl####username####password####skipVerify
       const serverUrl = get(window.store.config, 'syncSetting.webdavServerUrl')
+      const boundOrigin = window.store.config.syncSetting?.webdavAuthOrigin
+      if (boundOrigin && boundOrigin !== webdavOrigin(serverUrl)) return ''
       const username = get(window.store.config, 'syncSetting.webdavUsername')
       const password = get(window.store.config, 'syncSetting.webdavPassword')
       const skipVerify = get(window.store.config, 'syncSetting.webdavSkipVerify') || false

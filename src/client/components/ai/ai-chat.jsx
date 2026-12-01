@@ -29,6 +29,7 @@ import AgentTaintBar from './agent-taint-bar'
 // （全部 import 之后），import/first 规则要求 import 连续。
 import confirmExternalToolApproval from '../common/mcp-tool-approval.jsx'
 import uid from '../../common/uid'
+import { saveChatImageTurn } from '../../common/db'
 import { getAIHistoryConfig } from './ai-config-props'
 import {
   SettingOutlined,
@@ -98,13 +99,15 @@ const promptPlaceholder = {
 export default function AIChat (props) {
   const [prompt, setPrompt] = useState('')
   const [compressing, setCompressing] = useState(false)
+  const [savingImages, setSavingImages] = useState(false)
+  const savingRef = useRef(false)
   const [attachments, setAttachments] = useState([])
   const [dragOver, setDragOver] = useState(false)
   const fileInputRef = useRef(null)
   const [mode, setMode] = useState(() => getItem(aiChatModeLsKey) || 'ask')
   const isAgent = mode === 'agent'
   const autoCompress = !!props.aiAutoCompress
-  const submitDisabled = isAgent && props.agentRunning
+  const submitDisabled = savingImages || attachments.some(a => a.loading) || (isAgent && props.agentRunning)
 
   const currentChatSessionId = props.currentChatSessionId || ''
 
@@ -247,6 +250,7 @@ export default function AIChat (props) {
   // 元数据留在草稿里，文本按老路径内联进 prompt。最后一次性提交 -- 分开 setAttachments
   // 的话后一次拿到的是旧的 attachments，先加的那批会被覆盖掉。
   async function handleFiles (files) {
+    if (savingRef.current) return
     const list = Array.from(files || [])
     const problems = {
       notText: [],
@@ -403,7 +407,7 @@ export default function AIChat (props) {
   // `overrideSource` rides along on the same path: the caller knows which tab /
   // which table the text came from, and this is the only moment that snapshot
   // is true, so it is stored on the entry instead of looked up later.
-  const handleSubmit = useCallback(function (overridePrompt, overrideSource) {
+  const handleSubmit = useCallback(async function (overridePrompt, overrideSource) {
     const { store } = window
     const isOverride = typeof overridePrompt === 'string'
     const text = isOverride ? overridePrompt : prompt
@@ -411,6 +415,7 @@ export default function AIChat (props) {
       store.toggleAIConfig()
       return
     }
+    if (savingRef.current) return
     // Read the live flag rather than the rendered one. `submitDisabled` can be
     // stale: the loop sets `agentRunning` from the new turn's mount effect, and
     // manate's `auto` re-subscribes its listener on every render, so a write
@@ -453,7 +458,7 @@ export default function AIChat (props) {
         bytes: a.bytes
       })
     )
-    const chatEntry = {
+    let chatEntry = {
       prompt: text,
       promptWithAttachments,
       attachments: entryAttachments,
@@ -471,6 +476,23 @@ export default function AIChat (props) {
       id: chatId
     }
 
+    if (attachments.some(a => a.dataUrl)) {
+      savingRef.current = true
+      setSavingImages(true)
+      try {
+        chatEntry = await saveChatImageTurn(chatEntry)
+        if (chatEntry.chatSessionId !== store.currentChatSessionId || (isAgent && store.agentRunning)) {
+          await window.pre.runGlobalAsync('dbAction', 'aiChatHistory', 'remove', { _id: chatEntry.id })
+          return
+        }
+      } catch (error) {
+        store.onError(error)
+        return
+      } finally {
+        savingRef.current = false
+        setSavingImages(false)
+      }
+    }
     // Reassign rather than push: the store only notifies on a property write,
     // and the transcript is keyed off the array identity.
     store.aiChatHistory = [...store.aiChatHistory, chatEntry]
@@ -568,6 +590,7 @@ export default function AIChat (props) {
       <AiChatHistory
         history={sessionHistory}
         isAgent={isAgent}
+        agentRunning={props.agentRunning}
       />
     )
   }
@@ -737,7 +760,7 @@ export default function AIChat (props) {
                 : (
                   <Tag
                     key={a.id}
-                    closable
+                    closable={!savingImages}
                     onClose={() => removeAttachment(a)}
                     title={`${a.name} (${formatSize(a.size)})`}
                   >
@@ -778,6 +801,7 @@ export default function AIChat (props) {
             </Flex>
           )}
           <TextArea
+            readOnly={savingImages}
             value={prompt}
             onChange={handlePromptChange}
             onPaste={handlePaste}
@@ -791,6 +815,7 @@ export default function AIChat (props) {
           <Flex className='ai-chat-terminals' align='flex-end' gap={8}>
             <Flex align='center' gap={4} wrap='wrap' className='ai-chat-controls'>
               <Segmented
+                disabled={savingImages}
                 options={['Ask', 'Agent']}
                 value={mode === 'ask' ? 'Ask' : 'Agent'}
                 onChange={handleModeChange}
@@ -811,7 +836,7 @@ export default function AIChat (props) {
               type='primary'
               shape='circle'
               aria-label='Send message'
-              title={submitDisabled ? 'Agent is running, please wait' : 'Enter to send, Shift+Enter for new line'}
+              title={isAgent && props.agentRunning ? 'Agent is running, please wait' : 'Enter to send, Shift+Enter for new line'}
               icon={<SendOutlined />}
               disabled={submitDisabled}
               onClick={handleSubmit}

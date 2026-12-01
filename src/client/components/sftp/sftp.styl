@@ -86,22 +86,25 @@
       color var(--text)
     .sftp-file-prop:first-child
       box-shadow inset 2px 0 0 0 var(--primary)
-.sftp-history
+.sftp-locations
   position absolute
   left 0
   top 100%
   right 0
   z-index 30
-  box-shadow none
-  border none
-  height 0
+  max-height 40vh
+  overflow auto
+  padding 4px
   background var(--main)
-  overflow hidden
+  border 1px solid var(--border-strong)
   border-radius var(--radius-xs)
-  &.focused
-    height auto
-    border 1px solid var(--border-strong)
-    box-shadow var(--shadow-2)
+  box-shadow var(--shadow-2)
+  .sftp-location
+    display flex
+    width 100%
+    justify-content space-between
+    small
+      color var(--text-light)
 
 .sftp-history-item
   padding 5px 10px
@@ -110,19 +113,6 @@
   &:hover
     background var(--primary)
     color var(--primary-contrast)
-
-.sftp-item-title
-  width 100%
-.sftp-item-title
-    width 75%
-.sftp-item-size
-  width 24%
-.sftp-status-success
-  color var(--success)
-.sftp-status-exception
-  color var(--error)
-.sftp-status-active
-  color var(--primary)
 
 .virtual-file
   .sftp-item
@@ -146,11 +136,6 @@
   width 100%
 .file-props
   margin-left 70px
-
-.sftp-sort-btn
-  &.active
-    font-weight bold
-    color var(--text-light)
 
 //list table
 .sftp-file-prop

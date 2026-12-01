@@ -347,10 +347,19 @@ export function buildSessionMessages ({
     .filter(h => h.chatSessionId === chatSessionId && h.timestamp <= upto)
     .sort((a, b) => a.timestamp - b.timestamp)
 
+  // The target is the final message even when later entries share its timestamp.
+  const target = excludeId === null ? -1 : entries.findIndex(entry => entry.id === excludeId)
+  if (target >= 0) entries.length = target + 1
+
   // A compressed entry replaces everything before it.
   let lastCompressIndex = -1
+  let firstImageIndex = -1
   for (let i = entries.length - 1; i >= 0; i--) {
-    if (entries[i].compressed) {
+    const entry = entries[i]
+    if (firstImageIndex < 0 && entry.omitEarlierImages && (!entry.requestError || i === target)) {
+      firstImageIndex = i
+    }
+    if (entry.compressed) {
       lastCompressIndex = i
       break
     }
@@ -363,18 +372,43 @@ export function buildSessionMessages ({
   const startIndex = lastCompressIndex >= 0 ? lastCompressIndex : 0
   for (let i = startIndex; i < entries.length; i++) {
     const entry = entries[i]
+    if (entry.requestError && i !== target) continue
     if (entry.compressed) {
       messages.push({
         role: 'user',
         content: `Here is a summary of our previous conversation for context:\n\n${entry.response}`
       })
     } else {
-      messages.push({
-        role: 'user',
+      const text = entry.promptWithAttachments || entry.prompt || ''
+      const localImages = Array.isArray(entry.images) && entry.images.length > 0
+      // 上游新增：附件里的 imageRef / dataUrl 图片（本地图片走 entry.images +
+      // resolveImage 缓存，两者可能同时存在）
+      const wireImages = (entry.attachments || []).filter(a => a.imageFile || a.dataUrl)
+      const omitted = i < firstImageIndex && (localImages || wireImages.length > 0)
+      if (omitted) {
+        // 会话重试：保留早前文字，只丢掉图片（无文字时才留一句说明）
+        messages.push({
+          role: 'user',
+          content: text || '[Earlier image omitted]'
+        })
+      } else {
         // promptWithAttachments carries the inlined file blocks;
         // falls back to the plain prompt for legacy entries
-        content: buildUserContent(entry, resolveImage)
-      })
+        const local = buildUserContent(entry, resolveImage)
+        let content = local
+        if (wireImages.length) {
+          const parts = typeof local === 'string'
+            ? (local ? [{ type: 'text', text: local }] : [])
+            : local
+          for (const a of wireImages) {
+            parts.push(a.imageFile
+              ? { type: 'image_url', imageRef: { sessionId: chatSessionId, file: a.imageFile, key: a.imageKey, mime: a.imageType } }
+              : { type: 'image_url', image_url: { url: a.dataUrl } })
+          }
+          content = parts
+        }
+        messages.push({ role: 'user', content })
+      }
       if (entry.response && entry.id !== excludeId) {
         messages.push({ role: 'assistant', content: entry.response })
       }

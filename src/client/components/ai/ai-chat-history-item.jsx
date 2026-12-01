@@ -1,5 +1,5 @@
 import { useState, memo } from 'react'
-import { Button, Popover, Tag } from 'antd'
+import { Button, Popover } from 'antd'
 import {
   CopyOutlined,
   DeleteOutlined,
@@ -12,7 +12,7 @@ import {
 import AIOutput from './ai-output'
 import AIStopIcon from './ai-stop-icon'
 import AgentToolCallCard from './agent-tool-call-card'
-import { isChatRequestStreaming, stopChatRequest } from './ai-chat-request'
+import { isChatRequestStreaming, retryImageRequest, stopChatRequest } from './ai-chat-request'
 import { copy } from '../../common/clipboard'
 import { formatSize } from './ai-attachments'
 import { resolveImage } from './ai-image-cache'
@@ -21,7 +21,7 @@ const e = window.translate
 
 // Draft changes re-render the panel. Entries are updated immutably, so memo
 // keeps typing from re-parsing the markdown of every answer in the transcript.
-export default memo(function AIChatHistoryItem ({ item }) {
+export default memo(function AIChatHistoryItem ({ item, isAgent, retryDisabled }) {
   const [showOutput, setShowOutput] = useState(true)
   const isStreaming = isChatRequestStreaming(item)
   const { prompt, images, attachments, autoCompressCount, finalResponseStart = 0 } = item
@@ -76,46 +76,62 @@ export default memo(function AIChatHistoryItem ({ item }) {
         <Popover content={renderPromptMenu} trigger='click' placement='bottomRight'>
           <Button type='text' size='small' icon={<EllipsisOutlined />} aria-label='Message options' />
         </Popover>
-        <div className='ai-prompt-bubble'>
-          {prompt && <div className='ai-prompt-text'>{prompt}</div>}
+        <div className='ai-user-message-body'>
+          {prompt?.trim() && <div className='ai-prompt-bubble ai-prompt-text'>{prompt}</div>}
           {(images?.length > 0 || attachments?.length > 0) && (
-            <div className='ai-chat-item-attachments'>
-              <div className='ai-image-attachments'>
-                {images?.map(img => {
-                  const name = String((img && img.name) || 'image')
-                  const live = !!(img && img.id && resolveImage(img.id))
-                  const dims = img && img.width && img.height
-                    ? `${img.width}×${img.height} · ${formatSize(img.bytes)}`
-                    : formatSize(img && img.bytes)
-                  return (
-                    <span
-                      key={'img-' + (img.id || name)}
-                      className={'ai-image-card' + (live ? '' : ' is-expired')}
-                      title={live
-                        ? `${name} (${dims})`
-                        : `${name} (${dims}) — ${e('aiImageExpired')}`}
-                    >
-                      <FileImageOutlined />
-                      <span className='ai-image-meta'>
-                        <span className='ai-image-name'>{name}</span>
-                        <span className='ai-image-size'>{dims}</span>
-                      </span>
+            <ul className='ai-chat-item-attachments' aria-label='Attachments'>
+              {images?.map(img => {
+                const name = String((img && img.name) || 'image')
+                const live = !!(img && img.id && resolveImage(img.id))
+                const dims = img && img.width && img.height
+                  ? `${img.width}×${img.height} · ${formatSize(img.bytes)}`
+                  : formatSize(img && img.bytes)
+                return (
+                  <li
+                    key={'img-' + (img.id || name)}
+                    className={'ai-image-card' + (live ? '' : ' is-expired')}
+                    title={live
+                      ? `${name} (${dims})`
+                      : `${name} (${dims}) — ${e('aiImageExpired')}`}
+                  >
+                    <FileImageOutlined aria-hidden='true' />
+                    <span className='ai-image-meta'>
+                      <span className='ai-image-name'>{name}</span>
+                      <span className='ai-image-size'>{dims}</span>
                     </span>
-                  )
-                })}
-              </div>
+                  </li>
+                )
+              })}
               {attachments?.map(a => (
-                <Tag key={a.name + a.size} title={`${a.name} (${formatSize(a.size)})`}>
-                  <PaperClipOutlined /> {a.name}
-                </Tag>
+                <li key={a.name + a.size} title={`${a.name} (${formatSize(a.size)})`}>
+                  <PaperClipOutlined aria-hidden='true' /><span>{a.name}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
       </div>
       {!!autoCompressCount && (
         <div className='ai-auto-compress-badge' title='The context was summarized automatically'>
           <CompressOutlined /> {e('autoCompress')}{autoCompressCount > 1 ? ` ×${autoCompressCount}` : ''}
+        </div>
+      )}
+      {item.requestError && !toolCalls.length && (
+        <div role='alert'>
+          <p>{item.requestError}</p>
+          <Button size='small' disabled={retryDisabled || isStreaming} onClick={() => retryImageRequest(item, isAgent)}>
+            {item.mode === 'agent' && !isAgent ? 'Switch to Agent to retry' : 'Retry with selected model'}
+          </Button>
+          {item.hasEarlierImages && !item.omitEarlierImages && (
+            <Button
+              size='small'
+              title='Keep earlier text and use images from this message onward.'
+              disabled={retryDisabled || isStreaming}
+              onClick={() => retryImageRequest(item, isAgent, true)}
+            >
+              Retry without earlier images
+            </Button>
+          )}
         </div>
       )}
       {renderActivity()}

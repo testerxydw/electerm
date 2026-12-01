@@ -237,6 +237,7 @@ export const socketMixin = {
       this.setState({ sessionStopped: true })
       return
     }
+    this.supportsLocalCwd = r.supportsLocalCwd === true
     this.port = r.port
     connectedToProvider(tab, this.credentials)
     refs.get('sftp-' + id)?.initData(id, r.port, r)
@@ -264,7 +265,10 @@ export const socketMixin = {
         if (isCurrent() && this.socket === socket) this.setState({ reattaching: true })
       })
       socket.addEventListener('reattached', () => {
-        if (isCurrent() && this.socket === socket) this.setState({ reattaching: false })
+        if (isCurrent() && this.socket === socket) {
+          this.setState({ reattaching: false })
+          if (this.supportsLocalCwd) this.setLocalCwdFollow(this.props.sftpPathFollowSsh)
+        }
       })
     }
     socket.onopen = async () => {
@@ -273,6 +277,7 @@ export const socketMixin = {
       try {
         await this.initAttachAddon()
         if (!isCurrent() || this.socket !== socket || socket.readyState !== WebSocket.OPEN) return
+        if (this.supportsLocalCwd && this.props.sftpPathFollowSsh) this.setLocalCwdFollow(true)
         this.startupQueue.runInitScript(opts[execPropName])
         if (opts.enableSsh !== false) {
           this.setStatus(statusMap.success)
@@ -350,6 +355,11 @@ export const socketMixin = {
       return
     }
     this.highlightAddon = highlightAddon
+    // 上游 per-session 高亮开关：createHighlightAddon 的 stream 轨走兼容签名
+    // （不传第二参数），这里补上禁用回调，保证 config.disableKeywordHighlight 生效。
+    if (highlightAddon) {
+      highlightAddon.isHighlightDisabled = () => this.props.config.disableKeywordHighlight
+    }
     term.loadAddon(highlightAddon)
   },
 
@@ -372,8 +382,15 @@ export const socketMixin = {
     window.store.openBookmarkEdit(item)
   },
 
+  setLocalCwdFollow (enabled) {
+    if (this.socket?.readyState === WebSocket.OPEN) {
+      this.socket.send(JSON.stringify({ action: 'follow-local-cwd', enabled }))
+    }
+  },
+
   /**
-   * Capture the backend exit status before the socket closes.
+   * Capture the backend exit status before the socket closes, and apply the
+   * upstream local-cwd follow messages (merged into the handler below).
    */
   trackSessionExit (socket) {
     socket.addEventListener('message', (ev) => {
@@ -384,6 +401,13 @@ export const socketMixin = {
       try {
         msg = JSON.parse(ev.data)
       } catch (_e) {
+        return
+      }
+      if (msg?.action === 'local-cwd') {
+        if (this.socket === socket && this.supportsLocalCwd && this.props.sftpPathFollowSsh &&
+            typeof msg.cwd === 'string' && msg.cwd.startsWith('/')) {
+          this.setCwd(msg.cwd)
+        }
         return
       }
       if (!msg || msg.action !== 'session-exit') {
@@ -532,7 +556,7 @@ export const socketMixin = {
     let screen = ''
     try {
       screen = this.serializeAddon?.serialize({
-        scrollback: this.props.config.scrollback,
+        scrollback: this.term?.options.scrollback,
         excludeAltBuffer: true,
         excludeModes: true
       }) || ''

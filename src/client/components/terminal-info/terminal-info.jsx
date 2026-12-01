@@ -90,6 +90,7 @@ function RemoteInfo ({ tab, config, watchers: allWatchers }) {
 export default auto(function TerminalInfo ({ store, ...props }) {
   const tab = getRemoteMonitorTab(store)
   if (store.rightPanelTab !== 'info' || props.pid !== tab?.id) return null
+  const monitoringDisabled = props.isRemote && tab.disableRemoteMonitoring === true
   const config = store.config
   // read here, not in the children, so a toggle from either filter control
   // re-renders the panel: the watchers belong to the tab
@@ -99,14 +100,16 @@ export default auto(function TerminalInfo ({ store, ...props }) {
       <TerminalInfoBase
         {...props}
         tab={tab}
+        showInfoFilter={!monitoringDisabled}
         terminalInfos={config.terminalInfos}
         watchers={watchers}
       />
-      {props.isRemote
+      {props.isRemote && !monitoringDisabled && (
         // 上游 watcher 通道要传 watchers（RemoteInfo 里 allWatchers.filter），
         // 本地审计/采集要传 tab+config（LocalSystemInfo 读 config.terminalInfos）
-        ? <RemoteInfo key={tab.id} tab={tab} config={config} watchers={watchers} />
-        : <LocalSystemInfo key={tab.id} tab={tab} config={config} />}
+        <RemoteInfo key={tab.id} tab={tab} config={config} watchers={watchers} />
+      )}
+      {!props.isRemote && <LocalSystemInfo key={tab.id} tab={tab} config={config} />}
     </>
   )
 })

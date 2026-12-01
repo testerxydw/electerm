@@ -68,6 +68,7 @@ import TransferPanel from '../file-transfer/transfer-panel'
 import { isRemoteMonitorBarVisible } from '../remote-monitor/visibility'
 import { normalizeLeftSideBarIcons } from '../../common/left-sidebar-icon-defs'
 import '../../common/fs.js'
+import installAutoCapitalizeOff from '../../common/input-autocapitalize.js'
 import { initWidgetStyleHost } from '../../common/widget-style-host'
 import './term-fullscreen.styl'
 
@@ -142,6 +143,9 @@ export default auto(function Index (props) {
       if (e.pointerType === 'mouse') {
         store.isTouchDevice = false
       } else if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        // same modality switch that sets store.isTouchDevice: install here,
+        // before a tap on an input focuses it and iOS picks its keyboard mode
+        installAutoCapitalizeOff()
         store.isTouchDevice = true
       }
     }
@@ -379,6 +383,7 @@ export default auto(function Index (props) {
     showChatSessions: store.showChatSessions
   }
   const cmdSuggestionsProps = {
+    activeTabId: store.activeTabId,
     suggestions: store.terminalCommandSuggestions
   }
   return (

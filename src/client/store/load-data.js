@@ -327,7 +327,7 @@ export default (Store) => {
       initWidgetAssets()
       store.openInitSessions()
       store.fetchSshConfigItems()
-      store.initCommandLine().catch(store.onError)
+      const commandLine = store.initCommandLine().catch(store.onError)
       initWatch(store)
       setTimeout(
         () => {
@@ -352,7 +352,8 @@ export default (Store) => {
         .catch(err => {
           console.error('Failed to list widget instances:', err)
         })
-        .then(() => store.startAutoRunWidgets())
+        .then(() => commandLine)
+        .then(mcp => store.startAutoRunWidgets(mcp))
         .catch(err => {
           console.error('Failed to start autorun widgets:', err)
         })
@@ -367,7 +368,8 @@ export default (Store) => {
   }
   Store.prototype.initCommandLine = async function () {
     const opts = await window.pre.runGlobalAsync('initCommandLine')
-    addTabFromCommandLine(window.store, opts)
+    addTabFromCommandLine(window.store, opts).catch(window.store.onError)
+    return opts?.options?.mcp
   }
   Store.prototype.addTabFromCommandLine = (event, opts) => {
     addTabFromCommandLine(window.store, opts)

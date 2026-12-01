@@ -1479,16 +1479,19 @@ class ElectermMCPServer {
           return
         }
 
+        const urlHost = require('net').isIPv6(host) ? `[${host}]` : host
+        const url = `http://${urlHost}:${port}/mcp`
         const serverInfo = {
           // URL without the key: the key goes in an Authorization header.
           // Putting it in the query (the old behaviour) leaked it into every
           // place a URL gets copied to — logs, shell history, screenshots.
-          url: `http://${host}:${port}/mcp`,
+          // Reuse the `url` built above so IPv6 hosts are bracketed correctly.
+          url,
           protocol: 'mcp',
           version: self.mcpServer.supportedProtocolVersions[0],
           apiKey: self.config.apiKey
         }
-        const msg = `MCP Server is running at http://${host}:${port}/mcp (API key required)`
+        const msg = `MCP Server is running at ${url} (API key required)`
         self.logLine('info', `API key required, ${Object.keys(self.config).length} config options applied`)
         resolve({
           serverInfo,

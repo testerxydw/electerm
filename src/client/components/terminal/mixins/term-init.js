@@ -41,9 +41,9 @@ export const initMixin = {
     if (this.onClose) return
     const term = new Terminal({
       allowProposedApi: true,
-      scrollback: config.scrollback,
+      // Old configs or imports can contain a fractional line count.
+      scrollback: Number.isFinite(config.scrollback) ? Math.max(0, Math.trunc(config.scrollback)) : undefined,
       rightClickSelectsWord: config.rightClickSelectsWord || false,
-      mouseEventsRequireAlt: config.mouseEventsRequireAlt || false,
       fontFamily: tab.fontFamily || config.fontFamily,
       theme: tc,
       allowTransparency: true,
@@ -84,7 +84,7 @@ export const initMixin = {
       }
     })
     this.cmdAddon.onCwdChanged((cwd) => {
-      this.setCwd(cwd)
+      if (!this.supportsLocalCwd || !this.props.sftpPathFollowSsh) this.setCwd(cwd)
     })
     // A fresh prompt (OSC 633;A) proves the shell is still alive, so an
     // earlier `exit` only left a nested shell. Dropping the exit latch here
@@ -124,6 +124,7 @@ export const initMixin = {
     // 单元格尺寸变化不改容器尺寸（字体/连字加载、字号缩放），只有
     // onDimensionsChange 能捕获；补一次 fit 才不会留下少几列的空带
     this.termDimensionsDisposable = term.onDimensionsChange(this.fitToContainer)
+    term.options.mouseEventsRequireAlt = !!this.props.config.mouseEventsRequireAlt
     term.onSelectionChange(this.onSelectionChange)
     term.attachCustomKeyEventHandler(this.handleKeyboardEvent.bind(this))
     this.initOsc8LinkHandler(term)

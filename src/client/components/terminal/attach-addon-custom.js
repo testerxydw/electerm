@@ -428,7 +428,8 @@ export default class AttachAddonCustom {
           // serial line status, see session/serial-control.jsx
           'serial-event',
           // how the pty ended, consumed by the terminal component
-          'session-exit'
+          'session-exit',
+          'local-cwd'
         ]
         if (msg.action === 'keepalive-probe') {
           this._startDsrProbe()
@@ -460,6 +461,7 @@ export default class AttachAddonCustom {
       }
     }
 
+    this._lastDataTime = Date.now()
     this.writeToTerminal(ev.data)
   }
 

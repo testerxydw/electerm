@@ -9,13 +9,13 @@ import Password from '../../common/password.jsx'
 import SwitchLabel from '../../common/switch.jsx'
 import InputAutoFocus from '../../common/input-auto-focus.jsx'
 import ProxyField from './proxy.jsx'
-import X11Field from './x11.jsx'
+import SshAlgorithms from './ssh-algorithms.jsx'
 import SshTunnels from './ssh-tunnels.jsx'
 import SshAgent from './ssh-agent.jsx'
 import ConnectionHopping from './connection-hopping.jsx'
 import TerminalBackgroundField from './terminal-background.jsx'
 import ExecSettingsField from './exec-settings-field.jsx'
-import useQuickCmds from './quick-commands.jsx'
+import BookmarkQuickCommands from './quick-commands.jsx'
 import TriggersField from '../../triggers/triggers-field.jsx'
 import WatcherEditor from './watchers.jsx'
 import ProfileItem from './profile-item.jsx'
@@ -219,8 +219,8 @@ export function renderFormItem (item, formItemLayout, form, ctxProps, index) {
       return <VvFileField key={name} form={form} />
     case 'hostCheck':
       return <HostCheck key={name} form={form} />
-    case 'x11':
-      return <X11Field key={name} form={form} />
+    case 'sshAlgorithms':
+      return <SshAlgorithms key={name} />
     case 'sshTunnels':
       return <SshTunnels key={name} form={form} formData={ctxProps.formData} />
     case 'sshAgent':
@@ -242,7 +242,11 @@ export function renderFormItem (item, formItemLayout, form, ctxProps, index) {
     case 'profileItem':
       return <ProfileItem key={name} store={ctxProps.store} form={form} profileFilter={item.profileFilter} />
     case 'quickCommands':
-      return <Fragment key={name}>{useQuickCmds(form, ctxProps.formData || {})}</Fragment>
+      return (
+        <FormItem key={name} name='quickCommands'>
+          <BookmarkQuickCommands quickCommandTags={ctxProps.store.quickCommandTags} />
+        </FormItem>
+      )
     case 'triggers':
       return <TriggersField key={name} />
     case 'watchers':

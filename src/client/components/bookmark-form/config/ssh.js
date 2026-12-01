@@ -25,6 +25,8 @@ const sshConfig = {
       sshAgent: '',
       agentForward: false,
       production: false,
+      kex: [],
+      hmac: [],
       serverHostKey: [],
       cipher: [],
       compress: [],
@@ -43,7 +45,7 @@ const sshConfig = {
     },
     {
       key: 'settings',
-      label: e('settings'),
+      label: e('advanced'),
       fields: sshSettings
     },
     quickCommandsTab(),

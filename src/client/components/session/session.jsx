@@ -53,7 +53,9 @@ export default class SessionWrapper extends Component {
       key: Math.random(),
       splitSize: [50, 50],
       sessionOptions: null,
-      wrapDisabled: false
+      broadcastInput: false,
+      wrapDisabled: false,
+      terminalOverrides: {}
     }
     // File-only sessions have no terminal attachment to trigger a later render.
     // Select the pane before passing it to the file manager for the first time.
@@ -349,6 +351,15 @@ export default class SessionWrapper extends Component {
       ...this.props,
       sftpPathFollowSsh,
       themeConfig,
+      config: {
+        ...this.props.config,
+        mouseEventsRequireAlt: !!this.props.config.mouseEventsRequireAlt,
+        ...this.state.terminalOverrides
+      },
+      // 上游把 broadcastInput 作为 prop 下发；本地广播源已收敛到 store，
+      // 此处同样从 store 取值，避免出现两份状态。
+      broadcastInput: !!window.store.broadcast.on &&
+        window.store.broadcast.sourceTabId === tab.id,
       pane,
       ...pick(
         this,
@@ -486,6 +497,20 @@ export default class SessionWrapper extends Component {
     term.term.focus()
   }
 
+  handleTerminalSettingChange = (name, value) => {
+    this.setState(prev => {
+      const terminalOverrides = { ...prev.terminalOverrides }
+      if (value === undefined) {
+        delete terminalOverrides[name]
+      } else {
+        terminalOverrides[name] = value
+      }
+      return { terminalOverrides }
+    }, () => {
+      refs.get('term-' + this.props.tab.id)?.term?.focus()
+    })
+  }
+
   toggleWrap = () => {
     const termRef = refs.get('term-' + this.props.tab.id)
     if (!termRef?.term) {
@@ -494,7 +519,7 @@ export default class SessionWrapper extends Component {
     const next = !this.state.wrapDisabled
     // DECAWM escape sequence: ?7l = disable wrap, ?7h = enable wrap
     termRef.term.write(next ? '\x1b[?7l' : '\x1b[?7h')
-    this.setState({ wrapDisabled: next })
+    this.setState({ wrapDisabled: next }, () => termRef.term.focus())
   }
 
   fullscreenIcon = () => {
@@ -628,6 +653,7 @@ export default class SessionWrapper extends Component {
       >
         <SessionControl
           tab={this.props.tab}
+          isActive={this.props.tab.id === this.props.activeTabId}
           isMobile={window.store.isMobile}
           isTouchDevice={window.store.isTouchDevice}
           isDisabled={this.isDisabled()}
@@ -642,6 +668,9 @@ export default class SessionWrapper extends Component {
           // T5-4d: 录制开关上顶栏, 状态在此读 recState (manate 追踪点) 传下去
           recording={!!rec}
           recPaused={!!rec?.paused}
+          config={this.props.config}
+          terminalOverrides={this.state.terminalOverrides}
+          onTerminalSettingChange={this.handleTerminalSettingChange}
           rightClickBehavior={getRightClickBehavior(this.props.config)}
           onChangePane={(pane) => this.onChangePane(pane)}
           toggleCheckSftpPathFollowSsh={this.toggleCheckSftpPathFollowSsh}

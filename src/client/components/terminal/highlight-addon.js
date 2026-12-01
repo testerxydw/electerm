@@ -341,9 +341,17 @@ const trailingPartialEscape = (text) => {
 
 export class KeywordHighlighterAddon {
   constructor (keywords, opts = {}) {
+    // 兼容上游的 (keywords, isHighlightDisabled) 签名：第二个参数为函数时
+    // 视为 per-session 高亮禁用回调，限制项仍走下面的 SSOT 默认值。
+    if (typeof opts === 'function') {
+      opts = { isHighlightDisabled: opts }
+    }
     // 所有限制开关与阈值统一从 common/keyword-limits.js 读（SSOT），两端不再各自硬编码。
     // 保留实例字段名：契约探针（keyword-compile.spec / highlight-equivalence.spec）会读写它们。
     const limits = resolveHighlightOptions(opts)
+    this.isHighlightDisabled = typeof opts.isHighlightDisabled === 'function'
+      ? opts.isHighlightDisabled
+      : () => false
     this.coverageGate = limits.coverageGate
     this.coverageThreshold = limits.coverageThreshold
     // 编译走进程级共享缓存（keyword-compile.js）：同一份配置开 N 个页签、
@@ -1061,6 +1069,32 @@ export class KeywordHighlighterAddon {
           return self.originalWrite(self.escape(data), cb)
         } catch (e) {
           return self.originalWrite(data, cb)
+        }
+      }
+      // 上游 per-session 开关：禁用时整帧原样写出（不染色、不推进暂存）。
+      // 先合并可能残留的半截转义暂存，避免重新启用后与后续字节乱序；原始字节
+      // 里的 SGR 会被 xterm 解释，前景色状态标记为不可知。
+      if (self.isHighlightDisabled()) {
+        const carryBefore = self._escCarry
+        const fgBefore = self._fgParams
+        const fgUnknownBefore = self._fgUnknown
+        let raw = data
+        if (carryBefore) {
+          raw = carryBefore + data
+          self._escCarry = ''
+        }
+        if (self._opt.singleReset) {
+          self._markFgUnknown()
+        }
+        try {
+          return self.originalWrite(raw, cb)
+        } catch (e) {
+          // 写出失败：attach FIFO 会重发同一份 data，暂存与状态必须回滚，
+          // 否则半截转义序列会永久丢失。
+          self._escCarry = carryBefore
+          self._fgParams = fgBefore
+          self._fgUnknown = fgUnknownBefore
+          throw e
         }
       }
       const carryBefore = self._escCarry

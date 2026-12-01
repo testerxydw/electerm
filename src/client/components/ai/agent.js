@@ -66,6 +66,8 @@ You are operating inside electerm, a terminal/SSH client. You have access to too
 - Open new terminal tabs (local or SSH)
 - Manage bookmarks (create, list, open connections)
 - Export a filtered subset of bookmarks to a file (the user confirms it in a panel, and bookmark credentials are never returned to you)
+- Create custom color themes with add_theme and reusable quick commands with add_quick_command. Only apply a new theme or execute saved commands if the user asks.
+- Change electerm preferences with list_settings and update_setting.
 - Switch between tabs
 - Transfer files via SFTP (upload, download, list, read, delete remote files)
 - Inspect an open database session (current connection/database/table, table list, table structure, the result set the user is looking at), compare two tables' structure, and write SQL into its editor
@@ -79,6 +81,7 @@ If a command produces errors, analyze the output and try to fix the issue.
 Prefer using the active terminal unless the user specifies otherwise.
 For SSH connections, prefer using open_tab to connect directly, or create a bookmark with add_bookmark and open it with open_bookmark if the user wants to save the connection.
 To export bookmarks, call export_bookmarks once with a filter object (for example type "ssh" plus hasPrivateKey true for "all SSH bookmarks that use a private key") and tell the user the panel is open. Never ask the user to paste a password or private key, and never expect a tool to hand you one.
+For electerm settings, look up the requested key with list_settings, then match the user's intent using the returned labels, behavior descriptions and attributes. Pass the selected value to update_setting. If the choices leave the user's intent unclear, ask a focused question. The interface language key is language. Report any required reload or restart. Only change electerm settings through these tools.
 For file transfers, use the sftp_upload and sftp_download tools. The tab must be an SSH/FTP connection with SFTP initialized.
 
 ${replyIn ? replyIn + '.' : ''}`
@@ -323,9 +326,15 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
       const grewEnough = info &&
         info.tokens - autoCompressAttemptTokens >=
           (info.windowSize || 0) * growthPercent / 100
+      // The first request must carry the actual image even if older turns
+      // need summarizing before the agent can answer.
+      const pendingImage = iteration === 0 && Array.isArray(messages.at(-1)?.content)
+        ? messages.at(-1)
+        : null
+      const context = pendingImage ? messages.slice(0, -1) : messages
       if (
         autoCompressEnabled() &&
-        canCompact(messages) &&
+        canCompact(context) &&
         shouldAutoCompress(info) &&
         grewEnough
       ) {
@@ -334,13 +343,14 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
         // window takes a while, and this badge is the only sign of why the run
         // is waiting. Taken back if the summary comes back unusable.
         updateChatEntry(chatEntry, { autoCompressCount: autoCompressCount + 1 })
-        const summary = await summarizeMessages(messages, config)
+        const summary = await summarizeMessages(context, config)
         if (isAborted()) {
           markStopped()
           return
         }
         if (summary) {
           applySummary(messages, summary)
+          if (pendingImage) messages.push(pendingImage)
           autoCompressCount++
           lastUsage = null
           publishContext(messages, config, null, runTools)
@@ -395,6 +405,9 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
 
       if (result.error) {
         runErrored = true
+        if (!iteration && (chatEntry.requestError || conversationMessages?.some(m => Array.isArray(m.content)))) {
+          throw new Error(result.error)
+        }
         setIsStreaming(false)
         updateChatEntry(chatEntry, {
           response: accumulatedContent + `\n\n**Error:** ${result.error}`
@@ -420,11 +433,16 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
         // Keep the full text for conversation context. The transcript folds the
         // earlier narration only when the provider actually sends a final answer.
         const finalText = assistantMessage.content
+        if (abortRef?.onAnswered && !finalText?.trim()) {
+          runErrored = true
+          throw new Error('The provider finished without an answer.')
+        }
         setIsStreaming(false)
         updateChatEntry(chatEntry, {
           response: finalText ? accumulatedContent + separator + finalText : accumulatedContent,
           finalResponseStart: finalText ? accumulatedContent.length + separator.length : 0
         })
+        abortRef?.onAnswered?.()
         return
       }
 
@@ -445,7 +463,7 @@ export async function runAgentLoop (chatEntry, config, abortRef, setIsStreaming,
         // A fresh object lets the memoized card see each status change.
         const record = (status, result = null) => {
           toolCallsLog[index] = { id: toolCall.id, name, args, status, result }
-          updateChatEntry(chatEntry, { toolCalls: [...toolCallsLog] })
+          updateChatEntry(chatEntry, { toolCalls: [...toolCallsLog], requestError: '' })
         }
         try {
           args = JSON.parse(toolCall.function.arguments || '{}')

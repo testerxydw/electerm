@@ -489,6 +489,9 @@ export class StartupQueue {
     // Telnet/serial stay excluded (upstream #4610): raw pipes to unknown
     // devices - nothing can be probed, so injecting only types a Bourne
     // script into CLIs that cannot run it; manual history still covers them.
+    // Upstream skips injection when the local shell already reports cwd
+    // (supportsLocalCwd), but command history still needs the OSC stream
+    // here, so injection stays on for all ssh/local sessions.
     if (this.isLocal() && isWin) {
       return this.getLocalShellType() === 'powershell'
     }

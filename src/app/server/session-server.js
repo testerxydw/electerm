@@ -26,6 +26,7 @@ const {
   setTerminalLogPath,
   startTerminalLogFile
 } = require('./session-api')
+const { supportsLocalCwd, watchLocalCwd } = require('./local-cwd')
 const { normalizeExitStatus } = require('../common/exit-status')
 const wsDec = require('./ws-dec')
 const { zmodemManager } = require('./zmodem')
@@ -376,9 +377,11 @@ if (type === 'rdp') {
       } catch (_) {}
     }
 
+    let cwdWatcher
     const onTermData = function (data) {
       // 无条件逐字节归档：必须在任何 early-return / 协议接管 / 暂停发货之前。
       archive.write(data)
+      cwdWatcher?.refresh()
       // Check if zmodem session is active and handle data
       if (zmodemManager.isActive(pid)) {
         // Let zmodem handle the data, but still log it
@@ -529,6 +532,7 @@ if (type === 'rdp') {
     function onClose () {
       if (onCloseCalled) return
       onCloseCalled = true
+      cwdWatcher?.close()
       if (ws.readyState === 1) {
         clearTimeout(sendTimeout)
         try { flushBufferedData() } catch (_) {}
@@ -643,6 +647,16 @@ if (type === 'rdp') {
               if (typeof term.serialEvent === 'function') {
                 term.serialEvent(parsed, ws)
                   .catch(err => log.error('serial-event', err))
+              }
+              return
+            }
+            if (parsed.action === 'follow-local-cwd') {
+              cwdWatcher?.close()
+              cwdWatcher = null
+              if (term.isLocal && supportsLocalCwd && parsed.enabled === true) {
+                cwdWatcher = watchLocalCwd(term.term.pid, cwd => {
+                  if (ws.readyState === 1) ws.s({ action: 'local-cwd', cwd })
+                })
               }
               return
             }
