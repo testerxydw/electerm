@@ -31,12 +31,15 @@
  *   node src/build/bin/decouple-guard.js --update-baseline # 写基线（发版/治理节点后手动执行）
  *   node src/build/bin/decouple-guard.js --classify       # 追加 I/A/M/R 分类
  *   node src/build/bin/decouple-guard.js --risk           # 追加 EARC 风险排序
- *   node src/build/bin/decouple-guard.js --mounts         # 挂载哨兵契约（出口耦合，不依赖 base）
- *   node src/build/bin/decouple-guard.js --direction      # DB 域外来依赖白名单（洞 3，不依赖 base）
+ *   node src/build/bin/decouple-guard.js --mounts         # 挂载哨兵契约（出口耦合）
+ *   node src/build/bin/decouple-guard.js --direction      # DB 域外依赖归属白名单（洞 3）
+ *   node src/build/bin/decouple-guard.js --sync-mounts    # 用扫描结果重写 mounts.json
  *   node src/build/bin/decouple-guard.js --base=<ref> --upstream=<ref>
  *
  * --mounts 口径（详见文件内「挂载哨兵」段落）：
- *   逐条：sentinel-pair / module-match / symbols-match / top-level / target-is-local
+ *   成立条件是一处挂载的**两端归属**：宿主 ∈ 上游 ∧ 被挂模块 ∉ 上游。
+ *   逐条：sentinel-pair / module-match / symbols-match / top-level /
+ *         target-is-local / stale-registration
  *   全仓闭合：unsentineled（有 import 没哨兵）、unregistered（有哨兵没登记）
  *   top-level 用「掩码文本上的花括号净深度 == 0」判定，不依赖具体包裹形态。
  *
@@ -769,6 +772,18 @@ function evaluateGate (report, baseline) {
 const MOUNTS_FILE = path.join(CONF_DIR, 'mounts.json')
 const DB_DEPS_FILE = path.join(CONF_DIR, 'db-upstream-deps.json')
 
+// 依赖解析与「双端归属」判定的唯一实现。guard 与 spec 共用，不允许各写一份。
+// 关键口径：一处 local:mount 成立 ⟺ 宿主 ∈ 上游 ∧ 被挂模块 ∉ 上游。
+// `db-` 前缀不等于本地模块（上游也有 db-fix.js / db-upgrade.js），详见该文件头部。
+const {
+  resolveModule,
+  isDbDomainPath,
+  loadUpstreamSourceFiles,
+  walkSources,
+  dbDomainFiles,
+  classifyExternalDeps
+} = require('../decouple/dep-resolve.js')
+
 const MOUNT_OPEN_RE = /^[ \t]*\/\/[ \t]*>>>[ \t]*local:mount[ \t]+([\w.-]+)[ \t]*$/gm
 const MOUNT_CLOSE_RE = /^[ \t]*\/\/[ \t]*<<<[ \t]*local:mount[ \t]+([\w.-]+)[ \t]*$/gm
 
@@ -781,47 +796,9 @@ function loadMounts (file = MOUNTS_FILE) {
   return raw
 }
 
-/** 相对 import 说明符 → 仓库相对路径；解析不到返回 null。 */
-function resolveModule (fromRel, spec) {
-  if (!spec || !spec.startsWith('.')) return null
-  const base = path.resolve(ROOT, path.dirname(fromRel), spec)
-  const cands = [
-    base,
-    base + '.js',
-    base + '.jsx',
-    path.join(base, 'index.js'),
-    path.join(base, 'index.jsx')
-  ]
-  for (const cand of cands) {
-    if (fs.existsSync(cand) && fs.statSync(cand).isFile()) {
-      return path.relative(ROOT, cand).split(path.sep).join('/')
-    }
-  }
-  return null
-}
-
-/**
- * 本地数据库模块判定（与 docs §3.2 一致）：
- * 落在 components/database/ 下，或 basename 形如 db-*.js(x) 且位于 src/client/ 下。
- * 判"是不是 DB 模块"而不是"是不是本地文件"：否则任何本地新增文件都会被扯进来。
- */
-function isLocalDbModule (rel) {
-  if (!rel || !rel.startsWith('src/client/')) return false
-  if (rel.startsWith('src/client/components/database/')) return true
-  return /^db-[\w-]+\.jsx?$/.test(path.basename(rel))
-}
-
 /** 上游基线里的 src/client 源码文件集；git 不可用返回 null（调用方必须显式降级）。 */
 function loadUpstreamFiles (base) {
-  try {
-    return new Set(
-      git(['ls-tree', '-r', '--name-only', base])
-        .split('\n')
-        .filter(f => /^src\/client\/.*\.(js|jsx)$/.test(f))
-    )
-  } catch (e) {
-    return null
-  }
+  return loadUpstreamSourceFiles(base)
 }
 
 /** 抽出文本里所有哨兵标记，按出现顺序返回。 */
@@ -860,32 +837,31 @@ function mountBlocks (src) {
   return out
 }
 
-/** 递归收集源码文件（跳过 node_modules 与测试产物）。 */
-function walkSources (dir, acc = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) {
-      if (entry.name === 'node_modules') continue
-      walkSources(full, acc)
-    } else if (/\.(js|jsx)$/.test(entry.name)) {
-      acc.push(path.relative(ROOT, full).split(path.sep).join('/'))
-    }
-  }
-  return acc
-}
-
 /**
  * 挂载哨兵全量校验。
+ *
+ * 判据（docs §3.2）：
+ *   逐条  sentinel-pair / module-match / symbols-match / top-level /
+ *         target-is-local（目标 ∉ 上游基线）/ stale-registration（登记表自身过期）
+ *   全仓  unsentineled（上游文件里指向本地模块却没有哨兵的 import）
+ *         unregistered（出现未登记 id 的哨兵）
+ *
+ * **成立条件是一处挂载的两端归属**：宿主 ∈ 上游 ∧ 被挂模块 ∉ 上游。
+ * 只判"目标像不像 DB 模块"是不够的 —— 上游自己也有一批 `db-` 前缀文件
+ * （`db-fix.js` 修书签数据结构、`db-upgrade.js` 是 store 版本升级），
+ * 把 `store.js → ./db-upgrade` 这类**上游→上游**的 import 圈成哨兵，
+ * 只会在上游下次动那几行时制造假冲突。
  *
  * `upstreamFiles` 为 null 时，两条需要上游基线的判据（target-is-local 的
  * "不在上游"部分、unsentineled）会被**显式跳过并记入 warnings**，不是静默放过：
  * unit-ci 里不保证有 git，降级必须看得见。
  *
  * @param {Object} registry loadMounts() 的结果
- * @param {{upstreamFiles?: Set<string>|null, root?: string}} [opts]
+ * @param {{upstreamFiles?: Set<string>|null}} [opts]
  * @returns {{registered: number, found: number, missing: number, duplicate: number,
  *   nested: number, unsentineled: number, unregistered: number,
- *   upstreamChecked: boolean, upstreamBase: string, warnings: string[],
+ *   staleRegistration: number, upstreamChecked: boolean, upstreamBase: string,
+ *   warnings: string[],
  *   errors: {id: string|null, file: string, kind: string, detail: string}[]}}
  */
 function checkMounts (registry, opts = {}) {
@@ -899,9 +875,9 @@ function checkMounts (registry, opts = {}) {
     nested: 0,
     unsentineled: 0,
     unregistered: 0,
+    staleRegistration: 0,
     upstreamChecked: Boolean(upstreamFiles),
     upstreamBase: registry.upstreamBase || '',
-    upstreamShared: [],
     warnings: [],
     errors: []
   }
@@ -967,25 +943,40 @@ function checkMounts (registry, opts = {}) {
     }
     const target = resolveModule(file, entry.module)
     if (!target) {
-      err(entry.id, file, 'target-missing', `解析不到 ${entry.module} 的目标文件`)
+      // stale-registration：登记表里的条目指向一个不存在的文件。
+      // 典型成因是重构后模块被删/改名，条目没跟着清 —— 这种陈旧条目会让
+      // 护栏看起来"覆盖完整"，实际那一条早就空转。
+      stats.staleRegistration++
+      err(entry.id, file, 'stale-registration',
+        `登记的目标解析不到：${entry.module} 无对应文件`)
       continue
     }
-    // target-is-local：挂载点必须指向**本地 DB 域模块**。
-    // 不能写成「目标不在上游基线」——`db-fix.js` / `db-upgrade.js` 在上游基线里
-    // 本来就存在（已被上游接纳的 DB 模块），那样写会把两个合法挂载点判成违规。
-    if (!isLocalDbModule(target)) {
-      err(entry.id, file, 'target-not-local',
-        `目标 ${target} 不在 DB 域（components/database/** 或 common/db-*）`)
-      continue
-    }
-    if (upstreamFiles && upstreamFiles.has(target)) {
-      // 不是错误，但要让「这个 DB 模块上游也有」这件事在报告里看得见
-      stats.upstreamShared.push(target)
+    // target-is-local：目标必须**不在上游基线**里。
+    // 这一条才是挡住 `db-fix.js` / `db-upgrade.js` 的闸 —— 它们是上游文件，
+    // 宿主（store.js / sync.js / bookmark-upload.js）也是上游文件，
+    // 两端都不属于我们，根本不构成挂载。
+    if (upstreamFiles) {
+      if (upstreamFiles.has(target)) {
+        stats.staleRegistration++
+        err(entry.id, file, 'stale-registration',
+          `目标 ${target} 是上游基线文件 —— 上游→上游不是挂载，不该登记也不该加哨兵`)
+        continue
+      }
+      if (!isDbDomainPath(target)) {
+        err(entry.id, file, 'target-not-local',
+          `目标 ${target} 不在 DB 域（components/database/** 或 common/db-*）`)
+        continue
+      }
+    } else {
+      stats.warnings.push(
+        `${entry.id}：无上游基线文件集，跳过「目标 ∉ 上游」判定`)
     }
     stats.found++
   }
 
-  // 全仓闭合 1：上游文件里指向本地 DB 模块、却没有落在任何哨兵块里的 import
+  // 全仓闭合 1：上游文件里指向**本地**模块、却没有落在任何哨兵块里的 import。
+  // 「本地」判据 = 目标不在上游基线里。只判 `db-` 前缀会把上游→上游的
+  // `db-fix` / `db-upgrade` import 也算成漏挂载，那就荒谬了。
   if (upstreamFiles) {
     for (const file of upstreamFiles) {
       const abs = path.join(ROOT, file)
@@ -994,7 +985,9 @@ function checkMounts (registry, opts = {}) {
       const blocks = mountBlocks(src)
       for (const imp of importsIn(src)) {
         const target = resolveModule(file, imp.spec)
-        if (!isLocalDbModule(target)) continue
+        if (!target) continue
+        if (upstreamFiles.has(target)) continue // 上游→上游：不是挂载
+        if (!isDbDomainPath(target)) continue // 非 DB 域：不属于本次隔离范围
         const guarded = blocks.some(b => imp.index >= b.from && imp.index < b.to)
         if (guarded) continue
         stats.unsentineled++
@@ -1004,7 +997,7 @@ function checkMounts (registry, opts = {}) {
     }
   } else {
     stats.warnings.push(
-      '无上游基线文件集（git 不可用）：跳过 unsentineled 与 target-not-upstream 两条判据')
+      '无上游基线文件集（git 不可用）：跳过 unsentineled 与「目标 ∉ 上游」两条判据')
   }
 
   // 全仓闭合 2：出现了未登记的哨兵 id（抓拼写错、抓新挂载点没登记）
@@ -1025,16 +1018,12 @@ function renderMounts (m) {
   const out = [
     `mounts: ${m.registered} registered / ${m.found} found / ${m.missing} missing / ` +
       `${m.duplicate} duplicate / ${m.nested} nested / ` +
-      `${m.unsentineled} unsentineled / ${m.unregistered} unregistered`,
+      `${m.unsentineled} unsentineled / ${m.unregistered} unregistered / ` +
+      `${m.staleRegistration} stale`,
     `mounts-upstream: ${m.upstreamChecked
       ? `已按 ${m.upstreamBase} 校验上游基线`
       : '未校验（无上游基线文件集）'}`
   ]
-  if (m.upstreamShared.length) {
-    const uniqShared = [...new Set(m.upstreamShared)].sort()
-    out.push(`mounts-shared: ${uniqShared.length} 个挂载目标在上游基线里已存在（已被上游接纳，非错误）：` +
-      uniqShared.join(', '))
-  }
   m.warnings.forEach(w => out.push(`  [警告] ${w}`))
   if (m.errors.length) {
     out.push('', `[挂载] 发现 ${m.errors.length} 处问题：`)
@@ -1044,20 +1033,6 @@ function renderMounts (m) {
     out.push('', '修法：哨兵块必须成对包住整条 import，位于顶层，并登记在 src/build/decouple/mounts.json')
   }
   return out.join('\n') + '\n'
-}
-
-/**
- * DB 域文件清单：`components/database/**` 与 `common/db-*`（与 docs §3.2 口径一致）。
- * @returns {string[]} 仓库相对路径，字典序
- */
-function dbDomainFiles () {
-  return [
-    ...walkSources(path.join(ROOT, 'src/client/components/database')),
-    ...fs.readdirSync(path.join(ROOT, 'src/client/common'))
-      .filter(n => /^db-[\w-]+\.(js|jsx)$/.test(n))
-      .map(n => 'src/client/common/' + n)
-      .sort()
-  ].sort()
 }
 
 /**
@@ -1082,41 +1057,58 @@ function dbDomainImportGraph () {
 }
 
 /**
- * 数据库域外来依赖白名单校验（--direction）。
+ * 数据库域外来依赖扫描（--direction / --sync-deps）。
  *
- * 派生集合 = DB 域文件（components/database/** 与 common/db-*）里所有**域外**的
- * 相对 import 目标。与 db-upstream-deps.json 登记的文件集必须完全相等：
- *   · 派生多出来 → 新增了未登记的外部依赖（洞 3 扩散）
- *   · 白名单多出来 → 白名单 stale（依赖已删除但登记没清）
- * 两侧都报，避免「只拦新增、陈旧条目永远留着」。
- * 纯本地扫描，不需要 git。
+ * 按**双端归属**拆成两类，这个拆分是闸门有效性的前提：
+ *   upstreamDeps   目标是上游文件 → 这才是隔离闸门，新增即红
+ *   localSiblings  目标是本地新增文件 → 零暴露，自动归类，不进白名单
+ * 23 条混在一起的话，本地那 12 条永远不可能被上游动到，却占了近一半，
+ * 把真正暴露的 11 条稀释掉；而且 `derived == whitelisted` 会变得很容易满足。
+ *
+ * 归属判据是 `git ls-tree <base>` 的成员关系（不是文件名前缀 —— 见 dep-resolve.js）。
+ * git 不可用时 classified=false，只做「并集一致」校验并在报告里写明降级。
+ *
+ * @param {{upstream?: Set<string>|null}} [opts]
+ * @returns {{classified: boolean, upstreamDeps: Object[], localSiblings: Object[], all: Object[]}}
  */
-function deriveDbDomainDeps () {
-  const byTarget = new Map()
-  for (const file of dbDomainFiles()) {
-    const src = fs.readFileSync(path.join(ROOT, file), 'utf8')
-    for (const imp of importsIn(src)) {
-      const target = resolveModule(file, imp.spec)
-      if (!target || isLocalDbModule(target)) continue
-      if (!byTarget.has(target)) byTarget.set(target, { file: target, usedBy: new Set(), symbols: new Set() })
-      const row = byTarget.get(target)
-      row.usedBy.add(file)
-      imp.symbols.forEach(s => row.symbols.add(s))
-    }
-  }
-  return [...byTarget.values()]
-    .map(r => ({ file: r.file, usedBy: r.usedBy.size, symbols: [...r.symbols].sort() }))
-    .sort((a, b) => b.usedBy - a.usedBy || a.file.localeCompare(b.file))
+function deriveDbDomainDeps (opts = {}) {
+  return classifyExternalDeps(dbDomainFiles(), {
+    resolve: resolveModule,
+    importsIn,
+    upstream: opts.upstream || null,
+    inDomain: isDbDomainPath
+  })
 }
 
-/** 派生依赖与白名单的差集校验，返回 { derived, registered, missing, stale, passed }。 */
+/**
+ * 派生依赖与白名单的差集校验。
+ *
+ * 两侧都报：派生多出来 = 未登记的外部依赖（洞 3 扩散）；白名单多出来 = 陈旧条目。
+ * 只拦新增的话，陈旧条目会永远留着，白名单逐渐变成一份"历史清单"而不是契约。
+ *
+ * @param {{classified: boolean, upstreamDeps: Object[], localSiblings: Object[], all: Object[]}} derived
+ * @param {{upstreamDeps?: Object[], localSiblings?: Object[]}} whitelist
+ * @returns {{classified: boolean, upstream: number, local: number, registered: number,
+ *   missing: string[], stale: string[], passed: boolean}}
+ */
 function checkDbDomainDeps (derived, whitelist) {
-  const registered = new Set((whitelist || []).map(x => x.file))
-  const dset = new Set(derived.map(x => x.file))
+  const wl = whitelist || {}
+  const regUpstream = (wl.upstreamDeps || []).map(x => x.file)
+  const regLocal = (wl.localSiblings || []).map(x => x.file)
+  const registered = new Set([...regUpstream, ...regLocal])
+
+  // git 不可用：无法分类，退化为「并集一致」校验并显式标记
+  const derivedAll = derived.classified
+    ? [...derived.upstreamDeps, ...derived.localSiblings].map(x => x.file)
+    : derived.all.map(x => x.file)
+  const dset = new Set(derivedAll)
   const missing = [...dset].filter(f => !registered.has(f)).sort()
   const stale = [...registered].filter(f => !dset.has(f)).sort()
+
   return {
-    derived: derived.length,
+    classified: derived.classified,
+    upstream: derived.upstreamDeps.length,
+    local: derived.localSiblings.length,
     registered: registered.size,
     missing,
     stale,
@@ -1140,27 +1132,114 @@ function runMountsGate () {
 
 /** `--direction` 模式：数据库域外来依赖白名单是否与派生集合一致。 */
 function runDirectionGate () {
-  const derived = deriveDbDomainDeps()
-  let whitelist = []
+  let raw = {}
   try {
-    const raw = JSON.parse(fs.readFileSync(DB_DEPS_FILE, 'utf8'))
-    whitelist = Array.isArray(raw.deps) ? raw.deps : []
+    raw = JSON.parse(fs.readFileSync(DB_DEPS_FILE, 'utf8'))
   } catch (e) {
-    whitelist = []
+    raw = {}
   }
-  const result = checkDbDomainDeps(derived, whitelist)
+  const upstream = loadUpstreamFiles(raw.upstreamBase)
+  const derived = deriveDbDomainDeps({ upstream })
+  const result = checkDbDomainDeps(derived, raw)
   if (hasFlag('json')) {
-    process.stdout.write(JSON.stringify({ direction: { ...result, derivedDeps: derived } }, null, 2) + '\n')
+    process.stdout.write(JSON.stringify({
+      direction: {
+        ...result,
+        upstreamDeps: derived.upstreamDeps,
+        localSiblings: derived.localSiblings
+      }
+    }, null, 2) + '\n')
     return result.passed ? 0 : 1
   }
   const out = [
-    `direction: ${result.derived} derived / ${result.registered} whitelisted / ` +
+    `direction: ${result.upstream} upstream + ${result.local} local = ` +
+      `${result.upstream + result.local} derived / ${result.registered} whitelisted / ` +
       `${result.missing.length} missing / ${result.stale.length} stale`
   ]
-  result.missing.forEach(f => out.push(`  - 未登记的外部依赖 ${f}`))
+  if (!result.classified) {
+    out.push('  [警告] 无上游基线文件集（git 不可用）：退化为「并集一致」校验，未做归属分类')
+  }
+  result.missing.forEach(f => out.push(`  - 未登记的域外依赖 ${f}`))
   result.stale.forEach(f => out.push(`  - 白名单陈旧条目 ${f}`))
   process.stdout.write(out.join('\n') + '\n')
   return result.passed ? 0 : 1
+}
+
+/**
+ * `--sync-mounts`：用扫描结果重写 mounts.json，不靠人记条数。
+ *
+ * 为什么必须有这个入口：两边手改同一个文件必然产生语义分歧（不是格式分歧），
+ * md5 校验也救不了。让"多少条、哪一条"永远由代码决定。
+ *
+ * 已有条目按 `file|module` 匹配，保留其 `id` / `purpose` / `form`；
+ * 新发现的条目用 `id` 自动生成、`purpose: ""` 占位，并在报告里列出让人补。
+ */
+function runSyncMounts () {
+  const registry = loadMounts()
+  const upstreamFiles = loadUpstreamFiles(registry.upstreamBase)
+  if (!upstreamFiles) {
+    process.stderr.write('[decouple-guard] --sync-mounts 需要 git 取上游基线，无法降级\n')
+    return 2
+  }
+  const existing = new Map(registry.mounts.map(m => [`${m.file}|${m.module}`, m]))
+  const found = []
+  for (const file of [...upstreamFiles].sort()) {
+    const abs = path.join(ROOT, file)
+    if (!fs.existsSync(abs)) continue
+    const src = fs.readFileSync(abs, 'utf8')
+    for (const imp of importsIn(src)) {
+      const target = resolveModule(file, imp.spec)
+      if (!target) continue
+      if (upstreamFiles.has(target)) continue // 上游→上游不是挂载
+      if (!isDbDomainPath(target)) continue
+      found.push({ file, module: imp.spec, symbols: imp.symbols, form: imp.form })
+    }
+  }
+  const next = []
+  const added = []
+  for (const hit of found) {
+    const key = `${hit.file}|${hit.module}`
+    const prev = existing.get(key)
+    if (prev) {
+      next.push(prev)
+      existing.delete(key)
+      continue
+    }
+    const id = mountIdOf(hit.file, hit.module)
+    next.push({
+      id,
+      file: hit.file,
+      module: hit.module,
+      requiredSymbols: hit.symbols,
+      ...(hit.form === 'lazy' ? { form: 'lazy' } : {}),
+      purpose: ''
+    })
+    added.push(id)
+  }
+  const removed = [...existing.values()].map(m => m.id)
+  const out = { ...registry, mounts: next }
+  fs.writeFileSync(MOUNTS_FILE, JSON.stringify(out, null, 2) + '\n')
+
+  const lines = [
+    `sync-mounts: ${next.length} entries / ${added.length} added / ${removed.length} removed`
+  ]
+  added.forEach(id => lines.push(`  + ${id}`))
+  removed.forEach(id => lines.push(`  - ${id}`))
+  if (added.length) lines.push('新增条目的 purpose 为空，请补一句人读说明')
+  process.stdout.write(lines.join('\n') + '\n')
+  return 0
+}
+
+/** 由 file + module 生成稳定的哨兵 id（同 file 内唯一即可）。 */
+function mountIdOf (file, moduleSpec) {
+  const base = path.basename(file).replace(/\.(js|jsx)$/, '')
+  const mod = moduleSpec
+    .replace(/^\.\//, '')
+    .replace(/^(\.\.\/)+/, '')
+    .replace(/\.(js|jsx)$/, '')
+    .replace(/\//g, '-')
+  const dir = file.split('/').slice(2, -1).slice(-1)[0] || ''
+  return `${base === 'index' ? dir : base}-${mod}`.toLowerCase()
 }
 
 async function main () {
@@ -1175,6 +1254,9 @@ async function main () {
   }
   if (hasFlag('direction')) {
     return runDirectionGate()
+  }
+  if (hasFlag('sync-mounts')) {
+    return runSyncMounts()
   }
 
   const base = resolveBase()
@@ -1363,11 +1445,12 @@ module.exports = {
   mountBlocks,
   checkMounts,
   renderMounts,
-  isLocalDbModule,
   resolveModule,
+  isDbDomainPath,
   walkSources,
   dbDomainFiles,
   dbDomainImportGraph,
   deriveDbDomainDeps,
-  checkDbDomainDeps
+  checkDbDomainDeps,
+  mountIdOf
 }

@@ -1,16 +1,20 @@
 {
-  "note": "DB 域（src/client/components/database/** 与 src/client/common/db-*）的**外来依赖白名单**。洞 3「共享基础设施门面」的闭合清单：DB 域允许依赖的域外模块只有这些，新增一条就必须同时改这个文件，否则 decouple-guard --direction 报 missing；依赖被删掉却没清这里会报 stale。由 deriveDbDomainDeps() 扫描生成，不要手改数值。",
-  "schemaVersion": 1,
+  "note": "DB 域（src/client/components/database/** ∪ src/client/common/db-*）的域外依赖，按**双端归属**拆两份。upstreamDeps 是目标是上游文件的那些 —— **这才是隔离闸门**，新增一条上游就可能改到它，必须红；localSiblings 是目标是本地新增文件的那些 —— 零暴露（上游动不到我们的文件），自动归类，不进闸门、不算暴露。混在一起会让闸门失效：本地那 12 条永远不可能被上游动到，却占了近一半，把真正暴露的 11 条稀释掉。归属判据是 git ls-tree <upstreamBase> 的成员关系，不是文件名前缀（上游自己也有 db-fix.js / db-upgrade.js）。由 decouple-guard --direction 的 deriveDbDomainDeps() 生成，不要手改数值。",
+  "schemaVersion": 2,
+  "upstreamBase": "6f0ec43c2",
   "scope": {
-    "include": [
+    "domain": [
       "src/client/components/database/**",
       "src/client/common/db-*"
     ],
-    "exclude": "DB 域内部互相依赖不算外来依赖（isLocalDbModule 为真的目标已剔除）"
+    "exclude": "域内互相依赖不算域外依赖（isDbDomainPath 为真的目标已剔除）"
   },
-  "generatedBy": "node -e \"require('./src/build/bin/decouple-guard.js').deriveDbDomainDeps()\"",
-  "count": 23,
-  "deps": [
+  "generatedBy": "node src/build/bin/decouple-guard.js --direction",
+  "counts": {
+    "upstreamDeps": 11,
+    "localSiblings": 12
+  },
+  "upstreamDeps": [
     {
       "file": "src/client/components/common/message.jsx",
       "usedBy": 21,
@@ -25,6 +29,72 @@
         "copy"
       ]
     },
+    {
+      "file": "src/client/common/to-simple-obj.js",
+      "usedBy": 2,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/common/build-proxy.js",
+      "usedBy": 1,
+      "symbols": [
+        "buildProxyString"
+      ]
+    },
+    {
+      "file": "src/client/common/build-run-scripts.js",
+      "usedBy": 1,
+      "symbols": [
+        "buildRunScripts"
+      ]
+    },
+    {
+      "file": "src/client/common/build-ssh-tunnel.js",
+      "usedBy": 1,
+      "symbols": [
+        "buildSshTunnels"
+      ]
+    },
+    {
+      "file": "src/client/common/fs.js",
+      "usedBy": 1,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/components/ai/ai-guardrails.js",
+      "usedBy": 1,
+      "symbols": [
+        "appendMandatoryGuardrails"
+      ]
+    },
+    {
+      "file": "src/client/components/common/modal.jsx",
+      "usedBy": 1,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/components/common/remote-float-control.jsx",
+      "usedBy": 1,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/components/remote-monitor/monitor-model.js",
+      "usedBy": 1,
+      "symbols": [
+        "formatBytes",
+        "formatDuration"
+      ]
+    }
+  ],
+  "localSiblings": [
     {
       "file": "src/client/common/sql-dialects.js",
       "usedBy": 9,
@@ -73,45 +143,10 @@
       ]
     },
     {
-      "file": "src/client/common/to-simple-obj.js",
-      "usedBy": 2,
-      "symbols": [
-        "default"
-      ]
-    },
-    {
-      "file": "src/client/common/build-proxy.js",
-      "usedBy": 1,
-      "symbols": [
-        "buildProxyString"
-      ]
-    },
-    {
-      "file": "src/client/common/build-run-scripts.js",
-      "usedBy": 1,
-      "symbols": [
-        "buildRunScripts"
-      ]
-    },
-    {
-      "file": "src/client/common/build-ssh-tunnel.js",
-      "usedBy": 1,
-      "symbols": [
-        "buildSshTunnels"
-      ]
-    },
-    {
       "file": "src/client/common/escape-reg-exp.js",
       "usedBy": 1,
       "symbols": [
         "escapeRegExp"
-      ]
-    },
-    {
-      "file": "src/client/common/fs.js",
-      "usedBy": 1,
-      "symbols": [
-        "default"
       ]
     },
     {
@@ -139,31 +174,10 @@
       ]
     },
     {
-      "file": "src/client/components/ai/ai-guardrails.js",
-      "usedBy": 1,
-      "symbols": [
-        "appendMandatoryGuardrails"
-      ]
-    },
-    {
       "file": "src/client/components/ai/ai-source-context.js",
       "usedBy": 1,
       "symbols": [
         "buildDbAiSource"
-      ]
-    },
-    {
-      "file": "src/client/components/common/modal.jsx",
-      "usedBy": 1,
-      "symbols": [
-        "default"
-      ]
-    },
-    {
-      "file": "src/client/components/common/remote-float-control.jsx",
-      "usedBy": 1,
-      "symbols": [
-        "default"
       ]
     },
     {
@@ -178,14 +192,6 @@
       "usedBy": 1,
       "symbols": [
         "default"
-      ]
-    },
-    {
-      "file": "src/client/components/remote-monitor/monitor-model.js",
-      "usedBy": 1,
-      "symbols": [
-        "formatBytes",
-        "formatDuration"
       ]
     }
   ]

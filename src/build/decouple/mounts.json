@@ -166,6 +166,20 @@
       "purpose": "书签树节点的引擎角标"
     },
     {
+      "id": "mcp-db-agent-tools",
+      "file": "src/client/store/mcp-handler.js",
+      "module": "../common/db-agent-tools",
+      "requiredSymbols": [
+        "buildDbContext",
+        "collectTables",
+        "resolveDbTab",
+        "summarizeResultSnapshot",
+        "summarizeStructure",
+        "summarizeStructureDiff"
+      ],
+      "purpose": "MCP 工具：DB 上下文构建、表收集与结果摘要"
+    },
+    {
       "id": "mcp-db-agent-redis",
       "file": "src/client/store/mcp-handler.js",
       "module": "../common/db-agent-redis.js",
@@ -183,20 +197,6 @@
         "REDIS_AGENT_SLOWLOG_MAX"
       ],
       "purpose": "MCP 工具：Redis 键/详情/INFO/慢日志摘要与限额归一化"
-    },
-    {
-      "id": "mcp-db-agent-tools",
-      "file": "src/client/store/mcp-handler.js",
-      "module": "../common/db-agent-tools",
-      "requiredSymbols": [
-        "buildDbContext",
-        "collectTables",
-        "resolveDbTab",
-        "summarizeResultSnapshot",
-        "summarizeStructure",
-        "summarizeStructureDiff"
-      ],
-      "purpose": "MCP 工具：DB 上下文构建、表收集与结果摘要"
     },
     {
       "id": "mcp-db-diff",
@@ -225,33 +225,6 @@
         "planSqlInsertion"
       ],
       "purpose": "MCP 工具：SQL 插入规划"
-    },
-    {
-      "id": "bookmark-upload-db-fix",
-      "file": "src/client/components/tree-list/bookmark-upload.js",
-      "module": "../../common/db-fix",
-      "requiredSymbols": [
-        "fixBookmarks"
-      ],
-      "purpose": "导入书签时修补 DB 书签字段（必须无 DB 书签时零副作用）"
-    },
-    {
-      "id": "store-db-upgrade",
-      "file": "src/client/store/store.js",
-      "module": "./db-upgrade",
-      "requiredSymbols": [
-        "default"
-      ],
-      "purpose": "store 装配：DB 书签数据升级迁移的 store 扩展"
-    },
-    {
-      "id": "sync-db-fix",
-      "file": "src/client/store/sync.js",
-      "module": "../common/db-fix",
-      "requiredSymbols": [
-        "fixBookmarks"
-      ],
-      "purpose": "设置同步时修补 DB 书签字段（必须无 DB 书签时零副作用）"
     }
   ]
 }

@@ -3,8 +3,14 @@
 // 三个「洞」各自对应一组断言：
 //   洞 2（入口耦合）  ① db-constants.js 是唯一真源，constants.js 里不留 DB 值、不留 re-export
 //   内部结构          ② DB 域内部无依赖环；数据库常量模块零上游依赖（方向锁）
-//   洞 1（出口耦合）  ③ 上游文件里的每一处 DB 挂载都被 local:mount 哨兵成对包住且登记在册
-//   洞 3（基础设施）  ④ DB 域允许依赖的域外模块只有 db-upstream-deps.json 登记的那些
+//   洞 1（出口耦合）  ③ 上游文件里的每一处**本地**挂载都被 local:mount 哨兵成对包住且登记在册
+//   洞 3（基础设施）  ④ DB 域允许依赖的域外模块按双端归属拆两份：upstreamDeps 才是闸门
+//
+// 挂载的成立条件是**两端的归属**，不是被挂模块的名字：
+//   一处 local:mount 成立 ⟺ 宿主文件 ∈ 上游  ∧  被挂模块 ∉ 上游
+// `db-` 前缀不等于本地模块 —— 上游自己也有 `db-fix.js`（修书签数据结构）和
+// `db-upgrade.js`（store 版本升级）。把 `store.js → ./db-upgrade` 这类
+// 上游→上游 import 圈成哨兵，只会在上游下次动那几行时制造假冲突。
 //
 // 为什么这些断言必须存在：三类洞都不会让编译失败、也不会让功能出错，只会让
 // 「下次合并上游」的成本悄悄变高。所以它们只能在静态结构层面拦。
@@ -138,9 +144,9 @@ describe('DB 隔离契约 ②：方向锁与域内无环', () => {
   test('域内图只含域内节点（跨域边不得混进来，否则环判定会被污染）', () => {
     const graph = guard.dbDomainImportGraph()
     for (const [from, targets] of graph) {
-      assert.ok(guard.isLocalDbModule(from), `${from} 不属于 DB 域`)
+      assert.ok(guard.isDbDomainPath(from), `${from} 不属于 DB 域`)
       for (const target of targets) {
-        assert.ok(guard.isLocalDbModule(target), `${from} → ${target} 是域外边，不该进域内图`)
+        assert.ok(guard.isDbDomainPath(target), `${from} → ${target} 是域外边，不该进域内图`)
       }
     }
   })
@@ -173,14 +179,32 @@ describe('DB 隔离契约 ③：local:mount 哨兵契约（复用 decouple-guard
     )
   })
 
-  test('登记数与文件一一对应（missing/duplicate/nested 均为 0，found === registered === 25）', () => {
+  test('登记数与文件一一对应（missing/duplicate/nested/stale 均为 0，found === registered === 22）', () => {
     assert.equal(result.missing, 0)
     assert.equal(result.duplicate, 0)
     assert.equal(result.nested, 0)
+    assert.equal(result.staleRegistration, 0, '登记表里有指向上游文件的陈旧条目')
     assert.equal(result.found, result.registered)
     assert.equal(result.registered, registry.mounts.length)
     // 登记数是契约的一部分：新增挂载点必须同时改 mounts.json，数字变动应当是显式的
-    assert.equal(result.registered, 25)
+    assert.equal(result.registered, 22)
+  })
+
+  test('挂载的两端归属：宿主 ∈ 上游、被挂模块 ∉ 上游', () => {
+    if (!upstreamFiles) return // 无基线时由下一条「降级可见」负责
+    for (const entry of registry.mounts) {
+      assert.ok(
+        upstreamFiles.has(entry.file),
+        `${entry.id} 的宿主 ${entry.file} 不在上游基线里 —— 本地→本地不是挂载点`
+      )
+      const target = guard.resolveModule(entry.file, entry.module)
+      assert.ok(target, `${entry.id} 的目标解析不到`)
+      assert.ok(
+        !upstreamFiles.has(target),
+        `${entry.id} 的目标 ${target} 是上游文件 —— 上游→上游不是挂载点（` +
+        'db-fix.js / db-upgrade.js 就是这类：名字带 db-，但上游本来就有）'
+      )
+    }
   })
 
   test('全仓闭合：上游文件里没有漏挂载的 DB import（unsentineled === 0）', () => {
@@ -215,6 +239,31 @@ describe('DB 隔离契约 ③：local:mount 哨兵契约（复用 decouple-guard
     )
   })
 
+  test('回归锁：上游→上游的 db- 前缀 import 不得加哨兵', () => {
+    // 这三个 import 在基线 6f0ec43c 里逐字存在，本地一字未改：
+    //   store.js:7            import dbUpgradeExtend from './db-upgrade'
+    //   bookmark-upload.js:9  import { fixBookmarks } from '../../common/db-fix'
+    //   sync.js:20            import { fixBookmarks } from '../common/db-fix'
+    // 给它们加哨兵 = 把上游自己的代码圈成本地领地，上游下次动这几行就会冲突，
+    // 而这几处本地零改动、本来永远不会冲突。所以这里反向锁定。
+    const cases = [
+      ['src/client/store/store.js', "'./db-upgrade'"],
+      ['src/client/components/tree-list/bookmark-upload.js', "'../../common/db-fix'"],
+      ['src/client/store/sync.js', "'../common/db-fix'"]
+    ]
+    for (const [file, spec] of cases) {
+      const src = read(path.join(ROOT, file))
+      assert.ok(src.includes(spec), `${file} 里找不到 ${spec}，对照已失效`)
+      const blocks = guard.mountBlocks(src)
+      const lineIndex = src.indexOf(spec)
+      const inBlock = blocks.some(b => lineIndex >= b.from && lineIndex < b.to)
+      assert.ok(
+        !inBlock,
+        `${file} 的 ${spec} 是上游→上游 import，被圈进了 local:mount 哨兵块`
+      )
+    }
+  })
+
   test('哨兵只包 import，不包代码（块内每一行非注释内容都必须以 import 开头）', () => {
     for (const entry of registry.mounts) {
       const src = read(path.join(ROOT, entry.file))
@@ -243,16 +292,17 @@ describe('DB 隔离契约 ③：local:mount 哨兵契约（复用 decouple-guard
 
 // ---------------------------------------------------------------------------
 
-describe('DB 隔离契约 ④：DB 域外来依赖白名单（洞 3 闭合）', () => {
+describe('DB 隔离契约 ④：DB 域外依赖的归属白名单（洞 3 闭合）', () => {
   const whitelist = JSON.parse(read(DB_DEPS_FILE))
-  const derived = guard.deriveDbDomainDeps()
-  const diff = guard.checkDbDomainDeps(derived, whitelist.deps)
+  const upstream = guard.loadUpstreamFiles(whitelist.upstreamBase)
+  const derived = guard.deriveDbDomainDeps({ upstream })
+  const diff = guard.checkDbDomainDeps(derived, whitelist)
 
   test('白名单与派生集合完全相等（既拦扩散，也拦陈旧条目）', () => {
     assert.deepEqual(
       diff.missing,
       [],
-      'DB 域新增了未登记的外部依赖（洞 3 扩散）：\n  ' + diff.missing.join('\n  ')
+      'DB 域新增了未登记的域外依赖（洞 3 扩散）：\n  ' + diff.missing.join('\n  ')
     )
     assert.deepEqual(
       diff.stale,
@@ -262,22 +312,43 @@ describe('DB 隔离契约 ④：DB 域外来依赖白名单（洞 3 闭合）', 
     assert.equal(diff.passed, true)
   })
 
-  test('白名单自洽：count 字段与实际条目数一致、无重复、每条都有 symbols', () => {
-    assert.equal(whitelist.count, whitelist.deps.length, 'count 与 deps.length 不一致')
-    const files = whitelist.deps.map(d => d.file)
-    assert.deepEqual(files, [...new Set(files)], '白名单里有重复条目')
-    for (const dep of whitelist.deps) {
+  test('闸门只挂在 upstreamDeps 上，不把本地兄弟文件算成暴露', () => {
+    assert.equal(diff.classified, true, '无上游基线时无法分类，这条断言必须失败而不是跳过')
+    assert.equal(diff.upstream, 11, 'upstreamDeps 应为 11（上游文件）')
+    assert.equal(diff.local, 12, 'localSiblings 应为 12（本地新增文件）')
+    for (const dep of derived.upstreamDeps) {
+      assert.ok(upstream.has(dep.file), `${dep.file} 不在上游基线里，不该归到 upstreamDeps`)
+    }
+    for (const dep of derived.localSiblings) {
+      assert.ok(!upstream.has(dep.file), `${dep.file} 是上游文件，不该归到 localSiblings`)
+    }
+  })
+
+  test('类别不重叠：同一个文件不会同时出现在两份清单里', () => {
+    const up = new Set(whitelist.upstreamDeps.map(d => d.file))
+    for (const dep of whitelist.localSiblings) {
+      assert.ok(!up.has(dep.file), `${dep.file} 同时出现在 upstreamDeps 与 localSiblings`)
+    }
+    assert.equal(
+      whitelist.counts.upstreamDeps + whitelist.counts.localSiblings,
+      whitelist.upstreamDeps.length + whitelist.localSiblings.length,
+      'counts 字段与实际条目数不一致'
+    )
+  })
+
+  test('每条记录都带 symbols，空数组说明扫描口径退化', () => {
+    for (const dep of [...whitelist.upstreamDeps, ...whitelist.localSiblings]) {
       assert.ok(Array.isArray(dep.symbols) && dep.symbols.length > 0,
-        `${dep.file} 没有记录使用的符号，symbols 为空说明扫描口径退化`)
+        `${dep.file} 的 symbols 为空`)
       assert.ok(dep.usedBy > 0, `${dep.file} 的 usedBy 应为正数`)
     }
   })
 
-  test('域内依赖不会混进白名单（DB 模块互相 import 不是外来依赖）', () => {
-    for (const dep of whitelist.deps) {
+  test('域内依赖不会混进白名单（DB 模块互相 import 不是域外依赖）', () => {
+    for (const dep of [...whitelist.upstreamDeps, ...whitelist.localSiblings]) {
       assert.ok(
-        !guard.isLocalDbModule(dep.file),
-        `${dep.file} 属于 DB 域，不该出现在外来依赖白名单里`
+        !guard.isDbDomainPath(dep.file),
+        `${dep.file} 属于 DB 域，不该出现在域外依赖白名单里`
       )
     }
   })
