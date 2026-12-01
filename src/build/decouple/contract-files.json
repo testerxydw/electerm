@@ -1,0 +1,13 @@
+{
+  "note": "C 型契约文件：被大量本地新增模块依赖的共享真源。这些文件只允许追加，禁止删除/修改已有导出值（见 docs/fork-upstream-decouple-design.md §3.3）。新增条目需附理由。",
+  "files": [
+    "src/client/common/constants.js",
+    "src/client/common/db-constants.js",
+    "src/client/common/bookmark-schemas.js",
+    "src/app/common/bookmark-zod-schemas.js",
+    "src/client/common/default-setting.js",
+    "src/app/common/default-setting.js",
+    "src/client/common/keyword-presets.js",
+    "src/client/common/clipboard.js"
+  ]
+}

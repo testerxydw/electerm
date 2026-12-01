@@ -17,9 +17,7 @@ import { update, getData } from '../common/db'
 import fetch from '../common/fetch-from-server'
 import download from '../common/download'
 import { confirmUnencryptedTransfer } from '../components/setting-sync/transfer-confirmation'
-// >>> local:mount sync-db-fix
 import { fixBookmarks } from '../common/db-fix'
-// <<< local:mount sync-db-fix
 import { collectUncategorizedBookmarks } from '../common/bookmark-uncategorized'
 import dayjs from 'dayjs'
 import parseJsonSafe from '../common/parse-json-safe'
