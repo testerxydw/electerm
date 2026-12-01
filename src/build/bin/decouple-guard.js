@@ -33,8 +33,24 @@
  *   node src/build/bin/decouple-guard.js --risk           # 追加 EARC 风险排序
  *   node src/build/bin/decouple-guard.js --mounts         # 挂载哨兵契约（出口耦合）
  *   node src/build/bin/decouple-guard.js --direction      # DB 域外依赖归属白名单（洞 3）
+ *   node src/build/bin/decouple-guard.js --mounts --direction   # 两个一起跑（npm run guard:decouple）
  *   node src/build/bin/decouple-guard.js --sync-mounts    # 用扫描结果重写 mounts.json
  *   node src/build/bin/decouple-guard.js --base=<ref> --upstream=<ref>
+ *
+ * ⚠ 入口分工（改动前务必读，别把 CLI 塞进 CI 的 depends）：
+ *
+ *   闸门 = `src/test/unit-ci/db-isolation-contract.spec.js`
+ *          它已经进了 `test-unit-ci`，③ 组直接 require 本文件的纯函数跑全仓。
+ *          **它刻意不依赖 git**：干净 clone / CI 浅克隆里 `git ls-tree 6f0ec43c`
+ *          可能拿不到对象，那样闸门会静默降级成"未校验"。
+ *          闸门的完整性由 zero-git 路径保证：方向锁 + 哨兵契约不需要基线。
+ *
+ *   本 CLI = 开发期即时反馈 + 需要基线的维度（挂载目标归属、churn 派生、EARC）。
+ *          它能用 git，所以能回答"目标的归属是什么"这类 spec 在无 git 时不回答的问题。
+ *
+ *   两者不要互相串：把 CLI 加进 `test-unit-ci` 的 depends 会让同一次检查跑两遍，
+ *   并且一旦 CI 拿不到基线对象，CLI 版就变成"打印提示然后 0"，比没有更糟。
+ *   新增维度时问一句：它需要 git 吗？需要 → CLI；不需要 → spec。
  *
  * --mounts 口径（详见文件内「挂载哨兵」段落）：
  *   成立条件是一处挂载的**两端归属**：宿主 ∈ 上游 ∧ 被挂模块 ∉ 上游。
@@ -42,6 +58,9 @@
  *         target-is-local / stale-registration
  *   全仓闭合：unsentineled（有 import 没哨兵）、unregistered（有哨兵没登记）
  *   top-level 用「掩码文本上的花括号净深度 == 0」判定，不依赖具体包裹形态。
+ *
+ * --direction 口径：DB 域外依赖按归属拆两份，闸门只挂 upstreamDeps（11 条）。
+ *   localSiblings（12 条）零暴露，自动归类，不算闸门也不是"依赖变少了"。
  *
  * 退出码：0 通过 / 1 门禁违规 / 2 用法或环境错误
  */
@@ -1116,21 +1135,24 @@ function checkDbDomainDeps (derived, whitelist) {
   }
 }
 
-/** `--mounts` 模式：独立维度，不参与现有 gate 指标。 */
-function runMountsGate () {
+/**
+ * `--mounts` 模式：计算并返回结果，不直接输出。
+ * 输出交给调用方，这样 `--mounts --direction --json` 能拼成一个合法 JSON 文档
+ * （各印各的会得到两个连续 JSON 对象，消费方 JSON.parse 直接炸）。
+ * @returns {{code: number, json: Object, text: string}}
+ */
+function runMountsGate (opts = {}) {
   const registry = loadMounts()
   const upstreamFiles = loadUpstreamFiles(registry.upstreamBase)
   const result = checkMounts(registry, { upstreamFiles })
-  const passed = result.errors.length === 0
-  if (hasFlag('json')) {
-    process.stdout.write(JSON.stringify({ mounts: { ...result, pass: passed } }, null, 2) + '\n')
-    return passed ? 0 : 1
+  return {
+    code: result.errors.length === 0 ? 0 : 1,
+    json: { mounts: { ...result, pass: result.errors.length === 0 } },
+    text: renderMounts(result)
   }
-  process.stdout.write(renderMounts(result))
-  return passed ? 0 : 1
 }
 
-/** `--direction` 模式：数据库域外来依赖白名单是否与派生集合一致。 */
+/** `--direction` 模式：数据库域外依赖白名单是否与派生集合一致。同样只算不印。 */
 function runDirectionGate () {
   let raw = {}
   try {
@@ -1141,16 +1163,7 @@ function runDirectionGate () {
   const upstream = loadUpstreamFiles(raw.upstreamBase)
   const derived = deriveDbDomainDeps({ upstream })
   const result = checkDbDomainDeps(derived, raw)
-  if (hasFlag('json')) {
-    process.stdout.write(JSON.stringify({
-      direction: {
-        ...result,
-        upstreamDeps: derived.upstreamDeps,
-        localSiblings: derived.localSiblings
-      }
-    }, null, 2) + '\n')
-    return result.passed ? 0 : 1
-  }
+
   const out = [
     `direction: ${result.upstream} upstream + ${result.local} local = ` +
       `${result.upstream + result.local} derived / ${result.registered} whitelisted / ` +
@@ -1161,8 +1174,18 @@ function runDirectionGate () {
   }
   result.missing.forEach(f => out.push(`  - 未登记的域外依赖 ${f}`))
   result.stale.forEach(f => out.push(`  - 白名单陈旧条目 ${f}`))
-  process.stdout.write(out.join('\n') + '\n')
-  return result.passed ? 0 : 1
+
+  return {
+    code: result.passed ? 0 : 1,
+    json: {
+      direction: {
+        ...result,
+        upstreamDeps: derived.upstreamDeps,
+        localSiblings: derived.localSiblings
+      }
+    },
+    text: out.join('\n') + '\n'
+  }
 }
 
 /**
@@ -1249,11 +1272,18 @@ async function main () {
   }
 
   // 两个独立维度的门禁：都不依赖 base/upstream 比较，先分流免得白等 git。
-  if (hasFlag('mounts')) {
-    return runMountsGate()
-  }
-  if (hasFlag('direction')) {
-    return runDirectionGate()
+  // 允许同时给：`--mounts --direction` 一次跑完两个，任一红即整体红；
+  // --json 时合并成一个 JSON 文档（各印各的会得到两个连续对象，消费方 parse 会炸）。
+  if (hasFlag('mounts') || hasFlag('direction')) {
+    const runs = []
+    if (hasFlag('mounts')) runs.push(runMountsGate())
+    if (hasFlag('direction')) runs.push(runDirectionGate())
+    if (hasFlag('json')) {
+      process.stdout.write(JSON.stringify(Object.assign({}, ...runs.map(r => r.json)), null, 2) + '\n')
+    } else {
+      process.stdout.write(runs.map(r => r.text).join(''))
+    }
+    return runs.reduce((code, r) => Math.max(code, r.code), 0)
   }
   if (hasFlag('sync-mounts')) {
     return runSyncMounts()
@@ -1445,6 +1475,8 @@ module.exports = {
   mountBlocks,
   checkMounts,
   renderMounts,
+  runMountsGate,
+  runDirectionGate,
   resolveModule,
   isDbDomainPath,
   walkSources,
