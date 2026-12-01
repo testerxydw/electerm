@@ -27,7 +27,9 @@ import { pick } from 'lodash-es'
 import Input from '../common/input-auto-focus'
 import formatSshTunnel, { sshTunnelStatusText } from '../../common/format-ssh-tunnel'
 import { statusMap, splitConfig } from '../../common/constants'
+// >>> local:mount tab-db-constants
 import { terminalDatabaseType, dbTypeLabelMap } from '../../common/db-constants'
+// <<< local:mount tab-db-constants
 import createName, { createTitleTag } from '../../common/create-title'
 import { addClass, removeClass } from '../../common/class'
 import isDark from '../../common/is-color-dark'
@@ -35,8 +37,12 @@ import { action } from 'manate'
 import iconsMap from '../sys-menu/icons-map.jsx'
 import { shortcutDescExtend } from '../shortcuts/shortcut-handler.js'
 import { isDropAfterHalf } from '../../common/drop-position'
+// >>> local:mount tab-engine-mark
 import { DbEngineMark, isDbSession } from '../../common/db-engine-mark'
+// <<< local:mount tab-engine-mark
+// >>> local:mount tab-db-file
 import { dbConnTarget, isDbFileType } from '../../common/db-file'
+// <<< local:mount tab-db-file
 import getSourceBookmark from '../../common/get-source-bookmark'
 
 const e = window.translate

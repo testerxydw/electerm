@@ -1,0 +1,257 @@
+{
+  "note": "数据库模块在上游文件里的挂载点登记表（出口耦合契约）。每个条目对应一处 `// >>> local:mount <id>` / `// <<< local:mount <id>` 哨兵块。规则见 docs/fork-upstream-isolation-design.md §3.2。新增挂载点必须先登记，否则 decouple-guard --mounts 报 unregistered。 判定「本地 DB 模块」不能只看 db- 前缀：db-fix.js 与 db-upgrade.js 是上游原有文件（前者是书签数据修补、后者是 store 结构升级，与数据库功能无关），必须叠加 `git ls-tree <base>` 的上游成员判定。",
+  "schemaVersion": 1,
+  "upstreamBase": "6f0ec43c2",
+  "mounts": [
+    {
+      "id": "create-title-db-label",
+      "file": "src/client/common/create-title.jsx",
+      "module": "./db-constants",
+      "requiredSymbols": [
+        "terminalDatabaseType",
+        "dbTypeLabelMap"
+      ],
+      "purpose": "窗口标题：DB 会话用引擎显示名前缀"
+    },
+    {
+      "id": "ai-output-sql-target",
+      "file": "src/client/components/ai/ai-output.jsx",
+      "module": "../../common/db-sql-ai-target",
+      "requiredSymbols": [
+        "getActiveSqlTarget"
+      ],
+      "purpose": "AI 输出面板读取当前 SQL 目标"
+    },
+    {
+      "id": "ai-output-sql-plan",
+      "file": "src/client/components/ai/ai-output.jsx",
+      "module": "../../common/db-sql-ai",
+      "requiredSymbols": [
+        "planSqlInsertion",
+        "looksLikeSql"
+      ],
+      "purpose": "AI 输出写 SQL：判断是否 SQL 并规划插入"
+    },
+    {
+      "id": "bookmark-fields-tunnel-select",
+      "file": "src/client/components/bookmark-form/common/fields.jsx",
+      "module": "./db-tunnel-select.jsx",
+      "requiredSymbols": [
+        "default"
+      ],
+      "purpose": "书签表单：DB 隧道选择器"
+    },
+    {
+      "id": "bookmark-fields-file-field",
+      "file": "src/client/components/bookmark-form/common/fields.jsx",
+      "module": "./db-file-field.jsx",
+      "requiredSymbols": [
+        "default"
+      ],
+      "purpose": "书签表单：库文件选择字段（sqlite 等本地引擎）"
+    },
+    {
+      "id": "bookmark-fields-db-constants",
+      "file": "src/client/components/bookmark-form/common/fields.jsx",
+      "module": "../../../common/db-constants.js",
+      "requiredSymbols": [
+        "dbDefaultPortMap",
+        "dbFileTypes"
+      ],
+      "purpose": "书签表单：端口联动 + 本地文件引擎隐藏网络字段"
+    },
+    {
+      "id": "bookmark-fields-db-file",
+      "file": "src/client/components/bookmark-form/common/fields.jsx",
+      "module": "../../../common/db-file.js",
+      "requiredSymbols": [
+        "caFileDialogOptions"
+      ],
+      "purpose": "书签表单：库文件对话框参数"
+    },
+    {
+      "id": "form-renderer-db-type",
+      "file": "src/client/components/bookmark-form/form-renderer.jsx",
+      "module": "../../common/db-constants",
+      "requiredSymbols": [
+        "terminalDatabaseType"
+      ],
+      "purpose": "书签表单按会话类型分流渲染"
+    },
+    {
+      "id": "bookmark-index-db-type",
+      "file": "src/client/components/bookmark-form/index.jsx",
+      "module": "../../common/db-constants",
+      "requiredSymbols": [
+        "terminalDatabaseType"
+      ],
+      "purpose": "新建书签时的默认会话类型"
+    },
+    {
+      "id": "session-db-type",
+      "file": "src/client/components/session/session.jsx",
+      "module": "../../common/db-constants",
+      "requiredSymbols": [
+        "terminalDatabaseType"
+      ],
+      "purpose": "会话组件按类型分流（同步判定，与下一条的 lazy 分属两种形态）"
+    },
+    {
+      "id": "session-db-lazy",
+      "file": "src/client/components/session/session.jsx",
+      "module": "../database/db-session",
+      "requiredSymbols": [
+        "default"
+      ],
+      "form": "lazy",
+      "purpose": "DB 会话主体组件延迟加载；数据库模块唯一的重型页面挂载点，是出口耦合的范本形态"
+    },
+    {
+      "id": "tab-db-constants",
+      "file": "src/client/components/tabs/tab.jsx",
+      "module": "../../common/db-constants",
+      "requiredSymbols": [
+        "terminalDatabaseType",
+        "dbTypeLabelMap"
+      ],
+      "purpose": "页签标题前缀与 DB 类型判定"
+    },
+    {
+      "id": "tab-engine-mark",
+      "file": "src/client/components/tabs/tab.jsx",
+      "module": "../../common/db-engine-mark",
+      "requiredSymbols": [
+        "DbEngineMark",
+        "isDbSession"
+      ],
+      "purpose": "页签引擎图标"
+    },
+    {
+      "id": "tab-db-file",
+      "file": "src/client/components/tabs/tab.jsx",
+      "module": "../../common/db-file",
+      "requiredSymbols": [
+        "dbConnTarget",
+        "isDbFileType"
+      ],
+      "purpose": "页签 tooltip 的连接目标显示"
+    },
+    {
+      "id": "toolbar-db-uri",
+      "file": "src/client/components/tree-list/bookmark-toolbar.jsx",
+      "module": "../../common/db-uri",
+      "requiredSymbols": [
+        "parseDbUri"
+      ],
+      "purpose": "从 URI 快速创建 DB 书签"
+    },
+    {
+      "id": "toolbar-db-label",
+      "file": "src/client/components/tree-list/bookmark-toolbar.jsx",
+      "module": "../../common/db-constants",
+      "requiredSymbols": [
+        "dbTypeLabelMap"
+      ],
+      "purpose": "工具栏引擎显示名"
+    },
+    {
+      "id": "tree-item-engine-mark",
+      "file": "src/client/components/tree-list/tree-list-item.jsx",
+      "module": "../../common/db-engine-mark",
+      "requiredSymbols": [
+        "DbEngineMark",
+        "DbEngineBadge",
+        "isDbSession"
+      ],
+      "purpose": "书签树节点的引擎角标"
+    },
+    {
+      "id": "mcp-db-agent-redis",
+      "file": "src/client/store/mcp-handler.js",
+      "module": "../common/db-agent-redis.js",
+      "requiredSymbols": [
+        "summarizeRedisKeys",
+        "summarizeRedisKeyDetail",
+        "summarizeRedisInfo",
+        "summarizeRedisSlowlog",
+        "normalizeRedisAgentLimit",
+        "REDIS_AGENT_SCAN_DEFAULT",
+        "REDIS_AGENT_SCAN_MAX",
+        "REDIS_AGENT_KEY_ITEMS_DEFAULT",
+        "REDIS_AGENT_KEY_ITEMS_MAX",
+        "REDIS_AGENT_SLOWLOG_DEFAULT",
+        "REDIS_AGENT_SLOWLOG_MAX"
+      ],
+      "purpose": "MCP 工具：Redis 键/详情/INFO/慢日志摘要与限额归一化"
+    },
+    {
+      "id": "mcp-db-agent-tools",
+      "file": "src/client/store/mcp-handler.js",
+      "module": "../common/db-agent-tools",
+      "requiredSymbols": [
+        "buildDbContext",
+        "collectTables",
+        "resolveDbTab",
+        "summarizeResultSnapshot",
+        "summarizeStructure",
+        "summarizeStructureDiff"
+      ],
+      "purpose": "MCP 工具：DB 上下文构建、表收集与结果摘要"
+    },
+    {
+      "id": "mcp-db-diff",
+      "file": "src/client/store/mcp-handler.js",
+      "module": "../common/db-structure-diff.js",
+      "requiredSymbols": [
+        "diffTableStructure"
+      ],
+      "purpose": "MCP 工具：表结构 diff"
+    },
+    {
+      "id": "mcp-db-sql-target",
+      "file": "src/client/store/mcp-handler.js",
+      "module": "../common/db-sql-ai-target",
+      "requiredSymbols": [
+        "getSqlTarget",
+        "isSqlTargetReady"
+      ],
+      "purpose": "MCP 工具：SQL 目标读取与就绪判定"
+    },
+    {
+      "id": "mcp-db-sql-plan",
+      "file": "src/client/store/mcp-handler.js",
+      "module": "../common/db-sql-ai",
+      "requiredSymbols": [
+        "planSqlInsertion"
+      ],
+      "purpose": "MCP 工具：SQL 插入规划"
+    },
+    {
+      "id": "bookmark-upload-db-fix",
+      "file": "src/client/components/tree-list/bookmark-upload.js",
+      "module": "../../common/db-fix",
+      "requiredSymbols": [
+        "fixBookmarks"
+      ],
+      "purpose": "导入书签时修补 DB 书签字段（必须无 DB 书签时零副作用）"
+    },
+    {
+      "id": "store-db-upgrade",
+      "file": "src/client/store/store.js",
+      "module": "./db-upgrade",
+      "requiredSymbols": [
+        "default"
+      ],
+      "purpose": "store 装配：DB 书签数据升级迁移的 store 扩展"
+    },
+    {
+      "id": "sync-db-fix",
+      "file": "src/client/store/sync.js",
+      "module": "../common/db-fix",
+      "requiredSymbols": [
+        "fixBookmarks"
+      ],
+      "purpose": "设置同步时修补 DB 书签字段（必须无 DB 书签时零副作用）"
+    }
+  ]
+}

@@ -19,6 +19,7 @@ import {
 } from '../components/bookmark-form/fix-bookmark-default'
 import newTerm from '../common/new-terminal'
 import dangerousSessionFields from '../common/dangerous-session-fields'
+// >>> local:mount mcp-db-agent-tools
 import {
   buildDbContext,
   collectTables,
@@ -27,6 +28,8 @@ import {
   summarizeStructure,
   summarizeStructureDiff
 } from '../common/db-agent-tools'
+// <<< local:mount mcp-db-agent-tools
+// >>> local:mount mcp-db-agent-redis
 import {
   summarizeRedisKeys,
   summarizeRedisKeyDetail,
@@ -40,10 +43,17 @@ import {
   REDIS_AGENT_SLOWLOG_DEFAULT,
   REDIS_AGENT_SLOWLOG_MAX
 } from '../common/db-agent-redis.js'
+// <<< local:mount mcp-db-agent-redis
+// >>> local:mount mcp-db-diff
 import { diffTableStructure } from '../common/db-structure-diff.js'
+// <<< local:mount mcp-db-diff
 import { dialectIdOf } from '../common/sql-dialects.js'
+// >>> local:mount mcp-db-sql-target
 import { getSqlTarget, isSqlTargetReady } from '../common/db-sql-ai-target'
+// <<< local:mount mcp-db-sql-target
+// >>> local:mount mcp-db-sql-plan
 import { planSqlInsertion } from '../common/db-sql-ai'
+// <<< local:mount mcp-db-sql-plan
 import {
   describeBookmarkExportFilter,
   filterBookmarksForExport

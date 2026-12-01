@@ -4,7 +4,9 @@
 
 import initState from './init-state'
 import loadDataExtend from './load-data'
+// >>> local:mount store-db-upgrade
 import dbUpgradeExtend from './db-upgrade'
+// <<< local:mount store-db-upgrade
 import eventExtend from './event'
 import syncExtend from './sync'
 import appUpgradeExtend from './app-upgrade'

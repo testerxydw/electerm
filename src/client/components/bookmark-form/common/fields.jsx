@@ -21,8 +21,12 @@ import WatcherEditor from './watchers.jsx'
 import ProfileItem from './profile-item.jsx'
 import renderRunScripts from './run-scripts.jsx'
 import SerialPathSelector from './serial-path-selector.jsx'
+// >>> local:mount bookmark-fields-tunnel-select
 import DbTunnelSelect from './db-tunnel-select.jsx'
+// <<< local:mount bookmark-fields-tunnel-select
+// >>> local:mount bookmark-fields-file-field
 import DbFileField from './db-file-field.jsx'
+// <<< local:mount bookmark-fields-file-field
 import VvFileField from './vv-file-field.jsx'
 import HostCheck from './host-check.jsx'
 import SshHostSelector from './ssh-host-selector.jsx'
@@ -30,8 +34,12 @@ import SshAuthTypeSelector from './ssh-auth-type-selector.jsx'
 import SshAuthSelector from './ssh-auth-selector.jsx'
 import CategorySelect from './category-select.jsx'
 import ExternalLink from '../../common/external-link.jsx'
+// >>> local:mount bookmark-fields-db-constants
 import { dbDefaultPortMap, dbFileTypes } from '../../../common/db-constants.js'
+// <<< local:mount bookmark-fields-db-constants
+// >>> local:mount bookmark-fields-db-file
 import { caFileDialogOptions } from '../../../common/db-file.js'
+// <<< local:mount bookmark-fields-db-file
 const Fragment = React.Fragment
 const FormItem = Form.Item
 

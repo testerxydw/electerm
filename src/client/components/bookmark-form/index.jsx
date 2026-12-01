@@ -16,7 +16,9 @@ import {
   newBookmarkIdPrefix,
   terminalSpiceType
 } from '../../common/constants'
+// >>> local:mount bookmark-index-db-type
 import { terminalDatabaseType } from '../../common/db-constants'
+// <<< local:mount bookmark-index-db-type
 import { createTitleWithTag } from '../../common/create-title'
 import { LoadingOutlined, BookOutlined, RobotOutlined } from '@ant-design/icons'
 import sessionConfig from './config/session-config'

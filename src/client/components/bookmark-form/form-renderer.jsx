@@ -14,7 +14,9 @@ import {
   newBookmarkIdPrefix,
   defaultBookmarkGroupId
 } from '../../common/constants'
+// >>> local:mount form-renderer-db-type
 import { terminalDatabaseType } from '../../common/db-constants'
+// <<< local:mount form-renderer-db-type
 import copy from 'json-deep-copy'
 import generate from '../../common/uid'
 import runIdle from '../../common/run-idle'

@@ -3,7 +3,9 @@
  */
 
 import { terminalLocalType } from './constants'
+// >>> local:mount create-title-db-label
 import { terminalDatabaseType, dbTypeLabelMap } from './db-constants'
+// <<< local:mount create-title-db-label
 import ItemIcon from '../components/common/item-icon.jsx'
 
 const e = window.translate

@@ -20,8 +20,12 @@ import CopyIcon from './copy-icon'
 // AI 第一批：SQL 代码块能落回数据库会话页的编辑器。
 // 目标按活动 tab 从登记表取（点击时解析，不在渲染期解析——历史条目是 memo 的，
 // 切 tab 不会重渲染，渲染期解析出来的可用性会过期）
+// >>> local:mount ai-output-sql-target
 import { getActiveSqlTarget } from '../../common/db-sql-ai-target'
+// <<< local:mount ai-output-sql-target
+// >>> local:mount ai-output-sql-plan
 import { planSqlInsertion, looksLikeSql } from '../../common/db-sql-ai'
+// <<< local:mount ai-output-sql-plan
 
 const e = window.translate
 

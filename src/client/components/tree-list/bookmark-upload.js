@@ -7,7 +7,9 @@ import { uniq, isPlainObject } from 'lodash-es'
 import { action } from 'manate'
 import uid from '../../common/uid'
 import time from '../../common/time'
+// >>> local:mount bookmark-upload-db-fix
 import { fixBookmarks } from '../../common/db-fix'
+// <<< local:mount bookmark-upload-db-fix
 import { findDuplicateBookmarks } from '../../common/bookmark-dedup'
 import { runImportTask } from '../../common/import-task'
 import { parseNcx } from '../../common/navicat-ncx'

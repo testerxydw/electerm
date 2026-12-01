@@ -16,10 +16,14 @@ import time from '../../common/time'
 import download from '../../common/download'
 import Upload from '../common/upload'
 import { beforeBookmarkUpload } from './bookmark-upload'
+// >>> local:mount toolbar-db-uri
 import { parseDbUri } from '../../common/db-uri'
+// <<< local:mount toolbar-db-uri
 import { countDuplicateBookmarks } from '../../common/bookmark-dedup'
 import DuplicateBookmarksModal from './duplicate-bookmarks-modal'
+// >>> local:mount toolbar-db-label
 import { dbTypeLabelMap } from '../../common/db-constants'
+// <<< local:mount toolbar-db-label
 import newTerm from '../../common/new-terminal'
 
 const e = window.translate

@@ -23,7 +23,9 @@ import {
   terminalFtpType,
   terminalSpiceType
 } from '../../common/constants'
+// >>> local:mount session-db-type
 import { terminalDatabaseType } from '../../common/db-constants'
+// <<< local:mount session-db-type
 import { refs } from '../common/ref'
 import sanitizeFilename from '../../common/sanitize-filename.js'
 import { getRightClickBehavior } from '../../common/right-click-behavior.js'
@@ -37,7 +39,9 @@ import './session.styl'
 
 const RdpSession = lazy(() => import('../rdp/rdp-session'))
 const VncSession = lazy(() => import('../vnc/vnc-session'))
+// >>> local:mount session-db-lazy
 const DbSession = lazy(() => import('../database/db-session'))
+// <<< local:mount session-db-lazy
 const WebSession = lazy(() => import('../web/web-session.jsx'))
 const SpiceSession = lazy(() => import('../spice/spice-session'))
 const e = window.translate
