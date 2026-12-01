@@ -502,6 +502,7 @@ export default auto(function SessionControl (props) {
     )
   }
 
+  // ---- mobile ----
   if (isMobile) {
     return (
       <div className='terminal-control mobile-session-control'>
