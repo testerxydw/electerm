@@ -1,16 +1,21 @@
 /**
- * unit-ci 入口：跑 node:test，并把「# fail 0 但其实挂了」的情况显式报出来。
+ * unit-ci 入口：跑 node:test，并把「`# fail 0` 但其实挂了」的情况显式报出来。
  *
- * node:test 有两种红不进 `# fail`，只看 `# fail 0` 会把整组未执行 / 整条挂掉的
- * 用例当成全绿：
+ * node:test 有三种红不进汇总里的 `fail` 计数，只看 `fail 0` 会把整组未执行 /
+ * 整条挂掉的用例当成全绿：
  *
  * 1. suite 的 before/after hook 抛错（failureType: 'hookFailed'）：子测试只被标成
- *    cancelledByParent，TAP 汇总仍是 `# fail 0`，唯一线索是 `# cancelled` 和非零
- *    退出码（2026-11-09 widget-protocol.spec.js 的 EISDIR 就是这样被漏看的）。
+ *    cancelledByParent，汇总仍是 `fail 0`，唯一线索是 `cancelled` 和非零退出码
+ *    （2026-11-09 widget-protocol.spec.js 的 EISDIR 就是这样被漏看的）。
  * 2. **suite 自身抛错**（describe 回调里 assert 失败，如 2026-11-10
- *    db-page-tree-filter.spec.js 的 T2）：TAP 只有一行 suite 级 `not ok`，
- *    `# fail` 与 `# cancelled` 都是 0，退出码也可能是 0 —— 所以闸门必须自己数
+ *    db-page-tree-filter.spec.js 的 T2）：只有一行 suite 级 `not ok`，
+ *    `fail` 与 `cancelled` 都是 0，退出码也可能是 0 —— 所以闸门必须自己数
  *    任意层级的 `not ok` 行，否则「整条 suite 挂掉」等于没跑过。
+ * 3. **计数行格式读错**（2026-12-01）：node 22+ 的默认 reporter 是 spec，
+ *    汇总行打的是 `ℹ fail 3` / `ℹ cancelled 2`，只有 TAP（旧版 node 或显式
+ *    `--test-reporter=tap`）才打 `# fail 3`。此前 tapCount 只认 `^# `，于是
+ *    在 node 24 上三个计数恒为 0 —— 门禁静默退化成「只看退出码」，
+ *    而"必须看 cancelled"这条纪律正是为第 1、2 种盲区立的。两种格式现在都认。
  *
  * 这里不改变 node:test 的行为，只透传输出与退出码，再补一段醒目的失败摘要。
  * 用法：
@@ -25,9 +30,33 @@ const path = require('node:path')
 const REPO = path.resolve(__dirname, '../../..')
 const unitDir = path.join(REPO, 'src/test/unit-ci')
 
-// TAP 汇总里的计数行，如 `# fail 3` / `# cancelled 1`
+// ANSI 颜色码：spec reporter 在 TTY 下会给 `ℹ`、计数名和数字上色，
+// 不去掉的话行首锚定一律失配（又是一个「只在 CI / 只在本地」才生效的坑）。
+// ESC 用 fromCharCode 拼出来：正则字面量里写 \x1b 会被 no-control-regex 拦下，
+// 直接写字面量构造器又被 prefer-regex-literals 拦下 —— 这是两边都合规的写法。
+const ESC = String.fromCharCode(27)
+const ANSI_RE = new RegExp(ESC + '\\[[0-9;]*m', 'g')
+
+function stripAnsi (text) {
+  return String(text === null || text === undefined ? '' : text).replace(ANSI_RE, '')
+}
+
+/**
+ * 取汇总里的某个计数，返回第一次出现的值。
+ *
+ * 行首前缀两种都认：TAP 的 `#` 与 spec reporter 的 `ℹ`（详见文件头第 3 条）。
+ * 只允许行首（可有缩进）——测试标题里出现 `# fail 3` 这类字样不算汇总行，
+ * 所以 `not ok 1 - ... # fail 3` 不会被误读成计数。
+ *
+ * @param {string} output 测试进程的 stdout + stderr
+ * @param {string} name 计数名：tests / pass / fail / cancelled / skipped / todo
+ * @returns {number} 计数；该行未出现时为 0
+ */
 function tapCount (output, name) {
-  const m = output.match(new RegExp(`^# ${name} (\\d+)$`, 'm'))
+  const re = new RegExp(`^[ \\t]*(?:ℹ|#)[ \\t]*${name}[ \\t]+(\\d+)[ \\t]*$`, 'm')
+  // 自己先去色：调用方可能直接把原始输出递进来（evaluateTestOutput 之外还有
+  // 单测 / 未来的探针），少一道依赖少一个「TTY 下失效」的入口。
+  const m = re.exec(stripAnsi(output))
   return m ? Number(m[1]) : 0
 }
 
@@ -62,7 +91,9 @@ function notOkTitles (output) {
  *   hookFailed: boolean, green: boolean}}
  */
 function evaluateTestOutput (output) {
-  const text = String(output || '')
+  // 先去 ANSI：颜色码会把 `ℹ fail 3` 与 `not ok` 的行首锚定全部打掉，
+  // 让「本地绿、CI 红」这种最难查的形态出现。
+  const text = stripAnsi(output)
   const rawTitles = notOkTitles(text)
   const knownFailures = rawTitles.filter(title => /#\s*TODO\b/.test(title))
   const titles = rawTitles.filter(title => !/#\s*TODO\b/.test(title))
@@ -133,13 +164,13 @@ function main () {
       console.error('[test-unit-ci] 规则：src/test/unit-ci/ 里不出现 todo:。缺陷修好 → 探针转正；没修完 → 让它红。')
     }
     if (verdict.cancelled || verdict.hookFailed) {
-      console.error('[test-unit-ci] suite hook 失败不计入 # fail，必须按 exit code / cancelled 判定，不能只看 # fail 0')
+      console.error('[test-unit-ci] hook 失败与 suite 级取消都不计入 fail 计数，必须按 exit code 与 cancelled 判定，不能只看 fail 0')
     }
     if (verdict.notOkCount && verdict.fail === 0) {
       console.error('[test-unit-ci] suite 级 `not ok` 同样不计入 # fail（node:test 只统计 test 级失败），已按非全绿处理')
     }
     if (!verdict.notOkCount && verdict.fail === 0 && verdict.cancelled === 0 && !verdict.hookFailed) {
-      console.error('[test-unit-ci] TAP 汇总未报告失败但退出码非 0，请检查上面原始输出')
+      console.error('[test-unit-ci] 汇总里读不到 fail / cancelled 计数、也没有 not ok 行，但退出码非 0：请检查原始输出（可能是 reporter 格式又变了）')
     }
   }
 
@@ -159,4 +190,4 @@ if (require.main === module) {
   main()
 }
 
-module.exports = { evaluateTestOutput }
+module.exports = { evaluateTestOutput, tapCount, stripAnsi }

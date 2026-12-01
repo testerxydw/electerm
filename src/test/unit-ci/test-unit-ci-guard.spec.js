@@ -22,7 +22,7 @@ const read = p => fs.readFileSync(path.join(REPO, p), 'utf8')
 
 const RUNNER = path.join(REPO, 'src/build/bin/test-unit-ci.js')
 // 入口自带 `require.main === module` 守卫，require 进来只拿判定函数，不跑测试
-const { evaluateTestOutput } = require(RUNNER)
+const { evaluateTestOutput, tapCount } = require(RUNNER)
 
 describe('unit-ci 入口：hookFailed / cancelled / suite 级 not ok 统计盲区护栏', () => {
   const pkg = JSON.parse(read('package.json'))
@@ -34,8 +34,11 @@ describe('unit-ci 入口：hookFailed / cancelled / suite 级 not ok 统计盲�
 
   it('入口识别 hookFailed、cancelled、任意层级 not ok 并透传原始输出', () => {
     assert.match(runner, /failureType: 'hookFailed'/)
-    // 计数走 TAP 汇总行；suite 级红靠任意层级的 not ok 行（含缩进）
-    assert.ok(/output\.match\(new RegExp\(`\^# /.test(runner), 'TAP 汇总计数行要按名字解析')
+    // 计数走汇总行；两种 reporter 前缀都要认 —— TAP 的 `#` 与 node 22+ spec
+    // reporter 的 `ℹ`。这里只留最低限度的活体检查，完整矩阵（缩进 / 混排 /
+    // 假行 / ANSI）在 tap-count-format.spec.js。
+    assert.equal(tapCount('# fail 3', 'fail'), 3, 'TAP 汇总计数行要按名字解析')
+    assert.equal(tapCount('ℹ fail 3', 'fail'), 3, 'spec reporter 汇总计数行同样要解析')
     assert.ok(runner.includes('[ \\t]*not ok \\d+ - (.+)'), '要数任意层级（含缩进 suite 级）的 not ok 行')
     assert.ok(
       runner.includes('const code = !verdict.green && reportedCode === 0 ? 1 : reportedCode'),
