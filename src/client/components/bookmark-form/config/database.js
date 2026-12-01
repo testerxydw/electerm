@@ -1,13 +1,13 @@
 // 数据库连接书签表单配置（阶段1 MVP：mysql/redis）
 import { formItemLayout } from '../../../common/form-layout.js'
+import { newBookmarkIdPrefix } from '../../../common/constants.js'
 import {
   terminalDatabaseType,
-  newBookmarkIdPrefix,
   dbTypeMap,
   dbTypeLabelMap,
   dbDefaultPortMap,
   dbFileTypes
-} from '../../../common/constants.js'
+} from '../../../common/db-constants.js'
 import { createBaseInitValues } from '../common/init-values.js'
 import { commonFields } from './common-fields.js'
 

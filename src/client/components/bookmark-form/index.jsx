@@ -14,9 +14,9 @@ import {
   terminalTelnetType,
   terminalFtpType,
   newBookmarkIdPrefix,
-  terminalSpiceType,
-  terminalDatabaseType
+  terminalSpiceType
 } from '../../common/constants'
+import { terminalDatabaseType } from '../../common/db-constants'
 import { createTitleWithTag } from '../../common/create-title'
 import { LoadingOutlined, BookOutlined, RobotOutlined } from '@ant-design/icons'
 import sessionConfig from './config/session-config'

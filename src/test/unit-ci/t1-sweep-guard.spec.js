@@ -148,11 +148,11 @@ describe('T1 sweep: P2-14 database bookmark schema', () => {
       assert.ok(databaseBookmarkSchema[f], 'field ' + f + ' must exist')
       assert.equal(databaseBookmarkSchema[f]._optional, true, f + ' must stay optional at schema level')
     }
-    // dbType 枚举与 constants.js 的 dbTypeMap 取自同一份来源（新增引擎不必再来改这里）
-    const constsSrc = readSrc('client/common/constants.js')
-    const mapBody = /export const dbTypeMap = buildConst\(\[([\s\S]*?)\]\)/.exec(constsSrc)
-    assert.ok(mapBody, 'dbTypeMap parsed from constants.js')
-    const engines = [...mapBody[1].matchAll(/'([^']+)'/g)].map(m => m[1])
+    // dbType 枚举与 db-constants.js 的 dbTypeMap 取自同一份来源（新增引擎不必再来改这里）
+    const constsSrc = readSrc('client/common/db-constants.js')
+    const mapBody = /export const dbTypeMap = \{([\s\S]*?)\n\}/.exec(constsSrc)
+    assert.ok(mapBody, 'dbTypeMap parsed from db-constants.js')
+    const engines = [...mapBody[1].matchAll(/^\s*([A-Za-z0-9_]+):/gm)].map(m => m[1])
     assert.ok(engines.length >= 5, 'dbTypeMap non-trivial, got ' + engines.length)
     assert.deepEqual(databaseBookmarkSchema.dbType._meta.values, engines)
     // 条件必填真的挂在表单上：网络引擎才要 host，本地文件引擎才要 dbFile

@@ -74,44 +74,7 @@ export const connectionMap = buildConst([
   'database'
 ])
 
-// 数据库引擎（P0 mysql/redis；P1 postgres；P2 tidb/oceanbase 兼容 mysql 协议；
-// P3 sqlite 本地文件；P4 kingbase 兼容 postgres 协议，默认端口 54321）
-export const dbTypeMap = buildConst([
-  'mysql',
-  'redis',
-  'postgres',
-  'tidb',
-  'oceanbase',
-  'sqlite',
-  'kingbase'
-])
-
-// 各引擎默认端口
-export const dbDefaultPortMap = {
-  mysql: 3306,
-  redis: 6379,
-  postgres: 5432,
-  tidb: 4000,
-  oceanbase: 2881,
-  kingbase: 54321
-}
-
-// 本地文件引擎：没有 host/port/user/password，连接表单据此隐藏网络字段，
-// 引擎下拉也据此跳过"联动默认端口"，页签/错误卡片把连接目标改成库文件（H8a）。
-// 集合本体在 db-file.js —— 那份需要能被 node 单测 import（constants.js 依赖 window，不能），
-// 这里原样再导出，保持既有 `from 'constants'` 的引用点不动。
-export { dbFileTypes } from './db-file.js'
-
-// 引擎显示名（书签表单下拉 + tab 标题前缀 / tooltip 共用，避免多处字面量不一致）
-export const dbTypeLabelMap = {
-  [dbTypeMap.mysql]: 'MySQL',
-  [dbTypeMap.redis]: 'Redis',
-  [dbTypeMap.postgres]: 'PostgreSQL',
-  [dbTypeMap.tidb]: 'TiDB',
-  [dbTypeMap.oceanbase]: 'OceanBase',
-  [dbTypeMap.kingbase]: 'KingbaseES',
-  [dbTypeMap.sqlite]: 'SQLite'
-}
+// DB 常量见 ./db-constants.js，勿在本文件新增 DB 定义（理由见 docs/fork-upstream-isolation-design.md §4）
 
 export const authTypeMap = buildConst([
   'password',
@@ -196,7 +159,6 @@ export const terminalTelnetType = 'telnet'
 export const terminalLocalType = 'local'
 export const terminalFtpType = 'ftp'
 export const terminalSpiceType = 'spice'
-export const terminalDatabaseType = 'database'
 // 拥有真实终端实例（可写入命令/采集监控）的会话类型白名单：ssh/local/telnet/
 // serial。rdp/vnc/spice 为 GUI 桌面会话、database/ftp/web 无 shell 终端，
 // batchInput/监控等终端级功能仅对此白名单内的类型有意义；旧 ssh 数据 type

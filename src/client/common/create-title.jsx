@@ -2,11 +2,8 @@
  * tab title create rule
  */
 
-import {
-  terminalLocalType,
-  terminalDatabaseType,
-  dbTypeLabelMap
-} from './constants'
+import { terminalLocalType } from './constants'
+import { terminalDatabaseType, dbTypeLabelMap } from './db-constants'
 import ItemIcon from '../components/common/item-icon.jsx'
 
 const e = window.translate

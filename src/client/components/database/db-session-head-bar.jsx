@@ -10,7 +10,7 @@
  */
 import { Button, Switch, Tooltip } from 'antd'
 import { InfoCircleOutlined, ReloadOutlined } from '@ant-design/icons'
-import { dbTypeLabelMap } from '../../common/constants'
+import { dbTypeLabelMap } from '../../common/db-constants'
 import { readOnlyHintKey } from '../../common/db-safe-guard'
 import SearchBar from '../common/search-bar'
 import SessionBarActions from '../common/session-bar-actions'

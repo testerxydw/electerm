@@ -1,5 +1,5 @@
 // A5 快速连接 URI 解析：纯函数矩阵（设计 §3.2 验收）
-// ESM 源码 vm 加载：constants 模块 stub 提供 dbDefaultPortMap
+// ESM 源码 vm 加载：db-constants 模块的 dbDefaultPortMap 用 stub 提供
 const { describe, test } = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('fs')

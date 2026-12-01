@@ -4,7 +4,7 @@
 // redis://:pass@host:6379/0   rediss 不解析：SCHEME_MAP 未收录该 scheme，TLS 走表单的 dbSsl 字段
 // 密码含特殊字符须 percent-encoding；URI 解析错误一律显式报错，不产生半成品 tab
 
-import { dbDefaultPortMap } from './constants'
+import { dbDefaultPortMap } from './db-constants'
 
 const SCHEME_MAP = {
   mysql: { dbType: 'mysql' },

@@ -116,7 +116,7 @@ import {
   sqlFileBaseName,
   sqlFileTabLabel
 } from '../../common/sql-file'
-import { dbTypeLabelMap } from '../../common/constants'
+import { dbTypeLabelMap } from '../../common/db-constants'
 import { dialectIdOf, capabilityOf } from '../../common/sql-dialects'
 // N11a-#7：危险 SQL 分级（classifySql）与安全带判定（shouldConfirm/markAsked/
 // createGuardState/bypass*）随执行闸门迁入 use-db-guard；readOnlyHintKey 随 #16

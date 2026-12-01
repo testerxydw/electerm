@@ -15,7 +15,9 @@ const read = p => fs.readFileSync(p, 'utf8')
 // 在 node:test 进程里加载会直接抛错；defaults.js 本批次也不接 vite 打包链。
 // 域文件发现必须用 RegExp.test()（任意位置搜索），不能用从头锚定的 match 语义，
 // 否则 db-session-const.js / sync-payload-limit.js / theme-defaults.js 会被漏掉。
-const DOMAIN_RE = /-(?:const|limits|limit|defaults|protocol)\.js$|^(?:constants|default-setting|term-flow|theme-defaults)\.js$/
+// `constants` 单独一档是为了 db-constants.js（DB 常量外提，见
+// docs/fork-upstream-isolation-design.md §4）：它不匹配 `-const\.js$`。
+const DOMAIN_RE = /-(?:constants|const|limits|limit|defaults|protocol)\.js$|^(?:constants|default-setting|term-flow|theme-defaults)\.js$/
 
 /** 去掉整行注释与空行，只留可判定的代码行。 */
 function indexCode (src) {

@@ -3,7 +3,7 @@
 // 这个模块自己不难（一张表 + 三个谓词），它要钉的是**两件别处管不了的事**：
 // 1. 表必须点名每一个引擎。漏一个不会报错，只会让那个引擎静悄悄落到 MySQL 那一支
 //    ——拿 MySQL 的词法扫 PG 语句，双引号/反斜杠/`#` 三处判断当场全反。所以这里拿
-//    `constants.js` 的引擎清单和主进程 `DB_ADAPTER` 双向对表，新增引擎漏登记直接红。
+//    `db-constants.js` 的引擎清单和主进程 `DB_ADAPTER` 双向对表，新增引擎漏登记直接红。
 // 2. 两种回落口径不能混。`dbEngineFamily` 认不出回 mysql（调用方必须拿到一个方言），
 //    `resolveDbEngineFamily` 认不出回 null（调用方要的是"这引擎有没有 SQL 可言"）。
 //    统一成一个就会各错一半：前者变 null 会让引号拼接出 undefined，后者变 mysql
@@ -18,7 +18,7 @@ const ROOT = path.join(__dirname, '../../..')
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 
 const FAMILY = path.join(ROOT, 'src/client/common/db-engine-family.js')
-const CONSTANTS = 'src/client/common/constants.js'
+const CONSTANTS = 'src/client/common/db-constants.js'
 const DB_CLIENT = 'src/app/lib/db-client/index.js'
 
 let dbEngineFamily
@@ -27,12 +27,13 @@ let isPgFamily
 let isSqliteFamily
 let hasSqlDialect
 
-// constants.js 依赖 window，不能 require；引擎清单从源码里抠 buildConst 的数组本体
+// 引擎清单的唯一真源是 db-constants.js（普通对象字面量，键就是引擎名）。
+// 抠源码而不是 import：本 spec 是 CJS，且引擎清单要在 before 之前同步拿到
 // （与 t1-sweep-guard.spec.js 同一抠法，两处口径一致才说明"这张表点全了名"）
 function enginesFromConstants () {
-  const body = /export const dbTypeMap = buildConst\(\[([\s\S]*?)\]\)/.exec(read(CONSTANTS))
-  assert.ok(body, 'dbTypeMap parsed from constants.js')
-  return [...body[1].matchAll(/'([^']+)'/g)].map(m => m[1])
+  const body = /export const dbTypeMap = \{([\s\S]*?)\n\}/.exec(read(CONSTANTS))
+  assert.ok(body, 'dbTypeMap parsed from db-constants.js')
+  return [...body[1].matchAll(/^\s*([A-Za-z0-9_]+):/gm)].map(m => m[1])
 }
 
 // 主进程实际用哪个适配器 = 这个引擎在协议层究竟属于哪一家
@@ -52,7 +53,7 @@ before(async () => {
 })
 
 describe('db-engine-family: 与引擎清单/适配器表双向对表', () => {
-  test('constants.js 的每个引擎都在家族表里点名（不靠回落）', () => {
+  test('db-constants.js 的每个引擎都在家族表里点名（不靠回落）', () => {
     for (const e of enginesFromConstants()) {
       assert.notEqual(
         resolveDbEngineFamily(e),

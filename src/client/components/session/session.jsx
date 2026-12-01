@@ -21,9 +21,9 @@ import {
   terminalVncType,
   terminalWebType,
   terminalFtpType,
-  terminalSpiceType,
-  terminalDatabaseType
+  terminalSpiceType
 } from '../../common/constants'
+import { terminalDatabaseType } from '../../common/db-constants'
 import { refs } from '../common/ref'
 import sanitizeFilename from '../../common/sanitize-filename.js'
 import { getRightClickBehavior } from '../../common/right-click-behavior.js'

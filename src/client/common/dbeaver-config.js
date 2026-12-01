@@ -36,7 +36,8 @@ const providerMap = {
   sqlite: 'sqlite'
 }
 
-// 与 src/client/common/constants.js 的 dbDefaultPortMap 保持一致
+// 与 src/client/common/db-constants.js 的 dbDefaultPortMap 保持一致
+// (只收本解析器映射得到的引擎)
 const dbPortFallbackMap = {
   mysql: 3306,
   postgres: 5432,

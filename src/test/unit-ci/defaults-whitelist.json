@@ -2,6 +2,7 @@
   "schemaVersion": 2,
   "domainFiles": [
     "constants.js",
+    "db-constants.js",
     "db-session-const.js",
     "default-setting.js",
     "keyword-limits.js",
@@ -9,7 +10,7 @@
     "term-flow.js",
     "theme-defaults.js"
   ],
-  "domainFilePattern": "-(?:const|limits|limit|defaults|protocol)\\.js$|^(?:constants|default-setting|term-flow|theme-defaults)\\.js$",
+  "domainFilePattern": "-(?:constants|const|limits|limit|defaults|protocol)\\.js$|^(?:constants|default-setting|term-flow|theme-defaults)\\.js$",
   "namingConflictNames": [
     "CHAR_W",
     "DEFAULT_MAX_BYTES",

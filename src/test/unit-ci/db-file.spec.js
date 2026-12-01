@@ -12,6 +12,7 @@ const vm = require('node:vm')
 
 const ROOT = path.join(__dirname, '../../..')
 const SRC = path.join(ROOT, 'src/client/common/db-file.js')
+const DB_CONSTANTS = path.join(ROOT, 'src/client/common/db-constants.js')
 const CONSTANTS = path.join(ROOT, 'src/client/common/constants.js')
 const TAB = path.join(ROOT, 'src/client/components/tabs/tab.jsx')
 const DB_SESSION = path.join(ROOT, 'src/client/components/database/db-session.jsx')
@@ -135,13 +136,30 @@ describe('db-file: 本地文件引擎判定', () => {
     }
   })
 
-  test('constants.js 再导出同一份集合（避免两处各写一个字面量）', () => {
-    const src = read(CONSTANTS)
+  test('db-constants.js 再导出同一份集合（避免两处各写一个字面量）', () => {
+    const src = read(DB_CONSTANTS)
     assert.match(src, /export \{ dbFileTypes \} from '\.\/db-file\.js'/)
     assert.ok(
       !/export const dbFileTypes = new Set\(/.test(src),
-      'constants.js 不该再自己定义一份 dbFileTypes'
+      'db-constants.js 不该再自己定义一份 dbFileTypes'
     )
+  })
+
+  // 洞 2（入口耦合）的回归锁：DB 常量必须只在 db-constants.js 一处定义/导出。
+  // constants.js 是上游高频改动热点，一旦这里重新长出 db* 定义或 re-export，
+  // 下次合并上游就会在同一 hunk 撞车（docs/fork-upstream-isolation-design.md §4）。
+  test('constants.js 不再定义、也不再 re-export 任何 DB 常量', () => {
+    const src = read(CONSTANTS)
+    assert.ok(
+      !/^export (const )?db[A-Z]/m.test(src),
+      'constants.js 不该出现 db* 导出（应放 db-constants.js）'
+    )
+    assert.ok(
+      !/export \{ dbFileTypes \}/.test(src),
+      'constants.js 不该 re-export dbFileTypes（re-export 等于把洞留着）'
+    )
+    // 'database' 这一项是上游枚举的本地扩展，必须留在 connectionMap 里
+    assert.match(src, /'database'/, "connectionMap 的 'database' 项必须保留")
   })
 })
 

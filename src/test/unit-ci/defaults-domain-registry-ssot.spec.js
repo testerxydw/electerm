@@ -58,6 +58,14 @@ function componentFiles () {
   return out
 }
 
+// 审计基线 209：DB 常量（dbTypeMap / dbDefaultPortMap / dbTypeLabelMap / dbFileTypes /
+// terminalDatabaseType）已从 constants.js 平移到 common/db-constants.js
+// （docs/fork-upstream-isolation-design.md §4）。db-constants.js 已登记为第 8 个域文件，
+// 5 个导出只是换了个文件，**总数不变**，所以基线仍是 209。
+// 这个数一旦变化只有两种解释：新增/删除了域导出（要有意识地改），或某个域文件
+// 的导出解析被破坏（解析器漏掉 `export {}` 块会静默少算）。
+const DOMAIN_EXPORT_TOTAL = 209
+
 describe('defaults domain registry: L2 域导出名登记护栏', () => {
   const whitelist = JSON.parse(read(WHITELIST))
   const byFile = new Map(
@@ -65,17 +73,17 @@ describe('defaults domain registry: L2 域导出名登记护栏', () => {
   )
   const allNames = [...byFile.values()].flat()
 
-  test('① 7 个域文件都能解析出导出名（含末尾 export {} 块）', () => {
-    assert.equal(whitelist.domainFiles.length, 7)
+  test('① 8 个域文件都能解析出导出名（含末尾 export {} 块）', () => {
+    assert.equal(whitelist.domainFiles.length, 8)
     for (const [file, names] of byFile) {
       assert.ok(names.length > 0, `${file} 未解析出任何导出名`)
     }
-    assert.equal(allNames.length, 209, '域导出总数与审计基线一致')
+    assert.equal(allNames.length, DOMAIN_EXPORT_TOTAL, '域导出总数与审计基线一致')
   })
 
   test('② 导出名并集无重名（export * 防吞名）', () => {
     assert.equal(new Set(allNames).size, allNames.length)
-    assert.equal(new Set(allNames).size, 209)
+    assert.equal(new Set(allNames).size, DOMAIN_EXPORT_TOTAL)
   })
 
   test('③ 组件不得同名重定义域导出名（语义分叉按 文件+名字 逐项豁免）', () => {

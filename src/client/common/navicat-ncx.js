@@ -16,8 +16,8 @@
 const NCX_KEY = new TextEncoder().encode('libcckeylibcckey')
 const NCX_IV = new TextEncoder().encode('libcciv libcciv ')
 
-// 与 src/client/common/constants.js 的 dbDefaultPortMap 保持一致
-// (constants.js 顶层依赖 window, 此处无法导入)
+// 与 src/client/common/db-constants.js 的 dbDefaultPortMap 保持一致
+// (只收本解析器支持的引擎; 新增引擎时两处同步)
 const dbPortFallbackMap = {
   mysql: 3306,
   redis: 6379

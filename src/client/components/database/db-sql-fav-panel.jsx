@@ -24,7 +24,7 @@ import {
 } from '@ant-design/icons'
 import { copy } from '../../common/clipboard'
 import { previewText } from '../../common/db-sql-history-panel'
-import { dbTypeLabelMap } from '../../common/constants'
+import { dbTypeLabelMap } from '../../common/db-constants'
 
 const e = window.translate
 

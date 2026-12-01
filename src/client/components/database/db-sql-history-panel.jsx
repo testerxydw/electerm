@@ -22,7 +22,7 @@ import {
 import { copy } from '../../common/clipboard'
 import { SQL_HISTORY_MAX } from '../../common/db-sql-history'
 import { previewText } from '../../common/db-sql-history-panel'
-import { dbTypeLabelMap } from '../../common/constants'
+import { dbTypeLabelMap } from '../../common/db-constants'
 
 const e = window.translate
 

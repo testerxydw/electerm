@@ -13,7 +13,7 @@ import {
   CopyOutlined
 } from '@ant-design/icons'
 import { copy } from '../../common/clipboard'
-import { dbTypeLabelMap } from '../../common/constants'
+import { dbTypeLabelMap } from '../../common/db-constants'
 import { dbConnTarget } from '../../common/db-file'
 
 const e = window.translate

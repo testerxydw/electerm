@@ -30,7 +30,7 @@ import SshAuthTypeSelector from './ssh-auth-type-selector.jsx'
 import SshAuthSelector from './ssh-auth-selector.jsx'
 import CategorySelect from './category-select.jsx'
 import ExternalLink from '../../common/external-link.jsx'
-import { dbDefaultPortMap, dbFileTypes } from '../../../common/constants.js'
+import { dbDefaultPortMap, dbFileTypes } from '../../../common/db-constants.js'
 import { caFileDialogOptions } from '../../../common/db-file.js'
 const Fragment = React.Fragment
 const FormItem = Form.Item

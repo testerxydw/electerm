@@ -12,9 +12,9 @@ import {
   authTypeMap,
   settingMap,
   newBookmarkIdPrefix,
-  defaultBookmarkGroupId,
-  terminalDatabaseType
+  defaultBookmarkGroupId
 } from '../../common/constants'
+import { terminalDatabaseType } from '../../common/db-constants'
 import copy from 'json-deep-copy'
 import generate from '../../common/uid'
 import runIdle from '../../common/run-idle'

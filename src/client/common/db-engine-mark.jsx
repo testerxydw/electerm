@@ -6,7 +6,7 @@
  *   · DbEngineBadge —— 引擎名文字徽标，色随引擎 token；
  *     形态（描边/淡底、间距、让位）由调用方 styl 决定
  */
-import { terminalDatabaseType } from './constants'
+import { terminalDatabaseType } from './db-constants'
 
 function engineColor (dbType) {
   return 'var(--db-engine-' + (dbType || 'mysql') + ')'

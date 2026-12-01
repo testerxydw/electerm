@@ -19,7 +19,7 @@ import { beforeBookmarkUpload } from './bookmark-upload'
 import { parseDbUri } from '../../common/db-uri'
 import { countDuplicateBookmarks } from '../../common/bookmark-dedup'
 import DuplicateBookmarksModal from './duplicate-bookmarks-modal'
-import { dbTypeLabelMap } from '../../common/constants'
+import { dbTypeLabelMap } from '../../common/db-constants'
 import newTerm from '../../common/new-terminal'
 
 const e = window.translate
