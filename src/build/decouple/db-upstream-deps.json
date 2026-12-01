@@ -1,0 +1,192 @@
+{
+  "note": "DB 域（src/client/components/database/** 与 src/client/common/db-*）的**外来依赖白名单**。洞 3「共享基础设施门面」的闭合清单：DB 域允许依赖的域外模块只有这些，新增一条就必须同时改这个文件，否则 decouple-guard --direction 报 missing；依赖被删掉却没清这里会报 stale。由 deriveDbDomainDeps() 扫描生成，不要手改数值。",
+  "schemaVersion": 1,
+  "scope": {
+    "include": [
+      "src/client/components/database/**",
+      "src/client/common/db-*"
+    ],
+    "exclude": "DB 域内部互相依赖不算外来依赖（isLocalDbModule 为真的目标已剔除）"
+  },
+  "generatedBy": "node -e \"require('./src/build/bin/decouple-guard.js').deriveDbDomainDeps()\"",
+  "count": 23,
+  "deps": [
+    {
+      "file": "src/client/components/common/message.jsx",
+      "usedBy": 21,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/common/clipboard.js",
+      "usedBy": 12,
+      "symbols": [
+        "copy"
+      ]
+    },
+    {
+      "file": "src/client/common/sql-dialects.js",
+      "usedBy": 9,
+      "symbols": [
+        "canStageDialect",
+        "capabilityOf",
+        "cmDialectSpec",
+        "dialectIdOf",
+        "getCapabilities",
+        "getDialect"
+      ]
+    },
+    {
+      "file": "src/client/components/common/error-modal.jsx",
+      "usedBy": 4,
+      "symbols": [
+        "showErrorModal"
+      ]
+    },
+    {
+      "file": "src/client/common/ai-role.js",
+      "usedBy": 3,
+      "symbols": [
+        "replyLanguageInstruction",
+        "resolveAiLanguage"
+      ]
+    },
+    {
+      "file": "src/client/common/keyword-limits.js",
+      "usedBy": 2,
+      "symbols": [
+        "HIGHLIGHT_LIMITS",
+        "resolveHighlightOptions"
+      ]
+    },
+    {
+      "file": "src/client/common/sql-file.js",
+      "usedBy": 2,
+      "symbols": [
+        "isSqlFileDirty",
+        "sqlFileBaseName",
+        "sqlFileTabLabel",
+        "sqlOpenDialogOptions",
+        "sqlSaveDialogOptions",
+        "withSqlExt"
+      ]
+    },
+    {
+      "file": "src/client/common/to-simple-obj.js",
+      "usedBy": 2,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/common/build-proxy.js",
+      "usedBy": 1,
+      "symbols": [
+        "buildProxyString"
+      ]
+    },
+    {
+      "file": "src/client/common/build-run-scripts.js",
+      "usedBy": 1,
+      "symbols": [
+        "buildRunScripts"
+      ]
+    },
+    {
+      "file": "src/client/common/build-ssh-tunnel.js",
+      "usedBy": 1,
+      "symbols": [
+        "buildSshTunnels"
+      ]
+    },
+    {
+      "file": "src/client/common/escape-reg-exp.js",
+      "usedBy": 1,
+      "symbols": [
+        "escapeRegExp"
+      ]
+    },
+    {
+      "file": "src/client/common/fs.js",
+      "usedBy": 1,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/common/keyword-compile.js",
+      "usedBy": 1,
+      "symbols": [
+        "compileKeywords",
+        "keywordsSignature"
+      ]
+    },
+    {
+      "file": "src/client/common/keyword-groups.js",
+      "usedBy": 1,
+      "symbols": [
+        "activeKeywords"
+      ]
+    },
+    {
+      "file": "src/client/common/keyword-scan.js",
+      "usedBy": 1,
+      "symbols": [
+        "applyCoverageGate",
+        "buildScan",
+        "collectMatches"
+      ]
+    },
+    {
+      "file": "src/client/components/ai/ai-guardrails.js",
+      "usedBy": 1,
+      "symbols": [
+        "appendMandatoryGuardrails"
+      ]
+    },
+    {
+      "file": "src/client/components/ai/ai-source-context.js",
+      "usedBy": 1,
+      "symbols": [
+        "buildDbAiSource"
+      ]
+    },
+    {
+      "file": "src/client/components/common/modal.jsx",
+      "usedBy": 1,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/components/common/remote-float-control.jsx",
+      "usedBy": 1,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/components/common/search-bar.jsx",
+      "usedBy": 1,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/components/common/session-bar-actions.jsx",
+      "usedBy": 1,
+      "symbols": [
+        "default"
+      ]
+    },
+    {
+      "file": "src/client/components/remote-monitor/monitor-model.js",
+      "usedBy": 1,
+      "symbols": [
+        "formatBytes",
+        "formatDuration"
+      ]
+    }
+  ]
+}
