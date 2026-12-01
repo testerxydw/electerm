@@ -22,6 +22,7 @@
     "HOSTS",
     "LOG_PREFIX",
     "MAX",
+    "MAX_BYTES",
     "MAX_HISTORY",
     "MAX_NAME_LENGTH",
     "MAX_PORT",

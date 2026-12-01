@@ -24,6 +24,127 @@ const CHAT = read('src/client/components/ai/ai-chat.jsx')
 const STORE = read('src/client/store/common.js')
 const LOCALES = read('src/app/common/locales-extra.js')
 
+// `//` `/* */` 注释、'…' "…" 引号串、`…` 模板串、/…/ 正则里的括号都不算代码括号。
+// 前一个非空白字符落在这些「期待一个操作数」的位置上时，`/` 才可能是正则起始；
+// 否则是除号（`a / b`），不能当正则去吃掉后面的代码。
+const REGEX_LEAD_RE = /[(,=:[!&|?{};+\-*%~^<>]$/
+
+/**
+ * 把注释与字符串/模板串/正则字面量换成等长空白（换行保留），下标全部不变。
+ * 逐字符从左到右扫，天然解决「注释里的反引号」「字符串里的 //」这类先后纠缠。
+ * 之所以需要它：括号配对必须在「只剩代码」的文本上做，否则 `setPrompt('')`
+ * 里的引号、模板串里的 `${}` 都会让配对数错位。
+ * @param {string} src 源文本
+ * @returns {string} 与 src 等长的「只有代码」文本
+ */
+function maskLiterals (src) {
+  const out = src.split('')
+  const n = src.length
+  const blank = (from, to) => {
+    for (let k = from; k < to && k < n; k++) {
+      if (out[k] !== '\n') out[k] = ' '
+    }
+  }
+  let i = 0
+  while (i < n) {
+    const c = src[i]
+    const next = src[i + 1]
+    if (c === '/' && next === '/') {
+      let j = i
+      while (j < n && src[j] !== '\n') j++
+      blank(i, j)
+      i = j
+      continue
+    }
+    if (c === '/' && next === '*') {
+      const end = src.indexOf('*/', i + 2)
+      const j = end < 0 ? n : end + 2
+      blank(i, j)
+      i = j
+      continue
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      let j = i + 1
+      while (j < n) {
+        if (src[j] === '\\') {
+          j += 2
+          continue
+        }
+        if (src[j] === c) {
+          j++
+          break
+        }
+        j++
+      }
+      blank(i, j)
+      i = j
+      continue
+    }
+    if (c === '/') {
+      // 往前找最近的非空白字符判断「这里期待操作数吗」
+      let k = i - 1
+      while (k >= 0 && /\s/.test(src[k])) k--
+      const lead = k < 0 ? '' : src[k]
+      if (lead === '' || REGEX_LEAD_RE.test(lead)) {
+        let j = i + 1
+        let inClass = false
+        while (j < n) {
+          if (src[j] === '\\') {
+            j += 2
+            continue
+          }
+          if (src[j] === '[') inClass = true
+          else if (src[j] === ']') inClass = false
+          else if (src[j] === '/' && !inClass) {
+            j++
+            break
+          } else if (src[j] === '\n') break
+          j++
+        }
+        blank(i, j)
+        i = j
+        continue
+      }
+    }
+    i++
+  }
+  return out.join('')
+}
+
+/**
+ * 从 `marker` 起按配对括号切出整段（含 marker 到配对的 `}`）。
+ *
+ * 为什么不再用「起址 + 固定 3000 字符」：2026-12-01 该函数长到 3340 字符，
+ * 窗口在第 489 行截断，把 499 行的 `if (!isOverride)` 守卫切掉了 —— 红的是
+ * 切片不是产品，而固定窗口每次函数变长都会再断一次，且断的时候没人知道
+ * 该改多大。配对括号取的是结构，函数长到多少都不受影响。
+ *
+ * 配不到就抛明确错误：静默返回空串会让下游三条 assert.match 全红，
+ * 看起来像产品坏了，其实是 spec 坏了 —— 那种红最费时间。
+ * @param {string} src 源文件文本
+ * @param {string} marker 起点标记（如 `const handleSubmit`）
+ * @returns {string} 从 marker 起到配对 `}` 的文本
+ */
+function sliceBalancedBlock (src, marker) {
+  const start = src.indexOf(marker)
+  assert.ok(start >= 0, `源码里找不到起点标记：${marker}`)
+  const open = src.indexOf('{', start)
+  assert.ok(open >= 0, `${marker} 之后没有 {，无法配对`)
+  const clean = maskLiterals(src)
+  let depth = 0
+  for (let i = open; i < clean.length; i++) {
+    if (clean[i] === '{') {
+      depth++
+    } else if (clean[i] === '}') {
+      depth--
+      if (depth === 0) {
+        return src.slice(start, i + 1)
+      }
+    }
+  }
+  assert.fail(`${marker} 括号不配对（未找到配对的 }）`)
+}
+
 describe('db-sql-ai 接线：会话页登记编辑器目标', () => {
   test('挂载登记、卸载按同一句柄注销（不能无条件按 tabId 删）', () => {
     assert.match(SESSION, /registerSqlTarget\(tabId, sqlAiTarget\)/, '没有登记目标')
@@ -195,9 +316,7 @@ describe('db-sql-ai 接线：AI 面板三个既有缺陷', () => {
   })
 
   test('override 提交不带面板附件、也不清空草稿', () => {
-    const submit = CHAT.slice(
-      CHAT.indexOf('const handleSubmit'),
-      CHAT.indexOf('const handleSubmit') + 3000)
+    const submit = sliceBalancedBlock(CHAT, 'const handleSubmit')
     assert.match(submit, /const texts = isOverride \? \[\] : attachments\.filter/,
       'override 应忽略面板里的附件')
     assert.match(submit, /if \(!isOverride\) \{[\s\S]*setPrompt\(''\)[\s\S]*setAttachments\(\[\]\)/,

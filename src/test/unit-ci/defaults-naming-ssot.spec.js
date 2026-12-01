@@ -16,6 +16,20 @@ const SSOT_SENTINELS = [
   'FLOW_LIMITS', 'maxSyncPayloadKb'
 ]
 
+// namingConflictNames 是纯粹的「名」列表（string[]），结构上放不下理由 —— 由本注释
+// 承担登记理由，新增条目必须在这里补一行，否则下一个人只能看到一串名字。
+//
+// MAX_BYTES（2026-12-01 登记，2 个不同值 / 3 处定义）：三处各自是本模块自己的
+// 容量上限，量级差异属设计意图，不是漏改：
+//   · src/app/lib/ai-chat-files.js:7      = 5 * 1024 * 1024    AI 会话图片附件总字节上限
+//   · src/app/widgets/widget-registry.js:28  = 32 * 1024 * 1024 小组件包上传上限
+//   · src/app/widgets/widget-source.js:43    = 32 * 1024 * 1024 小组件源拉取上限
+// 三者互不引用、也没有共同的调用点，合并成一个常量只会造出一个谁都不敢改的数字；
+// 真要收口应先确认三处语义是否真的相同（当前判断：不同）。
+// 注意 32MB 那两处是同值复制 —— 本字段的口径是「名 → 值的集合」（见
+// inventory-defaults.js 里 `variants` 是 Set），所以按「名」登记一次即可，
+// 不按出现次数。
+
 /** 复用盘点脚本的 --json 输出，不重复实现扫描；脚本本身由 inventory spec 独立复算锁住。 */
 function conflicts () {
   const out = execFileSync(process.execPath, [SCRIPT, '--json'], {
