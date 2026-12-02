@@ -18,7 +18,9 @@
  * 避免"每改一次配置就永久留一套 RegExp"。
  */
 
-import { COLOR_GROUPS } from './keyword-presets.js'
+// L3 fork（2026-12-02）：预设本体在 keyword-presets-local.js，宿主 keyword-presets-local.js
+// 已还原成上游基线（死文件），指向宿主会拿到 278 行上游原文。
+import { COLOR_GROUPS } from './keyword-presets-local.js'
 
 const maxEntries = 4
 // 摘要用不可打印分隔符拼接，规则文本里出现任何字符都不会和分隔符撞车
@@ -75,7 +77,7 @@ export const colorToCode = (color) => {
 }
 
 // 设置面板取色器：ANSI 语义名（走主题映射，供 signal 档与用户自定义规则）+ 结构色组
-// 的那批真彩色。真彩色条目直接由 keyword-presets.js 的 COLOR_GROUPS 派生——色板换色
+// 的那批真彩色。真彩色条目直接由 keyword-presets-local.js 的 COLOR_GROUPS 派生——色板换色
 // 时取色器自动跟上，不存在「预设色和可选手选色对不上」的第二种真相。
 export const keywordPalette = [
   // 语义基线（命名色，走主题映射）

@@ -15,7 +15,9 @@
  */
 
 // 带扩展名：单测用 node 原生 ESM 加载本文件（vite 侧同样可用）
-import { keywordPresets, FAMILY_COLOR, FAMILY_RANK, FAMILY_LAYERS } from './keyword-presets.js'
+// L3 fork（2026-12-02）：预设本体在 keyword-presets-local.js，宿主 keyword-presets-local.js
+// 已还原成上游基线（死文件），指向宿主会拿到 278 行上游原文。
+import { keywordPresets, FAMILY_COLOR, FAMILY_RANK, FAMILY_LAYERS } from './keyword-presets-local.js'
 
 export const presetSource = 'preset'
 export const userSource = 'user'
@@ -133,7 +135,7 @@ export const ruleRankOf = (rule) => {
   return userRankByTier[rule && rule.tier === 'structure' ? 'structure' : 'signal']
 }
 
-// 依赖图：组名 → 直接 requires（同步 keyword-presets.js 里的字段）
+// 依赖图：组名 → 直接 requires（同步 keyword-presets-local.js 里的字段）
 const requiresOf = (preset) => (preset && preset.requires) || []
 
 // 传递闭包：name 自身 + 其全部（传递）requires

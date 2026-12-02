@@ -27,7 +27,7 @@ const loadAddon = async () => {
     }
   }
 }
-const loadPresets = () => import('../../client/common/keyword-presets.js')
+const loadPresets = () => import('../../client/common/keyword-presets-local.js')
 const loadGroups = () => import('../../client/common/keyword-groups.js')
 const loadCompile = () => import('../../client/common/keyword-compile.js')
 const loadScanMod = () => import('../../client/common/keyword-scan.js')

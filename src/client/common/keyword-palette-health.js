@@ -1,11 +1,13 @@
 // 色板体检（批次 F，V7 §6 第 3 条）：KU-6 四条几何闸的实测值，纯展示、不参与裁决。
 // 闸值 / 色相带 / 主题锚点在这里是唯一真源：CI（keyword-family.spec.js）与设置面板
 // 都从本模块取数，改色板后两边看到的数字与判定逐字一致。
-import { COLOR_GROUPS } from './keyword-presets.js'
+// L3 fork（2026-12-02）：预设本体在 keyword-presets-local.js，宿主 keyword-presets-local.js
+// 已还原成上游基线（死文件），指向宿主会拿到 278 行上游原文。
+import { COLOR_GROUPS } from './keyword-presets-local.js'
 import { defaultTheme, defaultThemeLight } from './theme-defaults.js'
 import { srgbToLab, deltaE76, deltaE00 } from './keyword-color-math.js'
 
-// 三条距离闸（批次 E·B-2 定稿，数值口径见 keyword-presets.js 的 KU-6 注释块）：
+// 三条距离闸（批次 E·B-2 定稿，数值口径见 keyword-presets-local.js 的 KU-6 注释块）：
 // ΔE76 在蓝段把距离报大了、绿段报小了，所以两把尺一起用——只卡 ΔE76 会逼淡蓝簇
 // 无谓地跑远，只卡 ΔE00 又会放过绿段。
 export const PALETTE_GATES = {
@@ -41,7 +43,7 @@ export const HUE_BANDS = {
 // 只取 normal 变体：colorToCode 发的是 SGR 31–37，bright* 需要加粗，高亮从不加粗。
 // ANSI 由主题控制，用户换主题就是换一组锚点，所以这条是"别把结构色配成我们自带主题的
 // 信号色"的参照闸，不是跨主题承诺。已知越界且不拦：number 与深色主题 brightBlue 只差 2.4
-// ——那是别的程序加粗的颜色，不在关键字高亮的语义空间里（详见 keyword-presets.js KU-6 注释）。
+// ——那是别的程序加粗的颜色，不在关键字高亮的语义空间里（详见 keyword-presets-local.js KU-6 注释）。
 export const SIGNAL_ANSI_NAMES = ['red', 'yellow', 'green', 'blue', 'magenta', 'cyan']
 
 export const themeSignalColors = () => [defaultTheme(), defaultThemeLight()]

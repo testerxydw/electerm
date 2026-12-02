@@ -5,7 +5,7 @@ const assert = require('node:assert/strict')
 // 这里断言的是「结构约束」，不是某条正则的行为：家族一旦标注缺失、跨组复用、
 // 一族多色、rank 漏登记，立刻在这里失败——而不是等到用户在终端里看到 IP 变粉。
 
-const loadPresets = () => import('../../client/common/keyword-presets.js')
+const loadPresets = () => import('../../client/common/keyword-presets-local.js')
 const loadGroups = () => import('../../client/common/keyword-groups.js')
 const loadCompile = () => import('../../client/common/keyword-compile.js')
 const loadScan = () => import('../../client/common/keyword-scan.js')

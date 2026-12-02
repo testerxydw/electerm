@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const loadScan = () => import('../../client/common/keyword-scan.js')
 const loadCompile = () => import('../../client/common/keyword-compile.js')
 const loadGroups = () => import('../../client/common/keyword-groups.js')
-const loadPresetsForCount = () => import('../../client/common/keyword-presets.js')
+const loadPresetsForCount = () => import('../../client/common/keyword-presets-local.js')
 const loadAddon = () => import('../../client/components/terminal/highlight-addon-local.js')
 
 // 闸算法验收基准阈值：本文件语料按 35% 构造（脏行 100% / 混合行 44% / 中位 46.8%），
@@ -284,7 +284,7 @@ describe('V2 批次 3：行级覆盖率闸与档位语义', async () => {
   // ---- QA Round 1 发现的缺陷回归守卫 ----
 
   test('老配置（无 tier / 旧组名）也能只读派生档位，闸真正生效', async () => {
-    const { keywordPresets } = await import('../../client/common/keyword-presets.js')
+    const { keywordPresets } = await import('../../client/common/keyword-presets-local.js')
     const { activeKeywords, setTierOn, isStructureTierOn } = await loadGroups()
     const { compileKeywords, clearKeywordCache } = await loadCompile()
     const { buildScan, collectMatches, applyCoverageGate } = gateCache

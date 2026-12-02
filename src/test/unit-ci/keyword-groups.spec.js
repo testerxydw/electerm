@@ -2,7 +2,7 @@ const { describe, test } = require('node:test')
 const assert = require('node:assert/strict')
 
 const load = () => import('../../client/common/keyword-groups.js')
-const loadPresets = () => import('../../client/common/keyword-presets.js')
+const loadPresets = () => import('../../client/common/keyword-presets-local.js')
 
 const preset = { name: 'Demo', description: '', keywords: [{ keyword: 'aa', color: 'red' }, { keyword: 'bb', color: 'green' }] }
 

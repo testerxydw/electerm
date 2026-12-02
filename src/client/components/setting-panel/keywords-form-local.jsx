@@ -13,7 +13,9 @@ import {
 } from '@ant-design/icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import message from '../common/message'
-import { keywordPresets, FAMILY_GROUP, COLOR_GROUPS } from '../../common/keyword-presets'
+// L3 fork（2026-12-02）：预设本体在 keyword-presets-local.js，宿主 keyword-presets.js
+// 已还原成上游基线（死文件）。这里指向 -local，否则拿到的是 278 行上游原文。
+import { keywordPresets, FAMILY_GROUP, COLOR_GROUPS } from '../../common/keyword-presets-local'
 import { keywordPalette } from '../../common/keyword-compile'
 import { paletteHealth } from '../../common/keyword-palette-health'
 import {

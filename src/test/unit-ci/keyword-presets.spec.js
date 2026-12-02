@@ -15,13 +15,13 @@ const loadAddon = async () => {
     }
   }
 }
-const loadPresets = () => import('../../client/common/keyword-presets.js')
+const loadPresets = () => import('../../client/common/keyword-presets-local.js')
 const loadGroups = () => import('../../client/common/keyword-groups.js')
 
 const colors = ['red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']
 // 真彩色（#rrggbb）经 keyword-compile 编译后的 ANSI 序列，供断言比对。
 // B-1「一色一语义」之后，结构档全部离开上面七个语义名，所以这里覆盖 16 个结构色组
-// （keyword-presets.js 的 COLOR_GROUPS）；语义名只留在 signal 档上，仍按主题映射。
+// （keyword-presets-local.js 的 COLOR_GROUPS）；语义名只留在 signal 档上，仍按主题映射。
 // 本表是 COLOR_GROUPS 的字面快照（CJS 侧同步拿不到 ESM 导出）；色板换色后由
 // 「TC 快照与 COLOR_GROUPS 同源」那条测试点名过期键。
 const TC = {
@@ -585,7 +585,7 @@ describe('keyword presets', () => {
   // 色板只有一个来源，本文件顶部的 TC 是它的字面快照。快照过期时会伪装成"某条正则
   // 没染色"，所以先核对快照本身。重生成（按 TC_GROUP 把色组名对回键名）：
   //   node --experimental-detect-module --input-type=module -e \
-  //     "Promise.all([import('./src/client/common/keyword-presets.js'),import('./src/client/common/keyword-compile.js')])" \
+  //     "Promise.all([import('./src/client/common/keyword-presets-local.js'),import('./src/client/common/keyword-compile.js')])" \
   //     ".then(([p,c])=>console.log(Object.entries(p.COLOR_GROUPS).filter(([,d])=>/^#/.test(d.color))" \
   //     ".map(([g,d])=>g+' '+c.hexToTruecolor(d.color).replace(/\u001b/,'\\\\u001b')).join('\n')))"
   test('TC 快照与 COLOR_GROUPS 同源：色板换色后先在这里报错', async () => {
