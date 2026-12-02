@@ -1,6 +1,6 @@
 import { auto } from 'manate/react'
 import { lazy, Suspense, useEffect } from 'react'
-import Layout from '../layout/layout'
+import Layout from '../layout/layout-local'
 import FileInfoModal from '../sftp/file-info-modal'
 import FileCompareModal from '../sftp/file-compare-modal'
 import UpdateCheck from './upgrade'

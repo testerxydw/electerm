@@ -35,7 +35,7 @@ describe('T2: resolveBottomStack 派生值', () => {
     })
   }
 
-  test('session 与手写和式逐项等价（layout.jsx 旧式）', async () => {
+  test('session 与手写和式逐项等价（layout-local.jsx 旧式）', async () => {
     const { resolveBottomStack } = await loadMod()
     const footer = F
     const monitor = M

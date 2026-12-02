@@ -13,7 +13,11 @@ const SESSION_CONTROL = path.join(ROOT, 'src/client/components/session/session-c
 const SESSION_CONTROL_STYL = path.join(ROOT, 'src/client/components/session/session-control.styl')
 const SESSION = path.join(ROOT, 'src/client/components/session/session.jsx')
 const ACTIONS = path.join(ROOT, 'src/client/components/common/session-bar-actions.jsx')
-const LAYOUT = path.join(ROOT, 'src/client/components/layout/layout.jsx')
+// L3 fork（2026-12-02）：布局实现在 `layout-local.jsx`，宿主 `layout.jsx` 已是
+// 上游基线死文件。下面那条「不再渲染浮动 TermSearch」是**反向**断言——
+// 基线的 layout.jsx L142 仍有 `'termSearchOpen'`，所以"指向宿主"不会变绿，
+// 而是会红成"TermSearch 又回来了"。实测：基线与本地版里该键分别是 1 处 / 0 处。
+const LAYOUT = path.join(ROOT, 'src/client/components/layout/layout-local.jsx')
 const DB_SESSION = path.join(ROOT, 'src/client/components/database/db-session.jsx')
 const DB_SEARCH = path.join(ROOT, 'src/client/components/database/db-search.jsx')
 // N11a 第 2 步：页内查找的状态与导航整簇搬到 use-db-page-search.js
@@ -152,7 +156,7 @@ describe('terminal inline wiring (session-control / session / layout)', () => {
     assert.ok(src.includes('searchOpen={!!window.store.termSearchOpen}'), 'SessionControl is not manate-wrapped; prop must come from the class render')
   })
 
-  test('layout.jsx no longer renders the floating TermSearch', () => {
+  test('layout-local.jsx no longer renders the floating TermSearch', () => {
     const src = load(LAYOUT)
     assert.ok(!src.includes('<TermSearch'), 'global floating search must stay removed')
     assert.ok(!src.includes("'termSearchOpen'"), 'term search store keys are not layout concerns anymore')

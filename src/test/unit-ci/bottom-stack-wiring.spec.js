@@ -4,7 +4,12 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const ROOT = path.join(__dirname, '../../..')
-const LAYOUT = path.join(ROOT, 'src/client/components/layout/layout.jsx')
+// L3 fork（2026-12-02）：布局实现在 `layout-local.jsx`，宿主 `layout.jsx` 已还原
+// 成上游基线死文件。断言必须读「真正在跑的那份」——读宿主会变成对着基线
+// 空转：基线里 `resolveBottomStack` 0 处、且还有 `height - footerHeight -
+// monitorHeight` 的手写和式，四条断言会红成"实现回潮"，而真实原因是
+// "读错文件"。见 ai-role.spec.js 的同款说明。
+const LAYOUT = path.join(ROOT, 'src/client/components/layout/layout-local.jsx')
 const MAIN = path.join(ROOT, 'src/client/components/main/main.jsx')
 const SIDEBAR = path.join(ROOT, 'src/client/components/sidebar/sidebar.styl')
 const QM = path.join(ROOT, 'src/client/components/quick-commands/qm.styl')
@@ -22,8 +27,8 @@ const CONSTANTS = path.join(ROOT, 'src/client/common/constants.js')
 
 const load = p => fs.readFileSync(p, 'utf8')
 
-describe('T2: layout.jsx / main.jsx 接线', () => {
-  test('layout.jsx 用 resolveBottomStack 的 session，不再靠 1px 重排', () => {
+describe('T2: layout-local.jsx / main.jsx 接线', () => {
+  test('layout-local.jsx 用 resolveBottomStack 的 session，不再靠 1px 重排', () => {
     const src = load(LAYOUT)
     assert.ok(src.includes('resolveBottomStack({'), '调用纯函数')
     assert.ok(src.includes('height - stack.session'), '会话高减 session')

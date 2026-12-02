@@ -11,7 +11,12 @@ const TERM_INIT = path.join(ROOT, 'src/client/components/terminal/mixins/term-in
 const SESSION = path.join(ROOT, 'src/client/components/session/session.jsx')
 const SESSIONS = path.join(ROOT, 'src/client/components/session/sessions.jsx')
 const SESSION_STYL = path.join(ROOT, 'src/client/components/session/session.styl')
-const LAYOUT = path.join(ROOT, 'src/client/components/layout/layout.jsx')
+// L3 fork（2026-12-02）：布局实现在 `layout-local.jsx`，宿主 `layout.jsx` 已是
+// 上游基线死文件（一个字节都不再参与构建）。T4-c 是**反向**断言——
+// 基线的 layout.jsx L47 仍把 `resizeTrigger` 传进去、L60 还用它手写和式，
+// 所以"指向宿主"不会让它变绿，反而会把它判成"实现回潮"。实测：基线与本地版
+// 里 `resizeTrigger` 分别是 2 处 / 0 处。
+const LAYOUT = path.join(ROOT, 'src/client/components/layout/layout-local.jsx')
 const EVENT = path.join(ROOT, 'src/client/store/event.js')
 const INIT_STATE = path.join(ROOT, 'src/client/store/init-state.js')
 const MAIN = path.join(ROOT, 'src/client/components/main/main.jsx')

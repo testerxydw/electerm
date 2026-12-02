@@ -56,7 +56,7 @@ describe('S2: session-bar-h / tabs-bar-h tokens exist', () => {
   })
 
   test('JS 侧只有 tabsHeight 是活的镜像；termControlHeight 无人消费（残留）', () => {
-    // 活的：init-state 的 tabsHeight 仍是布局格子的高度口径（layout.jsx 往下传）
+    // 活的：init-state 的 tabsHeight 仍是布局格子的高度口径（layout-local.jsx 往下传）
     assert.match(load(INIT_STATE), /tabsHeight: 36/, 'tabsHeight=36')
     // 残留：T4-b 起内容区由 flex 分配，JS 不再扣 32。除定义处外任何产品代码引用它，
     // 都说明"JS 扣减"复活了——那时必须先重建与 --session-bar-h 的同步口径
