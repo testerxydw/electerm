@@ -161,7 +161,7 @@ describe('M21 · builtin priority', () => {
   })
 
   it('内置 db_insert_sql 的 function 定义与无外部时逐字符相同（toString）', async () => {
-    // 以 agent-tools.js 为入口建沙箱（agent.js 不转出 agentTools）
+    // 以 agent-tools.js 为入口建沙箱（agent-local.js 不转出 agentTools）
     const { buildAgentSandbox } = require('../fixtures/agent-esm-sandbox')
     const sb = buildAgentSandbox(
       require('node:path').resolve(__dirname, '../../client/components/ai/agent-tools.js')

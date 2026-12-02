@@ -5,7 +5,9 @@
  * 为什么需要它：init-state.js 的 import 都不带 `.js` 扩展名（bundler 会解析，
  * Node 不会），且它的 import 闭包里有两处 Node 原生加载不了的形态：
  * - `constants.js` 顶层 import 三张 PNG（`@electerm/electerm-resource/res/imgs/…`），
- *   Node 对 .png 报 `ERR_UNKNOWN_FILE_EXTENSION` → 在沙箱里改指向本地资源桩；
+ *   Node 对 .png 报 `ERR_UNKNOWN_FILE_EXTENSION` → `rewriteSpecifiers` 把资源
+ *   导入统一改指向沙箱内的 `ea-asset-stub` 桩（桩由 `writeAssetStub` 写出，
+ *   与 agent 沙箱共用一份实现）；
  * - `terminal-theme.js` import 的 `download` 实际落在 `download.jsx`（walkGraph
  *   只走 .js），且 React 组件链不是本夹具要测的 → 覆盖为同名 .js 桩。
  *
@@ -22,10 +24,10 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
-const { rewriteSpecifiers, walkGraph, cleanupSandbox } = require('./agent-esm-sandbox')
+const { rewriteSpecifiers, walkGraph, cleanupSandbox, writeAssetStub } = require('./agent-esm-sandbox')
 
-// constants.js 里三张 PNG 的资源桩内容（init-state 不消费图片路径本身）
-const ASSET_STUB = 'export default \'\'\n'
+// PNG 资源桩由 `agent-esm-sandbox` 的 `writeAssetStub` 统一写（`rewriteSpecifiers`
+// 已经把资源导入改指向它）—— 这里不再自己拼一份，否则两处桩会各自漂。
 // download 桩：initSettingItem 的闭包需要 import 解析成功，行为不被 initState 触达
 const DOWNLOAD_STUB = 'export default function stubDownload () {}\n'
 
@@ -46,17 +48,12 @@ function buildInitStateSandbox (entry) {
     const rel = path.relative(repoRoot, file)
     const target = path.join(tmpRoot, rel)
     fs.mkdirSync(path.dirname(target), { recursive: true })
-    let source = rewriteSpecifiers(fs.readFileSync(file, 'utf8'))
-    if (rel === 'client/common/constants.js') {
-      // PNG 资源换成同目录资源桩（Node 原生加载不了 .png）。
-      // 只替换引号内的路径，两侧的引号字符保持原样
-      source = source.replace(/@electerm\/electerm-resource\/res\/imgs\/[^']+/g, './test-asset-stub.js')
-    }
+    const source = rewriteSpecifiers(fs.readFileSync(file, 'utf8'))
     fs.writeFileSync(target, source)
     created.push(target)
   }
+  writeAssetStub(tmpRoot, created)
   const stubs = [
-    ['client/common/test-asset-stub.js', ASSET_STUB],
     ['client/common/download.js', DOWNLOAD_STUB]
   ]
   for (const [rel, source] of stubs) {

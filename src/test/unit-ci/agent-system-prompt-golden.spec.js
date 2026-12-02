@@ -176,8 +176,13 @@ async function loadViaExport (win) {
   }
 }
 
+// `pre.packInfo` 不是摆设：上游 PR #4851 把 `common/constants.js` 拉进了沙箱
+// 闭包，它顶层 `window.pre.packInfo` 与 `.version` 在**模块求值期**就取。
+// 这份 window 是在 `buildAgentSandbox()` 之后才装上去的，夹具的
+// `ensureWindowShape` 管不到它，只能在这里给全。
 const makeWindow = () => ({
   et: {},
+  pre: { packInfo: {} },
   store: { getLangName: () => GOLDEN_UI_LANG }
 })
 
