@@ -2,32 +2,31 @@
  * stream 轨 A/B 开关的等价性核对（一次性核验脚本，产物是「逐字节相同」的结论）。
  *
  * 目的：证明 STREAM_OPT_FLAGS 全 false 时，highlightChunk 的输出与改造前
- * （git HEAD 版 highlight-addon.js）逐字节相同；并核对每个开关单独打开后
+ * （fork 前基线，P1-4 后由固定 SHA 机制承担）逐字节相同；并核对每个开关单独打开后
  * 「去掉 SGR 的纯文本」与「命中跨度（起止列）」与基线一致。
  *
  * 用法：
  *   node self-test/highlight-stream-opt-diff.mjs
  *
- * 依赖：src/client/components/terminal/highlight-addon-baseline-tmp.js（git HEAD 拷贝，
+ * 依赖：src/client/components/terminal/highlight-addon-local.js（本地实现唯一所在，
  * 用完即删，不提交）。
  */
 
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { KeywordHighlighterAddon as Current } from '../src/client/components/terminal/highlight-addon.js'
+import { KeywordHighlighterAddon as Current } from '../src/client/components/terminal/highlight-addon-local.js'
 
-// 基线 = git HEAD 版 highlight-addon.js。落成同目录的临时文件（相对 import 才成立），
-// 用完删除，不留在工作区。
+// 基线取数（P1-4 fork 后更新）：原用 `git show HEAD:highlight-addon.js` 取
+// 「git HEAD 版」，fork 后 HEAD 上的该文件已回归上游基线，语义不再成立；
+// 本地实现唯一所在是 highlight-addon-local.js，改从该文件直读。fork 本身是
+// 逐字复制（双 sha256 一致），两侧同源即等价，A7 前后差异的历史核验由
+// highlight-stream-a7-fidelity.spec.js 的固定 SHA 基线机制继续承担。
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const SRC = path.resolve(HERE, '../src/client/components/terminal/highlight-addon.js')
+const SRC = path.resolve(HERE, '../src/client/components/terminal/highlight-addon-local.js')
 const TMP = path.resolve(path.dirname(SRC), '.hl-addon-baseline-tmp.mjs')
-const source = execFileSync('git', ['show', 'HEAD:src/client/components/terminal/highlight-addon.js'], {
-  cwd: path.resolve(HERE, '..'),
-  encoding: 'utf8'
-})
+const source = fs.readFileSync(SRC, 'utf8')
 fs.writeFileSync(TMP, source)
 const { KeywordHighlighterAddon: Baseline } = await import(pathToFileURL(TMP).href).finally(() => {
   try { fs.unlinkSync(TMP) } catch (e) {}

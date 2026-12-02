@@ -731,7 +731,7 @@ describe('lossless output (FIFO)', () => {
 // argument the terminal freezes after the first batch. These tests pin that the
 // wrapper forwards the callback (and degrades safely when highlighting throws).
 describe('highlight addon forwards the write callback', () => {
-  const loadHighlight = () => import('../../client/components/terminal/highlight-addon.js')
+  const loadHighlight = () => import('../../client/components/terminal/highlight-addon-local.js')
 
   const makeMockTerm = () => {
     const written = []
@@ -934,7 +934,7 @@ describe('archive replay', () => {
 // term.__originalWrite || term.write)。必须优先 __writeRaw——高亮 addon 的暂存
 // 合并通道；直接 __originalWrite 会跳过 _escCarry 拼接造成乱序。
 describe('last-resort direct write channel (>100 failed retries)', () => {
-  const loadHighlight = () => import('../../client/components/terminal/highlight-addon.js')
+  const loadHighlight = () => import('../../client/components/terminal/highlight-addon-local.js')
 
   // term.write 连续抛错 failLeft 次，之后成功并记录写出。包装层写失败只调一次
   // originalWrite（高亮失败/写失败都直接上抛），降级通道 __writeRaw 最终也落到

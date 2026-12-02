@@ -5,7 +5,7 @@ const assert = require('node:assert/strict')
 // V2 批次 3 的行级覆盖率闸是独立的密度策略层，会把高占比行的 structure 命中丢掉，
 // 那属于 keyword-density.spec.js 的验收范围。这里统一关闸，保持契约断言的原意。
 const loadAddon = async () => {
-  const mod = await import('../../client/components/terminal/highlight-addon.js')
+  const mod = await import('../../client/components/terminal/highlight-addon-local.js')
   return {
     ...mod,
     KeywordHighlighterAddon: class extends mod.KeywordHighlighterAddon {

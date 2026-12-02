@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 // 本文件验证「单遍扫描引擎 == 逐规则参考引擎」逐字节一致。参考引擎不含密度策略，
 // 故这里统一关掉 V2 批次 3 的行级覆盖率闸；闸的语义由 keyword-density.spec.js 验收。
 const loadAddon = async () => {
-  const mod = await import('../../client/components/terminal/highlight-addon.js')
+  const mod = await import('../../client/components/terminal/highlight-addon-local.js')
   return {
     ...mod,
     KeywordHighlighterAddon: class extends mod.KeywordHighlighterAddon {

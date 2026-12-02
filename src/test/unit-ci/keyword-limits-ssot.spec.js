@@ -57,7 +57,7 @@ describe('keyword-limits: SSOT 契约（两端不得各自实现限制开关）'
   })
 
   test('两端都从 SSOT 取配置，不再各写开关判定或裸阈值', () => {
-    const addon = read(path.join(CLIENT, 'components/terminal/highlight-addon.js'))
+    const addon = read(path.join(CLIENT, 'components/terminal/highlight-addon-local.js'))
     const grid = read(path.join(CLIENT, 'components/database/db-highlight.jsx'))
     const pane = read(path.join(CLIENT, 'components/database/db-value-pane.jsx'))
 

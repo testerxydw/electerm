@@ -9,7 +9,7 @@
  * 用法：node self-test/highlight-stream-opt-merge-cases.mjs
  */
 
-import { KeywordHighlighterAddon } from '../src/client/components/terminal/highlight-addon.js'
+import { KeywordHighlighterAddon } from '../src/client/components/terminal/highlight-addon-local.js'
 
 const RULES = [
   { keyword: 'ERROR', color: 'red', on: true },

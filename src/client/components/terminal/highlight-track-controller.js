@@ -11,7 +11,10 @@
  * SSOT：双轨判定、构造参数、dispose→loadAddon 的切换顺序只在这一份里。
  * remoteInit（首次建轨）与 componentDidUpdate（运行中切轨）共用同一套逻辑。
  */
-import { KeywordHighlighterAddon } from './highlight-addon.js'
+// P1-4 L3 行为 fork：高亮 addon 的本地实现整体在 ./highlight-addon-local.js
+// （逐字复制自 fork 时的 highlight-addon.js，上游文件随后回归上游基线），
+// 本地一切消费方统一从 -local 进。
+import { KeywordHighlighterAddon } from './highlight-addon-local.js'
 import { activeKeywords } from '../../common/keyword-groups.js'
 import { resolveHighlightOptions } from '../../common/keyword-limits.js'
 

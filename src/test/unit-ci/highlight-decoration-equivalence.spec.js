@@ -17,7 +17,7 @@ const assert = require('node:assert/strict')
 //   - mock registerMarker 按 xterm 语义 line = baseY + cursorY + offset 计算，
 //     addon 侧 offset = row - (baseY + cursorY)；旧口径 row - cursorY 会错锚。
 const loadAddon = async () => {
-  const mod = await import('../../client/components/terminal/highlight-addon.js')
+  const mod = await import('../../client/components/terminal/highlight-addon-local.js')
   return {
     ...mod,
     KeywordHighlighterAddon: class extends mod.KeywordHighlighterAddon {

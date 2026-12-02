@@ -15,7 +15,7 @@
  * 用法：node self-test/highlight-stream-opt-microbench.mjs [轮数] [每轮写次数]
  */
 
-import { KeywordHighlighterAddon } from '../src/client/components/terminal/highlight-addon.js'
+import { KeywordHighlighterAddon } from '../src/client/components/terminal/highlight-addon-local.js'
 import { compileKeywords } from '../src/client/common/keyword-compile.js'
 import { activeKeywords } from '../src/client/common/keyword-groups.js'
 import { applyCoverageGate, buildScan, collectMatches } from '../src/client/common/keyword-scan.js'

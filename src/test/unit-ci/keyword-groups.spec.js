@@ -342,7 +342,7 @@ describe('keyword groups', () => {
     const { buildScan, collectMatches, applyCoverageGate } =
       await import('../../client/common/keyword-scan.js')
     const { KeywordHighlighterAddon } =
-      await import('../../client/components/terminal/highlight-addon.js')
+      await import('../../client/components/terminal/highlight-addon-local.js')
     const universal = keywordPresets.find(p => p.name === '通用 · 时间与数值')
     const structureRule = universal.keywords.find(k =>
       k.tier === 'structure' && new RegExp(k.keyword, 'gi').test('233G'))

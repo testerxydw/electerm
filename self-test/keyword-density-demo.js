@@ -108,7 +108,7 @@ const main = async () => {
   console.log('   ' + cleanLines.length + ' 行净 structure 保留:', gated.filter(h => h.start > dirtyEnd && h.tier === 'structure').length, '\n')
 
   // §9 还要求「错误/警告词仍染色」：用真实终端 addon 验证 signal 永不被闸丢弃
-  const { KeywordHighlighterAddon } = await import('../src/client/components/terminal/highlight-addon.js')
+  const { KeywordHighlighterAddon } = await import('../src/client/components/terminal/highlight-addon-local.js')
   clearKeywordCache()
   const terminal = new KeywordHighlighterAddon(activeKeywords(full.list))
   const errorLine = terminal.highlightKeywords('ERROR 1146: Table users does not exist')

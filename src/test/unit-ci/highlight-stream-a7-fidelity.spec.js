@@ -43,7 +43,7 @@
 const { describe, test } = require('node:test')
 const assert = require('node:assert/strict')
 
-const ADDON_MODULE = process.env.A7_ADDON_MODULE || '../../client/components/terminal/highlight-addon.js'
+const ADDON_MODULE = process.env.A7_ADDON_MODULE || '../../client/components/terminal/highlight-addon-local.js'
 const loadAddon = () => import(ADDON_MODULE)
 
 // 修复前（每命中发 ESC[0m）的 addon 钉死在这个提交上。

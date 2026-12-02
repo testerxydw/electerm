@@ -5,7 +5,7 @@ const loadScan = () => import('../../client/common/keyword-scan.js')
 const loadCompile = () => import('../../client/common/keyword-compile.js')
 const loadGroups = () => import('../../client/common/keyword-groups.js')
 const loadPresetsForCount = () => import('../../client/common/keyword-presets.js')
-const loadAddon = () => import('../../client/components/terminal/highlight-addon.js')
+const loadAddon = () => import('../../client/components/terminal/highlight-addon-local.js')
 
 // 闸算法验收基准阈值：本文件语料按 35% 构造（脏行 100% / 混合行 44% / 中位 46.8%），
 // 用来验证「削最胖命中、按物理行裁决、\n 与 \r 不计入行长度」等算法行为。
@@ -261,7 +261,7 @@ describe('V2 批次 3：行级覆盖率闸与档位语义', async () => {
     const fs = require('node:fs')
     const path = require('node:path')
     const root = path.join(__dirname, '../../..')
-    const addon = fs.readFileSync(path.join(root, 'src/client/components/terminal/highlight-addon.js'), 'utf8')
+    const addon = fs.readFileSync(path.join(root, 'src/client/components/terminal/highlight-addon-local.js'), 'utf8')
     const grid = fs.readFileSync(path.join(root, 'src/client/components/database/db-highlight.jsx'), 'utf8')
     for (const [name, src] of [['terminal', addon], ['grid', grid]]) {
       assert.match(src, /applyCoverageGate/, `${name} must import the shared gate`)

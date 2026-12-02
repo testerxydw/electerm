@@ -2,7 +2,7 @@ const { describe, test } = require('node:test')
 const assert = require('node:assert/strict')
 
 const loadCompile = () => import('../../client/common/keyword-compile.js')
-const loadAddon = () => import('../../client/components/terminal/highlight-addon.js')
+const loadAddon = () => import('../../client/components/terminal/highlight-addon-local.js')
 
 const rules = (...pairs) => pairs.map(([keyword, color]) => ({ keyword, color }))
 const countCodes = (s, code) => s.split(code).length - 1
