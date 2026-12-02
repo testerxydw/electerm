@@ -49,14 +49,14 @@ describe('session-record-topbar: session-control.jsx 契约', () => {
     assert.match(barLocalJsx, /function renderRecordIcon \(ctx\)/,
       'renderRecordIcon 缺失')
     const seg = sliceFrom(barLocalJsx, 'function renderRecordIcon', 'function renderWrapIcon')
-    assert.match(seg, /active: recording/, 'active 态必须绑定 recording prop')
-    assert.match(seg, /onClick: toggleSessionRecord/, 'onClick 必须走 props 回调')
+    assert.match(seg, /active: recording\b/, 'active 态必须绑定 recording prop')
+    assert.match(seg, /onClick: toggleSessionRecord\b/, 'onClick 必须走 props 回调')
   })
 
   it('图标与右键菜单同款: 录制中 StopOutlined, 未录 PlayCircleFilled', () => {
     const seg = sliceFrom(barLocalJsx, 'function renderRecordIcon', 'function renderWrapIcon')
-    assert.match(seg, /recording \? <StopOutlined/, '录制中应为 StopOutlined')
-    assert.match(seg, /: <PlayCircleFilled/, '未录应为 PlayCircleFilled')
+    assert.match(seg, /recording \? <StopOutlined\b/, '录制中应为 StopOutlined')
+    assert.match(seg, /: <PlayCircleFilled\b/, '未录应为 PlayCircleFilled')
   })
 
   it('文案复用 locales 既有 key: record / stopRecord', () => {

@@ -25,9 +25,9 @@ const termLogJs = read('client/components/terminal/mixins/term-log.jsx')
 const contextMenuJs = read('client/components/terminal/mixins/term-context-menu.jsx')
 
 it('T5-4f 顶栏三态: 未录 Play 开始 / 录制中 Stop+Pause / 暂停中 Stop+Play', () => {
-  assert.match(recordIconJsx, /PauseCircleFilled/)
-  assert.match(recordIconJsx, /recPaused/)
-  assert.match(recordIconJsx, /toggleSessionRecordPause/, '暂停/继续必须走 store 单一入口')
+  assert.match(recordIconJsx, /PauseCircleFilled\b/)
+  assert.match(recordIconJsx, /recPaused\b/)
+  assert.match(recordIconJsx, /toggleSessionRecordPause\b/, '暂停/继续必须走 store 单一入口')
   assert.match(
     recordIconJsx,
     /recPaused\s*\n\s*\?[\s\S]*?PlayCircleFilled[\s\S]*?:[\s\S]*?PauseCircleFilled/,

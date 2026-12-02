@@ -71,7 +71,7 @@ describe('session-bar-status: 组件契约', () => {
     // 纯函数组件读 store 不触发 re-render（项目已知坑）：
     // 症状为速率只在父级偶发渲染时显示快照，切 tab 后消失
     assert.match(compJsx, /import \{ Component \} from 'manate\/react\/class-components'/)
-    assert.match(compJsx, /export default class SessionBarStatus extends Component/)
+    assert.match(compJsx, /export default class SessionBarStatus extends Component\b/)
     assert.doesNotMatch(compJsx, /export default function SessionBarStatus/)
   })
   it('无 tab/id 守卫直接返回 null', () => {
@@ -82,11 +82,11 @@ describe('session-bar-status: 组件契约', () => {
     assert.doesNotMatch(compJsx, /localStorage/, '持久化必须走 config，不得直写 localStorage')
   })
   it('兜底旧配置：!== false 视为可见', () => {
-    assert.match(compJsx, /store\.config\.sessionBarInfoVisible !== false/)
+    assert.match(compJsx, /store\.config\.sessionBarInfoVisible !== false\b/)
   })
   it('三段显隐条件：算法/shell 版本/速率（保留式：有 traffic 即常显 0 B/s）', () => {
     assert.match(compJsx, /hasAlgo = !!\(info\.kex \|\| info\.cipherClientToServer\)/)
-    assert.match(compJsx, /hasShellVersion = !!info\.shellVersion/)
+    assert.match(compJsx, /hasShellVersion = !!info\.shellVersion\b/)
     // 反向：禁止回到"无流量隐藏"旧判据（切 tab 后速率段消失的旧症状）
     assert.match(compJsx, /hasTraffic = !!traffic\s*\n/)
     assert.doesNotMatch(compJsx, /hasTraffic = !!traffic &&/)
@@ -118,7 +118,7 @@ describe('session-bar-status: 接线契约', () => {
     assert.doesNotMatch(mobileBlock, /renderBarStatus\(/)
   })
   it('default-setting.js 定义开关默认开', () => {
-    assert.match(defaultSetting, /sessionBarInfoVisible: true/)
+    assert.match(defaultSetting, /sessionBarInfoVisible: true\b/)
   })
 })
 

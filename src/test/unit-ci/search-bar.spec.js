@@ -94,8 +94,8 @@ describe('SearchBar: UI contract (real source)', () => {
   test('className composition and defaults', () => {
     const src = searchBarSrc()
     assert.ok(src.includes("'search-bar' + (className ? ' ' + className : '')"), 'className composition drifted')
-    assert.match(src, /matchIndex = 0/, 'matchIndex default')
-    assert.match(src, /matchCount = 0/, 'matchCount default')
+    assert.match(src, /matchIndex = 0\b/, 'matchIndex default')
+    assert.match(src, /matchCount = 0\b/, 'matchCount default')
     assert.ok(src.includes('suffix'), 'suffix slot must be forwarded (terminal option toggles)')
   })
 })
@@ -104,7 +104,7 @@ describe('TermSearch: inline migration contract', () => {
   test('store-driven auto component (no layout props anymore)', () => {
     const src = termSearchSrc()
     assert.ok(src.includes('export default auto(TermSearch)'), 'must be auto-wrapped store-driven component')
-    assert.ok(src.includes('const {\n    termSearchOpen'), 'must read termSearchOpen from window.store')
+    assert.match(src, /const \{\n {4}termSearchOpen\b/, 'must read termSearchOpen from window.store')
   })
 
   test('controller registered on refsStatic["term-search"] with cleanup', () => {
@@ -234,7 +234,7 @@ describe('DB search: hit-list logic (real source)', () => {
     assert.ok(end > 0, 'render-sync effect deps drifted')
     const start = src.lastIndexOf('useEffect(', end)
     const block = src.slice(start, end)
-    assert.ok(block.includes('const { marks } = hitsRef.current'), 'render-sync effect block not found')
+    assert.match(block, /const \{ marks \} = hitsRef\.current\b/, 'render-sync effect block not found')
     assert.ok(!block.includes('setSelectionRange'), 'switching keywords must not steal focus into textareas (focus belongs to goHit only)')
   })
 

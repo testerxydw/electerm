@@ -104,7 +104,7 @@ describe('趋势口径只做观察：不写基线、不参与门禁判定', () =
     // 门禁比较那一段：`g.importLeakProductCount > bg.importLeakProductCount`
     assert.match(
       source,
-      /g\.importLeakProductCount > bg\.importLeakProductCount/,
+      /g\.importLeakProductCount > bg\.importLeakProductCount\b/,
       '门禁必须仍在比现口径（含 -local）的那个数'
     )
     // 失败信息（fails.push 的那一句）不许提到趋势键
@@ -129,7 +129,7 @@ describe('趋势口径只做观察：不写基线、不参与门禁判定', () =
     )
     assert.match(
       source,
-      new RegExp(`${KEY}: leakProductExcludingLocal\\.length`),
+      new RegExp(`${KEY}: leakProductExcludingLocal\\.length\\b`),
       '报告里必须带这个键，否则 --json 拿不到趋势数'
     )
     // 注意：不能只写 /Import_leak_wo_local/ —— 那个串在本文件头注释里也出现过，
