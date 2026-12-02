@@ -7,15 +7,16 @@ import { handleErr } from '../../common/fetch'
 import {
   statusMap
 } from '../../common/constants'
-import SwitchLabel from '../common/switch'
-import RemoteSuspendSelect from '../common/remote-suspend-select'
+import {
+  ReloadOutlined
+} from '@ant-design/icons'
 import * as ls from '../../common/safe-local-storage'
 import { credentialsFromProvider } from '../../common/credential-provider.jsx'
 import { credentialOptions } from '../../common/credential-provider-utils.js'
-import SessionShell from '../common/session-shell'
+import RemoteFloatControl from '../common/remote-float-control'
+import RemoteSessionShell from '../common/remote-session-shell'
 import { eventToRemotePos } from '../common/remote-pointer'
-import { resolveScaleViewport } from '../../common/remote-adapt'
-import RemoteSuspend, { isTabActive } from '../../common/remote-suspend'
+import SwitchLabel from '../common/switch'
 import './spice.styl'
 
 async function loadSpiceModule () {
@@ -30,12 +31,7 @@ async function loadSpiceModule () {
 export default class SpiceSession extends PureComponent {
   constructor (props) {
     const scaleViewportId = `spice-scale-view-${props.tab.host}`
-    // 与 RDP 同一口径（R1/S1）：本机逐 host 记忆 > 书签字段（含 profile 合并）> 默认开；
-    // 显式关过的 host 仍保持关闭
-    const scaleViewport = resolveScaleViewport(
-      ls.getItemJSON(scaleViewportId, null),
-      window.store.applyProfile(deepCopy(props.tab || {})).scaleViewport
-    )
+    const scaleViewport = ls.getItemJSON(scaleViewportId, false)
     super(props)
     this.state = {
       loading: false,
@@ -44,10 +40,6 @@ export default class SpiceSession extends PureComponent {
     }
     this.spiceConn = null
     this.screenId = `spice-screen-${props.tab.id}`
-    this._suspendGuard = new RemoteSuspend({
-      onSuspend: () => this._suspendRemote(),
-      onResume: () => this._resumeRemote()
-    })
   }
 
   domRef = createRef()
@@ -55,53 +47,11 @@ export default class SpiceSession extends PureComponent {
   componentDidMount () {
     this.remoteInit()
     this.attachMouseScaleFix()
-    this._suspendGuard.update(isTabActive(this.props))
-  }
-
-  // 隐藏的 tab 只是 display:none，组件不卸载：SPICE 的 spice-html5 解码循环会
-  // 一直为看不见的画面付费。切走超过宽限期就停掉（服务器端 ws close 会收掉
-  // 子进程），回切时走与"重连"按钮同一条 reloadTab 路径重建。
-  _suspendRemote = () => {
-    if (!this.spiceConn) {
-      return
-    }
-    this._releaseCanvases()
-    this.cleanup()
-  }
-
-  _resumeRemote = () => {
-    if (this._unmounting || this.spiceConn) {
-      return
-    }
-    this.props.reloadTab(this.props.tab)
   }
 
   componentWillUnmount () {
-    // 主动卸载时不再把连接错误误判为失败
-    this._unmounting = true
-    this._suspendGuard.stop()
     this.detachMouseScaleFix()
-    this._releaseCanvases()
     this.cleanup()
-  }
-
-  componentDidUpdate (prevProps) {
-    if (prevProps.currentBatchTabId !== this.props.currentBatchTabId) {
-      this._suspendGuard.update(isTabActive(this.props))
-    }
-  }
-
-  // SPICE 自行在挂载点里建 canvas：cleanup()/stop() 之后这些画布就不再由我们
-  // 掌控（也查不到了），所以必须在 stop 之前把 backing store 归零，
-  // 让显存立刻释放而不是等 GC。卸载与原地重连共用这一份。
-  _releaseCanvases = () => {
-    const canvases = this.domRef.current?.querySelectorAll('canvas') || []
-    for (const canvas of canvases) {
-      if (canvas.width && canvas.height) {
-        canvas.width = 0
-        canvas.height = 0
-      }
-    }
   }
 
   // The spice client sends event.offsetX/offsetY to the remote as-is, but when
@@ -142,10 +92,7 @@ export default class SpiceSession extends PureComponent {
     if (this.spiceConn) {
       try {
         this.spiceConn.stop()
-      } catch (e) {
-        // stop 清理失败仅留痕，后续置 null 防重复调用
-        console.debug('[spice-session] conn stop fails:', e.message)
-      }
+      } catch (e) {}
       this.spiceConn = null
     }
   }
@@ -173,19 +120,15 @@ export default class SpiceSession extends PureComponent {
     return `ws://${host}:${port}/${type}/${id}?token=${tokenElecterm}${extra}`
   }
 
-  // 首连在 SessionShell 的 RO 回调之前（子组件先 mount），直接量挂载点；
-  // 上层布局宽高在全屏时是陈旧值，不再作为兜底
   calcCanvasSize = () => {
     const { width, height } = this.viewSize || {}
     if (width && height) {
       return { width, height }
     }
-    const el = this.domRef.current
-    const w = el && el.clientWidth
-    const h = el && el.clientHeight
+    const { width: w, height: h } = this.props
     return {
-      width: w || window.innerWidth,
-      height: h || window.innerHeight
+      width: w - 10,
+      height: h - 80
     }
   }
 
@@ -216,17 +159,56 @@ export default class SpiceSession extends PureComponent {
     })
   }
 
-  // 栏内条目（N3 契约里的 displayItems）：缩放开关留在顶栏，一眼看得见
-  renderDisplayItems = () => {
+  getControlProps = (options = {}) => {
+    const {
+      fixedPosition = true,
+      showExitFullscreen = true,
+      className = ''
+    } = options
+
+    return {
+      isFullScreen: this.props.fullscreen,
+      onSendCtrlAltDel: this.handleSendCtrlAltDel,
+      screens: [],
+      currentScreen: null,
+      onSelectScreen: () => {},
+      fixedPosition,
+      showExitFullscreen,
+      className
+    }
+  }
+
+  renderControlLeft = () => {
+    const scaleProps = {
+      checked: this.state.scaleViewport,
+      onChange: this.handleScaleViewChange,
+      label: window.translate('scaleViewport'),
+      className: 'mg1l'
+    }
     return (
       <>
-        <SwitchLabel
-          size='small'
-          label={window.translate('scaleViewport')}
-          checked={this.getFit()}
-          onChange={this.handleScaleViewChange}
+        <ReloadOutlined
+          onClick={this.handleReInit}
+          className='mg2r mg1l pointer'
         />
-        <RemoteSuspendSelect />
+        {this.renderInfo()}
+        <SwitchLabel
+          {...scaleProps}
+        />
+      </>
+    )
+  }
+
+  renderControlRight = () => {
+    const contrlProps = this.getControlProps({
+      fixedPosition: false,
+      showExitFullscreen: false,
+      className: 'mg1l'
+    })
+    return (
+      <>
+        {this.props.fullscreenIcon()}
+        <RemoteFloatControl {...contrlProps} />
       </>
     )
   }
@@ -282,11 +264,6 @@ export default class SpiceSession extends PureComponent {
       this.setStatus(statusMap.error)
       return
     }
-    // 关闭 tab 发生在异步窗口里：componentWillUnmount 已跑过且 this.spiceConn
-    // 还不存在，继续建连会留下一条没人 stop 的会话（子进程还会持续推流）
-    if (this._unmounting) {
-      return
-    }
 
     this.setStatus(statusMap.success)
 
@@ -297,10 +274,6 @@ export default class SpiceSession extends PureComponent {
 
     try {
       const SpiceMainConn = window.spiceHtml5.SpiceMainConn
-      // 每次连接尝试递增代际；onerror 仅对"当前这一代"生效，
-      // 旧连接的迟到错误（cleanup 触发 stop、或重建后的异步回调）一律忽略，
-      // 避免实际仍连着的会话被误标 error 而在 tab 上冒出重连按钮
-      const gen = (this._spiceGen = (this._spiceGen || 0) + 1)
       const spiceOpts = {
         uri: wsUrl,
         password: password || '',
@@ -314,8 +287,6 @@ export default class SpiceSession extends PureComponent {
         },
         onerror: (e) => {
           console.error('[SPICE] Connection error:', e)
-          if (this._unmounting) return
-          if (this._spiceGen !== gen) return
           this.setState({ loading: false })
           this.setStatus(statusMap.error)
         },
@@ -336,40 +307,44 @@ export default class SpiceSession extends PureComponent {
   }
 
   handleReInit = () => {
-    // 与卸载同口径：stop() 会销毁画布，先归零再停，位图不必等 GC
-    this._releaseCanvases()
     this.cleanup()
     this.props.reloadTab(
       this.props.tab
     )
   }
 
-  render () {
-    const { loading } = this.state
+  renderInfo () {
     const {
       host,
       port,
       username
-    } = this.props.tab || {}
+    } = this.props.tab
     return (
-      <SessionShell
+      <span className='mg2l mg2r'>
+        {username}@{host}:{port}
+      </span>
+    )
+  }
+
+  render () {
+    const { loading } = this.state
+    const contrlProps = this.getControlProps()
+    return (
+      <RemoteSessionShell
         loading={loading}
         fit={this.getFit()}
         wrapClassName='spice-session-wrap'
         onViewportResize={this.handleViewportResize}
-        onReconnect={this.handleReInit}
-        info={{ username, host, port }}
-        displayItems={this.renderDisplayItems()}
-        fullscreen={this.props.fullscreen}
-        fullscreenIcon={this.props.fullscreenIcon}
-        onSendCtrlAltDel={this.handleSendCtrlAltDel}
+        controlLeft={this.renderControlLeft()}
+        controlRight={this.renderControlRight()}
+        floatControl={<RemoteFloatControl {...contrlProps} />}
       >
         <div
           className='spice-session-mount'
           id={this.screenId}
           ref={this.domRef}
         />
-      </SessionShell>
+      </RemoteSessionShell>
     )
   }
 }

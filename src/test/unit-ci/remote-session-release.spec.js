@@ -5,9 +5,9 @@ const path = require('node:path')
 
 const ROOT = path.join(__dirname, '../../..')
 const SRC = path.join(ROOT, 'src')
-const RDP = path.join(SRC, 'client/components/rdp/rdp-session.jsx')
-const VNC = path.join(SRC, 'client/components/vnc/vnc-session.jsx')
-const SPICE = path.join(SRC, 'client/components/spice/spice-session.jsx')
+const RDP = path.join(SRC, 'client/components/rdp/rdp-session-local.jsx')
+const VNC = path.join(SRC, 'client/components/vnc/vnc-session-local.jsx')
+const SPICE = path.join(SRC, 'client/components/spice/spice-session-local.jsx')
 const SERVER = path.join(SRC, 'app/server/session-server.js')
 const TAB_STORE = path.join(SRC, 'client/store/tab.js')
 const SESSION = path.join(SRC, 'client/components/session/session.jsx')
@@ -239,9 +239,9 @@ describe('隐藏远程 tab 挂起（M1）：切走超过宽限期就断开，回
     assert.match(sus, /export function isTabActive \(props\)/)
     assert.match(sus, /currentBatchTabId === undefined[\s\S]{0,80}return true/, '信号缺失绝不能误挂起正在看的会话')
     for (const [name, file] of [
-      ['vnc', 'client/components/vnc/vnc-session.jsx'],
-      ['rdp', 'client/components/rdp/rdp-session.jsx'],
-      ['spice', 'client/components/spice/spice-session.jsx']
+      ['vnc', 'client/components/vnc/vnc-session-local.jsx'],
+      ['rdp', 'client/components/rdp/rdp-session-local.jsx'],
+      ['spice', 'client/components/spice/spice-session-local.jsx']
     ]) {
       const src = read(path.join(SRC_, file))
       assert.match(src, /new RemoteSuspend\(/, name + ' 必须接入挂起器')
@@ -252,20 +252,20 @@ describe('隐藏远程 tab 挂起（M1）：切走超过宽限期就断开，回
   })
 
   test('vnc：挂起走共享释放且不误报失败，恢复走 remoteInit', () => {
-    const src = read(path.join(SRC_, 'client/components/vnc/vnc-session.jsx'))
+    const src = read(path.join(SRC_, 'client/components/vnc/vnc-session-local.jsx'))
     assert.match(src, /_suspendRemote = \(\) => \{[\s\S]{0,200}_releaseRfb\(\)/, 'vnc 挂起必须复用 canvas 归零的释放')
     assert.match(src, /_resumeRemote = \(\) => \{[\s\S]{0,160}this\.remoteInit\(\)/, 'vnc 恢复按重连按钮同口径')
     assert.match(src, /if \(this\._suspending\) \{[\s\S]{0,120}return\s*\}/, '挂起主动断开不能误判为连接失败')
   })
 
   test('rdp：挂起走 cleanup + 归零，恢复走 remoteInit，且 unmount 前不重连', () => {
-    const src = read(path.join(SRC_, 'client/components/rdp/rdp-session.jsx'))
+    const src = read(path.join(SRC_, 'client/components/rdp/rdp-session-local.jsx'))
     assert.match(src, /_suspendRemote = \(\) => \{[\s\S]{0,120}this\.cleanup\(\)[\s\S]{0,120}this\._releaseCanvas\(\)/, 'rdp 挂起 = cleanup + 归零 canvas')
     assert.match(src, /_resumeRemote = \(\) => \{[\s\S]{0,200}if \(this\._unmounting \|\| this\.session\) \{[\s\S]{0,120}this\.remoteInit\(\)/, 'rdp 恢复前必须先确认已卸载/未建新会话')
   })
 
   test('spice：挂起走归零 + cleanup，恢复走 reloadTab（与重连按钮同一条路径）', () => {
-    const src = read(path.join(SRC_, 'client/components/spice/spice-session.jsx'))
+    const src = read(path.join(SRC_, 'client/components/spice/spice-session-local.jsx'))
     assert.match(src, /_suspendRemote = \(\) => \{[\s\S]{0,120}this\._releaseCanvases\(\)[\s\S]{0,80}this\.cleanup\(\)/, 'spice 挂起 = 先归零再 stop')
     assert.match(src, /_resumeRemote = \(\) => \{[\s\S]{0,200}this\.props\.reloadTab\(this\.props\.tab\)/, 'spice 恢复与重连按钮一致走 reloadTab')
   })
@@ -283,9 +283,9 @@ describe('挂起档位选择器：三端顶栏 B 区共用 RemoteSuspendSelect',
 
   test('三端 renderDisplayItems 都挂载该选择器', () => {
     for (const [name, file] of [
-      ['vnc', 'client/components/vnc/vnc-session.jsx'],
-      ['rdp', 'client/components/rdp/rdp-session.jsx'],
-      ['spice', 'client/components/spice/spice-session.jsx']
+      ['vnc', 'client/components/vnc/vnc-session-local.jsx'],
+      ['rdp', 'client/components/rdp/rdp-session-local.jsx'],
+      ['spice', 'client/components/spice/spice-session-local.jsx']
     ]) {
       const src = read(path.join(SRC, file))
       assert.match(src, /import RemoteSuspendSelect from '\.\.\/common\/remote-suspend-select'/, name + ' 必须引入共享选择器')

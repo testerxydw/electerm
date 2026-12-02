@@ -177,7 +177,7 @@ describe('remote-adapt 尺寸决策', () => {
 
 describe('remote-adapt 组件接线契约', () => {
   test('RDP：接 onViewportResize、首连尺寸走 resolveConnectSize、不再 reloadTab 重连', () => {
-    const src = read('src/client/components/rdp/rdp-session.jsx')
+    const src = read('src/client/components/rdp/rdp-session-local.jsx')
     assert.match(src, /onViewportResize=\{this\.handleViewportResize\}/)
     assert.match(src, /const \{ width, height \} = this\.resolveConnectSize\(\)/)
     assert.match(src, /new window\.ironRdp\.DesktopSize\(width, height\)/)
@@ -192,14 +192,14 @@ describe('remote-adapt 组件接线契约', () => {
   })
 
   test('R5b：res-auto 进下拉且字符串宽高不进 DesktopSize', () => {
-    const src = read('src/client/components/rdp/rdp-session.jsx')
+    const src = read('src/client/components/rdp/rdp-session-local.jsx')
     assert.match(src, /const auto = resolutions\.filter\(isAutoRes\)/)
     assert.match(src, /window\.translate\('resolutionAuto'\)/)
     assert.doesNotMatch(src, /resolutions\.slice\(1\)/)
   })
 
   test('VNC：回调节流 + setter 判等 + 不再读 container.clientWidth', () => {
-    const src = read('src/client/components/vnc/vnc-session.jsx')
+    const src = read('src/client/components/vnc/vnc-session-local.jsx')
     assert.match(src, /setTimeout\(this\.updateViewLayout, RESIZE_MERGE_MS\)/)
     assert.match(src, /shouldReLayout\(this\.lastLayoutSize, next\)/)
     assert.match(src, /if \(this\.appliedFit !== fit\)/)
@@ -209,7 +209,7 @@ describe('remote-adapt 组件接线契约', () => {
   })
 
   test('SPICE：与 RDP 同一默认值口径', () => {
-    const src = read('src/client/components/spice/spice-session.jsx')
+    const src = read('src/client/components/spice/spice-session-local.jsx')
     assert.match(src, /ls\.getItemJSON\(scaleViewportId, null\)/)
     assert.match(src, /resolveScaleViewport\(/)
   })

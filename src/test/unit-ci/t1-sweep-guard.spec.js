@@ -43,8 +43,18 @@ function walkSources (dir, exts = ['.js', '.jsx', '.styl'], acc = []) {
 }
 
 describe('T1 sweep: S0 SessionShell rename', () => {
+  // P2 批次1 L3 fork：这三个上游文件已回归上游基线（本地实现在同名 -local.jsx，
+  // 由下方 test 3 继续锁新名），上游内容里 RemoteSessionShell 是上游自己的
+  // 旧命名，不在本地 sweep 范围内。
+  const FORKED_UPSTREAM_PAGES = [
+    'rdp/rdp-session.jsx',
+    'vnc/vnc-session.jsx',
+    'spice/spice-session.jsx'
+  ]
   test('old names fully removed from src (no stale reference)', () => {
     for (const f of walkSources(SRC)) {
+      const rel = path.relative(SRC, f).replaceAll('\\', '/')
+      if (FORKED_UPSTREAM_PAGES.some(p => rel.endsWith(p))) continue
       const src = fs.readFileSync(f, 'utf8')
       assert.ok(
         !src.includes('RemoteSessionShell') && !src.includes('remote-session-shell'),
@@ -65,7 +75,7 @@ describe('T1 sweep: S0 SessionShell rename', () => {
   })
 
   test('rdp/vnc/spice all import the new shell', () => {
-    for (const page of ['rdp/rdp-session.jsx', 'vnc/vnc-session.jsx', 'spice/spice-session.jsx']) {
+    for (const page of ['rdp/rdp-session-local.jsx', 'vnc/vnc-session-local.jsx', 'spice/spice-session-local.jsx']) {
       const src = readSrc('client/components/' + page)
       assert.ok(
         src.includes("import SessionShell from '../common/session-shell'"),

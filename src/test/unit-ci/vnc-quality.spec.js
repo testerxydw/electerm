@@ -84,7 +84,7 @@ describe('VNC 画质取值决策', () => {
 })
 
 describe('VNC 画质组件接线（源码契约）', () => {
-  const src = read('src/client/components/vnc/vnc-session.jsx')
+  const src = read('src/client/components/vnc/vnc-session-local.jsx')
 
   test('首连/重连/挂起恢复喂给 rfb 的画质来自 state 决策值，不读 tab 字段', () => {
     // 决策在 constructor 一次性算出进 state

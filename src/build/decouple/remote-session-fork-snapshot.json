@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "generatedFromCommit": "633b7050e4fc82b59a3f66ad94a6505ca4de52ae",
+  "note": "P2 批次1 L3 行为 fork 基线：vnc/rdp/spice 三个远程会话组件逐字复制为 -local.jsx（双 sha256 一致），上游原文件随后回归 6f0ec43c 基线。契约断言 -local 内容 sha256 恒等（本地实现唯一所在，改一字即红）、宿主 lazy import 恰各 1 次指向 -local、B 类锚点在新文件。",
+  "blocks": {
+    "vnc": {
+      "localFile": "src/client/components/vnc/vnc-session-local.jsx",
+      "upstreamFile": "src/client/components/vnc/vnc-session.jsx",
+      "sha256": "f39d211c04a5458bc882de1fcbd5de114658ba8d22550fa657ceab640ba9da4e",
+      "bytes": 37345,
+      "lines": 1104
+    },
+    "rdp": {
+      "localFile": "src/client/components/rdp/rdp-session-local.jsx",
+      "upstreamFile": "src/client/components/rdp/rdp-session.jsx",
+      "sha256": "789e7da4d65ee91c98851e1bf14f175c664b4be7f43249512714d1a48f44864c",
+      "bytes": 36028,
+      "lines": 1112
+    },
+    "spice": {
+      "localFile": "src/client/components/spice/spice-session-local.jsx",
+      "upstreamFile": "src/client/components/spice/spice-session.jsx",
+      "sha256": "826a84ad78a88723a155bdacc33bb06c85f4023f5cdea68b3c25d0fd33088cf8",
+      "bytes": 11311,
+      "lines": 376
+    }
+  }
+}

@@ -23,9 +23,9 @@ const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 
 const SHELL = read('src/client/components/common/session-shell.jsx')
 const FLOAT = read('src/client/components/common/remote-float-control.jsx')
-const rdp = read('src/client/components/rdp/rdp-session.jsx')
-const vnc = read('src/client/components/vnc/vnc-session.jsx')
-const spice = read('src/client/components/spice/spice-session.jsx')
+const rdp = read('src/client/components/rdp/rdp-session-local.jsx')
+const vnc = read('src/client/components/vnc/vnc-session-local.jsx')
+const spice = read('src/client/components/spice/spice-session-local.jsx')
 const sessions = { rdp, vnc, spice }
 
 /**

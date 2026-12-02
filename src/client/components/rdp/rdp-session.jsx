@@ -9,6 +9,7 @@ import {
   statusMap
 } from '../../common/constants'
 import {
+  ReloadOutlined,
   EditOutlined,
   UploadOutlined,
   DownloadOutlined
@@ -17,8 +18,6 @@ import {
   Select,
   Tooltip
 } from 'antd'
-import SwitchLabel from '../common/switch'
-import RemoteSuspendSelect from '../common/remote-suspend-select'
 import * as ls from '../../common/safe-local-storage'
 import { isMac } from '../../common/platform'
 import { getScancode } from './code-scan'
@@ -26,17 +25,10 @@ import { getRDCleanPathDetails, rdCleanPathText, negotiationText } from './rdp-e
 import { logonSettings } from './rdp-logon'
 import resolutions from './resolutions'
 import { readClipboardAsync } from '../../common/clipboard'
-import SessionShell from '../common/session-shell'
+import RemoteFloatControl from '../common/remote-float-control'
+import RemoteSessionShell from '../common/remote-session-shell'
 import { eventToRemotePos } from '../common/remote-pointer'
-import {
-  FALLBACK_DESKTOP,
-  clampManualSize,
-  isAutoRes,
-  isNumericSize,
-  resolveInitialSize,
-  resolveScaleViewport
-} from '../../common/remote-adapt'
-import RemoteSuspend, { isTabActive } from '../../common/remote-suspend'
+import SwitchLabel from '../common/switch'
 import HelpIcon from '../common/help-icon'
 import Modal from '../common/modal'
 import RdpCredForm from './rdp-cred-form'
@@ -45,7 +37,6 @@ import { credentialOptions } from '../../common/credential-provider-utils.js'
 import { FileTransferManager, createFileLogger } from './file-transfer'
 import { notification } from '../common/notification'
 import message from '../common/message'
-import { showErrorModal } from '../common/error-modal'
 import ShowItem from '../common/show-item'
 import './rdp.styl'
 
@@ -84,19 +75,9 @@ async function loadWasmModule () {
 export default class RdpSession extends PureComponent {
   constructor (props) {
     const id = `rdp-reso-${props.tab.host}`
-    // 三态读取：null = 从未设置过。从未设置（或历史存到了 res-auto 这种非数值
-    // 值）一律走"自动（跟随窗口）"，用户显式选过的数值尺寸继续尊重
-    const resObj = ls.getItemJSON(id, null)
-    const autoRes = !isNumericSize(resObj)
-    const initSize = autoRes
-      ? FALLBACK_DESKTOP
-      : clampManualSize(resObj)
+    const resObj = ls.getItemJSON(id, resolutions[1])
     const scaleViewportId = `rdp-scale-view-${props.tab.host}`
-    // 优先级（R3）：本机逐 host 记忆 > 书签字段（含 profile 合并）> 默认开
-    const scaleViewport = resolveScaleViewport(
-      ls.getItemJSON(scaleViewportId, null),
-      window.store.applyProfile(deepCopy(props.tab || {})).scaleViewport
-    )
+    const scaleViewport = ls.getItemJSON(scaleViewportId, false)
     const swapCtrlCmd = ls.getItemJSON(swapCtrlCmdLsKey(props.tab.host), false)
     super(props)
     this.canvasRef = createRef()
@@ -104,76 +85,26 @@ export default class RdpSession extends PureComponent {
       loading: false,
       scaleViewport,
       swapCtrlCmd,
-      autoRes,
-      id: autoRes ? 'res-auto' : resObj.id,
-      width: initSize.width,
-      height: initSize.height,
+      ...resObj,
       hasRemoteFiles: false,
-      downloadCount: 0,
+      downloadBtnDisabled: true,
       uploadReady: false,
       showCredPrompt: false
     }
-    // SessionShell 实测到的视口，首连尺寸由它决定。子组件先于父组件挂载，
-    // 所以这里拿到的是 null —— 连接要等视口量到之后再发起（见 componentDidMount）
-    this.viewSize = null
     this.session = null
     this.fileTransfer = null
     this.fileUploadInProgress = false
     this.log = createFileLogger()
     // what the main process currently believes; see syncMenuShortcuts
     this._menuShortcutsIgnored = false
-    this._suspendGuard = new RemoteSuspend({
-      onSuspend: () => this._suspendRemote(),
-      onResume: () => this._resumeRemote()
-    })
   }
 
   componentDidMount () {
-    // React 先跑子组件的 componentDidMount，SessionShell 的实测回调在父组件那一轮
-    // 才发生（同一提交阶段内、同步）。挂到微任务等它跑完，首连位图尺寸才拿得到真实
-    // 视口；直接同步调用会永远退化成 FALLBACK_DESKTOP，"跟随窗口"名存实亡。
-    Promise.resolve().then(() => {
-      if (this._unmounting) {
-        return
-      }
-      this.remoteInit()
-    })
-    this._suspendGuard.update(isTabActive(this.props))
-  }
-
-  // 隐藏的 tab 只是 display:none，组件不卸载：RDP 的 WASM 解码循环与整帧位图
-  // 会一直为看不见的画面付费。切走超过宽限期就断掉（服务器端 ws close 会
-  // 收掉子进程），回切时按 handleReInit 同口径重连。
-  _suspendRemote = () => {
-    this.cleanup()
-    this._releaseCanvas()
-  }
-
-  _resumeRemote = () => {
-    if (this._unmounting || this.session) {
-      return
-    }
     this.remoteInit()
   }
 
   componentWillUnmount () {
-    // 主动卸载时不再把会话结束误判为连接失败
-    this._unmounting = true
-    this._suspendGuard.stop()
     this.cleanup()
-    this._releaseCanvas()
-  }
-
-  // RDP 的帧缓冲直接画在这张 canvas 上；脱离文档后 backing store 要等 GC 才
-  // 归还，显式归零可以把显存/位图立刻还给系统。卸载与原地重连共用这一份，
-  // 否则每重连一次就多滞留一帧位图。
-  _releaseCanvas = () => {
-    const canvas = this._canvasEl
-    if (canvas && canvas.width && canvas.height) {
-      canvas.width = 0
-      canvas.height = 0
-    }
-    this._canvasEl = null
   }
 
   cleanup = () => {
@@ -186,8 +117,6 @@ export default class RdpSession extends PureComponent {
       } catch (e) {
         this.log(`session.shutdown() error: ${e.message}`, 'error')
       }
-      // 注意：不能在这里 free()。Rust 侧 run() 的 future 还在借用该会话，
-      // 提前释放会 use-after-free；free 统一放在 run() 结束后的 finally 里
       this.session = null
     }
     if (this.fileTransfer) {
@@ -202,35 +131,6 @@ export default class RdpSession extends PureComponent {
   // windowed; the switch is not reachable in fullscreen anyway
   getFit = () => {
     return !!this.props.fullscreen || !!this.state.scaleViewport
-  }
-
-  // 视口实测回调。本批次只把它用作"首连位图尺寸"的依据：
-  // 已连上时不去改 canvas 属性（写 canvas.width 会重分配 backing store 并清屏，
-  // 画面会白一下），运行中重谈分辨率属于批次 C。
-  handleViewportResize = (width, height) => {
-    this.viewSize = { width, height }
-    if (this.session || !this.state.autoRes) {
-      return
-    }
-    const size = resolveInitialSize({
-      measured: this.viewSize,
-      manual: null
-    })
-    if (size.width !== this.state.width || size.height !== this.state.height) {
-      this.setState({
-        width: size.width,
-        height: size.height
-      })
-    }
-  }
-
-  // 首连尺寸：手选数值尺寸优先，否则取实测视口（夹到上限），都量不到时用占位值
-  resolveConnectSize = () => {
-    const { autoRes, width, height } = this.state
-    return resolveInitialSize({
-      measured: this.viewSize,
-      manual: autoRes ? null : { width, height }
-    })
   }
 
   setStatus = status => {
@@ -260,7 +160,6 @@ export default class RdpSession extends PureComponent {
    * @param {object} [credOverride] user name and password from the form
    */
   remoteInit = async (credOverride) => {
-    this.channelLifetime?.abort()
     const lifetime = this.channelLifetime = new AbortController()
     this.setState({
       loading: true
@@ -275,7 +174,6 @@ export default class RdpSession extends PureComponent {
     // none saved (without NLA only the user name is used, see rdp-logon.js)
     if (!credOverride) {
       this.credentials = await credentialsFromProvider(tab)
-      if (lifetime.signal.aborted) return
       Object.assign(tab, credentialOptions(this.credentials, 'rdp'))
     }
     // keep resolved credentials for the connect-time prompt
@@ -304,17 +202,13 @@ export default class RdpSession extends PureComponent {
     if (lifetime.signal.aborted) return
     const r = await createTerm(opts, lifetime.signal)
       .catch(err => {
-        if (!lifetime.signal.aborted) handleErr({ message: err.message })
+        const text = err.message
+        handleErr({ message: text })
       })
     if (lifetime.signal.aborted) return
     if (!r) {
       this.setState({ loading: false })
       this.setStatus(statusMap.error)
-      return
-    }
-    // 关闭 tab 发生在 createTerm 的异步窗口里：componentWillUnmount 已跑过，
-    // 这里继续建连只会留下无人关闭的连接（子进程没有 ws 时由 noConnectionTimer 兜底）
-    if (this._unmounting) {
       return
     }
 
@@ -323,7 +217,7 @@ export default class RdpSession extends PureComponent {
     } = r
     this.pid = pid
 
-    const { width, height } = this.resolveConnectSize()
+    const { width, height } = this.state
 
     try {
       await loadWasmModule()
@@ -333,9 +227,6 @@ export default class RdpSession extends PureComponent {
       this.log(`Failed to load WASM module: ${e.message}`, 'error')
       this.setState({ loading: false })
       this.setStatus(statusMap.error)
-      return
-    }
-    if (this._unmounting) {
       return
     }
 
@@ -353,7 +244,6 @@ export default class RdpSession extends PureComponent {
         this.setState({ loading: false })
         return
       }
-      this._canvasEl = canvas
 
       const rdpHost = tab.host
       const rdpPort = tab.port || 3389
@@ -409,7 +299,7 @@ export default class RdpSession extends PureComponent {
       this.fileTransfer.setStateChangeCallback((state) => {
         this.setState({
           hasRemoteFiles: state.hasRemoteFiles,
-          downloadCount: state.pendingDownloads.size
+          downloadBtnDisabled: !state.hasRemoteFiles
         })
       })
 
@@ -445,22 +335,12 @@ export default class RdpSession extends PureComponent {
         canvas.style.cursor = style || 'default'
       })
 
-      const connectedSession = await builder.connect()
-      if (lifetime.signal.aborted || this._unmounting || this.channelLifetime !== lifetime) {
-        this.fileTransfer?.cleanup()
-        this.fileTransfer = null
-        connectedSession.shutdown()
-        try {
-          await connectedSession.run()
-        } catch (_) {}
-        try {
-          connectedSession.free()
-        } catch (e) {
-          this.log(`session.free() error: ${e.message}`, 'error')
-        }
+      const session = await builder.connect()
+      if (lifetime.signal.aborted) {
+        session.shutdown()
         return
       }
-      this.session = connectedSession
+      this.session = session
       // logged on with a password typed in the form: save or offer it; only
       // NLA proves it, without NLA it is not even sent
       if (credOverride?.password && mode.nla) {
@@ -476,35 +356,17 @@ export default class RdpSession extends PureComponent {
       canvas.height = ds.height
 
       this.setState({
-        loading: false,
-        // 自动模式下把画布属性对齐到服务端实际给出的尺寸，
-        // 否则 render 里的 width/height 与真位图不一致，指针落点会偏
-        width: ds.width,
-        height: ds.height
+        loading: false
       })
 
       canvas.focus()
 
-      const session = this.session
-      session.run().then((info) => {
+      this.session.run().then((info) => {
         this.log(`Session ended: ${info.reason()}`, 'info')
-        this.onSessionEnd(session)
+        this.onSessionEnd()
       }).catch((e) => {
-        // 原地重连（handleReInit / onCredSubmit）会 shutdown 旧会话，旧 run()
-        // 迟到的 reject 不是新连接的失败，弹错误窗会把用户误导成"连不上"
-        if (this._unmounting || this.session !== session) {
-          return
-        }
         this.showError(e)
-        this.onSessionEnd(session)
-      }).finally(() => {
-        // run() 结束（正常结束或被 shutdown 打断）后才能安全释放 Rust 侧会话内存，
-        // 否则 close 后这段 WASM 堆要等 GC 的 FinalizationRegistry 才还
-        try {
-          session.free()
-        } catch (e) {
-          this.log(`session.free() error: ${e.message}`, 'error')
-        }
+        this.onSessionEnd()
       })
     } catch (e) {
       if (lifetime.signal.aborted) return
@@ -566,9 +428,11 @@ export default class RdpSession extends PureComponent {
   showError = (err) => {
     const text = this.errText(err)
     this.log(`Connection failed: ${this.formatError(err)}`, 'error')
-    // 连接失败含堆栈/凭据错误详情，走统一错误弹窗（带一键复制）而非瞬态 toast；
-    // 上游 rdp-errors 的诊断文本已合入 errText，本弹窗即其展示载体
-    showErrorModal({ error: text })
+    notification.error({
+      message: `RDP: ${this.props.tab?.title || this.props.tab?.host || ''}`,
+      description: text,
+      duration: 0
+    })
   }
 
   onCredSubmit = (res) => {
@@ -629,13 +493,7 @@ export default class RdpSession extends PureComponent {
     }
   }
 
-  onSessionEnd = (session) => {
-    // 忽略两类误报：
-    // ① 卸载时主动 session.shutdown() 触发的结束；
-    // ② 旧会话实例的迟到结束事件（重连已建新会话，连接实际仍活着）。
-    // 二者都会让实际未断开的会话被标记 error，从而在 tab 上冒出重连按钮。
-    if (this._unmounting) return
-    if (session && this.session !== session) return
+  onSessionEnd = () => {
     this.session = null
     this.setStatus(statusMap.error)
   }
@@ -836,12 +694,10 @@ export default class RdpSession extends PureComponent {
   }
 
   handleReInit = () => {
-    // 对齐 VNC：原地断开重连。reloadTab 会重建整个 tab（丢掉会话上下文），
-    // 而改分辨率/改缩放并不需要重来一次
     this.cleanup()
-    // 与卸载同口径归零旧位图；重连后 desktopSize() 会重新写 canvas.width/height
-    this._releaseCanvas()
-    this.remoteInit()
+    this.props.reloadTab(
+      this.props.tab
+    )
   }
 
   handleReload = () => {
@@ -851,14 +707,9 @@ export default class RdpSession extends PureComponent {
   }
 
   getAllRes = () => {
-    // res-auto 不再被 slice(1) 排除在外：它是"自动（跟随窗口）"的入口，
-    // 排在第一位；非数值宽高在 handleResChange / 构造函数里统一按自动处理
-    const auto = resolutions.filter(isAutoRes)
-    const fixed = resolutions.filter(d => !isAutoRes(d))
     return [
-      ...auto,
       ...this.props.resolutions,
-      ...fixed
+      ...resolutions.slice(1)
     ]
   }
 
@@ -866,17 +717,7 @@ export default class RdpSession extends PureComponent {
     const res = this.getAllRes().find(d => d.id === v)
     const id = `rdp-reso-${this.props.tab.host}`
     ls.setItemJSON(id, res)
-    const autoRes = isAutoRes(res)
-    const size = resolveInitialSize({
-      measured: this.viewSize,
-      manual: autoRes ? null : res
-    })
-    this.setState({
-      autoRes,
-      id: res.id,
-      width: size.width,
-      height: size.height
-    }, this.handleReInit)
+    this.setState(res, this.handleReInit)
   }
 
   handleScaleViewChange = (v) => {
@@ -885,6 +726,29 @@ export default class RdpSession extends PureComponent {
     this.setState({
       scaleViewport: v
     })
+  }
+
+  renderHelp = () => {
+    return null
+  }
+
+  getControlProps = (options = {}) => {
+    const {
+      fixedPosition = true,
+      showExitFullscreen = true,
+      className = ''
+    } = options
+
+    return {
+      isFullScreen: this.props.fullscreen,
+      onSendCtrlAltDel: this.handleSendCtrlAltDel,
+      screens: [],
+      currentScreen: null,
+      onSelectScreen: () => { },
+      fixedPosition,
+      showExitFullscreen,
+      className
+    }
   }
 
   handleSendCtrlAltDel = () => {
@@ -938,23 +802,10 @@ export default class RdpSession extends PureComponent {
     }
   }
 
-  // CLIPRDR only learns about remote files when the remote OS puts them on its
-  // clipboard, so a greyed download icon is "not yet", not "broken". Say so on
-  // click instead of letting the request die in a console line.
-  downloadHint = () => {
-    return window.translate('rdpDownloadNeedsCopy') ||
-      'Nothing to download yet - copy a file on the remote desktop, then click here'
-  }
-
   handleDownloadButtonClick = () => {
-    if (!this.fileTransfer) {
-      return
+    if (this.fileTransfer) {
+      this.fileTransfer.downloadFiles()
     }
-    if (!this.fileTransfer.hasRemoteFiles) {
-      message.info(this.downloadHint(), 6)
-      return
-    }
-    this.fileTransfer.downloadFiles()
   }
 
   handlePasteEvent = async () => {
@@ -981,121 +832,133 @@ export default class RdpSession extends PureComponent {
     }
   }
 
-  componentDidUpdate (prevProps) {
+  componentDidUpdate () {
     this.setupInputHandlers()
-    if (prevProps.currentBatchTabId !== this.props.currentBatchTabId) {
-      this._suspendGuard.update(isTabActive(this.props))
-    }
   }
 
-  // 栏内条目（N3 契约里的 displayItems），顺序按「先让画面回到正轨，再传数据」：
-  // 分辨率 + 编辑 → 缩放 → ctrl⇄cmd → 上传 / 下载 / help。文件传输走 ms-rdpefs
-  // 通道、作用在远端磁盘上，所以属 B 组而不是右端那组窗口动作；help 只是它的
-  // 解释入口，跟着它排。间距由栏的 column-gap 给，条目不再带外边距。
-  // 显示控件全部留在顶栏，用户一眼看得见，不必先开 ⋮（2026-11-03 决定）。
-  renderDisplayItems = () => {
+  renderControlLeft = () => {
     const {
       id,
       hasRemoteFiles,
-      downloadCount,
-      uploadReady,
-      swapCtrlCmd
+      uploadReady
     } = this.state
+    const sleProps = {
+      value: id,
+      onChange: this.handleResChange,
+      popupMatchSelectWidth: false
+    }
+    const scaleProps = {
+      checked: this.state.scaleViewport,
+      onChange: this.handleScaleViewChange,
+      label: window.translate('scaleViewport'),
+      className: 'mg1l'
+    }
+    // macOS only: swapping Ctrl/Command is meaningless on a Mac host, and the
+    // remote has to be Windows for the Win key to be the other half of the swap.
+    // The label is a literal glyph pair, not a translated string: "ctrl <-> cmd"
+    // reads the same in every language and needs no locale slot.
+    const swapProps = {
+      checked: !!this.state.swapCtrlCmd,
+      onChange: this.handleSwapCtrlCmdChange,
+      label: 'ctrl ⇄ cmd',
+      className: 'mg1l'
+    }
     const uploadTitle = window.translate('upload') || 'Upload files to remote'
-    // hover has to answer the same "why is it grey" that the click answers
-    const countTpl = window.translate('rdpDownloadCount') || 'Download {n} file(s) copied on the remote'
-    const downloadTitle = hasRemoteFiles
-      ? countTpl.replace('{n}', String(downloadCount))
-      : this.downloadHint()
+    const downloadTitle = window.translate('download') || 'Download files from remote'
     return (
       <>
+        <ReloadOutlined
+          onClick={this.handleReInit}
+          className='mg2r mg1l pointer'
+        />
         <Select
-          size='small'
-          value={id}
-          onChange={this.handleResChange}
-          popupMatchSelectWidth={false}
+          {...sleProps}
         >
-          {this.getAllRes().map(d => {
-            const v = d.id
-            // res-auto 的宽高是 'auto' 字符串，不能当成 "auto x auto" 渲染
-            const label = isAutoRes(d)
-              ? window.translate('resolutionAuto')
-              : `${d.width}x${d.height}`
-            return (
-              <Option
-                key={v}
-                value={v}
-              >
-                {label}
-              </Option>
-            )
-          })}
+          {
+            this.getAllRes().map(d => {
+              const v = d.id
+              return (
+                <Option
+                  key={v}
+                  value={v}
+                >
+                  {d.width}x{d.height}
+                </Option>
+              )
+            })
+          }
         </Select>
         <EditOutlined
           onClick={this.handleEditResolutions}
-          className='pointer'
+          className='mg2r mg1l pointer'
         />
+        {this.renderInfo()}
         <SwitchLabel
-          size='small'
-          label={window.translate('scaleViewport')}
-          checked={this.getFit()}
-          onChange={this.handleScaleViewChange}
+          {...scaleProps}
         />
         {
-          // macOS only: swapping Ctrl/Command is meaningless on a Mac host, and the
-          // remote has to be Windows for the Win key to be the other half of the swap.
-          // The label is a literal glyph pair, not a translated string: "ctrl <-> cmd"
-          // reads the same in every language and needs no locale slot.
           isMac
-            ? (
-              <SwitchLabel
-                size='small'
-                label='ctrl ⇄ cmd'
-                checked={!!swapCtrlCmd}
-                onChange={this.handleSwapCtrlCmdChange}
-              />
-              )
+            ? <SwitchLabel {...swapProps} />
             : null
         }
         <Tooltip title={uploadTitle}>
           <UploadOutlined
             onClick={this.handleUploadButtonClick}
-            className={`pointer rdp-file-transfer-btn${uploadReady ? ' rdp-download-flash' : ''}`}
+            className={`mg1r mg2l pointer rdp-file-transfer-btn${uploadReady ? ' rdp-download-flash' : ''}`}
           />
         </Tooltip>
         <Tooltip title={downloadTitle}>
           <DownloadOutlined
             onClick={this.handleDownloadButtonClick}
-            className={`pointer rdp-file-transfer-btn${hasRemoteFiles ? ' rdp-download-flash' : ' rdp-download-disabled'}`}
+            className={`mg2r mg1l pointer rdp-file-transfer-btn${hasRemoteFiles ? ' rdp-download-flash' : ' rdp-download-disabled'}`}
           />
         </Tooltip>
         <HelpIcon
           link='https://github.com/electerm/electerm/wiki/RDP-File-Transfer'
+          className='mg2r mg1l'
         />
-        <RemoteSuspendSelect />
       </>
+    )
+  }
+
+  renderControlRight = () => {
+    const contrlProps = this.getControlProps({
+      fixedPosition: false,
+      showExitFullscreen: false,
+      className: 'mg1l'
+    })
+    return (
+      <>
+        {this.props.fullscreenIcon()}
+        <RemoteFloatControl {...contrlProps} />
+      </>
+    )
+  }
+
+  renderInfo () {
+    const {
+      host,
+      port,
+      username
+    } = this.props.tab
+    return (
+      <span className='mg2l mg2r'>
+        {username}@{host}:{port}
+      </span>
     )
   }
 
   render () {
     const { width, height, loading } = this.state
-    const {
-      host,
-      port,
-      username
-    } = this.props.tab || {}
+    const controlProps = this.getControlProps()
     return (
-      <SessionShell
+      <RemoteSessionShell
         loading={loading}
         fit={this.getFit()}
         wrapClassName='rdp-session-wrap'
-        onViewportResize={this.handleViewportResize}
-        onReconnect={this.handleReInit}
-        displayItems={this.renderDisplayItems()}
-        info={{ username, host, port }}
-        fullscreen={this.props.fullscreen}
-        fullscreenIcon={this.props.fullscreenIcon}
-        onSendCtrlAltDel={this.handleSendCtrlAltDel}
+        controlLeft={this.renderControlLeft()}
+        controlRight={this.renderControlRight()}
+        floatControl={<RemoteFloatControl {...controlProps} />}
         overlay={this.renderCredPrompt()}
       >
         <canvas
@@ -1105,7 +968,7 @@ export default class RdpSession extends PureComponent {
           tabIndex={0}
           ref={this.canvasRef}
         />
-      </SessionShell>
+      </RemoteSessionShell>
     )
   }
 }

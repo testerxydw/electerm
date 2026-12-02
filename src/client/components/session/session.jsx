@@ -40,10 +40,13 @@ import { isNativeRdpTab } from '../rdp/native-rdp.js'
 import LazyBoundary from '../common/lazy-boundary'
 import './session.styl'
 
-const RdpSession = lazy(() => import('../rdp/rdp-session'))
-const VncSession = lazy(() => import('../vnc/vnc-session'))
+// P2 批次1 L3 行为 fork：vnc/rdp/spice 三个远程会话组件的本地实现整体迁入
+// 各自目录的 -local.jsx（逐字复制自 fork 时的原文件，上游文件随后回归上游
+// 基线），本地消费方统一从 -local 进。
+const RdpSession = lazy(() => import('../rdp/rdp-session-local.jsx'))
+const VncSession = lazy(() => import('../vnc/vnc-session-local.jsx'))
 const WebSession = lazy(() => import('../web/web-session.jsx'))
-const SpiceSession = lazy(() => import('../spice/spice-session'))
+const SpiceSession = lazy(() => import('../spice/spice-session-local.jsx'))
 const e = window.translate
 const SplitterPane = Splitter.Panel
 

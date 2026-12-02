@@ -9,7 +9,7 @@ const path = require('node:path')
 const ROOT = path.join(__dirname, '../../..')
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8')
 
-const SESSION = 'src/client/components/rdp/rdp-session.jsx'
+const SESSION = 'src/client/components/rdp/rdp-session-local.jsx'
 const TRANSFER = 'src/client/components/rdp/file-transfer.js'
 const LOCALES = 'src/app/common/locales-extra.js'
 

@@ -10,11 +10,11 @@ const SESSION_JSX = path.join(ROOT, 'src/client/components/session/session.jsx')
 const SFTP_STYL = path.join(ROOT, 'src/client/components/sftp/sftp.styl')
 const SFTP_ENTRY = path.join(ROOT, 'src/client/components/sftp/sftp-entry.jsx')
 const SFTP_LIST_TABLE = path.join(ROOT, 'src/client/components/sftp/list-table-ui.jsx')
-const RDP_JSX = path.join(ROOT, 'src/client/components/rdp/rdp-session.jsx')
+const RDP_JSX = path.join(ROOT, 'src/client/components/rdp/rdp-session-local.jsx')
 const RDP_STYL = path.join(ROOT, 'src/client/components/rdp/rdp.styl')
 const SHELL_STYL = path.join(ROOT, 'src/client/components/common/session-shell.styl')
-const VNC_JSX = path.join(ROOT, 'src/client/components/vnc/vnc-session.jsx')
-const SPICE_JSX = path.join(ROOT, 'src/client/components/spice/spice-session.jsx')
+const VNC_JSX = path.join(ROOT, 'src/client/components/vnc/vnc-session-local.jsx')
+const SPICE_JSX = path.join(ROOT, 'src/client/components/spice/spice-session-local.jsx')
 
 // T3 内容区 flex 化（doc/已完成/TODO-顶栏高度与底栏避让统一-2026-10-30--已完成.md §3/§4）：
 // .session-wrap 是竖向 flex 容器，页根 flex 1 1 0 + min-height 0，
@@ -185,7 +185,7 @@ describe('T3b-c: RDP 的 fit 缩放链不经过中间包装层', () => {
       'shell 的 fit 尺寸规则仍只给 viewport 的直接子元素')
   })
 
-  test('rdp-session.jsx：画布是 SessionShell 的直接子节点（反向：包装层回来）', () => {
+  test('rdp-session-local.jsx：画布是 SessionShell 的直接子节点（反向：包装层回来）', () => {
     const src = load(RDP_JSX)
     const tail = src.slice(src.indexOf('overlay={this.renderCredPrompt()}'))
     const canvasAt = tail.indexOf("<canvas\n          className='rdp-canvas'")

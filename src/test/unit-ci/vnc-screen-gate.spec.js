@@ -5,7 +5,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const ROOT = path.join(__dirname, '../../..')
-const JSX = path.join(ROOT, 'src/client/components/vnc/vnc-session.jsx')
+const JSX = path.join(ROOT, 'src/client/components/vnc/vnc-session-local.jsx')
 const src = fs.readFileSync(JSX, 'utf8')
 
 describe('批次 E：VNC 屏幕列表 gate', () => {
