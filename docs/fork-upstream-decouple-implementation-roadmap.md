@@ -1,0 +1,200 @@
+# 上游 × 本地 fork 解耦 · 实施路线图（面向执行）
+
+> 文档定位：**从「分析」到「动手」的执行地图**。
+> 上游分析见 `docs/fork-upstream-decouple-design.md`（v2，冲突根因/成本模型）、`docs/fork-upstream-isolation-design.md`（v3，接口洞/隔离契约）。
+> 本文不复述分析，只回答三件事：**现在到哪一步了、接下来按什么顺序做、每步怎么验收**。
+> 状态基线：merge-base `6f0ec43c`，差异 2028 文件 / 本地新增 1700 / 产品代码 M 面 262（原口径）。
+> **落地进度（2026-12-02 更新，HEAD `2bc0df344` + P2 批次 3 收口提交）**：P1 全部落地（9/9，7 commits）；P2 批次 1/2/3 已落地、批次 4-6 与专项批次排队；已落地 15 文件 M 面 **5001/1151 → 979/280（−80%）**，其中本批次关联对 `tabs/tab.jsx` + `store/tab.js` 单独看是 **637 → 268 变更行（−58%；add 581→210、del 56→58）**；mounts 22→17（本地→本地挂载随外提消除）。逐项见 §2.1/§2.2 的落地标注。
+
+---
+
+## 1. 现状盘点：哪些已落地，哪些还没做
+
+> 判定以仓库实测为准（2026-12-02 核对），不是文档里的"计划"。
+
+### 1.1 已落地（P0 门禁与正确性）
+
+| 项 | 文件/证据 | 验证 |
+|---|---|---|
+| DB 常量外提 `db-constants.js` | `src/client/common/db-constants.js`；`constants.js` 已无任何 `db[A-Z]` 导出 | ✅ grep 为空 |
+| DB 常量拆分 import 改向 | v3 §11.1 记录 9→13 处，已全部改指向 | ✅ compile 通过 |
+| 挂载哨兵注册 `mounts.json` | `src/build/decouple/mounts.json`；`decouple-guard --mounts` 全绿。**条目数演进：22 → 17**（P1-8/P2-2 实证：宿主→本地模块的 import 随代码外提后变本地→本地，不再构成挂载点，条目消除；guard 的 unsentineled/sync-mounts 带 `isDbDomainPath` 过滤，DB 域外宿主不需哨兵） | ✅ 实测通过 |
+| 双向隔离护栏 | `src/build/bin/decouple-guard.js` + `code-scan.js` + `dep-resolve.js` + `baseline.json` + `db-upstream-deps.json`（direction 11→12，随 P1-8 新文件依赖重生成） | ✅ 实测 |
+| 契约 spec | `db-isolation-contract.spec.js`（防环/防漏/白名单闸门；硬编码 11/12 tripwire 已收敛为「派生数与白名单 counts 一致」）、`decouple-visual-contract.spec.js`（值篡改双侧断言 + `43px fallback 不得扩大`） | ✅ Node 24：35 pass / 0 fail |
+| 值篡改定级 | 已把 `treeRowHeight`/`treeEditorRowHeight`/`sidebarWidth`/`borderRadius`/`footerHeight`/`useMonitorDetails` 收敛进 `decouple-visual-contract.spec.js` | ✅ |
+
+**结论**：**隔离层（P0）已经成体系并工作**。数据库模块 0 依赖 store、对上仅 6 个低频窄语义上游文件，`constants.js` 的 55 行 DB 常量已外提，挂载哨兵 + 契约守护在位。
+
+### 1.2 落地状态（P1–P4 结构性解耦，2026-12-02 核对）
+
+| 项 | 现状 |
+|---|---|
+| **P1 高 ROI 解耦（9 文件）** | ✅ **全部落地**（commits `8697aea6b`…`1267e690c`）。13 文件批量总账 4420/1095 → 769/222（−83%）（含 P2 批次 1/2；加批次 3 后 15 文件 5001/1151 → 979/280）；highlight-addon 与 attach-addon-custom 整文件 fork 归零回上游基线（sha256 逐字节 = 基线）。逐项结果见 §2.1 |
+| **P2 中 ROI** | 🔄 进行中：批次 1（vnc/rdp/spice 三件套 L3 fork，−1414 行）✅ `1d4814c22`；批次 2（mcp-handler DB API 外提，−256 行）✅ `3ff1222d3`；批次 3（tab.jsx + store/tab.js 关联对，add 581→210）✅ 收口提交（含 3 处前批次破损修复）；批次 4-6 与专项批次（agent.js + layout.jsx）排队；tree-list 建议接受不动（归 P3）。逐项见 §2.2 |
+| **P3 批量廉价** | 未开始（51 个 I/A 型小改；tree-list 多选织入建议在本阶段"接受"） |
+| **P4 白名单** | ⚠ **方案已改**（用户 2026-11-30 拍板）：原文的 `git checkout 6f0ec43c -- <5 文件>` 是数据丢失级操作——5 个白名单文件合计上千行本地定制（如 `keyword-presets.js` +612/−187），整文件覆盖会全部抹掉。改为 **dry-run 报告脚本**：只输出"哪些白名单文件会在下次 merge 冲突、最小人工处理集合"，绝不覆盖工作区。未实施 |
+| **值篡改 `error` 清零** | `treeEditorRowHeight`/`borderRadius` 已转 `registered`（契约锁定） | ✅ 已解决，确认无 `error` |
+
+---
+
+## 2. 实施顺序（分阶段，每阶段可独立回滚）
+
+> 顺序铁律：**先 P0 确认 → P1 高 ROI → P2 → P3 → P4**。不按行数，按 ROI（`EARC/effort`，见 v2 §4.4）。
+
+### 阶段 0：确认 P0 门禁全绿（前置条件）
+
+```bash
+# Node 24 绝对路径（AGENTS.md §10）
+/home/dp25/.local/opt/node-v24.22.3/bin/node src/build/bin/decouple-guard.js --mounts
+# 期望：全绿（条目数随外提演进，2026-12-02 为 17 registered / 17 found / 0 missing，以 guard 实际输出为准）
+/home/dp25/.local/opt/node-v24.22.3/bin/node src/build/bin/decouple-guard.js --json
+# 期望：Value_tamper_error = 0
+/home/dp25/.local/opt/node-v24.22.3/bin/node --test src/test/unit-ci/db-isolation-contract.spec.js src/test/unit-ci/decouple-visual-contract.spec.js
+# 期望：pass 35 / fail 0 / cancelled 0
+```
+任何一条红 → **停，先修 P0**。P0 不绿就做 P1，等于在流沙上盖楼。
+
+### 阶段 1：P1 高 ROI（9 个文件）——✅ 全部落地
+
+**顺序 = ROI 降序（v2 §6.2）**。每个文件一个 commit，行为零变更。**落地结果列（2026-12-02 实测）**：路线图原验收数字多处不可达（交织型 B 类修改为数学地板），按实际修订。
+
+| # | 文件 | 手段 | 落地结果（commit） |
+|---|---|---|---|
+| 1 | `app/lib/ipc.js` | L2：`ipc-local-ops.js` 工厂注入（asyncGlobals/documentDbGlobals 36 函数） | ✅ `8697aea6b`：338/2 → **14/2**；键集合 92/8 + 36 函数源码快照逐字锁 |
+| 2 | `terminal/terminal.jsx` | A/B 分组外提（termBox 观察器 + 高亮轨热更新 → `term-box-observer.js`/`term-highlight-track.js`） | ✅ `a95b56523`：160/26 → **37/26**（"16 hunks → 1"不可达：B 类 9 + 接线 5 = 14 hunks 数学地板）；render() 交织修改保留 |
+| 3 | `main/main.jsx` | A 类弹层挂载收敛 `local-boot-registry.jsx`（LocalModals + LocalRightPanelContent 双导出） | ✅ `af33ce563`：119/15 → **87/15**、18→12 hunks（"28 hunks → 1"不可达）；6/6 弹层 portal/fixed 无 DOM 顺序依赖 |
+| 4 | `terminal/highlight-addon.js` | L3：fork `highlight-addon-local.js`（1140 行），controller:14 改指向，终步 checkout base（仅授权路径） | ✅ `1267e690c`：**0/0，M 面 −1140**；双 sha256 证明逐字迁移；spec 改指向 11 + self-test 4 |
+| 5 | `terminal/attach-addon-custom.js` | L3：fork `attach-addon-local.js`（1199 行），term-attach.js:4 改指向 | ✅ `633b7050e`：**0/0，M 面 −1026**；whitelist 锚同步 |
+| 6 | `app/server/session-server.js` | L2：零丢弃链路工厂注入 `session-flow.js`（createSessionFlow） | ✅ `74962d6b1`：164/18 → **54/18**（"18 hunks → 1"不可达：keepalive DSR/spice/vnc 是 B 类行为 fork）；archive.write 位置语义锁死 |
+| 7 | `store/init-state.js` | L1：A 类 19 键外提 `init-state-local.js`（getLocalInitState(ls)） | ✅ `782573161`：63/6 → **15/6**；148 键快照 + 真实执行 initState 验证 |
+| 8 | `session/session.jsx` | ~~L3 采用上游结构~~ **实改为 DB 分支外提**：T3 flex 重构使"采用上游结构"不可行，A 类只有 DB 挂载分支 → `db-session-mount.jsx` | ✅ `ef5d36106`：100/92 → **81/92**、19→18 hunks；session-db-lazy 哨兵条目消除（本地→本地不构成挂载） |
+| 9 | `ai/ai-chat.jsx` | ~~支路 1 减法~~ **实为 G3+G4 保守外提**（用户拍板）：来源条 → `ai-source-bar.jsx`、T04 审批注册 → `ai-approval-registration.js`；G1 图片通道/G2 外部递交保留 | ✅ `b0707355f`：496/58 → **455/58**（重写交织型，fork 无法归零） |
+
+> **落地经验（后续阶段通用）**：① A/B 分类先行——B 类值篡改/交织重写是残留数学地板，路线图的"hunks → 1/减半"类目标对交织型文件不可达，验收数字以实测 A 类规模为准；② 整文件 fork（L3）是唯一能真正归零的手段，前置条件 = 全部本地内容逐字迁入 -local（双 sha256 证明）；③ mounts 哨兵随代码迁移自动演进（--sync-mounts 唯一写入口），宿主→本地 import 在 DB 域外不需哨兵。
+
+**每阶段纪律（强制）**：
+1. 一个阶段只做一类形态，不夹带功能改动。
+2. 结束：`npm run test-unit-ci`（Node 24）+ `npm run lint` + 一次实机页面。
+3. 一个 commit，可 `git revert`。
+4. 改客户端源码后先 `npm run compile` 再跑实机探针。
+5. 行为零变更：`ai-chat` 减法必须逐项列"丢失能力"并经确认。
+6. 每阶段末重跑 `git merge-tree` 冲突重放，把冲突数作为回归数字。
+
+### 阶段 2：P2 中 ROI——🔄 进行中（批次制执行）
+
+12 文件已由实测评估（2026-12-02，逐文件 numstat/A-B 分类/引用面盘点）重排为批次，按「预期 M 面缩减量 ÷ 风险」降序：
+
+| 批次 | 文件 | 手段 | 预期/实际 | 状态 |
+|---|---|---|---|---|
+| 1 | vnc/rdp/spice 三件套（582/248、274/137、99/74） | L3 整文件 fork（消费方都是 session.jsx lazy import，共享 spec 集中） | **−1414 ✅** | ✅ `1d4814c22`：三原文件 0/0，sha256 逐字节 = 基线 |
+| 2 | `store/mcp-handler.js`（276/2） | A 外提：尾部 DB 只读 API 224 行 → `mcp-handler-db-local.js`（安装器模式） | **−256 ✅** | ✅ `3ff1222d3`：20/2、4 hunks；mounts 22→17 |
+| 3 | `tabs/tab.jsx`（225/7）+ `store/tab.js`（356/49） | A 外提关联对：`tab-menu-local.jsx`（246 行：8 个本地菜单项/HANDLER + `insertTabMenuLocalItems`/`extendTabMenuLocalApis` 双安装器 + `defaultTabColor` 单一真源）+ `tab-local.js`（288 行：`extendTabLocalApis(Store)` 安装器 + `pushClosedTab`/`closeTabsBatch` 复用导出） | **−371 ✅** | ✅ 收口提交：`tabs/tab.jsx` 225/7 → **79/4**、`store/tab.js` 356/49 → **131/54**（关联对 M 面变更行 637 → 268，−58%；add 581→210）。3 处前批次破损同批修复，见下方「批次 3 落地记录」 |
+| 4 | `store/common.js`（83/10） | A 外提 `common-local.js`（快赢） | −60 | 排队 |
+| 5 | `app/server/session-ssh.js`（171/15） | A 下沉 `session-ssh/tunnel-runtime.js`（**不做 fork**，10 个测试文件依赖） | −130 | 排队 |
+| 6 | `session/session-control.jsx`（142/29） | A 外提 `session-bar-local.jsx`（SessionBarActions/Status 已存在，续接） | −110 | 排队 |
+| 专项 | `ai/agent.js`（292/34）+ `layout/layout.jsx`（123/43） | L3 fork，**同批专项做**：agent.js 有 12 spec（含 2 个 golden 字节锁）+ whitelist 条目，layout.jsx 有 11 spec | −492 | 排队（最后） |
+| 接受 | `tree-list/tree-list.jsx`（230/8） | **不动**：多选特性织入 8+ 个上游方法、锚点 ~15 处，外提风险 > 收益 | 0 | 归 P3 接受 |
+
+> P2 全部做完预期 M 面 **−2500 行左右**（含批次 1/2 已落地的 −1670）。
+
+**批次 3 落地记录（收口提交 `refactor(decouple): P2 批次3 tab 菜单/store 方法外提收口`，即包含本行文字的那条 commit）**
+
+外提规模（相对 merge-base `6f0ec43c` 的 M 面 numstat）：
+
+| 文件 | 外提前 | 外提后 | 说明 |
+|---|---|---|---|
+| `src/client/components/tabs/tab.jsx` | 225/7 | **79/4** | 10 个菜单 handler / 色卡方法（`closeTabsLeft`…`renderColorCard`/`reopenClosedTab`）与本地菜单项构造迁入 `tab-menu-local.jsx`；宿主只留 `insertTabMenuLocalItems(x, ctx)` / `extendTabMenuLocalApis(Tab)` 两处接线与 `defaultTabColor` 的 import |
+| `src/client/store/tab.js` | 356/49 | **131/54** | 8 个 Store 方法（`restoreOnline`/`closeTabsLeft`/`closeAllTabs`/`reopenClosedTab`/`splitTab`/`moveTabToPane`/`closePane`/`autoClosePaneIfEmpty`）+ 已关闭栈私有助手（`snapshotClosedTab`/`pushClosedTab`/`closedTabsPrune`/`closedTabsCap`）+ `closeTabsBatch` 迁入 `tab-local.js`；宿主 installer 末尾一行 `extendTabLocalApis(Store)` |
+| 合计 | 581/56 | **210/58** | 变更行 637 → 268（−369，−58%）；`del` +2 是 `releaseTabResources` 尾部既有缩进规整 + 接线注释换行，无行为改动 |
+
+**同批修复的 3 处前批次破损**（都是"批次 3 只做了一半"留下的真破损，不是本次外提引入的）：
+
+1. **`store/tab.js` 双定义 + 安装器从未被调用**——`tab-local.js` 已写好 8 个方法，但宿主里同名 5 个方法没删（两份定义），且 `extendTabLocalApis(Store)` 没有调用点。运行时后果：`restoreOnline` / `closeTabsLeft` / `closeAllTabs` 在 store 实例上是 `undefined`（`main.jsx` 的 online 复位监听拿到空回调，右键"关闭左侧/关闭全部"抛 TypeError）。修法：宿主删干净重复定义 + installer 末尾接线 + spec 补 5 条"安装器必须被调用、外提方法在逻辑单元里只允许一份"的断言（`tab-reopen-closed.spec.js` 新增 describe 组）。运行时已用真实例核对 8/8 方法挂在 store 上。
+2. **`tab-reopen-closed.spec.js` 6 条红断言的是已迁走的源码位置**——不是源码坏，是断言指向漂移。按语义改指向：A 类（上游基线不存在的本地方法/菜单项）读 `tab-local.js` / `tab-menu-local.jsx`，B 类与接线（对上游已有代码的就地改写、installer 调用）继续读 `tab.js` / `tab.jsx`；断言一条没删、正则一处没放宽（`closeTabsBatchBody()` 改为在 `tab-local.js` 里从 `export async function closeTabsBatch` 切到 `export function extendTabLocalApis`）。头注释登记了这条"哪类读哪个文件"的口径。
+3. **`client-package.spec.js` 的 UNRESOLVED_IMPORT**——`vnc/rdp/spice` 三个上游 `*-session.jsx` 仍 import `../common/remote-session-shell`，而本地 S0 契约已把该文件改名为 `session-shell.jsx`。三种做法里选**跳过**（照抄 `t1-sweep-guard.spec.js` 的 `FORKED_UPSTREAM_PAGES` 先例，在 import 解析遍历里排除这 3 个路径）：新建同名垫片会违反 S0 契约（多一个本地文件冒充上游依赖），删这 3 个上游文件会让下一次 merge 变成删除冲突；跳过是唯一"零本地新增 + 零上游改动"的选项，并由 4 条新断言锁死清单不许变长、每个被排除页确有 `-local.jsx` 替代者、被排除页仍 import 旧命名（本地一改动即失效）。
+
+顺带修的两处 spec 指向漂移（同属"外提后断言读错文件"，不动源码）：`move-tab-to-pane.spec.js` 改读 `tab-local.js`；`remote-session-release.spec.js` 的批量关闭组拼接 `tab.js + tab-local.js`。另修 `mcp-keepalive.spec.js` 固定端口与 `mcp-exec.spec.js` 撞车（30854 → 30867，撞端口会让整组子测试变 `cancelledByParent`，表现为"fail 0 但 cancelled 一堆"）；撞了两次的根因是唯一性检查只按大写 `PORT =` 做，`mcp-exec` 把端口写成小写 `port` 常量，所以本批加了一条"30000 段固定端口不得跨 spec 文件重复"的断言（全仓大小写扫描 + 剥注释）。
+
+**批次 3 单测计数**（Node 24，同一份 478 个 spec 清单 = 全目录去掉 3 个需要本地 ssh 服务的 `session-ssh*`；判定看退出码 + cancelled）：
+
+| | tests | pass | fail | cancelled | exit |
+|---|---|---|---|---|---|
+| before（HEAD `2bc0df344`，`git worktree` 隔离实测） | 7220 | 7152 | 40 | 27 | 1 |
+| after（本 commit） | **7232** | **7174** | **39** | **18** | 1 |
+
+- `fail 40 → 39`：唯一 delta 是 `client-package` 的 UNRESOLVED_IMPORT 转绿；其余 39 条与 HEAD 逐条一致（agent 金标/ai-http/zmodem/desktop-update/linux-tar-sandbox/db-isolation/i18n 等既有红原样保留，集合逐条比对相同）。
+- `cancelled 27 → 18`：消失的 9 条是 HEAD 上 `mcp-keepalive` 与 `mcp-exec` 抢 30854 导致；剩下的 18 条全部是 3 个 agent/mcp 金标 spec 的既有 cancelled。
+- `tests +12`：新增断言（`tab-reopen-closed` +5、`client-package` +4、`db-agent-tools` +2、`mcp-keepalive` +1）；`pass +22` = 新增 12 + `client-package` 1 + 端口修好后转绿的 9。
+- 门禁：`npm run lint` exit 0（含修掉批次 2 遗留的 `no-unused-vars`）、`npm run compile` exit 0（`[check-cm6-chunk] OK`）、`decouple-guard --mounts --direction` exit 0（mounts 17/17、direction 24/24、0 missing / 0 stale）。
+
+### 阶段 3：P3 批量廉价（51 个 I/A 型小改）
+
+**目标不是减行数，是减 hunk 数**。规则：每个上游文件 ≤1 个不连续新增块 + 哨兵首行。优先 `main.jsx`（已在 P1）、`term-init.js`、`file-item.jsx`（+92/−0 纯追加也冲突）、`layout-item.jsx`、`on-tab-drop.js`、`preload.js`。
+
+### 阶段 4：P4 白名单——⚠ 方案已改（用户 2026-11-30 拍板）：dry-run 报告，不做还原
+
+~~建 `src/build/decouple/restore-upstream.sh`~~ → **改为 dry-run 报告脚本** `src/build/decouple/whitelist-conflict-report.js`：
+
+- **原因**：原方案的 `git checkout 6f0ec43c -- <5 文件>` 是数据丢失级操作——5 个白名单文件全部是 M 面（上游被本地修改），合计上千行本地定制（`keyword-presets.js` +612/−187 等），整文件覆盖会全部抹掉。回滚点纪律：还原"某次改动"要回到加改动之前的提交，不是上游基线。
+- **新方案**：merge 前跑 dry-run，只输出报告不覆盖工作区——哪些白名单文件会在本次 merge 冲突、冲突 hunk 定位、最小人工处理集合。
+- 未实施。
+
+> ⚠ **白名单 ≠ 零风险**（v2.1 订正）：该象限实测冲突率 35.7%。白名单的意思是**主动接受每年约 85 次敲门成本，换不投入改造**，要记账，不能写成"无风险"。
+
+---
+
+## 3. 配套机制（搭好后再动 P1）
+
+### 3.1 冲突重放接入 CI（D7）
+
+```bash
+git merge-tree --write-tree --name-only <本地父> <上游父>
+```
+秒级、无副作用。把它做成 `git merge` 前的预检脚本：输出本次会冲突的文件集，与 `baseline.json` 对比，**冲突数不得较基线上升**。
+
+### 3.2 值篡改四级门禁（§8.3）
+
+`decouple-guard.js` 已做 57 条粗扫。补 `impactedUpstreamFiles`（波及面）后，按四级定级：
+- `Value_tamper_error`（门禁，必须 0）
+- `Value_tamper_registered` / `Value_tamper_warn`（明细）
+
+### 3.3 构建物隔离
+
+`package.json` / `package-lock.json` 从 EARC、四象限**全部剔除**，单列 `[构建物]` 段。依赖单独 commit + lock 重生成。
+
+---
+
+## 4. 验收总判据（全做完后）
+
+| 指标 | 目标 | 实测（2026-12-02，HEAD `2bc0df344` + P2 批次 3 收口提交） |
+|---|---|---|
+| M 面文件数 | 262 → <175（P1 −9 + P2 若干 + P3 不减文件数） | 进行中：P1 归零 2（highlight/attach-addon）、P2 批次 1 归零 3（vnc/rdp/spice） |
+| M 面变更行 | 产品口径 → 结构性下降 | **P1 9 文件 3189/634 → 743/217；加 P2 批次 1/2/3，15 文件 5001/1151 → 979/280（−80%）**；批次 3 关联对单独看 637 → 268（−58%） |
+| 每次合并冲突数 | 不上升（以 `git merge-tree` 重放为准） | 未系统重放（P1/P2 各批次以 spec+guard 代替，重放待 P2 收口后补一轮） |
+| `Value_tamper_error` | = 0（P0 已达成，保持） | = 0，保持 |
+| `AddAdd_count` | = 0（保持） | = 0，保持 |
+| 数据库模块对上依赖 | 仅 6 个白名单文件（保持） | 保持 |
+| `self-test/**` 度量 | 不入仓库、不入度量（AGENTS.md §1/§3） | 保持 |
+
+> **未验证项（如实登记）**：P1/P2 全部落地经契约 spec + guard + compile 验证，但**无真实 Electron 实机回归**（SSH/SFTP/DB/MCP 通道、终端渲染交互）；P1-2 改了 terminal.jsx 生命周期接线，实机异常时优先查该处。
+
+---
+
+## 5. 一次 merge 的标准流程（把解耦收进日常）
+
+```bash
+# 1) 拉上游
+git fetch upstream
+
+# 2) 预检：冲突重放 + 解耦门禁
+git merge-tree --write-tree --name-only HEAD upstream/master > /tmp/conflicts.txt
+node src/build/bin/decouple-guard.js --mounts      # 期望全绿
+node src/build/bin/decouple-guard.js --json        # Value_tamper_error = 0
+
+# 3) 冲突重放集若 > 基线 → 逐文件按 P1/P2/P3 处置
+# 4) merge
+git merge upstream/master
+
+# 5) 收口：跑全量单测 + 实机探针 + run-bdebfast.sh 打测试包（AGENTS.md §7）
+# 6) 冲突合并 → 按 AGENTS.md §8 列「冲突点/影响/方案/效果」
+```

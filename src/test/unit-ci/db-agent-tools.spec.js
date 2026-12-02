@@ -741,3 +741,39 @@ describe('db-agent-tools：N10b Redis 只读 + 结构 diff（源码契约）', (
     assert.match(src, /need a Redis tab/, '提示词没说清 redis 工具要 Redis 页签')
   })
 })
+
+describe('P2 批次2 外提接线：DB 只读方法只允许一份，且宿主必须调用安装器', () => {
+  // 本组防的正是批次 2 收口后留下的真实破损：DB 只读 API 全部搬到 -local，
+  // 但宿主顶部还留着 const MCP_HANDLER 再没读过（`npm run lint` 直接
+  // no-unused-vars 红），也就是"方法搬走了、接线没人校验、断言全指新文件"。
+  // 用源码契约把"宿主只许 import + 调用安装器"钉住，这类漂移下次就红在单测里。
+  test('宿主 import 安装器，并在 installer 尾部调用 extendMcpDbApis(Store)', () => {
+    const host = read(MCP_HANDLER)
+    assert.match(
+      host,
+      /import \{ extendMcpDbApis \} from '\.\/mcp-handler-db-local\.js'/,
+      '宿主没 import 安装器：store 上不会有 DB 只读方法'
+    )
+    assert.match(
+      host,
+      /\n {2}extendMcpDbApis\(Store\)\n\}/,
+      '安装器必须是 installer 的最后一行：挂载时机与外提前同一次 installer 调用内'
+    )
+  })
+
+  test('宿主不再就地定义 DB 只读方法（外提后删干净，逻辑单元内只允许一份）', () => {
+    const host = read(MCP_HANDLER)
+    const local = read(MCP_HANDLER_DB_LOCAL)
+    const names = [...local.matchAll(/Store\.prototype\.([A-Za-z0-9_]+) =/g)].map(m => m[1])
+    assert.ok(
+      names.length >= 10,
+      `-local 里解析出的方法只有 ${names.length} 个，正则或文件结构变了`
+    )
+    names.forEach(name => {
+      assert.ok(
+        !host.includes(`Store.prototype.${name} =`),
+        `${name} 在宿主里还有第二份定义（外提只做了一半）`
+      )
+    })
+  })
+})

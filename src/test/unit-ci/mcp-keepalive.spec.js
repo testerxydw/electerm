@@ -13,6 +13,8 @@ const { test, describe, before, after } = require('node:test')
 const assert = require('assert/strict')
 const axios = require('axios')
 const Module = require('module')
+const fs = require('node:fs')
+const path = require('node:path')
 
 let capturedIpcHandler = null
 const mockIpcMain = {
@@ -128,7 +130,24 @@ async function captureRendererCall (fn) {
 }
 
 describe('set_electerm_terminal_keepalive – tool surface & wiring', () => {
-  const PORT = 30854
+  // 固定端口必须全仓唯一：unit-ci 按文件并行跑，两个 spec 抢同一个端口时后到的
+  // 那个在 before hook 里 bind 失败 → 整组子测试被标 cancelledByParent，
+  // 表现为「fail 0 但一堆 cancelled」且随调度随机出现（2026-12-02 实测：同一个
+  // 478 文件清单跑三次拿到 cancelled 18 / 27 / 27）。
+  //
+  // 教训（两次都栽在同一件事上）：**只按大写 `PORT = ` 做唯一性检查是不够的**。
+  // mcp-exec.spec.js 的 widget SSE 用例把小写 `port` 常量指向 30866，
+  // 第一次修撞车时 grep 漏了它，改到 30866 后又把那条用例打红（它 2s 超时 →
+  // "widget stop ends an open MCP SSE stream"）。所以本文件尾部的
+  // `unit-ci 固定端口唯一性` 组大小写全扫 30000 段做互斥断言（扫描前先剥注释，
+  // 否则这段说明文字自己就会被算成一次"占用"）。
+  //
+  // 30000 段当前占用（改端口前先看尾部那条唯一性断言，它会直接告诉你空位）：
+  // 30852–30854（mcp-exec）、30862–30863（mcp-tasks）、30864–30865
+  // （mcp-command-rules）、30866（mcp-exec 的小写 port 常量）、30975–30980
+  // （free-port.spec.js 断言这段必须空闲，谁 bind 谁打红）、31000
+  // （mcp-launch-config 的 mock 配置，不监听）。本文件用 30867。
+  const PORT = 30867
   let instance = null
 
   before(async () => {
@@ -196,5 +215,55 @@ describe('set_electerm_terminal_keepalive – tool surface & wiring', () => {
     const tool = tools.find(t => t.name === 'get_electerm_terminal_status')
     assert.ok(tool.description.includes('keepalive'),
       'status tool description should mention the keepalive field')
+  })
+})
+
+describe('unit-ci 固定端口唯一性（按文件并行跑，同端口必 bind 失败）', () => {
+  // 为什么这条断言要存在：同一份 481 个 spec 的清单，只要有两个文件把监听端口
+  // 写死成同一个数，后到的那个在 before hook 里 bind 失败 → 整组子测试被标
+  // cancelledByParent。汇总里 `fail` 不涨、`cancelled` 涨，而且随调度随机出现，
+  // 表现为"这次跑 18、下次 27"的幽灵红。两次撞车（30854、30866）都是靠翻日志
+  // 才定位到的，成本远高于这条断言。
+  //
+  // 只扫 30000–39999：这一段是 unit-ci 自己分配的监听端口段；2222/3389/5900
+  // 这类是协议默认端口，出现在 mock 配置里但从不 bind，按文件去重会全是误报。
+  const PORT_FLOOR = 30000
+  const PORT_CEIL = 39999
+
+  // 剥注释再扫：本文件抬头就写着"308xx 段被谁占了"，不剥的话说明文字自己就会
+  // 被算成一次占用。这里只需要一个足够好的启发式（端口赋值不会出现在注释里）。
+  function stripComments (src) {
+    return String(src)
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/[^\n]*/g, '')
+  }
+
+  test('30000 段的固定端口不得跨 spec 文件重复', () => {
+    const dir = __dirname
+    const owners = new Map()
+    for (const name of fs.readdirSync(dir).filter(n => n.endsWith('.spec.js'))) {
+      const src = stripComments(fs.readFileSync(path.join(dir, name), 'utf8'))
+      const re = /\b[Pp][Oo][Rr][Tt]\s*[:=]\s*(\d{4,5})\b/g
+      let m
+      while ((m = re.exec(src)) !== null) {
+        const port = Number(m[1])
+        if (port < PORT_FLOOR || port > PORT_CEIL) {
+          continue
+        }
+        if (!owners.has(port)) {
+          owners.set(port, new Set())
+        }
+        owners.get(port).add(name)
+      }
+    }
+    const dupes = [...owners.entries()]
+      .filter(([, files]) => files.size > 1)
+      .map(([port, files]) => `${port}: ${[...files].sort().join(' + ')}`)
+    assert.deepEqual(
+      dupes,
+      [],
+      '以下固定端口被多个 spec 共用，并行跑会 bind 失败并让整组子测试变 cancelled：\n' +
+        dupes.join('\n')
+    )
   })
 })

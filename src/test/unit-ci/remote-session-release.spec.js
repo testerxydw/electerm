@@ -10,6 +10,7 @@ const VNC = path.join(SRC, 'client/components/vnc/vnc-session-local.jsx')
 const SPICE = path.join(SRC, 'client/components/spice/spice-session-local.jsx')
 const SERVER = path.join(SRC, 'app/server/session-server.js')
 const TAB_STORE = path.join(SRC, 'client/store/tab.js')
+const TAB_LOCAL = path.join(SRC, 'client/store/tab-local.js')
 const SESSION = path.join(SRC, 'client/components/session/session.jsx')
 
 const read = p => fs.readFileSync(p, 'utf8')
@@ -187,7 +188,11 @@ describe('子进程兜底定时器：任何一条通道连上都不该误杀', (
 })
 
 describe('tab 关闭：统一的按 tab 资源释放', () => {
-  const src = read(TAB_STORE)
+  // 批次 3 外提后（P2-3）：releaseTabResources / removeTabs / reloadTab /
+  // closeTabsRight / closeOtherTabs 是 B 类，逐字留在宿主 tab.js；
+  // closeTabsBatch 与 closeTabsLeft / closeAllTabs 是 A 类，搬进 tab-local.js。
+  // 两边合起来才是"关闭收口"这一个逻辑单元，所以读拼接文本（同 init-state-source.js 口径）。
+  const src = read(TAB_STORE) + '\n' + read(TAB_LOCAL)
 
   test('releaseTabResources 覆盖数据库连接/会话数据/快速命令/录制状态', () => {
     assert.match(src, /function releaseTabResources \(tab\)/)
@@ -205,7 +210,7 @@ describe('tab 关闭：统一的按 tab 资源释放', () => {
     }
     const batch = src.split('async function closeTabsBatch')[1] || ''
     assert.ok(batch, '缺 closeTabsBatch：批量关闭的统一收尾')
-    assert.match(batch.split('export default')[0], /store\.removeTabs\(/,
+    assert.match(batch.split('export function extendTabLocalApis')[0], /store\.removeTabs\(/,
       'closeTabsBatch 必须把删除交给 removeTabs（释放/压栈/指针都在里面）')
     for (const fn of ['closeOtherTabs', 'closeTabsRight', 'closeTabsLeft', 'closeAllTabs']) {
       const block = (src.split(`Store.prototype.${fn}`)[1] || '').split('Store.prototype.')[0]

@@ -13,6 +13,11 @@ const ROOT = path.join(__dirname, '../../..')
 // constants.js also imports png assets, which node cannot load either. Provide
 // the minimal splitConfig the implementation reads, and guard against drift
 // with a source check against constants.js.
+//
+// 批次 3 外提后（P2-3）：moveTabToPane 是本地自有方法（上游基线没有），实现搬进
+// src/client/store/tab-local.js 的 extendTabLocalApis 安装器里，方法体缩进与
+// 外提前一致（2 空格），所以求值用的正则不用改，只改读取的文件。宿主 tab.js
+// 里已经不该再有第二份（tab-reopen-closed.spec.js 的"只允许一份"断言锁住）。
 const MIN_SPLIT_CONFIG = {
   c1: { children: 1 },
   c2: { children: 2 },
@@ -21,13 +26,13 @@ const MIN_SPLIT_CONFIG = {
 
 const loadMoveTabToPane = async () => {
   const src = fs.readFileSync(
-    path.join(ROOT, 'src/client/store/tab.js'),
+    path.join(ROOT, 'src/client/store/tab-local.js'),
     'utf8'
   )
   const match = src.match(
     /Store\.prototype\.moveTabToPane = function[\s\S]*?\n {2}\}/
   )
-  assert.ok(match, 'moveTabToPane definition not found in src/client/store/tab.js')
+  assert.ok(match, 'moveTabToPane definition not found in src/client/store/tab-local.js')
   const sandbox = {
     Store: { prototype: {} },
     splitConfig: MIN_SPLIT_CONFIG
