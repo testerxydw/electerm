@@ -1,11 +1,11 @@
 /**
- * M10 基线锚点（T03 配套）· 内置工具 37 锁 + 别名前缀契约 + 边界块包装形状。
+ * M10 基线锚点（T03 配套）· 内置工具数锁（现为 41）+ 别名前缀契约 + 边界块包装形状。
  *
  * 三件事，全是指向「将来谁改坏了别让它绿着」的护栏：
- *   1. `agentTools` 恰好 37 个（设计 §1-S6：37 项工具 ↔ 37 个 case），名字
- *      全部 `[a-z0-9_]`、不重复、没有一个以 `mcp__` 开头（S7：前缀隔离是
+ *   1. `agentTools` 恰好 `BUILTIN_COUNT` 个（设计 §1-S6：工具 ↔ case 一一对应），
+ *      名字全部 `[a-z0-9_]`、不重复、没有一个以 `mcp__` 开头（S7：前缀隔离是
  *      executeToolCall 外部分支的唯一路由依据）；
- *   2. `executeToolCall` 的 switch 对 37 个名字逐个有 case（源码文本断言）；
+ *   2. `executeToolCall` 的 switch 对每个名字逐个有 case（源码文本断言）；
  *   3. 渲染层 `external-tool-guard.js` 的前缀与主进程 `tool-name.js` 的
  *      `PREFIX` 一致 —— 任何一边单独改前缀，别名就路由不进外部分支。
  *
@@ -33,9 +33,13 @@ const GUARD = path.join(ROOT, 'client/common/external-tool-guard.js')
 // 真实文件：目标写死、不派生，也就没有"派生错了还悄悄测别的模块"的余地。
 const BLOCK = path.join(ROOT, 'client/common/untrusted-block.js')
 
-// F1（判据文档 §0）：内置工具 37 个，这是 M10 基线的数字。
+// F1（判据文档 §0）：内置工具数锁定，这是 M10 基线的数字。
 // 2026-11-13 合并上游 v5.10.1：#4728 新增 export_bookmarks，36 -> 37。
-const BUILTIN_COUNT = 37
+// 2026-12-02 重新冻结：8f343e494 合入 upstream 6f0ec43c 时带进 4 个工具
+// （add_theme / add_quick_command / list_settings / update_setting）与 3 行
+// 提示词（+640 字符），相对 8f343e494^1 为纯新增、其余逐行相同。37 -> 41。
+// 断言口径没有放宽：仍是 `agentTools.length === BUILTIN_COUNT` + 名字集合无重复。
+const BUILTIN_COUNT = 41
 
 let mod = null
 let toolsSandbox = null
@@ -53,7 +57,7 @@ after(() => {
 })
 
 describe('builtin tool baseline (M10 / F1)', () => {
-  it('agentTools 恰好 37 个，agentToolNames 与之一一对应', () => {
+  it('agentTools 恰好 41 个，agentToolNames 与之一一对应', () => {
     const { agentTools, agentToolNames } = mod
     assert.equal(agentTools.length, BUILTIN_COUNT, `内置工具数从 ${BUILTIN_COUNT} 漂了`)
     assert.equal(agentToolNames.length, BUILTIN_COUNT)
@@ -64,7 +68,7 @@ describe('builtin tool baseline (M10 / F1)', () => {
     )
   })
 
-  it('37 个名字全部 [a-z0-9_]、唯一、且不以 mcp__ 开头（S7）', () => {
+  it('41 个名字全部 [a-z0-9_]、唯一、且不以 mcp__ 开头（S7）', () => {
     const names = mod.agentToolNames
     assert.equal(new Set(names).size, BUILTIN_COUNT, '内置工具名出现重复')
     for (const name of names) {
@@ -73,7 +77,7 @@ describe('builtin tool baseline (M10 / F1)', () => {
     }
   })
 
-  it('executeToolCall 对 37 个名字逐个有 case（源码文本断言）', () => {
+  it('executeToolCall 对 41 个名字逐个有 case（源码文本断言）', () => {
     const source = fs.readFileSync(AGENT_TOOLS, 'utf8')
     const missing = mod.agentToolNames.filter(name => !source.includes(`case '${name}'`))
     assert.deepEqual(

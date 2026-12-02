@@ -22,12 +22,15 @@
  *
  * 防漂移（**这条比基线本身重要**）：
  *   本文件里的 `GOLDEN` 是**唯一**输入，spec 不读任何文档。
- *   文档 §7 附录里的 2258 / sha256 只是给人做交叉校验的注释——
+ *   文档 §7 附录里的 2898 / sha256 只是给人做交叉校验的注释——
  *   如果哪天有人把文档数字改坏，本 spec 不会跟着变绿。
  *
  * 基线来源：2026-11-10 冻结（commit `f6e79ae6`）；2026-11-13 合并上游
  *           v5.10.1 重新冻结：#4728 新增 export_bookmarks，逐行 diff 确认
  *           只多两行工具描述（含凭据不返回护栏）。
+ *           2026-12-02 再次重新冻结：`8f343e494` 合入 upstream `6f0ec43c`
+ *           时带进 4 个工具与 3 行提示词（+640 字符），详见常量上方的
+ *           provenance 注释与 commit body 里的 `diff -u`。
  *           固定入参 `{ languageAI: 'en', roleAI: '' }`、
  *           `window.store.getLangName() === 'english'`、`window.et = {}`。
  * 基线不许「重新冻结」：不一致就必须逐字符 diff 出差异并修实现；
@@ -53,11 +56,18 @@ const ROLE = path.join(ROOT, 'client/common/ai-role.js')
 
 const GOLDEN_INPUT = { languageAI: 'en', roleAI: '' }
 const GOLDEN_UI_LANG = 'english'
-const GOLDEN_LENGTH = 2258
-const GOLDEN_SHA256 =
-  '6e5d13a11daa2d3fa131bf22356b04fd33e0c52fccd94cfcb0c38c07f969f964'
 
-// 冻结基线全文（2026-11-13 重新冻结）。不要「修一下」让它变绿。
+// 2026-12-02 重新冻结：8f343e494 合入 upstream 6f0ec43c 时带进 4 个工具
+// （add_theme / add_quick_command / list_settings / update_setting）与 3 行
+// 提示词（+640 字符），相对 8f343e494^1 为纯新增、其余逐行相同。
+// 也就是说：漂移不是本地改的，也不是基线错，是「保留本地定制的合并」把上游的
+// 新工具描述一并带进来了。二分证据与 diff 见该 commit body。
+// 断言口径没有放宽：仍然精确 length + sha256 全等 + 全文比对。
+const GOLDEN_LENGTH = 2898
+const GOLDEN_SHA256 =
+  'bf6ec51b6840f89a9127d473089fdaeac024a220865f1cb0735438c9b0adb3df'
+
+// 冻结基线全文（2026-12-02 重新冻结）。不要「修一下」让它变绿。
 const GOLDEN = `You are a helpful assistant.
 
 You are operating inside electerm, a terminal/SSH client. You have access to tools that let you:
@@ -65,6 +75,8 @@ You are operating inside electerm, a terminal/SSH client. You have access to too
 - Open new terminal tabs (local or SSH)
 - Manage bookmarks (create, list, open connections)
 - Export a filtered subset of bookmarks to a file (the user confirms it in a panel, and bookmark credentials are never returned to you)
+- Create custom color themes with add_theme and reusable quick commands with add_quick_command. Only apply a new theme or execute saved commands if the user asks.
+- Change electerm preferences with list_settings and update_setting.
 - Switch between tabs
 - Transfer files via SFTP (upload, download, list, read, delete remote files)
 - Inspect an open database session (current connection/database/table, table list, table structure, the result set the user is looking at), compare two tables' structure, and write SQL into its editor
@@ -78,6 +90,7 @@ If a command produces errors, analyze the output and try to fix the issue.
 Prefer using the active terminal unless the user specifies otherwise.
 For SSH connections, prefer using open_tab to connect directly, or create a bookmark with add_bookmark and open it with open_bookmark if the user wants to save the connection.
 To export bookmarks, call export_bookmarks once with a filter object (for example type "ssh" plus hasPrivateKey true for "all SSH bookmarks that use a private key") and tell the user the panel is open. Never ask the user to paste a password or private key, and never expect a tool to hand you one.
+For electerm settings, look up the requested key with list_settings, then match the user's intent using the returned labels, behavior descriptions and attributes. Pass the selected value to update_setting. If the choices leave the user's intent unclear, ask a focused question. The interface language key is language. Report any required reload or restart. Only change electerm settings through these tools.
 For file transfers, use the sftp_upload and sftp_download tools. The tab must be an SSH/FTP connection with SFTP initialized.
 
 Reply in en language.`
@@ -228,7 +241,7 @@ describe('agent system prompt golden (M10-③)', () => {
     delete globalThis.window
   })
 
-  it('基线与冻结值逐字符一致（2258 字符）', () => {
+  it('基线与冻结值逐字符一致（2898 字符）', () => {
     assert.equal(
       actual.length,
       GOLDEN_LENGTH,
@@ -236,7 +249,7 @@ describe('agent system prompt golden (M10-③)', () => {
       '基线不许重新冻结：请逐字符 diff 出哪句变了'
     )
     // 先自己算一次首个差异位置：`assert.equal` 的 diff 只给行级上下文，
-    // 2258 字符里改一个空格时看不出到底哪一位变了。
+    // 2898 字符里改一个空格时看不出到底哪一位变了。
     const max = Math.max(actual.length, GOLDEN.length)
     let firstDiff = -1
     for (let i = 0; i < max; i++) {
