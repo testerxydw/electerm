@@ -650,8 +650,22 @@ function readContractFiles () {
 }
 
 function readBaseline () {
+  return readBaselineAt(BASELINE_FILE)
+}
+
+/**
+ * 读任意路径的基线文件。
+ *
+ * 抽出来是因为 `writeBaseline` 需要"读-改-写"（见那里的注释），而契约 spec
+ * 需要在 `os.tmpdir()` 的副本上模拟一次写回 —— 那条路绝对不能碰真仓库里的
+ * `baseline.json`（里面有 mCount 等真值）。
+ *
+ * @param {string} file 绝对路径
+ * @returns {object|null} 解析后的对象；不存在或坏掉时为 null
+ */
+function readBaselineAt (file) {
   try {
-    return JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8'))
+    return JSON.parse(fs.readFileSync(file, 'utf8'))
   } catch (e) {
     return null
   }
@@ -704,32 +718,107 @@ function renderReport (report) {
   return out.join('\n') + '\n'
 }
 
-/** 把 report 摘要写入基线文件。 */
-function writeBaseline (report) {
-  fs.mkdirSync(CONF_DIR, { recursive: true })
-  const data = {
-    note: '由 decouple-guard.js --update-baseline 生成；仅存基线数值，不存源码内容。' +
-      'priority.hotCount/targetCount 为 null 表示上游无待合并改动、指标不可用（不等于 0 个热区）',
-    generatedAt: new Date().toISOString(),
-    base: report.base,
-    upstream: report.upstream,
-    gate: {
-      mCount: report.gate.mCount,
-      mDeletedPct: report.gate.mDeletedPct,
-      addAddCount: report.gate.addAddCount,
-      contractDelCount: report.gate.contractDelCount,
-      importLeakCount: report.gate.importLeakCount,
-      importLeakProductCount: report.gate.importLeakProductCount,
-      valueTamperCount: report.gate.valueTamperCount,
-      valueTamperSoftCount: report.gate.valueTamperSoftCount
-    },
-    priority: {
-      hotCount: report.priority.hotCount,
-      targetCount: report.priority.targetCount
-    }
+/**
+ * 本函数负责计算的 gate 指标键。**只有这些会被覆盖**，其余顶层键原样保留。
+ * 写成常量而不是内联对象字面量，是为了让"谁负责哪些键"一眼可见 ——
+ * 旧的写法是一次性拼出 `gate: {…8 个键…}` 的整体字面量再覆盖整个文件，
+ * 于是任何"别人新增的键"都会被静默丢掉。
+ */
+const GATE_KEYS = [
+  'mCount',
+  'mDeletedPct',
+  'addAddCount',
+  'contractDelCount',
+  'importLeakCount',
+  'importLeakProductCount',
+  'valueTamperCount',
+  'valueTamperSoftCount'
+]
+
+/**
+ * 把 report 摘要写入基线文件（**读-改-写**，不是整体覆盖）。
+ *
+ * ⚠️ 这段注释记录的是一次**真实的数据丢失**，不是防御性编程：
+ * `baseline.json` 现在有两拨写入方 ——
+ *   - `decouple-guard --update-baseline`：写 M 面 / 值篡改 / 契约删除等指标；
+ *   - `merge-replay --write-baseline`：写 `conflict`（合并冲突面）。
+ * 旧实现是"按固定 key 拼一个新对象再 `writeFileSync` 整体覆盖"，于是 guard
+ * 每跑一次 `--update-baseline`，`conflict` 连同 31 条冲突文件清单一并消失，
+ * 而且**没有任何提示**：下一次 `merge-replay` 只会说"基线缺 conflict 字段"，
+ * 没有人会知道是自己上一条命令抹掉的。落地 `conflict` 字段的当天就撞上了这个。
+ *
+ * 所以现在是：读现有内容当底稿 → 只覆盖本函数负责的键 → 写回 → **复读自检**。
+ * 自检失败宁可让 `--update-baseline` 直接失败，也不要静默清零。
+ *
+ * @param {object} report decouple-guard 的报告对象
+ * @param {string} [file] 目标文件，默认仓库内那份（spec 用 tmpdir 副本）
+ * @returns {string} 写入的相对路径
+ */
+function writeBaseline (report, file) {
+  const target = file || BASELINE_FILE
+  fs.mkdirSync(path.dirname(target), { recursive: true })
+  // 1) 读：现有内容即底稿。不存在或坏掉时从空对象起（= 首次建立基线）。
+  const existing = readBaselineAt(target)
+  const data = Object.assign({}, existing || {})
+  // 2) 改：只动本函数负责的键。`conflict` 之类的"别人写的键"一律不碰。
+  data.note = '由 decouple-guard.js --update-baseline 生成；仅存基线数值，不存源码内容。' +
+    'priority.hotCount/targetCount 为 null 表示上游无待合并改动、指标不可用（不等于 0 个热区）'
+  data.generatedAt = new Date().toISOString()
+  data.base = report.base
+  data.upstream = report.upstream
+  const gate = Object.assign({}, data.gate)
+  for (const key of GATE_KEYS) {
+    gate[key] = report.gate[key]
   }
-  fs.writeFileSync(BASELINE_FILE, JSON.stringify(data, null, 2) + '\n')
-  return path.relative(ROOT, BASELINE_FILE)
+  data.gate = gate
+  const priority = Object.assign({}, data.priority)
+  priority.hotCount = report.priority.hotCount
+  priority.targetCount = report.priority.targetCount
+  data.priority = priority
+  // 3) 写前自检：底稿里有 conflict 就必须还在（防"改"这一步把它弄丢）
+  assertConflictKept(existing, data, `${target}（写回前）`)
+  fs.writeFileSync(target, JSON.stringify(data, null, 2) + '\n')
+  // 4) 写后复读自检：序列化/落盘之后再验一次（防"写"这一步把它弄丢）
+  assertConflictKept(existing, readBaselineAt(target), `${target}（写回后）`)
+  return path.relative(ROOT, target)
+}
+
+/**
+ * 断言 conflict 字段没被写丢。
+ *
+ * 只做一件事，但它是这次改动的全部意义：底稿里有 `conflict`，写出来的东西
+ * 就必须也有，且 `files.length === count`（数字与清单各说各话时，差集就无从谈起）。
+ * 不满足就 throw —— `--update-baseline` 失败是可见的，静默清零是不可见的。
+ *
+ * @param {object|null} before 写之前的基线
+ * @param {object|null} after 写之后（或即将写入）的基线
+ * @param {string} where 出错时的定位信息
+ * @returns {void}
+ */
+function assertConflictKept (before, after, where) {
+  if (!before || !before.conflict) {
+    return
+  }
+  const got = after && after.conflict
+  if (!got) {
+    throw new Error(
+      `[decouple-guard] 基线写回会丢失 conflict 字段（${where}）：` +
+      `底稿有 ${before.conflict.count} 条冲突基线，写出来的没有。` +
+      '这说明 writeBaseline 退化成了"按固定 key 拼新对象整体覆盖"。'
+    )
+  }
+  if (!Array.isArray(got.files) || got.files.length !== got.count) {
+    throw new Error(
+      `[decouple-guard] 基线写回破坏了 conflict 的完整性（${where}）：` +
+      `count=${got.count} files.length=${Array.isArray(got.files) ? got.files.length : 'not-array'}`
+    )
+  }
+  if (got.replayedAt !== before.conflict.replayedAt) {
+    throw new Error(
+      `[decouple-guard] 基线写回改了 conflict.replayedAt（${where}）：` +
+      '冲突基线的重放时间是 merge-replay 的记录，guard 不该碰它'
+    )
+  }
 }
 
 /**
@@ -1484,5 +1573,12 @@ module.exports = {
   dbDomainImportGraph,
   deriveDbDomainDeps,
   checkDbDomainDeps,
-  mountIdOf
+  mountIdOf,
+  // 基线读写：契约 spec 要在 tmpdir 副本上模拟一次 --update-baseline，
+  // 验"conflict 不会丢"。绝不可以在真仓库的 baseline.json 上跑。
+  writeBaseline,
+  readBaselineAt,
+  assertConflictKept,
+  GATE_KEYS,
+  BASELINE_FILE
 }
