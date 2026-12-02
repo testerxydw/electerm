@@ -116,8 +116,15 @@ export function extendTabMenuLocalApis (Tab) {
         content={
           <ColorCard
             value={tab.color || defaultTabColor}
-            onChange={this.handleColorChange}
-            onCommit={this.handleColorCommit}
+            // ⚠️ 必须包一层箭头：`handleColorChange`/`handleColorCommit` 是
+            // `Tab.prototype.* = function`（外提后不再是类字段箭头），**不会**
+            // 自动绑定 this。直接写 `onChange={this.handleColorChange}` 是把
+            // 原型方法当值传出去，ColorCard 调用时 this === undefined（严格模式），
+            // 于是 `this.props` 抛 "Cannot read properties of undefined"。
+            // 这是批次 3 外提（43863dc98）引入的真回归，QA 实机点出来的；
+            // 契约 spec（tab-menu-local-this-binding.spec.js）会挡住再写回去。
+            onChange={c => this.handleColorChange(c)}
+            onCommit={c => this.handleColorCommit(c)}
           />
         }
       >
