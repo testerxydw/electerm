@@ -27,7 +27,8 @@ import { StartupQueue } from './startup-queue.js'
 import { detectRemoteShell } from './shell-detect.js'
 import { shortcutExtend, shortcutDescExtend } from '../shortcuts/shortcut-handler.js'
 import { applyMixins } from './mixins/index.js'
-import { switchHighlightAddon } from './highlight-track-controller.js'
+import { observeTermBox, unobserveTermBox, onWindowBack, onTermBoxResize, fitToContainer } from './term-box-observer.js'
+import { handleHighlightTrackUpdate, disposeHighlightTrack } from './term-highlight-track.js'
 import { initMixin } from './mixins/term-init.js'
 import { resizeMixin } from './mixins/term-resize.js'
 import { themeMixin } from './mixins/term-theme.js'
@@ -116,6 +117,12 @@ class Term extends Component {
   termBoxObserver = null
   termBoxEl = null
   termBoxSize = null
+
+  // 引用稳定转发（实现外提在 term-box-observer.js，P1-2）：listener 配对
+  // 与 mixin 调用点（term-resize.js / term-init.js）需要实例方法形态
+  onWindowBack = () => onWindowBack(this)
+  onTermBoxResize = () => onTermBoxResize(this)
+  fitToContainer = () => fitToContainer(this)
 
   timers = {}
 
@@ -213,80 +220,10 @@ class Term extends Component {
       console.error(e)
       this.handleError({ message: e.message })
     })
-    this.observeTermBox()
-    // #4216：最小化后恢复，容器像素尺寸没变 → ResizeObserver 不触发，
-    // xterm 重绘器留白。补可见性/焦点通道，恢复可见时强制一次 fit + refresh。
-    document.addEventListener('visibilitychange', this.onWindowBack)
-    window.addEventListener('focus', this.onWindowBack)
+    observeTermBox(this)
     if (this.props.tab.enableSsh === false) {
       this.props.tab.pane = paneMap.fileManager
     }
-  }
-
-  // 隐藏态（最小化/切到后台）不处理：真正回到前台那一次才重绘。
-  // 用 rAF 等浏览器完成恢复后的布局，fitAndRefresh 内部会跳过 display:none
-  // 的隐藏标签，不会算出 0 列。
-  onWindowBack = () => {
-    if (this.onClose || document.visibilityState !== 'visible') {
-      return
-    }
-    requestAnimationFrame(() => {
-      if (!this.onClose) {
-        this.fitAndRefresh()
-      }
-    })
-  }
-
-  observeTermBox = () => {
-    const el = this.domRef.current
-    if (!el || el === this.termBoxEl) {
-      return
-    }
-    this.unobserveTermBox()
-    this.termBoxEl = el
-    this.termBoxObserver = new ResizeObserver(this.onTermBoxResize)
-    this.termBoxObserver.observe(el)
-    this.onTermBoxResize()
-  }
-
-  unobserveTermBox = () => {
-    this.termBoxObserver?.disconnect()
-    this.termBoxObserver = null
-    this.termBoxEl = null
-    this.termBoxSize = null
-  }
-
-  // 容器尺寸变化 → 一次 fit。隐藏标签（display:none）的实测尺寸为 0，
-  // fitAndRefresh 里的 isElementVisible 守卫会跳过 —— 0 列 fit 会把 shell
-  // 提示符逐字符折行，这是历史 bug 的根因，不能靠 RO 绕开。
-  onTermBoxResize = () => {
-    const el = this.domRef.current
-    if (!el) {
-      return
-    }
-    const width = el.clientWidth
-    const height = el.clientHeight
-    const prev = this.termBoxSize
-    if (prev && prev.width === width && prev.height === height) {
-      return
-    }
-    this.termBoxSize = { width, height }
-    this.fitToContainer()
-  }
-
-  // 字体/连字异步加载完成后单元格尺寸会变（xterm 重测并触发
-  // onDimensionsChange），容器尺寸却没变 —— 只靠 RO 会留下"少几列"的空带。
-  // 用 proposeDimensions 判等，只在不一致时补一次 fit，避免自己 fit 出来的
-  // 尺寸再触发一轮。
-  fitToContainer = () => {
-    if (!this.term || !this.fitAddon) {
-      return
-    }
-    const dims = this.fitAddon.proposeDimensions()
-    if (!dims || (dims.cols === this.term.cols && dims.rows === this.term.rows)) {
-      return
-    }
-    this.fitAndRefresh()
   }
 
   componentDidUpdate (prevProps, prevState) {
@@ -330,55 +267,7 @@ class Term extends Component {
       this.registerTerminalColorQueryHandlers(this.term, this.props.themeConfig)
       this.applyTerminalTheme(true)
     }
-    // 设置面板勾/取消预设 → config.keywords 变了 → addon 热更新规则，
-    // 免去关掉重开 tab 才能看到高亮的麻烦；Term 是 react.Component 不订阅 store，
-    // 所以靠 componentDidUpdate diff 触发。
-    // 同一个下拉还能切 deco/stream 轨（terminalDecorationHighlight），也要即时生效：
-    // 先 dispose 旧轨（流式轨恢复 term.write），再 loadAddon 新轨；新轨直接拿最新
-    // keywords，所以同一次 commit 里关键字也变了时不走下面的 update 旧轨分支。
-    const prevKw = prevProps.config?.keywords || []
-    const curKw = this.props.config?.keywords || []
-    const prevDeco = prevProps.config?.terminalDecorationHighlight === true
-    const curDeco = this.props.config?.terminalDecorationHighlight === true
-    const trackChanged = prevDeco !== curDeco
-    const pending = !!this.highlightPending
-    if (trackChanged && this.term && (this.highlightAddon || pending)) {
-      // 用显式的 pending 标志识别「切轨中」，而不是靠 highlightAddon 为 null：
-      // lazy import 未回时用户再改配置（轨或关键字），这里必须重新发起一次切轨，
-      // tokenRef 递增会让在途请求作废，最终收敛到 this.props.config 最新值。
-      const current = this.highlightAddon
-      this.highlightAddon = null
-      this.highlightPending = true
-      const switchKeywords = this.props.config?.keywords || []
-      switchHighlightAddon({
-        term: this.term,
-        current,
-        config: this.props.config,
-        keywords: switchKeywords,
-        opts: this.highlightOpts,
-        tokenRef: this.highlightSwitchTokenRef,
-        // 与 loadAddon 同一同步 tick 落轨：若放到 Promise.then 的微任务里，
-        // 第二次配置变更可能插在「已 loadAddon、尚未登记新轨」之间造成叠包装。
-        onReady: (addon, token) => {
-          if (token !== this.highlightSwitchTokenRef.value || this.onClose) {
-            return
-          }
-          // await 期间关键字也可能变了：新轨补一次 update，
-          // 否则切轨发起时的 K1 快照会把 K2 永久覆盖掉。
-          const latestKw = this.props.config?.keywords || []
-          if (!isEqual(latestKw, switchKeywords)) {
-            addon.update(latestKw)
-          }
-          this.highlightAddon = addon
-          this.highlightPending = false
-        }
-      }).catch(error => {
-        this.highlightPending = false
-        console.error('highlight track switch failed', error)
-      })
-    } else if (!isEqual(prevKw, curKw) && this.highlightAddon && !pending) {
-      this.highlightAddon.update(curKw)
-    }
+    handleHighlightTrackUpdate(this, prevProps)
     // Reconcile visibility after every React commit, unconditionally: a tab
     // that just got hidden must release WebGL here even when shouldChange is
     // false (that branch above only covers the terminal that just became
@@ -404,9 +293,7 @@ class Term extends Component {
     this.rendererLifecycle?.dispose('unmount')
       ?.catch?.(error => console.error('renderer dispose failed', error))
     this.rendererLifecycle = null
-    this.unobserveTermBox()
-    document.removeEventListener('visibilitychange', this.onWindowBack)
-    window.removeEventListener('focus', this.onWindowBack)
+    unobserveTermBox(this)
     refs.remove(this.id)
     this.detachRightClickGuard()
     // this tab id will never be connected again (reload mints a new one)
@@ -453,17 +340,7 @@ class Term extends Component {
       } catch (_) {}
       this.attachAddon = null
     }
-    // 高亮轨：先作废在途切轨（异步 import 回来后不再 loadAddon），再卸载当前轨
-    if (this.highlightSwitchTokenRef) {
-      this.highlightSwitchTokenRef.value++
-    }
-    this.highlightPending = false
-    if (this.highlightAddon) {
-      this.highlightAddon.dispose?.()
-      this.highlightAddon = null
-    }
-    this.termDimensionsDisposable?.dispose?.()
-    this.termDimensionsDisposable = null
+    disposeHighlightTrack(this)
     if (this.term) {
       this.term.dispose()
       this.term = null

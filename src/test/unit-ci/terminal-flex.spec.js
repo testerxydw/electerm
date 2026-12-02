@@ -5,6 +5,7 @@ const path = require('node:path')
 
 const ROOT = path.join(__dirname, '../../..')
 const TERMINAL = path.join(ROOT, 'src/client/components/terminal/terminal.jsx')
+const TERM_BOX_OBSERVER = path.join(ROOT, 'src/client/components/terminal/term-box-observer.js')
 const TERM_RESIZE = path.join(ROOT, 'src/client/components/terminal/mixins/term-resize.js')
 const TERM_INIT = path.join(ROOT, 'src/client/components/terminal/mixins/term-init.js')
 const SESSION = path.join(ROOT, 'src/client/components/session/session.jsx')
@@ -22,27 +23,27 @@ const MAIN = path.join(ROOT, 'src/client/components/main/main.jsx')
 const load = p => fs.readFileSync(p, 'utf8')
 
 describe('T4-a: xterm fit 由容器实测尺寸驱动', () => {
-  test('terminal.jsx 把 ResizeObserver 挂在 xterm 挂载点（反向：只靠 props 变化触发）', () => {
+  test('terminal.jsx 把 ResizeObserver 挂在 xterm 挂载点（P1-2 外提：接线在宿主、实现在 term-box-observer.js）', () => {
     const src = load(TERMINAL)
-    assert.ok(src.includes('new ResizeObserver(this.onTermBoxResize)'), 'RO 指向 onTermBoxResize')
-    assert.ok(src.includes('this.termBoxObserver.observe(el)'), '观察 .term-wrap-2')
-    const m = src.match(/observeTermBox = \(\) => \{[\s\S]*?\n {2}\}/)
-    assert.ok(m, 'observeTermBox 存在')
-    assert.ok(m[0].includes('this.domRef.current'), '观察 xterm 挂载点 domRef')
+    const obs = load(TERM_BOX_OBSERVER)
+    assert.ok(src.includes('observeTermBox(this)'), '宿主 componentDidMount 一行接线')
+    assert.ok(obs.includes('new ResizeObserver(term.onTermBoxResize)'), 'RO 指向 onTermBoxResize')
+    assert.ok(obs.includes('term.termBoxObserver.observe(el)'), '观察 .term-wrap-2')
+    assert.ok(obs.includes('term.domRef.current'), '观察 xterm 挂载点 domRef')
   })
 
   test('RO 只在尺寸变化时 fit 一次，且走 fitAndRefresh（反向：直接 fitAddon.fit）', () => {
-    const src = load(TERMINAL)
-    const m = src.match(/onTermBoxResize = \(\) => \{[\s\S]*?\n {2}\}/)
+    const obs = load(TERM_BOX_OBSERVER)
+    const m = obs.match(/export function onTermBoxResize \(term\) \{[\s\S]*?\n\}/)
     assert.ok(m, 'onTermBoxResize 存在')
     assert.ok(m[0].includes('clientWidth') && m[0].includes('clientHeight'), '取实测宽高')
     assert.match(m[0], /prev\.width === width && prev\.height === height/, '尺寸判等')
-    assert.ok(m[0].includes('this.fitToContainer()'), '走 fitToContainer')
-    const f = src.match(/fitToContainer = \(\) => \{[\s\S]*?\n {2}\}/)
+    assert.ok(m[0].includes('fitToContainer(term)'), '走 fitToContainer')
+    const f = obs.match(/export function fitToContainer \(term\) \{[\s\S]*?\n\}/)
     assert.ok(f, 'fitToContainer 存在')
     assert.ok(f[0].includes('proposeDimensions()'), '按拟议行列判等')
-    assert.ok(f[0].includes('this.fitAndRefresh()'), '走 fitAndRefresh')
-    assert.ok(!src.includes('this.fitAddon.fit()'), 'terminal.jsx 不得绕过守卫直接 fit')
+    assert.ok(f[0].includes('term.fitAndRefresh()'), '走 fitAndRefresh')
+    assert.ok(!obs.includes('fitAddon.fit()') && !load(TERMINAL).includes('this.fitAddon.fit()'), '不得绕过守卫直接 fit')
   })
 
   test('单元格尺寸变化（字体/连字加载）补 fit（反向：只靠容器 RO）', () => {
