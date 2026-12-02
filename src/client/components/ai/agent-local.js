@@ -48,9 +48,12 @@ export const EXTERNAL_TOOL_BOUNDARY_DECLARATION =
  * Build the agent system prompt.
  *
  * `hasExternal` defaults to `false` and MUST keep the no-external output
- * byte-identical to the frozen M10-③ baseline (1824 chars, golden spec).
+ * byte-identical to the frozen M10-③ baseline, whose exact length and sha256
+ * live in agent-system-prompt-golden.spec.js (GOLDEN_LENGTH / GOLDEN_SHA256).
+ * Do not restate the number here: a duplicated count drifts silently, which is
+ * exactly how this comment ended up 434 chars stale.
  * `hasExternal=true` is a NEW input domain frozen by its own golden spec
- * (agent-system-prompt-external-golden.spec.js) — it is not a re-freeze of the
+ * (agent-prompt-external-golden.spec.js) — it is not a re-freeze of the
  * old baseline. 导出（M17/T03-01）仅为契约测试与路由可达；行为零变更。
  * @param {object} config
  * @param {boolean} [hasExternal]
