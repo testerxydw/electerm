@@ -1,7 +1,10 @@
 import { debounce } from 'lodash-es'
 import message from '../../common/message'
 import { notification } from '../../common/notification'
-import AttachAddon from '../attach-addon-custom.js'
+// P1-5 L3 行为 fork：attach addon 的本地实现整体在 ./attach-addon-local.js
+// （逐字复制自 fork 时的 attach-addon-custom.js，上游文件随后回归上游基线），
+// 本地一切消费方统一从 -local 进。
+import AttachAddon from '../attach-addon-local.js'
 import { createTriggerManager } from '../automation/index.js'
 import { isWin } from '../../../common/constants.js'
 import { isUnsafeFilename } from '../../../common/file-drop-utils.js'

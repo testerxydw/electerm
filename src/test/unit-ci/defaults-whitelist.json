@@ -308,7 +308,7 @@
     "src/client/components/remote-monitor/monitor-details.jsx:126",
     "src/client/components/remote-monitor/monitor-model.js:20",
     "src/client/components/sftp/dir-mirror-modal.jsx:43",
-    "src/client/components/terminal/attach-addon-custom.js:31",
+    "src/client/components/terminal/attach-addon-local.js:31",
     "src/client/components/terminal/mixins/term-touch.js:56"
   ]
 }

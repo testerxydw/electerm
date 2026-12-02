@@ -9,7 +9,7 @@ const path = require('node:path')
 const srcRoot = path.resolve(__dirname, '../..')
 const read = p => fs.readFileSync(path.join(srcRoot, p), 'utf8')
 
-const addonJs = read('client/components/terminal/attach-addon-custom.js')
+const addonJs = read('client/components/terminal/attach-addon-local.js')
 const ipcJs = require('../../build/decouple/ipc-source.js').ipcSources()
 const sessionStoreJs = read('client/store/session.js')
 // init-state 已拆两个物理文件（P1-7 外提），断言读拼接后的逻辑单元

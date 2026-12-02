@@ -11,7 +11,7 @@ global.window = {
   initFolder: ''
 }
 
-const load = () => import('../../client/components/terminal/attach-addon-custom.js')
+const load = () => import('../../client/components/terminal/attach-addon-local.js')
 const loadShell = () => import('../../client/components/terminal/shell.js')
 
 const joined = chunks => chunks.map(c => c.str).join('')

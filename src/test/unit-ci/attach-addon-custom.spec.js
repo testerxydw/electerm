@@ -9,7 +9,7 @@ global.window.xtermAddons = global.window.xtermAddons || {}
 // _flushWrites reads document.hidden for the hidden-window flush fast path
 global.document = global.document || { hidden: false }
 
-const loadModule = () => import('../../client/components/terminal/attach-addon-custom.js')
+const loadModule = () => import('../../client/components/terminal/attach-addon-local.js')
 
 // A terminal whose write contract mirrors xterm's: the callback fires once the
 // data has been "parsed". The lossless FIFO advances and ACKs only from this
