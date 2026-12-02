@@ -90,7 +90,7 @@
 | 2 | `store/mcp-handler.js`（276/2） | A 外提：尾部 DB 只读 API 224 行 → `mcp-handler-db-local.js`（安装器模式） | **−256 ✅** | ✅ `3ff1222d3`：20/2、4 hunks；mounts 22→17 |
 | 3 | `tabs/tab.jsx`（225/7）+ `store/tab.js`（356/49） | A 外提关联对：`tab-menu-local.jsx`（246 行：8 个本地菜单项/HANDLER + `insertTabMenuLocalItems`/`extendTabMenuLocalApis` 双安装器 + `defaultTabColor` 单一真源）+ `tab-local.js`（288 行：`extendTabLocalApis(Store)` 安装器 + `pushClosedTab`/`closeTabsBatch` 复用导出） | **−371 ✅** | ✅ 收口提交：`tabs/tab.jsx` 225/7 → **79/4**、`store/tab.js` 356/49 → **131/54**（关联对 M 面变更行 637 → 268，−58%；add 581→210）。3 处前批次破损同批修复，见下方「批次 3 落地记录」 |
 | 4 | `store/common.js`（83/10） | A 外提 `common-local.js`（安装器模式 + `dropEntryImages` 具名导出） | **−54 ✅**（预期 −60） | ✅ 收口提交：83/10 → **29/12**（变更行 93 → 41，−56%）。3 个 A 类方法（`toggleTransferPanel`/`toggleMonitorPanel`/`setPendingAiPrompt`）+ 模块级 nonce + `dropEntryImages` 迁出；B 类（`explainWithAi` 换实现、`removeAiHistory`/`deleteChatSession`/`clearChatHistory` 里插调用、`buildAiRole` 换值、底部面板 tab 复位）逐字留宿主。见下方「批次 4 落地记录」 |
-| 5 | `app/server/session-ssh.js`（171/15） | A 下沉 `session-ssh/tunnel-runtime.js`（**不做 fork**，10 个测试文件依赖） | **−132 ✅**（预期 −130） | ✅ 收口提交：171/15 → **39/15**（变更行 186 → 54，−71%）。9 个隧道运行时方法下沉、原型安装器在 class 之后立即挂载；B 类（`startTunnels` 重写、`manageTunnel` id 映射、`kill()` 里插 `closeTunnels()`、构造函数两个字段）逐字留宿主，10 个 require 本文件的 spec 一处未改。见下方「批次 5 落地记录」 |
+| 5 | `app/server/session-ssh.js`（171/15） | A 下沉 `session-ssh/tunnel-runtime.js`（**不做 fork**，10 个测试文件依赖） | **−132 ✅**（预期 −130） | ✅ `ffd925c72`：171/15 → **39/15**（变更行 186 → 54，−71%）。9 个隧道运行时方法下沉、原型安装器在 class 之后立即挂载；B 类（`startTunnels` 重写、`manageTunnel` id 映射、`kill()` 里插 `closeTunnels()`、构造函数两个字段）逐字留宿主，10 个 require 本文件的 spec 一处未改。见下方「批次 5 落地记录」 |
 | 6 | `session/session-control.jsx`（142/29） | A 外提 `session-bar-local.jsx`（SessionBarActions/Status 已存在，续接） | −110 | 排队 |
 | 专项 | `ai/agent.js`（292/34）+ `layout/layout.jsx`（123/43） | L3 fork，**同批专项做**：agent.js 有 12 spec（含 2 个 golden 字节锁）+ whitelist 条目，layout.jsx 有 11 spec | −492 | 排队（最后） |
 | 接受 | `tree-list/tree-list.jsx`（230/8） | **不动**：多选特性织入 8+ 个上游方法、锚点 ~15 处，外提风险 > 收益 | 0 | 归 P3 接受 |
@@ -140,7 +140,7 @@
 - 单测（Node 24，479 spec = 全目录去掉 3 个需本地 ssh 服务的 `session-ssh*`）：tests **7241** / pass **7183** / fail **39** / cancelled **18** / exit 1——fail 集合与批次 3 收口后逐条相同（零新增），cancelled 仍是那 3 个金标 spec 的既有 18 条。
 - 门禁：`npm run lint` exit 0、`npm run compile` exit 0、`decouple-guard --mounts --direction` exit 0（mounts 17/17：`common.js → common-local.js` 是宿主→本地，但在 DB 域外不需哨兵，与批次 3 同形）。
 
-**批次 5 落地记录（`refactor(decouple): P2 批次5 session-ssh 隧道运行时下沉`）**
+**批次 5 落地记录（`ffd925c72` `refactor(decouple): P2 批次5 session-ssh 隧道运行时下沉`）**
 
 | 文件 | 外提前 | 外提后 | 说明 |
 |---|---|---|---|
@@ -179,6 +179,9 @@ git merge-tree --write-tree --name-only <本地父> <上游父>
 ```
 秒级、无副作用。把它做成 `git merge` 前的预检脚本：输出本次会冲突的文件集，与 `baseline.json` 对比，**冲突数不得较基线上升**。
 
+> **现状（2026-12-02 核对）**：① 手工重放已跑过一轮，结果见 §4.1；② `src/build/decouple/baseline.json` **目前没有冲突数字段**（只有 M 面/值篡改等 gate 指标），所以"与 baseline 对比"这一步现在无数据可比——要么在基线里补 `conflict: { count, files }`，要么让预检脚本直接打印与 §4.1 的 31 个文件的差集。③ 预检脚本本身仍**未落地**（`--update-baseline` 只写 gate 指标）。
+> 另注：上游当前没有新提交（`HEAD..upstream/master` = 0），所以"下一次合并会不会冲突"**现在无法度量**；能做的只有"那 31 个历史冲突文件的本地改动面是否缩小"，已记在 §4.1。
+
 ### 3.2 值篡改四级门禁（§8.3）
 
 `decouple-guard.js` 已做 57 条粗扫。补 `impactedUpstreamFiles`（波及面）后，按四级定级：
@@ -193,17 +196,72 @@ git merge-tree --write-tree --name-only <本地父> <上游父>
 
 ## 4. 验收总判据（全做完后）
 
-| 指标 | 目标 | 实测（2026-12-02，HEAD `e394f6a0e` + P2 批次 5 收口提交） |
+| 指标 | 目标 | 实测（2026-12-02，HEAD `ffd925c72`） |
 |---|---|---|
 | M 面文件数 | 262 → <175（P1 −9 + P2 若干 + P3 不减文件数） | 进行中：P1 归零 2（highlight/attach-addon）、P2 批次 1 归零 3（vnc/rdp/spice） |
 | M 面变更行 | 产品口径 → 结构性下降 | **P1 9 文件 3189/634 → 743/217；加 P2 批次 1–5，17 文件 5255/1176 → 1047/307（−80%）**；批次 3 关联对单独看 637 → 268（−58%）、批次 4 单独看 93 → 41（−56%）、批次 5 单独看 186 → 54（−71%） |
-| 每次合并冲突数 | 不上升（以 `git merge-tree` 重放为准） | 未系统重放（P1/P2 各批次以 spec+guard 代替，重放待 P2 收口后补一轮） |
+| 每次合并冲突数 | 不上升（以 `git merge-tree` 重放为准） | **2026-12-02 首次系统重放**（§4.1）：① `merge-tree --name-only HEAD upstream/master` = **0 冲突**——但这是"上游没动"的假象（`upstream/master` 仍是 merge-base `6f0ec43c`，`HEAD..upstream/master` = **0 个提交**，即快进），**不能用它证明解耦有效**；② 上一次真合并 `8f343e494` 的前置重放可复现：`merge-tree --name-only 126cc1b6 6f0ec43c` → **31 个冲突文件 / exit 1**；③ 这 31 个文件的 M 面变更行 **7786 → 3612（−53.6%）**，其中 2 个整文件 fork 归零（未来上游改它们不再冲突）；④ 归因：decouple 提交改过的 6 个文件贡献 **−2487 行（占减少量的 59.6%）**，其余 −1687 来自合并提交与本地特性重放，**不是解耦成果，记账时已单列** |
 | `Value_tamper_error` | = 0（P0 已达成，保持） | = 0，保持 |
 | `AddAdd_count` | = 0（保持） | = 0，保持 |
 | 数据库模块对上依赖 | 仅 6 个白名单文件（保持） | 保持 |
 | `self-test/**` 度量 | 不入仓库、不入度量（AGENTS.md §1/§3） | 保持 |
 
 > **未验证项（如实登记）**：P1/P2 全部落地经契约 spec + guard + compile 验证，但**无真实 Electron 实机回归**（SSH/SFTP/DB/MCP 通道、终端渲染交互）；P1-2 改了 terminal.jsx 生命周期接线，实机异常时优先查该处。
+
+### 4.1 冲突重放明细（2026-12-02 首次系统重放）
+
+**重放口径**：`git merge-tree --write-tree --name-only A B`（只算对象，不动工作区、不建 merge commit、不动任何 ref）。
+
+| # | 重放 | 命令 | 结果 |
+|---|---|---|---|
+| ① | 当前 HEAD × 上游 | `HEAD upstream/master` | **0 冲突 / exit 0**，输出只有 tree OID `99270b513`。原因：`upstream/master` == merge-base `6f0ec43c`，`git rev-list --count HEAD..upstream/master` = **0** → 快进。**结论：这次 0 是"上游没动"，不能当作解耦成果引用** |
+| ② | merge-base × 上游 | `6f0ec43c upstream/master` | 同上（同一对提交，互为镜像）|
+| ③ | 上一次真合并的前置重放 | `126cc1b6 6f0ec43c` | **31 个冲突文件 / exit 1**，与设计文档 §12 记录的 31 完全一致（复现成功）|
+
+**31 个冲突文件的现状与归因**（M 面 numstat 相对 merge-base `6f0ec43c`；「本次合并时」= 提交 `126cc1b6` 的重放窗口，「当前」= HEAD `ffd925c72`）：
+
+| 冲突文件（相对 `src/`） | 本次合并时 | 当前 | 归因（decouple commit） |
+|---|---|---|---|
+| `app/common/bookmark-zod-schemas.js` | 1/3 | 1/0 | —（合并/特性重放） |
+| `app/lib/create-app.js` | 13/12 | 9/0 | — |
+| `app/server/session-server.js` | 164/32 | 54/18 | `74962d6b1`（P1-6） |
+| `app/widgets/widget-mcp-server.js` | 32/15 | 32/12 | — |
+| `client/common/bookmark-schemas.js` | 26/5 | 26/2 | — |
+| `client/components/ai/agent-tools.js` | 387/77 | 387/11 | — |
+| `client/components/ai/ai-attachments.js` | 56/32 | 64/3 | — |
+| `client/components/ai/ai-chat-history-item.jsx` | 40/32 | 28/4 | — |
+| `client/components/ai/ai-chat-request.js` | 51/63 | 41/7 | — |
+| `client/components/ai/ai-chat.jsx` | 498/85 | 455/58 | `b0707355f`（P1-9） |
+| `client/components/ai/ai-context.js` | 196/34 | 217/21 | —（**反而 +8**）|
+| `client/components/bookmark-form/config/ssh.js` | 2/3 | 1/0 | — |
+| `client/components/session/session-control.jsx` | 156/90 | 142/29 | —（**批次 6 目标**）|
+| `client/components/session/session.jsx` | 95/120 | 87/95 | `1d4814c22`（P2-1）+ `ef5d36106`（P1-8） |
+| `client/components/setting-panel/keywords-form.jsx` | 620/107 | 620/107 | —（**最大单点冲突面，一行未减**）|
+| `client/components/setting-panel/setting-common.jsx` | 55/8 | 4/2 | — |
+| `client/components/setting-panel/setting-terminal.jsx` | 150/10 | 116/2 | — |
+| `client/components/sftp/address-bar.jsx` | 57/56 | 1/1 | — |
+| `client/components/sftp/file-item.jsx` | 249/50 | 92/0 | — |
+| `client/components/sftp/list-table-ui.jsx` | 60/39 | 25/11 | — |
+| `client/components/sftp/sftp-entry.jsx` | 632/248 | 24/31 | — |
+| `client/components/sftp/sftp.styl` | 129/19 | 104/9 | — |
+| `client/components/terminal-info/terminal-info.jsx` | 51/15 | 50/11 | — |
+| `client/components/terminal/attach-addon-custom.js` | 704/326 | **0/0** | `633b7050e`（P1-5，**整文件 fork 归零**）|
+| `client/components/terminal/highlight-addon.js` | 1012/94 | **0/0** | `1267e690c`（P1-4，**整文件 fork 归零**）|
+| `client/components/terminal/mixins/term-init.js` | 23/5 | 20/1 | — |
+| `client/components/terminal/mixins/term-socket.js` | 61/73 | 69/57 | — |
+| `client/components/terminal/shell.js` | 17/17 | 16/4 | — |
+| `client/components/terminal/startup-queue.js` | 70/42 | 73/42 | —（**反而 +3**）|
+| `client/components/terminal/terminal.jsx` | 160/27 | 37/26 | `a95b56523`（P1-2） |
+| `test/unit-ci/ai-context.spec.js` | 251/29 | 253/0 | — |
+
+**读数（必须分开记账的四个结论）**：
+
+1. **解耦真实贡献 = −2487 行**：31 个文件里只有 6 个被 decouple 提交改过（`session-server` −124、`terminal.jsx` −124、`ai-chat.jsx` −70、`session.jsx` −33、`highlight-addon` −1106、`attach-addon-custom` −1030）。
+2. **另 −1687 行不是解耦成果**：来自合并提交 `8f343e494` 的冲突消解与本地特性重放（`sftp-entry` 880→55、`file-item` 299→92、`address-bar` 113→2 等）。记账时不能算进 P1/P2 的收益，否则下次会得出"花了三批只换来一点点"的错误结论。
+3. **未来"不再冲突"的只有 2 个文件**：`highlight-addon.js` / `attach-addon-custom.js` 现在是 0/0（sha256 逐字节 = 基线），上游改它们时本地侧没有改动可撞。其余 29 个只要上游改到同一区间**照样冲突**——31 → 29 是真实进展，但幅度远小于变更行的 −53.6%。
+4. **冲突面的重心没动**：`keywords-form.jsx` 仍是 620/107（727 行，一行未减），`agent-tools.js` 387/11、`ai-context.js` 217/21（还涨了 8 行）。这三个是 P3/专项批次的目标，不是 P1/P2 的目标——路线图里要写清"P2 收口 ≠ 冲突面收口"。
+
+> **重放本身的局限（如实登记）**：`merge-tree` 只能重放"历史上真实发生过的那次合并"。上游当前没有新提交，因此**无法提前度量"下一次上游更新会撞几个文件"**；本节的数字是"那 31 个文件如今的本地改动面"，是冲突的**上界近似**，不等于未来的冲突数。
 
 ---
 
