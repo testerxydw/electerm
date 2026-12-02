@@ -193,7 +193,8 @@
     "ignore": [
       "work",
       "temp",
-      "dist"
+      "dist",
+      "self-test"
     ],
     "globals": [
       "log",
