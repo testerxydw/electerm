@@ -179,7 +179,17 @@ git merge-tree --write-tree --name-only <本地父> <上游父>
 ```
 秒级、无副作用。把它做成 `git merge` 前的预检脚本：输出本次会冲突的文件集，与 `baseline.json` 对比，**冲突数不得较基线上升**。
 
-> **现状（2026-12-02 核对）**：① 手工重放已跑过一轮，结果见 §4.1；② `src/build/decouple/baseline.json` **目前没有冲突数字段**（只有 M 面/值篡改等 gate 指标），所以"与 baseline 对比"这一步现在无数据可比——要么在基线里补 `conflict: { count, files }`，要么让预检脚本直接打印与 §4.1 的 31 个文件的差集。③ 预检脚本本身仍**未落地**（`--update-baseline` 只写 gate 指标）。
+> **落地记录（2026-12-02，commit `3b44a25a8`）**：①②③ 已全部补齐。
+>
+> - **脚本**：`src/build/bin/merge-replay.js`（只读，不建 merge commit、不动 ref、不动工作区）。跑 `git merge-tree --write-tree --no-messages --name-only <base> <upstream>`，与基线 `conflict.files` 做差集，分三类打印 `gone` / `persist` / `new`，冲突数 > 基线时 exit 1（`--no-gate` 可关，`--baseline` 可指向临时基线，`--write-baseline` 只写 `conflict` 字段并隐含 `--no-gate`）。
+> - **基线**：`baseline.json` 纯追加 `conflict: { count: 31, files: [31 条], base/baseSha, upstream/upstreamSha, replayedAt }`（42 insertions / 0 deletions，M 面与值篡改等既有字段一字未动）。31 条与 §4.1 的表格**逐条一致**，是用脚本独立复算出来的，不是抄的。
+> - **退出码**：`0` 正常 / `1` 比基线上升 / `2` **no-signal** / `3` 无法执行。
+> - **no-signal 是硬口径**：`upstream == merge-base` 时 `merge-tree` 会老实返回 exit 0 + 零冲突，但那只是因为上游一个字没动。脚本先算 `git rev-list --count base..upstream`，为 0 就打含 `no-signal` 的文案并 **exit 2**，与"退步"的 1 区分开 —— 前者要去换引用，后者要去处理退步。这条是本脚本存在的理由，也写进了运行时文案，防止再被引成"0 冲突 = 解耦成功"。
+> - **契约 spec**：`src/test/unit-ci/merge-replay.spec.js`（16 条）锁 count === files.length、31 与 §12 一致、既有字段未动、差集是划分（`gone + persist === 基线数`）、no-signal 不得 exit 0 且文案含 `no-signal`、退步 exit 1、`--write-baseline` 只动 conflict、缺字段 exit 3。
+> - **实测**：`--base 126cc1b6 --upstream 6f0ec43c` → 31 个冲突文件、gone=0 / persist=31 / new=0、exit 0（可重复）；默认（`6f0ec43c × upstream/master`）→ no-signal、ahead=0、exit 2。
+> - **踩到并修掉的 bug**：`--name-only` 仍会把 `Auto-merging <path>` / `CONFLICT (...)` 打在同一段 stdout 里，中文 locale 下变成 `自动合并 <path>`，按行解析时冲突数从 31 虚增到 130 且**没有任何报错**。双保险：命令带 `--no-messages` + git 子进程强制 `LC_ALL=C`，解析层再按"无空白前缀"过滤一遍，spec 用三种信息行锁死。
+>
+> **仍未做**：① 未接进 CI 门禁 —— 现在没有可度量的窗口，接进去只会每天报 no-signal；等上游有新提交再谈接线。② `conflict` 目前由 `merge-replay.js --write-baseline` 维护，而 `decouple-guard.js --update-baseline` 会整份重写基线文件（**会丢掉 conflict 字段**）—— 两者谁负责写基线这条边界还没收口，下次执行 `--update-baseline` 前必须先决定：要么让 guard 原样保留 `conflict`，要么把 conflict 挪到独立文件。
 > 另注：上游当前没有新提交（`HEAD..upstream/master` = 0），所以"下一次合并会不会冲突"**现在无法度量**；能做的只有"那 31 个历史冲突文件的本地改动面是否缩小"，已记在 §4.1。
 
 ### 3.2 值篡改四级门禁（§8.3）
