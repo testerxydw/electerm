@@ -50,7 +50,7 @@ describe('lossless archive', () => {
   })
 
   test('ipc 暴露打开/定位/统计/清理四个动作', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'src/app/lib/ipc.js'), 'utf8')
+    const src = require('../../build/decouple/ipc-source.js').ipcSources()
     for (const name of [
       'openLosslessArchiveDir',
       'revealLosslessArchive',

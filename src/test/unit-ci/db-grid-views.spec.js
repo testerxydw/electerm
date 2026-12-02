@@ -512,7 +512,7 @@ describe('db-grid-views (renderer wrapper over dbGridViewOp IPC)', () => {
   })
 
   test('ipc.js 已注册 dbGridViewOp 白名单通道，惰性 require，未知 action 报错', () => {
-    const ipc = fs.readFileSync(path.join(ROOT, 'src/app/lib/ipc.js'), 'utf8')
+    const ipc = require('../../build/decouple/ipc-source.js').ipcSources()
     const at = ipc.indexOf('dbGridViewOp: async')
     assert.ok(at > -1, 'asyncGlobals 必须导出 dbGridViewOp')
     const block = ipc.slice(at, ipc.indexOf('setPassword', at))

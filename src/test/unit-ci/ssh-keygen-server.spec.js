@@ -324,12 +324,10 @@ describe('G7 known_hosts 列表面板', () => {
 })
 
 describe('G7 sshKeyOp 通道契约', () => {
-  const ROOT = path.join(__dirname, '../../..')
-  const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8')
   // 注释里的说明性文字不算判据（同 remote-archive-ui.spec.js 的处理）
   const codeOf = src => src.split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')
   const ipcBlock = () => {
-    const src = codeOf(read('src/app/lib/ipc.js'))
+    const src = codeOf(require('../../build/decouple/ipc-source.js').ipcSources())
     const start = src.indexOf('sshKeyOp: async')
     assert.ok(start > -1, 'asyncGlobals 里没有 sshKeyOp')
     const end = src.indexOf('auditOp: async', start)

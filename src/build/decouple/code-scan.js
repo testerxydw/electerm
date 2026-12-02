@@ -288,6 +288,105 @@ function stronglyConnectedGroups (edges) {
   return groups.sort((a, b) => a[0].localeCompare(b[0]))
 }
 
+/**
+ * 解析 `const <name> = { ... }` 的顶层条目，保留源码顺序。
+ *
+ * 用于 IPC 分发对象的键名/函数文本比对：键名集合就是渲染层的可调用面，
+ * 顺序也要锁（快照是按序数组，重排会让 diff 失去定位能力）。
+ * 展开运算符 `...x` 记为 `{ key: null, value: '...x' }`，调用方自己决定怎么展开。
+ *
+ * 下标一律基于原文；用 maskLiterals 屏蔽注释/字符串后再数括号，
+ * 所以 `// ...` 里的逗号和模板串里的 `}` 都不会把条目切开。
+ *
+ * @param {string} src 源文本
+ * @param {string} name 对象变量名
+ * @returns {{keys: string[], entries: {key: string|null, value: string}[]}}
+ */
+function objectEntries (src, name) {
+  const text = String(src === null || src === undefined ? '' : src)
+  const clean = maskLiterals(text)
+  const at = clean.indexOf(`const ${name} = {`)
+  if (at < 0) throw new Error(`找不到 const ${name} = {`)
+  const open = clean.indexOf('{', at)
+  const close = balancedBlockEnd(text, open)
+  if (close < 0) throw new Error(`${name} 的大括号不配对`)
+  const body = text.slice(open + 1, close)
+  const mask = clean.slice(open + 1, close)
+
+  const chunks = []
+  let depth = 0
+  let start = 0
+  for (let i = 0; i < mask.length; i++) {
+    const c = mask[i]
+    if (c === '{' || c === '(' || c === '[') depth++
+    else if (c === '}' || c === ')' || c === ']') depth--
+    else if (c === ',' && depth === 0) {
+      chunks.push(body.slice(start, i))
+      start = i + 1
+    }
+  }
+  const tail = body.slice(start)
+  if (tail.trim()) chunks.push(tail)
+
+  const entries = chunks.map(chunk => {
+    const stripped = chunk
+      .split('\n')
+      .filter(line => !/^\s*\/\//.test(line))
+      .join('\n')
+      .trim()
+    if (!stripped) return null
+    if (stripped.startsWith('...')) {
+      return { key: null, value: stripped.replace(/,$/, '').trim() }
+    }
+    const masked = maskLiterals(stripped)
+    let innerDepth = 0
+    let colon = -1
+    for (let i = 0; i < masked.length; i++) {
+      const c = masked[i]
+      if (c === '{' || c === '(' || c === '[') innerDepth++
+      else if (c === '}' || c === ')' || c === ']') innerDepth--
+      else if (c === ':' && innerDepth === 0) { colon = i; break }
+    }
+    const left = (colon < 0 ? stripped : stripped.slice(0, colon)).trim()
+    const right = (colon < 0 ? stripped : stripped.slice(colon + 1)).trim().replace(/,$/, '').trim()
+    const match = left.match(/^([\w$]+)$/) || left.match(/^['"]([\w$]+)['"]$/)
+    if (!match) throw new Error(`无法解析键名：${left.slice(0, 80)}`)
+    return { key: match[1], value: right }
+  }).filter(Boolean)
+
+  return { keys: entries.filter(e => e.key).map(e => e.key), entries }
+}
+
+/**
+ * 取顶层 `const <name> = <expr>` 里 `<expr>` 的源码文本。
+ *
+ * 用于解析对象字面量里的简写属性（`{ createRecordFile }`）：快照存的是函数体，
+ * 简写存的只是标识符，要先回填定义才能逐字比对。
+ * 结束点用「掩码文本上深度回到 0 后的逗号/分号/换行」判定，因此函数体里的
+ * 换行、注释、字符串、模板串都不会提前截断。
+ *
+ * @param {string} src 源文本
+ * @param {string} name 变量名
+ * @returns {string|null} 表达式源码（去首尾空白）；找不到返回 null
+ */
+function constValue (src, name) {
+  const text = String(src === null || src === undefined ? '' : src)
+  const clean = maskLiterals(text)
+  const at = clean.indexOf(`const ${name} = `)
+  if (at < 0) return null
+  const start = at + `const ${name} = `.length
+  let depth = 0
+  for (let i = start; i < clean.length; i++) {
+    const c = clean[i]
+    if (c === '{' || c === '(' || c === '[') depth++
+    else if (c === '}' || c === ')' || c === ']') depth--
+    else if (depth === 0 && (c === ',' || c === ';' || c === '\n')) {
+      return text.slice(start, i).trim()
+    }
+  }
+  return text.slice(start).trim()
+}
+
 module.exports = {
   ESC,
   maskLiterals,
@@ -295,5 +394,7 @@ module.exports = {
   braceDepthAt,
   parseBindingNames,
   importsIn,
-  stronglyConnectedGroups
+  stronglyConnectedGroups,
+  objectEntries,
+  constValue
 }

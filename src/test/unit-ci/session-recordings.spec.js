@@ -182,7 +182,7 @@ describe('G2 删除', () => {
 })
 
 describe('G2 主进程接线', () => {
-  const ipcSrc = fs.readFileSync(path.join(__dirname, '../../app/lib/ipc.js'), 'utf8')
+  const ipcSrc = require('../../build/decouple/ipc-source.js').ipcSources()
   const block = name => {
     const m = ipcSrc.match(new RegExp('const ' + name + ' = [^\\n]*\\n'))
     assert.ok(m, 'ipc.js 里找不到 ' + name)

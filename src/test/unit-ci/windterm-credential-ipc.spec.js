@@ -217,9 +217,7 @@ describe('失败项与 reason', () => {
 
 describe('IPC 接线契约', () => {
   it('windtermOp 注册在 asyncGlobals 且 sender 校验未变', () => {
-    const fs = require('node:fs')
-    const path = require('node:path')
-    const src = fs.readFileSync(path.join(__dirname, '../../app/lib/ipc.js'), 'utf8')
+    const src = require('../../build/decouple/ipc-source.js').ipcSources()
     assert.match(src, /windtermOp:\s*async\s*\(action,\s*arg\)/)
     assert.match(src, /require\('\.\/windterm-credential'\)\.windtermOp\(action,\s*arg\)/)
     const parts = src.split("ipcMain.handle('async'")

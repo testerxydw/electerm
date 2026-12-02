@@ -15,7 +15,6 @@ describe('G7-3 SSH 密钥面板接线契约', () => {
   const TAB = 'src/client/components/setting-panel/tab-settings.jsx'
   const PANEL = 'src/client/components/setting-panel/setting-ssh-key.jsx'
   const STYL = 'src/client/components/setting-panel/setting-ssh-key.styl'
-  const IPC = 'src/app/lib/ipc.js'
   const LOCALES = 'src/app/common/locales-extra.js'
 
   test('新分节的三处接线齐（漏一处就是左侧点了没反应）', () => {
@@ -38,7 +37,7 @@ describe('G7-3 SSH 密钥面板接线契约', () => {
     const actions = [...new Set(
       (panel.match(/sshKeyOp\('([a-zA-Z]+)'/g) || []).map(s => s.slice("sshKeyOp('".length, -1))
     )].sort()
-    const ipcSrc = codeOf(read(IPC))
+    const ipcSrc = codeOf(require('../../build/decouple/ipc-source.js').ipcSources())
     const block = ipcSrc.slice(ipcSrc.indexOf('sshKeyOp: async'))
     const registered = [...new Set(
       (block.match(/action === '([a-zA-Z]+)'/g) || []).map(s => s.slice("action === '".length, -1))

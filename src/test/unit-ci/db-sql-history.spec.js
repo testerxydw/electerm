@@ -239,7 +239,7 @@ describe('db-sql-history (main-process file store)', () => {
   })
 
   test('ipc.js 已注册 dbSqlHistoryOp 白名单通道', () => {
-    const ipc = fs.readFileSync(path.join(ROOT, 'src/app/lib/ipc.js'), 'utf8')
+    const ipc = require('../../build/decouple/ipc-source.js').ipcSources()
     assert.ok(ipc.includes('dbSqlHistoryOp'), 'asyncGlobals must export dbSqlHistoryOp')
     assert.ok(ipc.includes("join(app.getPath('userData'), 'db-sql-history.json')"), 'store file must be under userData')
     // 单条删除也走同一白名单通道，不另开 IPC 名

@@ -10,7 +10,7 @@ const srcRoot = path.resolve(__dirname, '../..')
 const read = p => fs.readFileSync(path.join(srcRoot, p), 'utf8')
 
 const addonJs = read('client/components/terminal/attach-addon-custom.js')
-const ipcJs = read('app/lib/ipc.js')
+const ipcJs = require('../../build/decouple/ipc-source.js').ipcSources()
 const sessionStoreJs = read('client/store/session.js')
 const initStateJs = read('client/store/init-state.js')
 

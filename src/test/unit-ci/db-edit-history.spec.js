@@ -7,7 +7,6 @@ const path = require('node:path')
 const ROOT = path.join(__dirname, '../../..')
 const MOD = path.join(ROOT, 'src/app/lib/db-edit-history.js')
 const FRONT = path.join(ROOT, 'src/client/common/db-edit-history.js')
-const IPC = path.join(ROOT, 'src/app/lib/ipc.js')
 const LOCALES = path.join(ROOT, 'src/app/common/locales-extra.js')
 const HOOKS = [
   path.join(ROOT, 'src/client/components/database/use-db-cell-edit.js'),
@@ -153,7 +152,7 @@ describe('db-edit-history wiring (N12c contract)', () => {
   })
 
   test('主进程 ipc.js 登记 dbEditHistoryOp 通道（userData 固定文件）', () => {
-    const src = read(IPC)
+    const src = require('../../build/decouple/ipc-source.js').ipcSources()
     assert.ok(src.includes('dbEditHistoryOp: async (action, arg) =>'))
     assert.ok(src.includes("join(app.getPath('userData'), 'db-edit-history.json')"))
     assert.ok(src.includes("require('./db-edit-history')"))
