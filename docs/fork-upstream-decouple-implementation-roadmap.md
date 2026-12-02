@@ -4,7 +4,7 @@
 > 上游分析见 `docs/fork-upstream-decouple-design.md`（v2，冲突根因/成本模型）、`docs/fork-upstream-isolation-design.md`（v3，接口洞/隔离契约）。
 > 本文不复述分析，只回答三件事：**现在到哪一步了、接下来按什么顺序做、每步怎么验收**。
 > 状态基线：merge-base `6f0ec43c`，差异 2028 文件 / 本地新增 1700 / 产品代码 M 面 262（原口径）。
-> **落地进度（2026-12-02 更新，HEAD `e394f6a0e` + P2 批次 5 收口提交）**：P1 全部落地（9/9，7 commits）；P2 批次 1–5 已落地、批次 6 与专项批次排队；已落地 17 文件 M 面 **5255/1176 → 1047/307（−80%）**，其中批次 3 关联对 `tabs/tab.jsx` + `store/tab.js` 单独看是 **637 → 268 变更行（−58%）**、批次 4 `store/common.js` **93 → 41（−56%）**、批次 5 `app/server/session-ssh.js` **186 → 54（−71%）**；mounts 22→17（本地→本地挂载随外提消除）。逐项见 §2.1/§2.2 的落地标注。
+> **落地进度（2026-12-02 更新，HEAD `e394f6a0e` + P2 批次 5 收口提交）**：P1 全部落地（9/9，7 commits）；P2 批次 1–6 已落地、专项批次排队；已落地 17 文件 M 面 **5255/1176 → 1047/307（−80%）**，其中批次 3 关联对 `tabs/tab.jsx` + `store/tab.js` 单独看是 **637 → 268 变更行（−58%）**、批次 4 `store/common.js` **93 → 41（−56%）**、批次 5 `app/server/session-ssh.js` **186 → 54（−71%）**、批次 6 `session/session-control.jsx` **171 → 82（−52%）**；mounts 22→17（本地→本地挂载随外提消除）。逐项见 §2.1/§2.2 的落地标注。
 
 ---
 
@@ -30,7 +30,7 @@
 | 项 | 现状 |
 |---|---|
 | **P1 高 ROI 解耦（9 文件）** | ✅ **全部落地**（commits `8697aea6b`…`1267e690c`）。13 文件批量总账 4420/1095 → 769/222（−83%）（含 P2 批次 1/2；加批次 3/4/5 后 17 文件 5255/1176 → 1047/307）；highlight-addon 与 attach-addon-custom 整文件 fork 归零回上游基线（sha256 逐字节 = 基线）。逐项结果见 §2.1 |
-| **P2 中 ROI** | 🔄 进行中：批次 1（vnc/rdp/spice 三件套 L3 fork，−1414 行）✅ `1d4814c22`；批次 2（mcp-handler DB API 外提，−256 行）✅ `3ff1222d3`；批次 3（tab.jsx + store/tab.js 关联对，add 581→210）✅ `43863dc98`（含 3 处前批次破损修复）；批次 4（store/common.js 外提，add 83→29）✅ `e394f6a0e`；批次 5（session-ssh 隧道运行时下沉，add 171→39）✅ 收口提交；批次 6 与专项批次（agent.js + layout.jsx）排队；tree-list 建议接受不动（归 P3）。逐项见 §2.2 |
+| **P2 中 ROI** | 🔄 进行中：批次 1（vnc/rdp/spice 三件套 L3 fork，−1414 行）✅ `1d4814c22`；批次 2（mcp-handler DB API 外提，−256 行）✅ `3ff1222d3`；批次 3（tab.jsx + store/tab.js 关联对，add 581→210）✅ `43863dc98`（含 3 处前批次破损修复）；批次 4（store/common.js 外提，add 83→29）✅ `e394f6a0e`；批次 5（session-ssh 隧道运行时下沉，add 171→39）✅ 收口提交；批次 6（session-control 5 个 renderer 外提，add 142→52，变更行 171→82）✅ `674add6e0`；专项批次（agent.js + layout.jsx）已 fork 落地，数值待回填；tree-list 建议接受不动（归 P3）。逐项见 §2.2 |
 | **P3 批量廉价** | 未开始（51 个 I/A 型小改；tree-list 多选织入建议在本阶段"接受"） |
 | **P4 白名单** | ⚠ **方案已改**（用户 2026-11-30 拍板）：原文的 `git checkout 6f0ec43c -- <5 文件>` 是数据丢失级操作——5 个白名单文件合计上千行本地定制（如 `keyword-presets.js` +612/−187），整文件覆盖会全部抹掉。改为 **dry-run 报告脚本**：只输出"哪些白名单文件会在下次 merge 冲突、最小人工处理集合"，绝不覆盖工作区。未实施 |
 | **值篡改 `error` 清零** | `treeEditorRowHeight`/`borderRadius` 已转 `registered`（契约锁定） | ✅ 已解决，确认无 `error` |
@@ -91,7 +91,7 @@
 | 3 | `tabs/tab.jsx`（225/7）+ `store/tab.js`（356/49） | A 外提关联对：`tab-menu-local.jsx`（246 行：8 个本地菜单项/HANDLER + `insertTabMenuLocalItems`/`extendTabMenuLocalApis` 双安装器 + `defaultTabColor` 单一真源）+ `tab-local.js`（288 行：`extendTabLocalApis(Store)` 安装器 + `pushClosedTab`/`closeTabsBatch` 复用导出） | **−371 ✅** | ✅ 收口提交：`tabs/tab.jsx` 225/7 → **79/4**、`store/tab.js` 356/49 → **131/54**（关联对 M 面变更行 637 → 268，−58%；add 581→210）。3 处前批次破损同批修复，见下方「批次 3 落地记录」 |
 | 4 | `store/common.js`（83/10） | A 外提 `common-local.js`（安装器模式 + `dropEntryImages` 具名导出） | **−54 ✅**（预期 −60） | ✅ 收口提交：83/10 → **29/12**（变更行 93 → 41，−56%）。3 个 A 类方法（`toggleTransferPanel`/`toggleMonitorPanel`/`setPendingAiPrompt`）+ 模块级 nonce + `dropEntryImages` 迁出；B 类（`explainWithAi` 换实现、`removeAiHistory`/`deleteChatSession`/`clearChatHistory` 里插调用、`buildAiRole` 换值、底部面板 tab 复位）逐字留宿主。见下方「批次 4 落地记录」 |
 | 5 | `app/server/session-ssh.js`（171/15） | A 下沉 `session-ssh/tunnel-runtime.js`（**不做 fork**，10 个测试文件依赖） | **−132 ✅**（预期 −130） | ✅ `ffd925c72`：171/15 → **39/15**（变更行 186 → 54，−71%）。9 个隧道运行时方法下沉、原型安装器在 class 之后立即挂载；B 类（`startTunnels` 重写、`manageTunnel` id 映射、`kill()` 里插 `closeTunnels()`、构造函数两个字段）逐字留宿主，10 个 require 本文件的 spec 一处未改。见下方「批次 5 落地记录」 |
-| 6 | `session/session-control.jsx`（142/29） | A 外提 `session-bar-local.jsx`（SessionBarActions/Status 已存在，续接） | −110 | 排队 |
+| 6 | `session/session-control.jsx`（142/29） | A 外提 `session-bar-local.jsx`（5 个顶栏 renderer：连接信息 / 录制三态 / 换行 / 查找全屏 / 信息段） | **−90 ✅**（预期 −110） | ✅ `674add6e0`：142/29 → **52/30**（变更行 171 → 82，−52%）。宿主只留 import + `barCtx` + 12 行内联 JSX 与挂载点，5 个 `function renderX (` 定义在宿主归零；`session-bar-local.spec.js` 6 条钉住"必须是宿主 render 期间被调用的普通函数，不是组件"。**为什么没到 −110**：目标按文件总行数估，未计入 ctx 注入的固定成本 —— renderer 拿不到宿主闭包，10 个依赖必须显式注入，`barCtx` 一项就是 12 行；把"搬走 5 个 renderer"这件事的算术下限算出来是 ≈30 行新增，实测 52 已贴着可达区间 |
 | 专项 | `ai/agent.js`（292/34）+ `layout/layout.jsx`（123/43） | L3 fork，**同批专项做**：agent.js 有 12 spec（含 2 个 golden 字节锁）+ whitelist 条目，layout.jsx 有 11 spec | −492 | 排队（最后） |
 | 接受 | `tree-list/tree-list.jsx`（230/8） | **不动**：多选特性织入 8+ 个上游方法、锚点 ~15 处，外提风险 > 收益 | 0 | 归 P3 接受 |
 
@@ -244,7 +244,7 @@ git merge-tree --write-tree --name-only <本地父> <上游父>
 | `client/components/ai/ai-chat.jsx` | 498/85 | 455/58 | `b0707355f`（P1-9） |
 | `client/components/ai/ai-context.js` | 196/34 | 217/21 | —（**反而 +8**）|
 | `client/components/bookmark-form/config/ssh.js` | 2/3 | 1/0 | — |
-| `client/components/session/session-control.jsx` | 156/90 | 142/29 | —（**批次 6 目标**）|
+| `client/components/session/session-control.jsx` | 156/90 | **52/30** | `674add6e0`（批次 6：5 个 renderer 外提到 `session-bar-local.jsx`） |
 | `client/components/session/session.jsx` | 95/120 | 87/95 | `1d4814c22`（P2-1）+ `ef5d36106`（P1-8） |
 | `client/components/setting-panel/keywords-form.jsx` | 620/107 | 620/107 | —（**最大单点冲突面，一行未减**）|
 | `client/components/setting-panel/setting-common.jsx` | 55/8 | 4/2 | — |
