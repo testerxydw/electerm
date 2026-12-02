@@ -42,9 +42,8 @@ describe('lossless archive', () => {
   test('目录名是单点真源，session-server 不再手写字符串', () => {
     assert.equal(la.ARCHIVE_SUBDIR, 'lossless_output')
     assert.equal(la.archiveDir('/tmp/base'), path.join('/tmp/base', 'lossless_output'))
-    const serverSrc = fs.readFileSync(
-      path.join(ROOT, 'src/app/server/session-server.js'), 'utf8'
-    )
+    // ARCHIVE_SUBDIR 的消费已外提到 session-flow.js（P1-6），断言读拼接后的逻辑单元
+    const serverSrc = require('../../build/decouple/session-server-source.js').sessionServerSources()
     assert.match(serverSrc, /ARCHIVE_SUBDIR/)
     assert.doesNotMatch(serverSrc, /'lossless_output'/)
   })
