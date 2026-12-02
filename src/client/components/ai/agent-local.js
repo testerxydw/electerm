@@ -51,7 +51,9 @@ export const EXTERNAL_TOOL_BOUNDARY_DECLARATION =
  * byte-identical to the frozen M10-③ baseline, whose exact length and sha256
  * live in agent-system-prompt-golden.spec.js (GOLDEN_LENGTH / GOLDEN_SHA256).
  * Do not restate the number here: a duplicated count drifts silently, which is
- * exactly how this comment ended up 434 chars stale.
+ * exactly how this comment went stale at the 2026-11-13 refreeze (1824 -> 2258)
+ * without a single test turning red. It has drifted again since 2026-12-02.
+ * (Those are dates and past values — they never change. A *current* count does.)
  * `hasExternal=true` is a NEW input domain frozen by its own golden spec
  * (agent-prompt-external-golden.spec.js) — it is not a re-freeze of the
  * old baseline. 导出（M17/T03-01）仅为契约测试与路由可达；行为零变更。
