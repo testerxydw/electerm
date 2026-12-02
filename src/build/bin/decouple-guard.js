@@ -13,6 +13,14 @@
  *   Import_leak             新增文件 import 了本地已改的上游文件（产品口径，
  *                           跳过 self-test/ 与 src/test/；全量口径见 importLeakCount）
  *
+ * 趋势观察（打印但不门禁、也不写进 baseline.json）：
+ *   Import_leak_wo_local    同 Import_leak，但排除**由 `-local.*` 文件发起**的那些边。
+ *                           整文件 fork 必然抬高 Import_leak（`foo-local.js` 是新增
+ *                           文件，照原样 import 同一批本地模块），这一个数用来分辨
+ *                           "增量是 fork 造成的"还是"真的新增了跨边界依赖"。
+ *                           为什么不直接把 -local 从门禁里剔掉：那等于给「把新文件
+ *                           命名成 foo-local.js 来躲门禁」开后门。
+ *
  * 优先级（分母含上游 churn，不做门禁，只排序）：
  *   Hot_count               M 面 ∩ 上游本次改动
  *   Target_count            热区 ∩ 本地改动 ≥100 行
@@ -78,6 +86,26 @@ const BASELINE_FILE = path.join(CONF_DIR, 'baseline.json')
 
 /** 测试与自测产物：不是产品依赖，混进 Import_leak 会掩盖真实风险。 */
 const TEST_PATH_PREFIXES = ['self-test/', 'src/test/']
+
+/**
+ * 本地实现文件的命名约定（`-local.<ext>`）。
+ *
+ * **只用于趋势观察，不参与门禁** —— 见 `importLeakProductCountExcludingLocal`。
+ */
+const LOCAL_FILE_RE = /-local\.[a-z]+$/
+
+/**
+ * 判断一个仓库相对路径是不是本地实现文件（`-local.*`）。
+ *
+ * 抽成函数是为了能单测：`LOCAL_FILE_RE` 写松一格（比如去掉 `$`）就会把
+ * `foo-local.jsx.bak` 当成实现文件，趋势数悄悄变好看，而门禁毫无反应。
+ *
+ * @param {string} rel 仓库根相对路径
+ * @returns {boolean} 是否 `-local.<ext>` 结尾
+ */
+function isLocalImplPath (rel) {
+  return LOCAL_FILE_RE.test(String(rel || ''))
+}
 
 /** EARC 排序排除的构建物：churn 极高但重贴成本近似为 0，会压掉真实热点。 */
 const EARC_EXCLUDED = ['package.json', 'package-lock.json']
@@ -686,6 +714,8 @@ function renderReport (report) {
     `  Value_tamper      ${g.valueTamperCount}`,
     `  Value_tamper_soft ${g.valueTamperSoftCount}`,
     `  Import_leak       ${g.importLeakProductCount}（产品口径；全量 ${g.importLeakCount}）`,
+    `  Import_leak_wo_local ${g.importLeakProductCountExcludingLocal}（同上，但排除 -local.* 发起方；` +
+      '仅趋势观察，不参与门禁）',
     '',
     '[优先级]',
     p.hotUnavailable
@@ -1450,6 +1480,24 @@ async function main () {
     needLines ? baseLineCounts(mFiles, base) : Promise.resolve(new Map())
   ])
   const leakProduct = leaks.filter(l => !l.test)
+  // 趋势观察用：把**发起方**是 `-local.*` 的那些 leak 排除掉。
+  //
+  // 为什么要有第二个数（2026-12-02，L3 整文件 fork 落地之后）：
+  // Import_leak 的口径是"**新增文件** import 了本地已改的上游文件"。整文件 fork
+  // 会一次性做两件事 ——
+  //   ① 把本地实现 `cp` 成 `foo-local.js`（这是新增文件，它照原样 import 同一批
+  //      本地已改模块 → 每条边都记一次 leak）；
+  //   ② 同时把宿主 `foo.js` 还原成上游原文（宿主退出「本地已改」集合，它自己不再
+  //      import 任何本地东西 → 原来那些边不再被计）。
+  // 于是 importLeak **必然被 fork 抬高**，抬多少只取决于被 fork 文件原来 import
+  // 了几个本地模块，与"解耦做得怎么样"无关。一轮 4 个 fork 就把它从 57 抬到 72，
+  // 把门禁的天花板永久抬高 15 —— 下次再涨 15 也不会有人注意到。
+  //
+  // 但**不能**因此把 `-local.*` 从 leak 里剔除（那等于给"以后有人把新文件命名成
+  // foo-local.js 来躲门禁"留了后门）。所以：门禁仍然只看
+  // `importLeakProductCount`（现口径，含 -local），这一个只做**趋势对照**，
+  // 供人判断"这次的增量是 fork 造成的，还是真的新增了跨边界依赖"。
+  const leakProductExcludingLocal = leakProduct.filter(l => !isLocalImplPath(l.from))
   const tamper = scanValueTamper(patch)
 
   const report = {
@@ -1465,6 +1513,8 @@ async function main () {
       contractDelFiles: contractDel,
       importLeakCount: leaks.length,
       importLeakProductCount: leakProduct.length,
+      // 只做趋势观察：**不参与门禁判定、也不写进 baseline.json**（见上方长注释）
+      importLeakProductCountExcludingLocal: leakProductExcludingLocal.length,
       importLeak: leaks.slice(0, 50),
       importLeakProduct: leakProduct.slice(0, 50),
       valueTamperCount: tamper.hard.length,
@@ -1580,5 +1630,7 @@ module.exports = {
   readBaselineAt,
   assertConflictKept,
   GATE_KEYS,
+  // 趋势观察口径的单测入口（不参与门禁），见 decouple-import-leak-trend.spec.js
+  isLocalImplPath,
   BASELINE_FILE
 }
