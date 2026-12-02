@@ -179,7 +179,7 @@ describe('DB 隔离契约 ③：local:mount 哨兵契约（复用 decouple-guard
     )
   })
 
-  test('登记数与文件一一对应（missing/duplicate/nested/stale 均为 0，found === registered === 22）', () => {
+  test('登记数与文件一一对应（missing/duplicate/nested/stale 均为 0，found === registered === 17）', () => {
     assert.equal(result.missing, 0)
     assert.equal(result.duplicate, 0)
     assert.equal(result.nested, 0)
@@ -187,7 +187,10 @@ describe('DB 隔离契约 ③：local:mount 哨兵契约（复用 decouple-guard
     assert.equal(result.found, result.registered)
     assert.equal(result.registered, registry.mounts.length)
     // 登记数是契约的一部分：新增挂载点必须同时改 mounts.json，数字变动应当是显式的
-    assert.equal(result.registered, 22)
+    // 25（初版）→ 22（f4fa1833d 移除 3 处上游→上游误判）→ 17（P2 批次 1–5 外提后，
+    // 宿主→本地模块的 import 随代码外提变成本地→本地，不再构成挂载点；
+    // 见 decouple-guard --mounts 的 unsentineled/sync-mounts 过滤条件）
+    assert.equal(result.registered, 17)
   })
 
   test('挂载的两端归属：宿主 ∈ 上游、被挂模块 ∉ 上游', () => {
