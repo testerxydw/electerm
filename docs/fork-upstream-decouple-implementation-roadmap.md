@@ -273,6 +273,35 @@ git merge-tree --write-tree --name-only <本地父> <上游父>
 
 > **重放本身的局限（如实登记）**：`merge-tree` 只能重放"历史上真实发生过的那次合并"。上游当前没有新提交，因此**无法提前度量"下一次上游更新会撞几个文件"**；本节的数字是"那 31 个文件如今的本地改动面"，是冲突的**上界近似**，不等于未来的冲突数。
 
+### 4.2 潜伏冲突面（不在 31 里的本地改动面）
+
+**口径（必须记住的一句话）**：31 是「**两边都碰过**」的交集 —— 只有上游和本地在同一窗口里都改了某个文件，`merge-tree` 才会把它算成冲突。**本地改了、上游还没动的文件不在计数里**，但它们同样是"下一次上游更新就撞"的候选。把 31 当风险指标用，会系统性地低估风险。
+
+按 `git diff --numstat 6f0ec43c HEAD` 扫「上游存在（`git cat-file -e 6f0ec43c:<path>`）× 本地改过 × 不在 31 里」，共 **259 个**（与 31 个不重叠；两者相加≈`mCount` 的近全量）。按改动行取前 12：
+
+| 文件 | 本地改动（+/−） | 相关批次 |
+|---|---|---|
+| `client/common/keyword-presets.js` | **612/187** | **无批次** —— 潜伏面最大的一处 |
+| `test/unit-ci/attach-addon-custom.spec.js` | 685/105 | 配套 P1-5（整文件 fork 的守卫） |
+| `test/unit-ci/keyword-presets.spec.js` | 511/44 | 配套关键字面 |
+| `client/components/layout/layout-alg.js` | 266/235 | layout 专项 |
+| `test/unit-ci/highlight-addon.spec.js` | 439/5 | 配套 P1-4 |
+| `client/components/terminal/term-search.jsx` | 120/210 | 无批次 |
+| `client/components/ai/agent.js` | **292/34** | **专项批次**（待 QA 后放行） |
+| `client/components/footer/footer-entry.jsx` | 183/70 | 底栏/隧道相关 |
+| `client/components/tree-list/tree-list.jsx` + `.styl` | 230/8 + 195/18 | 无批次 |
+| `client/store/tab.js` | 131/54 | P2 批次 3（已落地） |
+| `client/components/layout/layout.jsx` | **123/43** | **专项批次**（待 QA 后放行） |
+| `client/components/footer/batch-input.jsx` | 25/174 | 底栏相关 |
+
+**三条读数**：
+
+1. **两个专项批次的目标（`agent.js` 292/34、`layout.jsx` 123/43）都在潜伏面里，不在 31 里** —— 也就是说按"冲突计数"看它们像没做事，但上游一旦碰这两个文件就是硬冲突。这正好解释为什么它们值得单独立批。
+2. **`keyword-presets.js` 612/187 是潜伏面最大的一处，且不属于任何批次**：上游存在同名文件（703 行）、本地已大幅改写，只因为上游那次没碰它才没进 31。上游改它的那天，它就会变成下一个 `keywords-form.jsx`（620/107、最大冲突面）。
+3. **测试文件的潜伏面比想象中大**：`attach-addon-custom.spec.js` 685/105、`keyword-presets.spec.js` 511/44、`highlight-addon.spec.js` 439/5 —— 这些是给整文件 fork 立的守卫，本地几乎重写。上游改对应 spec 时同样会硬冲突，**但没人会去数测试文件的冲突**。
+
+> 使用提醒：本节数字只是"本地改动面"，**不等于冲突数**（上游不改就不冲突）。它的用途是排优先级，不是当门禁。要进门禁得等上游有新提交、跑 `merge-replay.js` 拿到真实 `measured`（见 §3.1）。
+
 ---
 
 ## 5. 一次 merge 的标准流程（把解耦收进日常）
