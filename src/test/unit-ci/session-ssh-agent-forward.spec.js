@@ -46,8 +46,27 @@ const HOST_KEY = utils.generateKeyPairSync('ed25519', {
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
+// `ssh-agent -a <sock> -s` 是**守护进程**：它把 shell 片段打到 stdout 之后 fork 出
+// 常驻进程，那个子进程继承 stdout 管道并**永不关闭**。spawnSync 的语义是"等子进程
+// 退出 + 读干管道"，于是不设 timeout 就永远等不到 EOF（2026-12-02 实测：加 timeout 后
+// elapsedMs 5008 / status 0 / error.code ETIMEDOUT，而 stdout **已经收全**）。
+//   - 必须带 timeout：否则门禁挂死；spawnSync 还会**阻塞事件循环**，node --test 的
+//     --test-timeout 根本不会触发，指望外层超时救它是错的；
+//   - 等待条件是"**输出收全**"而不是"管道关闭"：所以"超时但 status === 0"按成功处理
+//     （命令跑完了，只是守护进程还占着管道），"超时且 status !== 0"才算真失败。
+const COMMAND_TIMEOUT_MS = 15000
+const AGENT_SPAWN_TIMEOUT_MS = 3000
+
 function runCommand (command, args, options = {}) {
-  const result = spawnSync(command, args, { encoding: 'utf8', ...options })
+  const result = spawnSync(command, args, {
+    encoding: 'utf8',
+    timeout: COMMAND_TIMEOUT_MS,
+    ...options
+  })
+  const timedOut = Boolean(result.error && result.error.code === 'ETIMEDOUT')
+  if (timedOut && result.status === 0) {
+    return result.stdout
+  }
   if (result.error) throw result.error
   if (result.status !== 0) {
     throw new Error(
@@ -76,7 +95,7 @@ function startAgent (keyPath) {
     os.tmpdir(),
     `ea-fwd-agent-${process.pid}-${Date.now()}.sock`
   )
-  const output = runCommand('ssh-agent', ['-a', socketPath, '-s'])
+  const output = runCommand('ssh-agent', ['-a', socketPath, '-s'], { timeout: AGENT_SPAWN_TIMEOUT_MS })
   const sockMatch = output.match(/SSH_AUTH_SOCK=([^;]+)/)
   const pidMatch = output.match(/SSH_AGENT_PID=([^;]+)/)
   if (!sockMatch || !pidMatch) {
@@ -92,8 +111,13 @@ function startAgent (keyPath) {
   }
   return {
     env,
+    pid: pidMatch[1],
     kill () {
-      try { runCommand('ssh-agent', ['-k'], { env }) } catch (_) { /* ignore */ }
+      try { runCommand('ssh-agent', ['-k'], { env, timeout: AGENT_SPAWN_TIMEOUT_MS }) } catch (_) { /* ignore */ }
+      // 兜底：`-k` 依赖 env 对得上，任一步不符它就会静默什么都不做，
+      // agent 活到整轮结束，后面的用例就连到"前一个用例的 agent"。
+      try { process.kill(Number(pidMatch[1]), 'SIGTERM') } catch (_) { /* ESRCH 已退出 */ }
+      try { fs.rmSync(socketPath, { force: true }) } catch (_) { /* 随 agent 消失 */ }
     }
   }
 }

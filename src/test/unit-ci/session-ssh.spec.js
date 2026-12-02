@@ -56,11 +56,41 @@ function setEnvVar (name, value) {
   }
 }
 
+// `ssh-agent -a <sock> -s` 是**守护进程**：它把一段 shell 片段打到 stdout 之后
+// fork 出常驻进程，那个子进程继承了 stdout 管道并且**永不关闭**。spawnSync 的
+// 语义是"等子进程退出 + 把管道读干"，所以不设 timeout 就永远等不到 EOF。
+// 2026-12-02 实测（Node 24.22.3）：
+//   spawnSync('ssh-agent', ['-a', sock, '-s'], { encoding: 'utf8', timeout: 5000 })
+//   → elapsedMs 5008 / status 0 / error.code ETIMEDOUT，而 stdout **已经收全**
+//     （"SSH_AUTH_SOCK=…; export SSH_AUTH_SOCK; … echo Agent pid N;"）。
+// 两个结论决定了这里的写法：
+//   1. 必须带 timeout —— 否则整道门禁挂死；而且 spawnSync 会**阻塞事件循环**，
+//      node --test 的 --test-timeout 根本不会触发（定时器打不进来），
+//      指望外层超时救它是错的；
+//   2. 等待条件应该是"**输出收全**"，不是"管道关闭"。所以"超时但 status === 0"
+//      要按成功处理（命令本身跑完了，只是守护进程还占着管道）；"超时且
+//      status !== 0"才算真失败。把超时一律判失败会让每一个 ssh-agent 用例都红。
+const COMMAND_TIMEOUT_MS = 15000
+// ssh-agent 打印那段 shell 片段是毫秒级的；这里只要"输出到齐"，不等 EOF。
+const AGENT_SPAWN_TIMEOUT_MS = 3000
+
+// 本轮已 spawn 未收掉的 ssh-agent（pid → socket 路径）与已 open 未 close 的伪服务端。
+// 用例自己的 finally 里会收，这里只是兜底：断言先失败、或 kill 之前就 throw 时，
+// 残留会跨用例污染下一个用例（本次修的"第 40 条单跑过、连跑挂"就是这个形状）。
+const liveAgents = new Map()
+const liveServers = new Set()
+
 function runCommand (command, args, options = {}) {
   const result = spawnSync(command, args, {
     encoding: 'utf8',
+    timeout: COMMAND_TIMEOUT_MS,
     ...options
   })
+  const timedOut = Boolean(result.error && result.error.code === 'ETIMEDOUT')
+  if (timedOut && result.status === 0) {
+    // 守护进程持有管道导致等不到 EOF，但子进程已退出 0 且 stdout 已收全
+    return result.stdout
+  }
   if (result.error) {
     throw result.error
   }
@@ -141,16 +171,18 @@ async function startServer (authHandler, forwardTo, onSession) {
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
 
-  return {
+  const handle = {
     port: server.address().port,
     clients,
     async close () {
+      liveServers.delete(handle)
       for (const client of clients) {
         client.end()
       }
       await new Promise((resolve, reject) => {
         server.close((err) => {
-          if (err) {
+          // 已经关过（afterEach 兜底先关了）不算错误
+          if (err && err.code !== 'ERR_SERVER_NOT_RUNNING') {
             reject(err)
           } else {
             resolve()
@@ -159,6 +191,8 @@ async function startServer (authHandler, forwardTo, onSession) {
       })
     }
   }
+  liveServers.add(handle)
+  return handle
 }
 
 function createPromptWs (promptResponder, options = {}) {
@@ -412,7 +446,10 @@ function oneTimePasscodeAuth (state) {
 
 function startAgent () {
   const socketPath = path.join(os.tmpdir(), `ea-${process.pid}-${Date.now()}.sock`)
-  const output = runCommand('ssh-agent', ['-a', socketPath, '-s'])
+  // 这里给一个短 timeout：ssh-agent 打印那段 shell 片段是毫秒级的，
+  // 而我们要的只是"输出到齐"，不等 EOF（见 runCommand 上面的注释）。
+  // 3s 对毫秒级的输出有数百倍余量，也避免每个 agent 用例白等 15s。
+  const output = runCommand('ssh-agent', ['-a', socketPath, '-s'], { timeout: AGENT_SPAWN_TIMEOUT_MS })
   const sock = output.match(/SSH_AUTH_SOCK=([^;]+)/)
   const pid = output.match(/SSH_AGENT_PID=([^;]+)/)
 
@@ -426,12 +463,49 @@ function startAgent () {
     SSH_AGENT_PID: pid[1]
   }
 
+  // 记进全局台账：即使用例自己忘了 kill（或 kill 之前就断言失败），
+  // afterEach 也会收掉，不让 agent 进程跨用例残留。
+  liveAgents.set(pid[1], socketPath)
+
   return {
     env,
+    pid: pid[1],
+    socketPath,
     kill () {
-      runCommand('ssh-agent', ['-k'], { env })
+      killAgent(pid[1], socketPath)
     }
   }
+}
+
+/**
+ * 收掉一个 ssh-agent：先 `ssh-agent -k`（它会清 socket），再按 pid 兜底 SIGTERM。
+ *
+ * 为什么要有兜底：`ssh-agent -k` 依赖 env 里的 SSH_AGENT_PID/socket，任何一步
+ * 对不上它就静默什么都不做，agent 会活到整轮跑完 —— 上一轮之后的用例就会连到
+ * 一个"前一个用例的 agent"，症状是时好时坏的挂住（本次修的就是这个）。
+ *
+ * @param {string} pid ssh-agent 的 pid（字符串，来自 `SSH_AGENT_PID=`）
+ * @param {string} socketPath 该 agent 的 socket 路径
+ * @returns {void}
+ */
+function killAgent (pid, socketPath) {
+  const env = { ...process.env, SSH_AUTH_SOCK: socketPath, SSH_AGENT_PID: pid }
+  try {
+    runCommand('ssh-agent', ['-k'], { env, timeout: AGENT_SPAWN_TIMEOUT_MS })
+  } catch (err) {
+    // -k 失败不致命，下面按 pid 硬杀
+  }
+  try {
+    process.kill(Number(pid), 'SIGTERM')
+  } catch (err) {
+    // ESRCH = 已经没了，正是我们想要的结果
+  }
+  try {
+    fs.rmSync(socketPath, { force: true })
+  } catch (err) {
+    // socket 可能已经随 agent 一起消失
+  }
+  liveAgents.delete(pid)
 }
 
 describe('session-ssh auth flows', () => {
@@ -460,12 +534,22 @@ describe('session-ssh auth flows', () => {
     setEnvVar('sshKeysPath', sshKeysDir)
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     setEnvVar('HOME', oldEnv.HOME)
     setEnvVar('USERPROFILE', oldEnv.USERPROFILE)
     setEnvVar('SSH_AUTH_SOCK', oldEnv.SSH_AUTH_SOCK)
     setEnvVar('SSH_AGENT_PID', oldEnv.SSH_AGENT_PID)
     setEnvVar('sshKeysPath', oldEnv.sshKeysPath)
+    // 兜底收掉本轮残留：agent 进程按 pid SIGTERM + 删 socket，伪服务端 close。
+    // 用例自己 finally 里关是常态，这里防的是"断言先失败 / kill 前 throw /
+    // await close() 没跑完"——残留会让**下一个**用例连到上一轮的 agent，
+    // 症状是时好时坏的挂住，且单跑永远复现不了。
+    for (const [pid, socketPath] of [...liveAgents]) {
+      killAgent(pid, socketPath)
+    }
+    const stragglers = [...liveServers]
+    liveServers.clear()
+    await Promise.all(stragglers.map(handle => handle.close().catch(() => {})))
     fs.rmSync(tmpDir, { recursive: true, force: true })
   })
 

@@ -5,17 +5,20 @@
  * run 在 session-ssh 系列上挂住 51 分钟零输出 —— 既不进 `fail` 也不进
  * `cancelled`，在只看计数的口径里连"红"都算不上，它只是永远不结束。
  *
- * 这里锁三组不变量（都钉在行为/契约上，不只钉源码文本）：
+ * 同一天那三条 spec 被修好并**解锁**（`SKIP_SPECS` 现在是空数组），所以这个
+ * 文件现在锁的是三层东西：
  *
- * A. 跳过清单必须**可解释**：每条都有 {spec, requires, provider, invalidWhen,
- *    unskipEnv}；条数固定为 3（不许悄悄变长 —— 悄悄变长等于悄悄少跑一批文件，
- *    而"少跑"和"全绿"在输出上长得一模一样）；每条对应的文件必须仍然存在
- *    （否则"跳过"变成"跳过一个不存在的文件"，永远发现不了少跑）。
- * B. 跳过必须**可关闭**：每条都有 unskipEnv，置 '1' 时该文件回到执行范围，
- *    未置时被排除；显式传参一律不套清单（跳过清单不能阻止人手动复查）。
- * C. 超时必须**计入判定**：spawnSync 带上 timeout/killSignal；超时摘要可 grep
- *    且含 timedOut/signal/elapsedMs/spec；即使输出看上去全绿，timedOut=true
- *    也必须判非全绿（否则"被 SIGTERM 打死、什么汇总行都没打出来"会被判绿）。
+ * A. **清单必须精确等于空**。跳过清单是待办，不是常住居民：三条 ssh spec 修好
+ *    之后就必须清空，否则"当年删不掉的红"会以"跳过"的形式永久留下。
+ *    同时锁住"它们真的回到了执行范围"——清单空了但 spec 没被扫描到，等于
+ *    换了个方式漏跑。
+ * B. **清单机制本身**（虽然现在为空，但代码还在）：每条必须可解释（
+ *    requires/provider/invalidWhen/evidence）、可关闭（unskipEnv 只认 '1'）、
+ *    可审计（被跳过时要登记理由）。用 fixture 条目验证，避免"空循环 = 假绿"。
+ * C. **超时必须计入判定**：spawnSync 带 timeout/killSignal；`--test-timeout`
+ *    要传但 `--test-force-exit` 不许用（实测会让 tests 随机下漂）；超时摘要
+ *    可 grep 且含 timedOut/signal/elapsedMs/spec；即使输出看上去全绿，
+ *    `timedOut=true` 也必须判非全绿。
  */
 
 const { describe, it } = require('node:test')
@@ -42,126 +45,200 @@ const {
 
 const unitRel = spec => path.join('src/test/unit-ci', spec)
 
-describe('unit-ci 跳过清单：每一条都必须可解释、可关闭、可审计', () => {
+// 三条曾被跳过、2026-12-02 修好解锁的 spec
+const UNLOCKED_SPECS = [
+  'session-ssh.spec.js',
+  'session-ssh-agent.spec.js',
+  'session-ssh-agent-forward.spec.js'
+]
+
+/**
+ * 一条"合格"的清单条目（fixture）。真实清单现在是空的，如果只遍历真实清单，
+ * 下面那些不变量就成了空循环 —— 空循环永远是绿的，等于没锁。
+ * 用 fixture 跑一遍才证明"检查逻辑本身没坏"。
+ */
+const FIXTURE_ENTRY = {
+  spec: 'tap-count-format.spec.js',
+  requires: '一个可以被外部进程占用的固定端口 + 系统 curl 可执行文件（fixture）',
+  provider: '系统 /usr/bin/curl；端口由 src/build/bin/example-server.sh 提供（fixture）',
+  providerNote: 'fixture：仅用于验证清单机制的检查逻辑，真实清单里没有这一条',
+  invalidWhen: 'spec 侧 spawnSync 补上 timeout 之后本条的跳过即失效（fixture）',
+  evidence: '2026-12-02 实测 elapsedMs 5008 / error.code ETIMEDOUT（fixture 数据）',
+  unskipEnv: 'ELECTERM_FIXTURE_TEST'
+}
+
+/**
+ * 检查一条清单条目是否可解释/可关闭/可审计。
+ *
+ * 返回问题清单（空数组 = 合格）。抽成函数是为了让"检查逻辑本身"也能被验证：
+ * 只遍历真实清单的话，清单为空时它永远返回空 → 假绿。
+ *
+ * @param {object} entry 清单条目
+ * @param {{allSpecs?: string[]}} [ctx] 扫描结果，用来验"文件仍在范围里"
+ * @returns {string[]} 问题描述列表
+ */
+function problemsOf (entry, ctx) {
+  const problems = []
+  for (const key of ['requires', 'provider', 'invalidWhen', 'providerNote', 'evidence']) {
+    const value = entry[key]
+    if (typeof value !== 'string') {
+      problems.push(`${entry.spec}.${key} 必须是字符串`)
+    } else if (value.trim().length < 20) {
+      problems.push(`${entry.spec}.${key} 太短（${JSON.stringify(value)}）：必须具体到能核对`)
+    }
+  }
+  if (typeof entry.unskipEnv !== 'string' || !/^[A-Z][A-Z0-9_]*$/.test(entry.unskipEnv || '')) {
+    problems.push(`${entry.spec}.unskipEnv 必须是合法环境变量名（跳过必须可关闭）`)
+  }
+  if (typeof entry.evidence === 'string' && !/\d{4}-\d{2}-\d{2}|elapsedMs|exit \d+/.test(entry.evidence)) {
+    problems.push(`${entry.spec}.evidence 要有日期或实测数字，否则只是另一种"凭印象记账"`)
+  }
+  if (typeof entry.provider === 'string' && /local-ssh-test-server/.test(entry.provider)) {
+    problems.push(`${entry.spec}.provider 不能写成 e2e 的真 sshd 脚本`)
+  }
+  if (typeof entry.requires === 'string' && typeof entry.invalidWhen === 'string' &&
+    !/stdout|spawnSync|timeout|端口|二进制/.test(entry.requires + entry.invalidWhen)) {
+    problems.push(`${entry.spec} 的 requires/invalidWhen 没写到具体的外部条件`)
+  }
+  const allSpecs = (ctx && ctx.allSpecs) || []
+  if (allSpecs.length) {
+    const present = new Set(allSpecs.map(rel => path.basename(rel)))
+    if (!present.has(entry.spec)) {
+      problems.push(`${entry.spec} 不在 collectAllSpecs() 的结果里（文件名拼错？清单过期？）`)
+    }
+    if (!fs.existsSync(path.join(REPO, unitRel(entry.spec)))) {
+      problems.push(`${entry.spec} 文件不存在：跳过变成"跳过一个不存在的文件"`)
+    }
+  }
+  return problems
+}
+
+describe('跳过清单必须精确等于空：三条 ssh spec 修好后就该清空', () => {
   const allSpecs = collectAllSpecs()
 
-  it('清单条数固定为 3，且就是 session-ssh 那三条（不许悄悄变长）', () => {
-    assert.equal(SKIP_SPECS.length, 3,
-      '清单变长意味着有一批 spec 被静默排除；"少跑"和"全绿"在输出上无法区分，' +
-      '所以新增一条必须同时改这里并给出理由')
-    assert.deepEqual(
-      SKIP_SPECS.map(entry => entry.spec).sort(),
-      [
-        'session-ssh-agent-forward.spec.js',
-        'session-ssh-agent.spec.js',
-        'session-ssh.spec.js'
-      ]
-    )
+  it('SKIP_SPECS 是空数组（跳过清单是待办，不是常住居民）', () => {
+    assert.deepEqual(SKIP_SPECS, [],
+      '清单一旦非空，就有一批 spec 被静默排除，而"少跑"和"全绿"在输出上无法区分。' +
+      '新增一条必须同时改这里，并补齐 requires/provider/invalidWhen/evidence/unskipEnv。')
   })
 
-  it('每条对应的 spec 文件仍然存在（文件没了 = 清单过期，不是"跳过成功"）', () => {
-    for (const entry of SKIP_SPECS) {
+  it('那三条 ssh spec 真的回到了默认执行范围（清单空 ≠ 扫得到）', () => {
+    const names = allSpecs.map(rel => path.basename(rel))
+    for (const spec of UNLOCKED_SPECS) {
+      assert.ok(names.includes(spec), `${spec} 必须仍在 src/test/unit-ci/ 里且被默认扫描到`)
+    }
+    const scope = resolveSpecScope({ allSpecs, env: {} })
+    assert.deepEqual(scope.skipped, [], '没有跳过项时 skipped 必须为空')
+    assert.equal(scope.patterns.length, allSpecs.length, '默认范围就是全部 spec')
+    for (const spec of UNLOCKED_SPECS) {
       assert.ok(
-        fs.existsSync(path.join(REPO, unitRel(entry.spec))),
-        `${entry.spec} 不存在，请从 SKIP_SPECS 删掉这一项`
+        scope.patterns.map(rel => path.basename(rel)).includes(spec),
+        `${spec} 已被解锁，必须在默认执行范围里`
       )
     }
-    // 反向：清单里的每一条都得真的在默认扫描范围里，否则这条跳过永远不生效、
-    // 也永远测不出来（比如文件名拼错）
-    const present = new Set(allSpecs.map(rel => path.basename(rel)))
-    for (const entry of SKIP_SPECS) {
-      assert.ok(present.has(entry.spec), `${entry.spec} 不在 collectAllSpecs() 的结果里`)
+  })
+
+  it('那三条 ssh spec 必须带着 timeout，不能再退回"无 timeout 等 EOF"', () => {
+    // 这是解锁的前提：ssh-agent 是守护进程，stdout 永不 EOF；spec 侧 spawnSync
+    // 一旦没有 timeout 就会永久挂住，而且 spawnSync 阻塞事件循环，node --test
+    // 的 --test-timeout 根本不会触发 —— 只有 spec 自己的 timeout 能救。
+    for (const spec of UNLOCKED_SPECS) {
+      const source = read(unitRel(spec))
+      assert.match(source, /timeout: COMMAND_TIMEOUT_MS/,
+        `${spec} 的 runCommand 必须给 spawnSync 传 timeout`)
+      assert.match(source, /const COMMAND_TIMEOUT_MS = \d+/,
+        `${spec} 必须有显式的 COMMAND_TIMEOUT_MS 常量`)
+      // "超时但 status === 0" 判成功：命令跑完了，只是守护进程占着管道
+      assert.match(source, /result\.error\.code === 'ETIMEDOUT'/,
+        `${spec} 必须识别 ETIMEDOUT`)
+      assert.match(source, /timedOut && result\.status === 0/,
+        `${spec} 必须把"超时但 stdout 已收全（status 0）"判成功，不能一律判失败`)
     }
   })
 
-  it('每条都写清 requires / provider / invalidWhen / providerNote / evidence，且不是占位词', () => {
-    for (const entry of SKIP_SPECS) {
-      for (const key of ['requires', 'provider', 'invalidWhen', 'providerNote', 'evidence']) {
-        const value = entry[key]
-        assert.equal(typeof value, 'string', `${entry.spec}.${key} 必须是字符串`)
-        assert.ok(value.trim().length >= 20,
-          `${entry.spec}.${key} 太短（${JSON.stringify(value)}）：跳过理由必须具体到能核对`)
-      }
-      // 提供者必须可点开看：要么是仓库内路径，要么是系统命令名
-      assert.match(entry.provider, /src\/|ssh-keygen|ssh-agent/,
-        `${entry.spec}.provider 要写成能点开的路径或具体命令名`)
+  it('ssh-agent 的 spawn 用短 timeout，且 kill 有按 pid 兜底', () => {
+    for (const spec of UNLOCKED_SPECS) {
+      const source = read(unitRel(spec))
+      assert.match(source, /AGENT_SPAWN_TIMEOUT_MS/,
+        `${spec} 起 agent 必须用短 timeout（只需输出到齐，不等 EOF）`)
+      assert.match(source, /process\.kill\(Number\(/,
+        `${spec} 的 agent 清理必须按 pid 兜底 SIGTERM：ssh-agent -k 依赖 env 对得上，` +
+        '任一步不符它就静默什么都不做，agent 会跨用例残留')
     }
   })
 
-  it('evidence 必须是实测记录（数字/命令），不是"我觉得"', () => {
+  it('用例间残留必须被兜底收掉（session-ssh.spec.js 的 afterEach）', () => {
+    const source = read(unitRel('session-ssh.spec.js'))
+    assert.match(source, /liveAgents/, '要有本轮 agent 的台账')
+    assert.match(source, /liveServers/, '要有本轮伪服务端的台账')
+    assert.match(source, /for \(const \[pid, socketPath\] of \[\.\.\.liveAgents\]\)/,
+      'afterEach 必须遍历台账收掉残留 agent')
+    assert.match(source, /afterEach\(async \(\) => \{/,
+      'afterEach 要能 await 服务端关闭')
+  })
+})
+
+describe('清单机制本身（清单为空也要锁住，用 fixture 避免空循环假绿）', () => {
+  const allSpecs = collectAllSpecs()
+
+  it('fixture 条目必须判为合格（证明检查逻辑不是空转）', () => {
+    assert.deepEqual(problemsOf(FIXTURE_ENTRY, { allSpecs }), [],
+      '一条写全了的条目不该有问题；若这里红了，说明 problemsOf 自身坏了')
+  })
+
+  it('真实清单里的每一条都必须合格（现在为空，将来有用）', () => {
     for (const entry of SKIP_SPECS) {
-      assert.match(entry.evidence, /\d{4}-\d{2}-\d{2}|elapsedMs|exit \d+/,
-        `${entry.spec}.evidence 要有日期或实测数字，否则它只是另一种"凭印象记账"`)
+      assert.deepEqual(problemsOf(entry, { allSpecs }), [], `${entry.spec} 的清单条目不合格`)
     }
   })
 
-  it('失效判据写的是"真正的阻塞点"，不是"缺二进制"', () => {
-    // 2026-12-02 实测 + QA 独立复现：ssh-agent 守护进程持有 stdout 管道、
-    // spec 侧 spawnSync 无 timeout 才是挂死原因；二进制都在。把 invalidWhen
-    // 写成"装 sshd 就能取消跳过"会让人白忙一场然后又挂一次。
-    for (const entry of SKIP_SPECS) {
-      assert.match(entry.requires + entry.invalidWhen, /stdout|spawnSync|timeout/,
-        `${entry.spec} 的 requires/invalidWhen 必须指向真正的阻塞点（管道不关 + 无 timeout）`)
-    }
+  it('缺 evidence / 缺 unskipEnv / provider 记成 sshd 脚本 都必须被判不合格', () => {
+    const noEvidence = { ...FIXTURE_ENTRY, evidence: '' }
+    assert.ok(problemsOf(noEvidence).some(p => /evidence/.test(p)), '缺实测证据要报')
+
+    const noSwitch = { ...FIXTURE_ENTRY, unskipEnv: 'not-a-var' }
+    assert.ok(problemsOf(noSwitch).some(p => /unskipEnv/.test(p)), '跳过不可关闭要报')
+
+    const wrongProvider = { ...FIXTURE_ENTRY, provider: 'src/build/bin/local-ssh-test-server.sh' }
+    assert.ok(problemsOf(wrongProvider).some(p => /sshd/.test(p)),
+      '把提供者记成 e2e 的真 sshd 脚本要报（那是本项目踩过的错账）')
+
+    const vague = { ...FIXTURE_ENTRY, requires: '需要外部服务支持才行', invalidWhen: '环境不支持' }
+    assert.ok(problemsOf(vague).some(p => /具体的外部条件/.test(p)),
+      '把症状记成条件（"环境不支持"）要报')
+
+    const missingFile = { ...FIXTURE_ENTRY, spec: 'no-such.spec.js' }
+    assert.ok(problemsOf(missingFile, { allSpecs }).some(p => /文件不存在|文件名拼错/.test(p)),
+      '清单指向不存在的文件要报')
   })
 
-  it('provider 不得记成 e2e 的真 sshd 脚本（unit-ci 用的是进程内伪服务端）', () => {
-    // 这一条是防御"凭印象记账"：local-ssh-test-server.sh 起的是真 sshd（2222），
-    // unit-ci 这三条根本不连它，把它们写成依赖它就是错的，会让人以为
-    // "有 sshd 就该绿"。允许在 providerNote 里提到它（并说明"不是它"）。
-    for (const entry of SKIP_SPECS) {
-      assert.doesNotMatch(entry.provider, /local-ssh-test-server/,
-        `${entry.spec}.provider 不能写 local-ssh-test-server.sh（那是 e2e 的真 sshd）`)
-      assert.match(entry.providerNote, /local-ssh-test-server/,
-        `${entry.spec}.providerNote 必须显式说明 local-ssh-test-server.sh 不是本条的提供者`)
-      assert.match(entry.providerNote, /startTestSshServer|listen\(0/,
-        `${entry.spec}.providerNote 要指出伪服务端在进程内起`)
+  it('取消开关只认 "1"：=0 / 空串 / =true 都不算', () => {
+    const skips = [FIXTURE_ENTRY]
+    const base = resolveSpecScope({ allSpecs, env: {}, skips }).patterns.length
+    for (const value of ['0', '', 'true', 'yes', '2']) {
+      const scope = resolveSpecScope({ allSpecs, env: { [FIXTURE_ENTRY.unskipEnv]: value }, skips })
+      assert.equal(scope.patterns.length, base,
+        `${FIXTURE_ENTRY.unskipEnv}=${JSON.stringify(value)} 不能把跳过关掉`)
     }
+    const on = resolveSpecScope({ allSpecs, env: { [FIXTURE_ENTRY.unskipEnv]: '1' }, skips })
+    assert.equal(on.patterns.length, base + 1, `${FIXTURE_ENTRY.unskipEnv}=1 时该文件回到执行范围`)
+    assert.deepEqual(on.skipped, [])
   })
 
-  it('每条都有取消跳过开关，且置 1 时该文件回到执行范围', () => {
-    for (const entry of SKIP_SPECS) {
-      assert.equal(typeof entry.unskipEnv, 'string')
-      assert.match(entry.unskipEnv, /^[A-Z][A-Z0-9_]*$/,
-        `${entry.spec}.unskipEnv 必须是合法的环境变量名`)
-
-      // 未设 → 被排除，并出现在 skipped 里（带理由与开关，不许静默）
-      const off = resolveSpecScope({ allSpecs, env: {} })
-      const offNames = off.patterns.map(rel => path.basename(rel))
-      assert.equal(offNames.includes(entry.spec), false,
-        `${entry.spec} 未设 ${entry.unskipEnv} 时应被排除`)
-      const offSkip = off.skipped.find(item => item.spec === entry.spec)
-      assert.ok(offSkip, `${entry.spec} 被排除时必须登记在 skipped 里（不许静默）`)
-      assert.equal(offSkip.unskipEnv, entry.unskipEnv)
-      assert.ok(offSkip.reason && offSkip.reason.trim().length >= 20,
-        'skipped 里要带理由，否则打印出来就是一行没有解释的"跳过"')
-
-      // 置 1 → 回到执行范围
-      const env = { [entry.unskipEnv]: '1' }
-      const on = resolveSpecScope({ allSpecs, env })
-      const onNames = on.patterns.map(rel => path.basename(rel))
-      assert.equal(onNames.includes(entry.spec), true,
-        `${entry.unskipEnv}=1 时 ${entry.spec} 必须回到执行范围`)
-      assert.equal(on.skipped.length, 0, '全部取消跳过时 skipped 必须为空')
-    }
-  })
-
-  it("开关只认 '1'：ELECTERM_SSH_TEST=0 / 空串 都不能把跳过关掉", () => {
-    const base = resolveSpecScope({ allSpecs, env: {} }).patterns.length
-    assert.equal(resolveSpecScope({ allSpecs, env: { ELECTERM_SSH_TEST: '0' } }).patterns.length, base)
-    assert.equal(resolveSpecScope({ allSpecs, env: { ELECTERM_SSH_TEST: '' } }).patterns.length, base)
-    assert.equal(resolveSpecScope({ allSpecs, env: { ELECTERM_SSH_TEST: 'true' } }).patterns.length, base)
-    assert.equal(
-      resolveSpecScope({ allSpecs, env: { ELECTERM_SSH_TEST: '1' } }).patterns.length,
-      base + SKIP_SPECS.length
-    )
+  it('被跳过时必须登记理由与开关（不许静默）', () => {
+    const scope = resolveSpecScope({ allSpecs, env: {}, skips: [FIXTURE_ENTRY] })
+    const item = scope.skipped.find(x => x.spec === FIXTURE_ENTRY.spec)
+    assert.ok(item, '被排除的 spec 必须出现在 skipped 里')
+    assert.equal(item.unskipEnv, FIXTURE_ENTRY.unskipEnv)
+    assert.ok(item.reason && item.reason.trim().length >= 20, 'skipped 要带理由，不能只打一行"跳过"')
   })
 
   it('显式传参不套清单：点名要跑的 spec 一律跑（跳过不能阻止人手动复查）', () => {
     const scope = resolveSpecScope({
       argv: ['src/test/unit-ci/session-ssh.spec.js'],
       allSpecs,
-      env: {}
+      env: {},
+      skips: [FIXTURE_ENTRY]
     })
     assert.deepEqual(scope.patterns, ['src/test/unit-ci/session-ssh.spec.js'])
     assert.deepEqual(scope.skipped, [])
@@ -169,17 +246,20 @@ describe('unit-ci 跳过清单：每一条都必须可解释、可关闭、可�
   })
 
   it('默认全扫的范围 = 全部 spec 减清单，不多不少', () => {
-    const scope = resolveSpecScope({ allSpecs, env: {} })
-    assert.equal(scope.patterns.length + scope.skipped.length, allSpecs.length)
-    assert.equal(scope.explicit, false)
-    const names = scope.patterns.map(rel => path.basename(rel))
-    assert.equal(names.includes('session-ssh.spec.js'), false)
-    // 名字相近但不在清单里的 spec 不许被误伤
-    for (const keep of ['session-ssh-mfa.spec.js', 'session-ssh-tunnel-op.spec.js', 'session-ssh-password-first.spec.js']) {
-      if (allSpecs.some(rel => path.basename(rel) === keep)) {
-        assert.equal(names.includes(keep), true, `${keep} 不在清单里，不许被误伤`)
-      }
-    }
+    const withFixture = resolveSpecScope({ allSpecs, env: {}, skips: [FIXTURE_ENTRY] })
+    assert.equal(withFixture.patterns.length + withFixture.skipped.length, allSpecs.length)
+    assert.equal(withFixture.explicit, false)
+    assert.equal(
+      withFixture.patterns.map(rel => path.basename(rel)).includes(FIXTURE_ENTRY.spec),
+      false,
+      '清单里的文件必须被排除'
+    )
+  })
+
+  it('清单过期（文件已不存在）在运行时必须显式喊出来，不许静默跳过', () => {
+    const runner = read('src/build/bin/test-unit-ci.js')
+    assert.match(runner, /跳过清单已过期/)
+    assert.match(runner, /presentNames\.has\(entry\.spec\)/)
   })
 })
 
@@ -326,10 +406,5 @@ describe('unit-ci 超时：必须一定能结束，且超时一律非零退出',
     assert.match(runner, /`timedOut=\$\{verdict\.timedOut \? 'yes' : 'no'\} `/)
     assert.match(runner, /`skippedSpecs=\$\{scope\.skipped\.length\} `/)
     assert.match(runner, /`elapsedMs=\$\{elapsedMs\} `/)
-  })
-
-  it('清单过期（文件已不存在）必须显式喊出来，不许静默跳过', () => {
-    assert.match(runner, /跳过清单已过期/)
-    assert.match(runner, /presentNames\.has\(entry\.spec\)/)
   })
 })

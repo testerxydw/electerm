@@ -40,20 +40,24 @@
  *      `[test-unit-ci] timeout timedOut=true signal=SIGTERM elapsedMs=… spec=… scope=…`
  *    并且**超时一律非零退出码**：超时绝不能因为"只是超时"而 exit 0。
  * 5. **需要外部条件的 spec 必须显式跳过并说明理由**。旧入口不区分"跑不过"与
- *    "这个环境跑不了"，把 session-ssh(-agent|-agent-forward) 一起扫进来；这
- *    三条依赖 `ssh-keygen` 可执行文件 + 进程内伪 SSH 服务端，缺条件时它们是
- *    「挂住 45s+」而不是「快速失败」，正是第 4 条事故的触发点。跳过清单
- *    `SKIP_SPECS` 每条写明 `{ spec, requires, provider, invalidWhen, unskipEnv }`，
- *    并提供取消跳过开关（`ELECTERM_SSH_TEST=1`）——「跳过」必须可解释、可关闭、
- *    可审计，而不是悄悄少跑几个文件。
+ *    "这个环境跑不了"，把 session-ssh(-agent|-agent-forward) 一起扫进来；这三条
+ *    当年依赖 `ssh-agent -a <sock> -s`，而它是**守护进程**：fork 出的常驻进程
+ *    继承 stdout 管道且永不关闭，spec 侧 `spawnSync` 不设 timeout 就永远等不到
+ *    EOF —— 正是第 4 条事故的触发点。**这三条已于 2026-12-02 修好并解锁**
+ *    （runCommand 补 timeout + "输出收全即成功" + 用例间残留清理），
+ *    所以 `SKIP_SPECS` 现在是空数组。
+ *    机制本身保留：以后真要跳过，每条必须写明
+ *    `{ spec, requires, provider, invalidWhen, evidence, unskipEnv }`，
+ *    并给取消跳过的开关 —— 「跳过」必须可解释、可关闭、可审计，
+ *    而不是悄悄少跑几个文件；契约 spec 会锁住"清单必须是精确集合"。
  *
  * 判定口径 = 三判据，缺一不可：**退出码 + cancelled + timedOut**。
  * 只看其中任何一个都会被上面 5 种形态里的某一种骗过去。
  *
  * 这里不改变 node:test 的行为，只透传输出与退出码，再补一段醒目的失败摘要。
  * 用法：
- *   npm run test-unit-ci                         # 全部 *.spec.js（已应用跳过清单）
- *   ELECTERM_SSH_TEST=1 npm run test-unit-ci     # 连跳过清单里的一起跑
+ *   npm run test-unit-ci                         # 全部 *.spec.js（已应用跳过清单，当前清单为空）
+ *   <UNSKIP_ENV>=1 npm run test-unit-ci           # 连跳过清单里的一起跑
  *   node src/build/bin/test-unit-ci.js <file>    # 单跑指定 spec（显式传参不套跳过清单）
  */
 
@@ -71,111 +75,35 @@ const DEFAULT_TIMEOUT_MS = 30 * 60 * 1000
 // 一刀切 SIGTERM 有价值得多。45s 对本仓最慢的 spec 已有数倍余量。
 const TEST_TIMEOUT_MS = 45 * 1000
 
-// 跳过清单的公共说明：把"提供者到底是谁"钉死在这里，避免以后有人凭印象
-// 把它写成 `src/build/bin/local-ssh-test-server.sh`。
-// 那个脚本是 **e2e** 套件用的真 sshd（`sudo bash …` 起 2222 端口，配合
-// TEST_HOST/TEST_PORT 跑 playwright，本机 sudo 还被 no_new_privileges 挡着）；
-// unit-ci 这三条 spec **不需要**它：它们在进程内 `server.listen(0, '127.0.0.1')`
-// 起伪服务端。
-//
-// ⚠️ 这三条挂死的**真实原因不是缺二进制**（2026-12-02 实测 + QA 独立复现）：
-// `ssh-agent -a <sock> -s` 会 fork 出一个守护进程，**守护进程一直持有 stdout
-// 管道不关**，而 spec 侧的 `runCommand()` 用的是没有 timeout 的 `spawnSync`，
-// 于是 spawnSync 永远等不到 EOF。实测：
-//   spawnSync('ssh-agent', ['-a', sock, '-s'], { encoding: 'utf8', timeout: 5000 })
-//   → elapsedMs 5008 / status 0 / error.code ETIMEDOUT，stdout 其实已经收全
-//     （"SSH_AUTH_SOCK=…; export SSH_AUTH_SOCK; … echo Agent pid N;"）
-// 即"输出早就到齐了，只是管道不关"。没有 timeout 就是无限挂 —— 这才是 51 分钟
-// 无输出事故的触发点，而不是"没装 sshd / 没装 ssh-keygen"。
-// 记错账的后果很具体：有人装了 sshd 就以为可以取消跳过，照样挂。
-const SSH_PROVIDER_NOTE =
-  'src/build/bin/local-ssh-test-server.sh 是 e2e 用的真 sshd（sudo 起 2222），' +
-  'unit-ci 这三条不需要它：伪服务端在进程内起（ssh-test-server.js 的 ' +
-  'startTestSshServer → server.listen(0, "127.0.0.1")）。真正的阻塞点是 ' +
-  'ssh-agent 守护进程不释放 stdout 管道 + spec 侧 spawnSync 没有 timeout。'
-
-// 三条 spec 共用的实测证据（写进每条，方便有人单独改一条时不会看不到它）。
-const SSH_AGENT_HANG_EVIDENCE =
-  '2026-12-02 实测（Node 24.22.3）：spawnSync("ssh-agent", ["-a", "/tmp/probe-agent.sock", "-s"], ' +
-  '{ encoding: "utf8", timeout: 5000 }) → elapsedMs 5008 / status 0 / error.code ETIMEDOUT，' +
-  'stdout 已收全（"SSH_AUTH_SOCK=…; export SSH_AUTH_SOCK; … echo Agent pid N;"）—— ' +
-  '守护进程持有管道，spawnSync 等 EOF 永远等不到。spec 侧 runCommand() 的 spawnSync ' +
-  '（session-ssh.spec.js:59 / session-ssh-agent.spec.js:64 / session-ssh-agent-forward.spec.js:49）' +
-  '没有 timeout，因此无 timeout 即无限挂。二进制都在：/usr/bin/ssh-keygen、' +
-  '/usr/bin/ssh-agent、/usr/bin/ssh-add。'
-
 /**
- * 需要外部条件、默认跳过的 spec 清单。
+ * 需要外部条件、默认跳过的 spec 清单 —— **当前为空**。
  *
- * 每一项都必须回答四个问题（缺一项就不允许进清单）：
+ * 2026-12-02 之前这里有三条（session-ssh / -agent / -agent-forward）。它们挂死的
+ * 真因不是"缺 ssh-keygen / 缺 sshd"（二进制一直在），而是 `ssh-agent -a <sock> -s`
+ * 是个**守护进程**：fork 出的常驻子进程继承 stdout 管道且永不关闭，而 spec 侧
+ * `runCommand()` 的 `spawnSync` 没有 timeout → 永远等不到 EOF。实测：
+ * `spawnSync('ssh-agent', [...], { timeout: 5000 })` → elapsedMs 5008 / status 0 /
+ * error.code ETIMEDOUT，而 stdout 其实**已经收全**。三条 spec 修好之后
+ * （runCommand 补 timeout + "输出收全即成功" + 用例间残留清理），它们已回到默认
+ * 执行范围，清单随之清空 —— 这才是跳过清单该有的结局：它是**待办**，不是常住居民。
+ *
+ * 以后真要再加一条，必须回答四个问题、外加一个可检证据和一个开关（缺一项就不许进）：
  *   - spec        哪个文件（basename，与 unit-ci 目录下的文件名一致）
- *   - requires    需要什么外部条件（用人类能核对的具体名词，不要写"环境不支持"）
+ *   - requires    需要什么外部条件（具体到能核对的名词，不要写"环境不支持"）
  *   - provider    谁提供（脚本 / 模块路径，能点开看的那种）
- *   - invalidWhen 什么情况下这条跳过就**不成立**了（失效判据：检到就说明
- *                 清单过期，要回来重判，而不是继续静默跳过）
- *   - evidence    支撑上面几栏的实测记录（数字 + 命令），不是"我觉得"
- * 外加一个 `unskipEnv`：把它设为 `1` 就把该文件加回执行范围 —— 跳过必须是
- * 可关闭的，否则它就是永久失明。
+ *   - invalidWhen 什么情况下这条跳过就**不成立**了；判据必须可检（能 grep 到的代码
+ *                 形态或命令），不能是"环境好了就取消"这种没有触发条件的说法
+ *   - evidence    支撑上面几栏的实测记录（日期 + 数字 + 命令），不是"我觉得"
+ *   - unskipEnv   取消跳过的环境变量名（设为 '1' 时该文件回到执行范围）
+ *
+ * 反面教材就是被删掉的那三条：`requires` 曾写成"ssh-keygen 可执行文件"、
+ * `invalidWhen` 曾写成"45s 内跑不完" —— 把**症状**记成了**条件**，于是谁装了
+ * sshd 都会以为能解锁，跑起来照样挂，然后连"清单不准"这件事都不再相信。
  *
  * @type {Array<{spec: string, requires: string, provider: string,
  *   providerNote: string, invalidWhen: string, evidence: string, unskipEnv: string}>}
  */
-const SKIP_SPECS = [
-  {
-    spec: 'session-ssh.spec.js',
-    requires:
-      '进程内伪 SSH 服务端 + 系统 ssh-keygen/ssh-agent 二进制（都在）。' +
-      '阻塞点是 spec 侧 runCommand() 的 spawnSync 没有 timeout，而 ssh-agent ' +
-      '守护进程不释放 stdout 管道 → 永久等 EOF',
-    provider:
-      '系统 /usr/bin/ssh-keygen、/usr/bin/ssh-agent；伪服务端取自 ' +
-      'src/test/integration/lib/ssh-test-server.js 的 startTestSshServer()',
-    providerNote: SSH_PROVIDER_NOTE,
-    invalidWhen:
-      '**不是**"缺二进制"：装了 sshd / ssh-agent 不会变好。失效判据是 spec 侧修好 —— ' +
-      'runCommand() 的 spawnSync 补上 timeout（或改用 spawn + 自行收 stdout）后这条跳过即失效；' +
-      '另外该文件还兼有"用例间状态泄漏"：QA 实测第 40 条 ' +
-      '`a label-less password prompt is still answered with the saved password` 单跑 1/1 pass（~1s），' +
-      '连着跑却挂在它 → 前面用例的 agent/服务端残留没收干净。补上 timeout 只会把它从"挂住"变成' +
-      '"报失败"，要真正取消跳过还得先修掉这个泄漏',
-    evidence: SSH_AGENT_HANG_EVIDENCE,
-    unskipEnv: 'ELECTERM_SSH_TEST'
-  },
-  {
-    spec: 'session-ssh-agent.spec.js',
-    requires:
-      '进程内伪 SSH 服务端 + 系统 ssh-keygen/ssh-agent/ssh-add 二进制（都在）。' +
-      '阻塞点同上：ssh-agent 守护进程不释放 stdout 管道 + spec 侧 spawnSync 无 timeout；' +
-      '实测在第一个用例之前就挂在起 agent 那一步（tests 0 / cancelled 1）',
-    provider:
-      '系统 /usr/bin/ssh-keygen、/usr/bin/ssh-agent、/usr/bin/ssh-add；伪服务端取自 ' +
-      'src/test/integration/lib/ssh-test-server.js 的 startTestSshServer()',
-    providerNote: SSH_PROVIDER_NOTE,
-    invalidWhen:
-      'runCommand() 的 spawnSync 补上 timeout 之后失效（此时代理会从"挂住"变成"报失败"）；' +
-      '另需注意 spec 内有 4 处 `t.skip("ssh-agent / ssh-keygen not available")`，缺 agent 时' +
-      '它是静默跳过而不是失败 —— 那种"没有红"同样不能当成通过',
-    evidence: SSH_AGENT_HANG_EVIDENCE,
-    unskipEnv: 'ELECTERM_SSH_TEST'
-  },
-  {
-    spec: 'session-ssh-agent-forward.spec.js',
-    requires:
-      '进程内伪 SSH 服务端（含 agent forwarding）+ 系统 ssh-keygen/ssh-agent/ssh-add 二进制（都在）。' +
-      '阻塞点同上：ssh-agent 守护进程不释放 stdout 管道 + spec 侧 spawnSync 无 timeout',
-    provider:
-      '系统 /usr/bin/ssh-keygen、/usr/bin/ssh-agent、/usr/bin/ssh-add；伪服务端取自 ' +
-      'src/test/integration/lib/ssh-test-server.js 的 startTestSshServer()',
-    providerNote: SSH_PROVIDER_NOTE,
-    invalidWhen:
-      'runCommand() 的 spawnSync 补上 timeout 之后失效；另需注意 3 处 ' +
-      '`t.skip("ssh-agent / ssh-keygen not available")` 会让 agent forwarding 的真正断言' +
-      '（auth-agent-req@openssh.com 只发一次、默认不发、无 agent 时不透传）一条都不执行，' +
-      '却看起来"没有红"',
-    evidence: SSH_AGENT_HANG_EVIDENCE,
-    unskipEnv: 'ELECTERM_SSH_TEST'
-  }
-]
+const SKIP_SPECS = []
 
 // ANSI 颜色码：spec reporter 在 TTY 下会给 `ℹ`、计数名和数字上色，
 // 不去掉的话行首锚定一律失配（又是一个「只在 CI / 只在本地」才生效的坑）。
@@ -374,8 +302,9 @@ function resolveSpecScope (options) {
       continue
     }
     if (entry.unskipEnv && env[entry.unskipEnv] === '1') {
-      // 取消跳过：环境变量必须恰好是 '1'，避免 ELECTERM_SSH_TEST=0 这种
-      // "设了值但意思相反"的误读（shell 里 `export X=` 也会得到空串）。
+      // 取消跳过：环境变量必须恰好是 '1'（严格等值，不做布尔宽松解释）——
+      // `=0` / `=false` 这类"设了值但意思相反"的写法最容易误读，
+      // 而 shell 里 `export X=` 还会得到空串，一并挡掉。
       patterns.push(rel)
       continue
     }
@@ -533,7 +462,6 @@ module.exports = {
   SKIP_SPECS,
   DEFAULT_TIMEOUT_MS,
   TEST_TIMEOUT_MS,
-  SSH_PROVIDER_NOTE,
   isTimeoutResult,
   timeoutSummaryLine,
   collectAllSpecs,
