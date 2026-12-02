@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "sourceFile": "src/client/components/ai/ai-chat.jsx",
+  "generatedFromCommit": "ef5d3610671910a3f38cbd73f3bc94852ad7b797",
+  "note": "P1-9 外提前基线（G3 会话来源提示条 + G4 T04 审批注册）。契约 spec 断言：G3 注释与计算行、renderSourceBar 函数体经归一化（props.activeTabId→activeTabId、props.showChatSessions→showChatSessions、函数声明行溶解为组件签名）后逐行逐序在 ai-source-bar.jsx；G4 注释逐字、import 行逐字、if 块逐行逐序在 ai-approval-registration.js（if 块随导出函数收缩，函数声明行不在快照）。G1（图片附件通道）与 G2（外部递交消费）不在外提范围，关键锚点留在宿主。",
+  "blocks": {
+    "sourceBarBlock": [
+      "// P-4：会话来源提示（拍板口径：只提示、不绑定）。来源是递交那一刻写进条目的",
+      "// 只读快照，手输的条目没有；整个会话都是手输就没有这一行。",
+      "const aiSource = latestAiSource(sessionHistory, currentChatSessionId)",
+      "const aiSourceView = formatAiSource(aiSource, e)",
+      "const aiSourceStale = isAiSourceStale(aiSource, props.activeTabId)",
+      "",
+      "function renderSourceBar () {",
+      "if (!aiSourceView || props.showChatSessions) {",
+      "return null",
+      "}",
+      "return (",
+      "<div",
+      "className={'ai-source-bar' + (aiSourceStale ? ' ai-source-bar-stale' : '')}",
+      "title={aiSourceView.where}",
+      ">",
+      "<span className='ai-source-bar-title'>{aiSourceView.title}</span>",
+      "<span className='ai-source-bar-where'>{aiSourceView.where}</span>",
+      "{",
+      "aiSourceView.dialect",
+      "? <span className='ai-source-bar-dialect'>{aiSourceView.dialect}</span>",
+      ": null",
+      "}",
+      "{",
+      "aiSourceStale",
+      "? <span className='ai-source-bar-stale-text'>{e('aiSourceStale')}</span>",
+      ": null",
+      "}",
+      "</div>",
+      ")",
+      "}"
+    ],
+    "approvalImportComment": [
+      "// T04 审批确认器注册（SEC-4/SEC-5）：agent.js 的统一审批门经",
+      "// `window.mcpConfirmExternalTool` 调用本弹窗，而不是直接 import——",
+      "// agent.js 与 store/mcp-client.js 会被单测以真 ESM 加载（sandbox / 动态",
+      "// import），import .jsx/antd 会打爆 node 导入链。注入点注册见文件尾",
+      "// （全部 import 之后），import/first 规则要求 import 连续。"
+    ],
+    "approvalImportLine": [
+      "import confirmExternalToolApproval from '../common/mcp-tool-approval.jsx'"
+    ],
+    "approvalMountComment": [
+      "// T04 审批确认器注册（SEC-4/SEC-5）：agent.js 的统一审批门经",
+      "// `window.mcpConfirmExternalTool` 调用本弹窗，而不是直接 import——",
+      "// agent.js 与 store/mcp-client.js 会被单测以真 ESM 加载（sandbox / 动态",
+      "// import），import .jsx/antd 会打爆 node 导入链。这里在模块装配层把",
+      "// 确认器挂上 window（等价 mcp-handler.js 引 mcp-transfer-approval.jsx 的",
+      "// 先例，只是注入点换到 window）。"
+    ],
+    "approvalMountIf": [
+      "if (typeof window !== 'undefined') {",
+      "window.mcpConfirmExternalTool = confirmExternalToolApproval",
+      "}"
+    ]
+  }
+}

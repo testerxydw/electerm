@@ -16,18 +16,13 @@ import AgentApprovalModeSelect from './agent-approval-mode-select'
 import ActiveAIConfigSelect from './active-ai-config-select'
 import SwitchLabel from '../common/switch'
 import { buildSessionMessages, summarizeContext, getUsageLevel } from './ai-context'
-import { latestAiSource, isAiSourceStale, formatAiSource } from './ai-source-context'
 import { resolveImage, putImage, dropImage } from './ai-image-cache'
 import { persistImage, forgetImage, hydrateImages } from './ai-image-persist'
 import { appendMandatoryGuardrails } from './ai-guardrails'
 import { buildAiRole } from '../../common/ai-role'
 import AgentTaintBar from './agent-taint-bar'
-// T04 审批确认器注册（SEC-4/SEC-5）：agent.js 的统一审批门经
-// `window.mcpConfirmExternalTool` 调用本弹窗，而不是直接 import——
-// agent.js 与 store/mcp-client.js 会被单测以真 ESM 加载（sandbox / 动态
-// import），import .jsx/antd 会打爆 node 导入链。注入点注册见文件尾
-// （全部 import 之后），import/first 规则要求 import 连续。
-import confirmExternalToolApproval from '../common/mcp-tool-approval.jsx'
+import AiSourceBar from './ai-source-bar.jsx'
+import { registerMcpConfirmExternalTool } from './ai-approval-registration.js'
 import uid from '../../common/uid'
 import { saveChatImageTurn } from '../../common/db'
 import { getAIHistoryConfig } from './ai-config-props'
@@ -67,15 +62,9 @@ import {
 } from './ai-image-attachments'
 import './ai.styl'
 
-// T04 审批确认器注册（SEC-4/SEC-5）：agent.js 的统一审批门经
-// `window.mcpConfirmExternalTool` 调用本弹窗，而不是直接 import——
-// agent.js 与 store/mcp-client.js 会被单测以真 ESM 加载（sandbox / 动态
-// import），import .jsx/antd 会打爆 node 导入链。这里在模块装配层把
-// 确认器挂上 window（等价 mcp-handler.js 引 mcp-transfer-approval.jsx 的
-// 先例，只是注入点换到 window）。
-if (typeof window !== 'undefined') {
-  window.mcpConfirmExternalTool = confirmExternalToolApproval
-}
+// T04 审批确认器注册（SEC-4/SEC-5）已外提到 ai-approval-registration.js：
+// 时机契约是模块顶层装配（全部 import 之后），与外提前一致
+registerMcpConfirmExternalTool()
 
 const { TextArea } = Input
 const MAX_HISTORY = 500
@@ -544,36 +533,6 @@ export default function AIChat (props) {
     }
   }, [props.pendingAiPrompt, handleSubmit])
 
-  // P-4：会话来源提示（拍板口径：只提示、不绑定）。来源是递交那一刻写进条目的
-  // 只读快照，手输的条目没有；整个会话都是手输就没有这一行。
-  const aiSource = latestAiSource(sessionHistory, currentChatSessionId)
-  const aiSourceView = formatAiSource(aiSource, e)
-  const aiSourceStale = isAiSourceStale(aiSource, props.activeTabId)
-
-  function renderSourceBar () {
-    if (!aiSourceView || props.showChatSessions) {
-      return null
-    }
-    return (
-      <div
-        className={'ai-source-bar' + (aiSourceStale ? ' ai-source-bar-stale' : '')}
-        title={aiSourceView.where}
-      >
-        <span className='ai-source-bar-title'>{aiSourceView.title}</span>
-        <span className='ai-source-bar-where'>{aiSourceView.where}</span>
-        {
-          aiSourceView.dialect
-            ? <span className='ai-source-bar-dialect'>{aiSourceView.dialect}</span>
-            : null
-        }
-        {
-          aiSourceStale
-            ? <span className='ai-source-bar-stale-text'>{e('aiSourceStale')}</span>
-            : null
-        }
-      </div>
-    )
-  }
   function renderHistory () {
     if (props.showChatSessions) {
       return (
@@ -707,7 +666,7 @@ export default function AIChat (props) {
         handleFiles(evt.dataTransfer.files)
       }}
     >
-      {renderSourceBar()}
+      <AiSourceBar sessionHistory={sessionHistory} currentChatSessionId={currentChatSessionId} activeTabId={props.activeTabId} showChatSessions={props.showChatSessions} />
 
       <Flex className='ai-chat-history' flex='auto'>
         {renderHistory()}

@@ -292,7 +292,7 @@
   "modulePrivateSample": [
     "src/client/components/ai/agent.js:20",
     "src/client/components/ai/ai-attachments.js:7",
-    "src/client/components/ai/ai-chat.jsx:77",
+    "src/client/components/ai/ai-approval-registration.js:22",
     "src/client/components/ai/ai-history.jsx:10",
     "src/client/components/ai/ai-context.js:39",
     "src/client/components/ai/ai-image-attachments.js:15",

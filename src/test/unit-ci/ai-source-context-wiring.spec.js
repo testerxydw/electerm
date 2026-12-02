@@ -19,6 +19,8 @@ const SESSION = read('src/client/components/database/db-session.jsx')
 const MENU = read('src/client/components/terminal/mixins/term-context-menu.jsx')
 const STORE = read('src/client/store/common.js')
 const CHAT = read('src/client/components/ai/ai-chat.jsx')
+// P1-9 G3：来源条计算与渲染外提到 ai-source-bar.jsx，接线留在宿主
+const SOURCE_BAR = read('src/client/components/ai/ai-source-bar.jsx')
 const LOCALES = read('src/app/common/locales-extra.js')
 const STYL = read('src/client/components/ai/ai.styl')
 
@@ -49,14 +51,20 @@ describe('P-4 接线：来源快照从递交方进到历史条目', () => {
     assert.match(CHAT, /handleSubmit\(p\.text,\s*p\.source\)/, '消费外部递交时没把来源带上')
   })
 
-  test('错位判定按当前活动页签 id，不是当前 tab 对象', () => {
-    assert.match(CHAT, /isAiSourceStale\(aiSource,\s*props\.activeTabId\)/,
-      '错位判定没用活动页签 id')
+  test('错位判定按当前活动页签 id，不是当前 tab 对象（P1-9 外提：判定在新文件、宿主传 id）', () => {
+    assert.match(SOURCE_BAR, /isAiSourceStale\(aiSource,\s*activeTabId\)/,
+      '错位判定没用活动页签 id（外提后读组件 prop）')
+    assert.match(
+      CHAT,
+      /<AiSourceBar sessionHistory=\{sessionHistory\} currentChatSessionId=\{currentChatSessionId\} activeTabId=\{props\.activeTabId\}/,
+      '宿主没把活动页签 id 传给来源条'
+    )
   })
 
-  test('提示条只在有来源时渲染，且放在历史列表上方', () => {
-    assert.match(CHAT, /function renderSourceBar \(\)/, '没有来源提示的渲染入口')
-    assert.match(CHAT, /if \(!aiSourceView \|\| props\.showChatSessions\)/, '没按"有无来源"门')
+  test('提示条只在有来源时渲染，且放在历史列表上方（P1-9 外提：宿主一行接线 + 新文件锁实现）', () => {
+    assert.match(SOURCE_BAR, /export default function AiSourceBar/, '没有来源提示的渲染入口（外提为独立组件）')
+    assert.match(SOURCE_BAR, /if \(!aiSourceView \|\| showChatSessions\)/, '没按"有无来源"门')
+    assert.match(CHAT, /<AiSourceBar sessionHistory=/, '宿主没接来源条组件')
     assert.match(STYL, /\.ai-source-bar\b/, '没有来源提示的样式')
   })
 
