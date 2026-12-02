@@ -10,7 +10,12 @@ const { join } = require('node:path')
 const ROOT = join(__dirname, '../../')
 const read = p => readFileSync(join(ROOT, p), 'utf8')
 
-const controlJsx = read('client/components/session/session-control.jsx')
+// 批次 6（A 类外提）：录制三态图标 `renderRecordIcon` 的实现已搬到 session-bar-local.jsx。
+// 下面那条「顶栏三态」读的就是它 —— 从宿主搬走后，宿主里只剩 `{renderRecordIcon(barCtx)}`
+// 调用和 props 解构，**读宿主会让这条断言变成空转**（`recPaused` / `toggleSessionRecordPause`
+// 在宿主 props 解构里各出现一次，即使 renderer 写坏了也照样匹配）。
+// 所以读取目标是实现文件；三个符号各自的承重已逐条用「故意改坏 -local」验过（见 commit body）。
+const recordIconJsx = read('client/components/session/session-bar-local.jsx')
 const sessionJsx = read('client/components/session/session.jsx')
 const indicatorJsx = read('client/components/common/session-rec-indicator.jsx')
 const baseJsx = read('client/components/terminal-info/base.jsx')
@@ -20,11 +25,11 @@ const termLogJs = read('client/components/terminal/mixins/term-log.jsx')
 const contextMenuJs = read('client/components/terminal/mixins/term-context-menu.jsx')
 
 it('T5-4f 顶栏三态: 未录 Play 开始 / 录制中 Stop+Pause / 暂停中 Stop+Play', () => {
-  assert.match(controlJsx, /PauseCircleFilled/)
-  assert.match(controlJsx, /recPaused/)
-  assert.match(controlJsx, /toggleSessionRecordPause/, '暂停/继续必须走 store 单一入口')
+  assert.match(recordIconJsx, /PauseCircleFilled/)
+  assert.match(recordIconJsx, /recPaused/)
+  assert.match(recordIconJsx, /toggleSessionRecordPause/, '暂停/继续必须走 store 单一入口')
   assert.match(
-    controlJsx,
+    recordIconJsx,
     /recPaused\s*\n\s*\?[\s\S]*?PlayCircleFilled[\s\S]*?:[\s\S]*?PauseCircleFilled/,
     '暂停态必须显示继续图标'
   )

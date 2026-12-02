@@ -11,6 +11,12 @@ const read = p => fs.readFileSync(path.join(srcRoot, p), 'utf8')
 
 const compJsx = read('client/components/common/session-bar-status.jsx')
 const controlJsx = read('client/components/session/session-control.jsx')
+// 批次 6（A 类外提）：`renderBarStatus` 与它的 `import SessionBarStatus` 一起搬到
+// session-bar-local.jsx。所以下面「接线契约」那一条**跨两个文件**读：
+//   - 引入 + 函数定义   → 实现文件 session-bar-local.jsx
+//   - desktop / mobile 的挂载点 → 宿主 session-control.jsx
+// 读哪个由被测代码归属决定；判据（引了组件、desktop 挂了、mobile 没挂）一个字没改。
+const barLocalJsx = read('client/components/session/session-bar-local.jsx')
 const controlStyl = read('client/components/session/session-control.styl')
 const defaultSetting = read('app/common/default-setting.js')
 
@@ -96,14 +102,20 @@ describe('session-bar-status: 组件契约', () => {
 })
 
 describe('session-bar-status: 接线契约', () => {
-  it('session-control.jsx 引入公共组件并在 desktop return 调用 renderBarStatus', () => {
-    assert.match(controlJsx, /import SessionBarStatus from '\.\.\/common\/session-bar-status'/)
-    assert.match(controlJsx, /function renderBarStatus \(\) \{/)
+  it('引入公共组件（实现在 session-bar-local.jsx）并在 desktop return 调用 renderBarStatus', () => {
+    // 引入与定义在实现文件（批次 6 外提后）—— 指向宿主会红，宿主的 import 已随函数搬走。
+    assert.match(barLocalJsx, /import SessionBarStatus from '\.\.\/common\/session-bar-status'/)
+    // 字面量跟随签名（不是放宽）：外提后入参变 `(ctx)`，`function renderBarStatus () {`
+    // 已不可能出现；判据仍是「这个 renderer 有定义」。
+    assert.match(barLocalJsx, /function renderBarStatus \(ctx\) \{/)
     const desktopReturn = controlJsx.match(/\/\/ ---- desktop ----[\s\S]*$/)[0]
-    assert.match(desktopReturn, /\{renderBarStatus\(\)\}/, 'desktop return 必须渲染信息段')
+    // 字面量跟随调用形态（不是放宽）：调用点改为传 barCtx，`{renderBarStatus()}` 匹不到；
+    // 判据仍是「desktop return 里挂载了信息段」。下面那条反向断言与本条是同一判据的两头，
+    // 必须读同一个文件才配得上对。
+    assert.match(desktopReturn, /\{renderBarStatus\(barCtx\)\}/, 'desktop return 必须渲染信息段')
     // 反向：mobile 弹层不塞信息段（窄空间由用户按需展开）
     const mobileBlock = controlJsx.match(/\/\/ ---- mobile ----[\s\S]*?\/\/ ---- desktop ----/)[0]
-    assert.doesNotMatch(mobileBlock, /renderBarStatus\(\)/)
+    assert.doesNotMatch(mobileBlock, /renderBarStatus\(/)
   })
   it('default-setting.js 定义开关默认开', () => {
     assert.match(defaultSetting, /sessionBarInfoVisible: true/)

@@ -10,6 +10,12 @@ const clientRoot = path.resolve(__dirname, '../../client')
 const read = p => fs.readFileSync(path.join(clientRoot, p), 'utf8')
 
 const controlJsx = read('components/session/session-control.jsx')
+// 批次 6（A 类外提）：`renderRecordIcon` / `renderWrapIcon` 的实现已搬到 session-bar-local.jsx。
+// 本 spec 因此**跨两个文件**读，归属决定读取目标：
+//   - renderer 的**函数体**（active 态、图标选择、文案、暂停三态）→ barLocalJsx；
+//   - **挂载点**（desktop return / extraIcons 里怎么调）→ controlJsx（宿主）。
+// 搬到哪儿就从哪儿读；把这两者弄反会让断言要么红得莫名，要么（反向写法时）静默失效。
+const barLocalJsx = read('components/session/session-bar-local.jsx')
 const sessionJsx = read('components/session/session.jsx')
 
 /**
@@ -37,27 +43,32 @@ function sliceFrom (src, from, to) {
 
 describe('session-record-topbar: session-control.jsx 契约', () => {
   it('renderRecordIcon 存在, active 态绑定 recording prop', () => {
-    assert.match(controlJsx, /function renderRecordIcon \(\)/,
+    // 字面量跟随签名（不是放宽）：外提后入参变 `(ctx)`，`function renderRecordIcon ()`
+    // 已不可能出现；判据仍是「这个 renderer 有定义」。读取目标同时也是断言的一部分：
+    // 指向宿主会红 —— 宿主的定义已随函数搬到 session-bar-local.jsx。
+    assert.match(barLocalJsx, /function renderRecordIcon \(ctx\)/,
       'renderRecordIcon 缺失')
-    const seg = sliceFrom(controlJsx, 'function renderRecordIcon', 'function renderWrapIcon')
+    const seg = sliceFrom(barLocalJsx, 'function renderRecordIcon', 'function renderWrapIcon')
     assert.match(seg, /active: recording/, 'active 态必须绑定 recording prop')
     assert.match(seg, /onClick: toggleSessionRecord/, 'onClick 必须走 props 回调')
   })
 
   it('图标与右键菜单同款: 录制中 StopOutlined, 未录 PlayCircleFilled', () => {
-    const seg = sliceFrom(controlJsx, 'function renderRecordIcon', 'function renderWrapIcon')
+    const seg = sliceFrom(barLocalJsx, 'function renderRecordIcon', 'function renderWrapIcon')
     assert.match(seg, /recording \? <StopOutlined/, '录制中应为 StopOutlined')
     assert.match(seg, /: <PlayCircleFilled/, '未录应为 PlayCircleFilled')
   })
 
   it('文案复用 locales 既有 key: record / stopRecord', () => {
-    const seg = sliceFrom(controlJsx, 'function renderRecordIcon', 'function renderWrapIcon')
+    const seg = sliceFrom(barLocalJsx, 'function renderRecordIcon', 'function renderWrapIcon')
     assert.match(seg, /e\(recording \? 'stopRecord' : 'record'\)/)
   })
 
   it('桌面栏与移动端 extraIcons 均已挂载', () => {
     const desktop = sliceFrom(controlJsx, '// ---- desktop')
-    assert.match(desktop, /\{renderRecordIcon\(\)\}/, '桌面栏未挂载')
+    // 字面量跟随调用形态（不是放宽）：挂载点改为传 barCtx，`{renderRecordIcon()}` 匹不到；
+    // 判据仍是「desktop return 里挂载了录制图标」。
+    assert.match(desktop, /\{renderRecordIcon\(barCtx\)\}/, '桌面栏未挂载')
 
     // 移动端不是直接渲染录制图标：它经 renderMoreMenu() → extraIcons 间接挂载。
     // 所以第一跳钉「移动端走 Popover 菜单」，第二跳才钉「菜单的 extraIcons 里有录制图标」。
@@ -67,7 +78,7 @@ describe('session-record-topbar: session-control.jsx 契约', () => {
     assert.match(mobile, /\{renderMoreMenu\(\)\}/, '移动端未走 Popover 菜单')
 
     const extraIcons = sliceFrom(controlJsx, 'function renderMoreMenu', 'const settings =')
-    assert.match(extraIcons, /\{renderRecordIcon\(\)\}/, '移动端 extraIcons 未挂载录制图标')
+    assert.match(extraIcons, /\{renderRecordIcon\(barCtx\)\}/, '移动端 extraIcons 未挂载录制图标')
     assert.match(extraIcons, /isActive && isMobile &&/, 'extraIcons 必须受 isActive 与 isMobile 双重条件约束')
   })
 })

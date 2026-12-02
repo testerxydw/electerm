@@ -8,32 +8,34 @@ import {
   ApartmentOutlined,
   MoreOutlined,
   MenuOutlined,
-  ColumnWidthOutlined,
   LogoutOutlined,
   PlusOutlined,
-  MinusOutlined,
-  PlayCircleFilled,
-  PauseCircleFilled,
-  StopOutlined
+  MinusOutlined
 } from '@ant-design/icons'
 import { Popover, Tooltip } from 'antd'
 import { auto } from 'manate/react'
 import classnames from 'classnames'
-import { statusText, typeText } from '../status-bar/format'
 import {
   paneMap,
   connectionMap,
-  terminalSerialType,
-  statusMap
+  statusMap,
+  terminalSerialType
 } from '../../common/constants'
 import SessionMenuSettings from './session-menu-settings'
 import { SplitViewIcon } from '../icons/split-view'
 import { HeartbeatIcon } from '../icons/heartbeat'
 import { rightClickBehaviors } from '../../common/right-click-behavior'
-import SessionBarActions from '../common/session-bar-actions'
-import SessionBarStatus from '../common/session-bar-status'
 import TermSearch from '../terminal/term-search'
 import TerminalArchiveMenu from '../terminal/terminal-archive-menu'
+// 批次 6（A 类外提）：5 个顶栏 renderer 的实现搬到 session-bar-local.jsx。
+// 它们仍是**在下面这个 render 里被直接调用的普通函数** —— 不是组件，见该文件头。
+import {
+  renderConnInfo,
+  renderRecordIcon,
+  renderWrapIcon,
+  renderBarActions,
+  renderBarStatus
+} from './session-bar-local'
 import SshTunnelControl from './ssh-tunnel-control'
 import SerialControl from './serial-control'
 import './session-control.styl'
@@ -92,42 +94,24 @@ export default auto(function SessionControl (props) {
   const isLocal = !isSsh && (tab.type === connectionMap.local || !tab.type)
   const showSshFeatures = isSsh || isLocal
 
-  // ---- sub-renderers ----
-
-  // 连接信息（host + 状态点 + 状态胶囊）——内容区顶部的"面包屑"（对齐草图 .crumb）
-  function renderConnInfo () {
-    const { host, status } = tab
-    if (!host && !status) {
-      return null
-    }
-    const ok = status === statusMap.success
-    return (
-      <div className='session-conn-info fleft'>
-        <i
-          className={classnames(
-            'conn-dot',
-            ok ? 'ok' : (status ? 'err' : '')
-          )}
-        />
-        <b className='conn-host elli'>{host || e('local')}</b>
-        {
-          status
-            ? (
-              <span className={classnames('conn-badge', ok ? 'ok' : 'err')}>
-                {statusText(status)}
-              </span>
-              )
-            : null
-        }
-        {/* 连接类型徽标（对齐草图 .crumb 的 `SSH / zsh` 那一枚；远端 shell 需数据管线，暂只显示类型） */}
-        {
-          typeText(tab)
-            ? <span className='conn-badge'>{typeText(tab)}</span>
-            : null
-        }
-      </div>
-    )
+  // 外提到 session-bar-local.jsx 的 5 个 renderer 只吃这一个 ctx：由宿主注入，
+  // -local 那边不自建状态、也不回流。刻意只放它们真正读到的东西 —— 放进来的
+  // 每一项都是"宿主的 render 读的字段"，所以 manate 的追踪点仍然在 SessionControl
+  // 头上（这正是它们必须保持"普通函数"而不是组件的原因）。
+  const barCtx = {
+    tab,
+    recording,
+    recPaused,
+    wrapDisabled,
+    searchOpen,
+    toggleSessionRecord,
+    toggleSessionRecordPause,
+    toggleWrap,
+    onOpenSearch,
+    onFullscreen
   }
+
+  // ---- sub-renderers ----
 
   function renderPaneControl () {
     if (isDisabled || isTelnet) {
@@ -273,66 +257,6 @@ export default auto(function SessionControl (props) {
     )
   }
 
-  // T5-4d/T5-4f: 录制开关上顶栏 (与 keepalive/broadcast 同形态)。状态源 store.recState
-  // (父级 session.jsx render 读取后传 recording/recPaused prop, manate 追踪在父级);
-  // 三态: 未录制 Play 开始 / 录制中 Stop 停止+Pause 暂停 / 暂停中 Stop 停止+Play 继续,
-  // 图标只做快捷控制, 不打开终端日志页。
-  function renderRecordIcon () {
-    const title = e(recording ? 'stopRecord' : 'record')
-    const iconProps = {
-      className: classnames('sess-icon pointer session-record-toggle', {
-        active: recording
-      }),
-      onClick: toggleSessionRecord
-    }
-    const pauseTitle = window.capitalizeFirstLetter(e(recPaused ? 'resume' : 'pause'))
-    return (
-      <>
-        <Tooltip title={title}>
-          {recording ? <StopOutlined {...iconProps} /> : <PlayCircleFilled {...iconProps} />}
-        </Tooltip>
-        {
-          recording
-            ? (
-              <Tooltip title={pauseTitle}>
-                {
-                  recPaused
-                    ? (
-                      <PlayCircleFilled
-                        className='sess-icon pointer session-record-pause'
-                        onClick={toggleSessionRecordPause}
-                      />
-                      )
-                    : (
-                      <PauseCircleFilled
-                        className='sess-icon pointer session-record-pause'
-                        onClick={toggleSessionRecordPause}
-                      />
-                      )
-                }
-              </Tooltip>
-              )
-            : null
-        }
-      </>
-    )
-  }
-
-  function renderWrapIcon () {
-    const title = e(wrapDisabled ? 'enableWrap' : 'disableWrap')
-    const iconProps = {
-      className: classnames('sess-icon pointer wrap-toggle-icon', {
-        active: wrapDisabled
-      }),
-      onClick: toggleWrap
-    }
-    return (
-      <Tooltip title={title}>
-        <ColumnWidthOutlined {...iconProps} />
-      </Tooltip>
-    )
-  }
-
   function renderExitGracefullyIcon () {
     if (tab.type !== terminalSerialType) {
       return null
@@ -348,16 +272,8 @@ export default auto(function SessionControl (props) {
     )
   }
 
-  // S1：查找/全屏改走共享动作组件（三页同位置同口径）
-  function renderBarActions () {
-    return (
-      <SessionBarActions
-        searchOpen={searchOpen}
-        onToggleSearch={onOpenSearch}
-        onFullscreen={onFullscreen}
-      />
-    )
-  }
+  // 录制三态开关 / 换行开关 / 查找全屏动作 / 会话信息段 / 连接信息：实现见
+  // session-bar-local.jsx（批次 6 A 类外提）。它们仍是普通函数，不是组件。
 
   function renderSshTunnelControl () {
     const isSshTab = tab.host && (!tab.type || tab.type === connectionMap.ssh)
@@ -373,13 +289,6 @@ export default auto(function SessionControl (props) {
       return null
     }
     return <SerialControl tabId={tab.id} compact={isMobile} />
-  }
-
-  // T5-2d：会话信息三段（ssh2 算法 / zsh 版本 / ↑↓ 速率），公共组件一行调用
-  function renderBarStatus () {
-    return (
-      <SessionBarStatus tab={tab} />
-    )
   }
 
   function renderFontSizeIcons () {
@@ -444,7 +353,7 @@ export default auto(function SessionControl (props) {
         {renderFontSizeIcons()}
         {skipContextMenuIcon ? null : renderContextMenuIcon()}
         <TerminalArchiveMenu tab={tab} />
-        {renderBarActions()}
+        {renderBarActions(barCtx)}
       </div>
     )
   }
@@ -457,8 +366,8 @@ export default auto(function SessionControl (props) {
         {renderSftpPathFollowControl()}
         {renderKeepaliveIcon()}
         {renderBroadcastIcon()}
-        {renderRecordIcon()}
-        {renderWrapIcon()}
+        {renderRecordIcon(barCtx)}
+        {renderWrapIcon(barCtx)}
         {renderExitGracefullyIcon()}
         {renderSerialControl()}
         {renderSshTunnelControl()}
@@ -516,15 +425,15 @@ export default auto(function SessionControl (props) {
   // ---- desktop ----
   return (
     <div className='terminal-control fix'>
-      {renderConnInfo()}
+      {renderConnInfo(barCtx)}
       {renderPaneControl()}
-      {renderBarStatus()}
+      {renderBarStatus(barCtx)}
       {renderSftpPathFollowControl()}
       {renderSplitToggle()}
       {renderKeepaliveIcon()}
       {renderBroadcastIcon()}
-      {renderRecordIcon()}
-      {renderWrapIcon()}
+      {renderRecordIcon(barCtx)}
+      {renderWrapIcon(barCtx)}
       {renderMoreMenu()}
       {renderExitGracefullyIcon()}
       {renderSerialControl()}

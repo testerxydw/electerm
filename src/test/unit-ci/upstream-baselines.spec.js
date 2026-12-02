@@ -90,6 +90,13 @@ const PARTIAL_EXTRACTION = [
     localFile: 'src/client/store/tab-local.js',
     host: 'src/client/store/tab.js',
     why: '本地自有方法从 tab.js 外提，宿主仍是本地实现'
+  },
+  {
+    localFile: 'src/client/components/session/session-bar-local.jsx',
+    host: 'src/client/components/session/session-control.jsx',
+    why: 'A 类外提：5 个顶栏 renderer（连接信息 / 录制三态 / 换行 / 查找全屏 / 信息段）从 ' +
+      'session-control.jsx 搬出来，宿主仍含大量本地定制（broadcast 计数、TermSearch 内联、' +
+      '归档菜单、序列号/隧道控制），所以宿主本来就**不该**等于上游基线'
   }
 ]
 

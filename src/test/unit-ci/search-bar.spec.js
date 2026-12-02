@@ -10,6 +10,13 @@ const SEARCH_BAR_STYL = path.join(ROOT, 'src/client/components/common/search-bar
 const TERM_SEARCH = path.join(ROOT, 'src/client/components/terminal/term-search.jsx')
 const TERM_SEARCH_STYL = path.join(ROOT, 'src/client/components/terminal/term-search.styl')
 const SESSION_CONTROL = path.join(ROOT, 'src/client/components/session/session-control.jsx')
+// 批次 6（A 类外提）：5 个顶栏 renderer 的实现已搬到同目录的 `session-bar-local.jsx`，
+// 宿主 `session-control.jsx` 仍然是 `auto()` 包着的那**一个**组件、只负责调用它们。
+// 因此本 spec 的 `terminal inline wiring` 两组断言**跨两个文件**读：
+//   - 挂载点（谁被渲染、排在谁后面）属宿主 → 读 session-control.jsx；
+//   - 被外提的 renderer 自己的实现（renderBarActions 内部传了什么 prop）属 -local → 读它。
+// 「读哪个」由**被测代码的归属**决定，不是笔误也不是放宽：换读取目标会红（见各断言旁注释）。
+const SESSION_BAR_LOCAL = path.join(ROOT, 'src/client/components/session/session-bar-local.jsx')
 const SESSION_CONTROL_STYL = path.join(ROOT, 'src/client/components/session/session-control.styl')
 const SESSION = path.join(ROOT, 'src/client/components/session/session.jsx')
 const ACTIONS = path.join(ROOT, 'src/client/components/common/session-bar-actions.jsx')
@@ -33,6 +40,7 @@ const load = p => fs.readFileSync(p, 'utf8')
 const searchBarSrc = () => load(SEARCH_BAR)
 const termSearchSrc = () => load(TERM_SEARCH)
 const sessionControlSrc = () => load(SESSION_CONTROL)
+const sessionBarLocalSrc = () => load(SESSION_BAR_LOCAL)
 // N11a-#16：数据库页顶栏（含 SearchBar 接线）已迁到 db-session-head-bar.jsx
 const DB_HEAD_BAR = path.join(ROOT, 'src/client/components/database/db-session-head-bar.jsx')
 const dbSessionSrc = () => load(DB_SESSION) + '\n' + load(DB_HEAD_BAR)
@@ -134,18 +142,27 @@ describe('terminal inline wiring (session-control / session / layout)', () => {
   test('search bar rendered inline before the search icon in term-controls', () => {
     const src = sessionControlSrc()
     const i1 = src.indexOf('<TermSearch tab={tab} />')
-    // S1 起查找/全屏图标来自共享动作组件 renderBarActions()
-    const i2 = src.indexOf('{renderBarActions()}')
+    // S1 起查找/全屏图标来自共享动作组件 renderBarActions(barCtx)
+    // 字面量跟随签名（不是放宽）：renderBarActions 外提后带 ctx 形参，`{renderBarActions()}`
+    // 在实现里已不可能出现，旧字面量自然匹不到；判据一个字没改 —— 这条调用必须排在
+    // TermSearch 之后（i2 > i1），它守的是「查找条内联在其按钮左侧」这个布局契约。
+    const i2 = src.indexOf('{renderBarActions(barCtx)}')
     assert.ok(i1 >= 0, 'TermSearch must be mounted in session-control')
     assert.ok(i2 > i1, 'search bar must expand to the left of the search icon')
   })
 
   test('search icon active state driven by searchOpen prop', () => {
-    const src = sessionControlSrc()
     // S1：激活态类移入 common/session-bar-actions.jsx（searchOpen 透传）
     const actionsSrc = load(ACTIONS)
     assert.ok(actionsSrc.includes("searchOpen ? ' search-open' : ''"), 'active class drifted')
-    assert.ok(src.includes('searchOpen={searchOpen}'), 'session-control must pass searchOpen to SessionBarActions')
+    // 批次 6：`<SessionBarActions ...>` 这段 JSX 随 renderBarActions 一起外提到了
+    // session-bar-local.jsx，所以读取目标跟着实现走。判据未变（宿主链路必须把 searchOpen
+    // 透传给 SessionBarActions）；指向宿主现在会**红**（宿主已不再提 searchOpen={...}），
+    // 因为这里是**正向**断言，配对的另一头是上面那条挂载点断言。
+    assert.ok(
+      sessionBarLocalSrc().includes('searchOpen={searchOpen}'),
+      'renderBarActions 必须把 searchOpen 透传给 SessionBarActions（实现在 session-bar-local.jsx）'
+    )
     const styl = load(SESSION_CONTROL_STYL)
     const block = stylBlock(styl, '.search-open')
     assert.ok(block.includes('color var(--primary)'), '.search-open must use primary color (same as .db-search-on)')
