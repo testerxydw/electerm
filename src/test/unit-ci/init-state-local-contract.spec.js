@@ -2,14 +2,19 @@
  * init-state 本地键外提契约（P1-7）：init-state.js 与 init-state-local.js 的解耦锁。
  *
  * 判据（docs/ fork-upstream-decouple roadmap · P1-7）：
- * - A 类（纯追加键，上游基线 6f0ec43c 不存在）19 个外提到 init-state-local.js，
+ * - A 类（纯追加键，上游基线 6f0ec43c 不存在）20 个外提到 init-state-local.js，
  *   init-state.js 末尾（moveItemIsGroup 之后）一次 spread 引入；
  * - B 类（对上游已有键的值篡改）5 处逐字留在 init-state.js，不许被顺手搬走；
- * - 键集合与外提前快照（init-state-snapshot.json，148 键）相等：
+ * - 键集合与外提前快照（init-state-snapshot.json，149 键）相等：
  *   顺序可变（已验证 src/client 无依赖 init-state 键序的消费方），但无增无删无重复；
  * - A 类初始化表达式与快照逐字全等（含 broadcast 的多行对象字面量）；
  * - stub window + ESM 沙箱真实执行一次 initState()（fixtures/init-state-esm-sandbox.js，
  *   代码逐字节同源，只改 specifier），断键集合与 A 类默认值类型。
+ *
+ * 基线变更记录（不是放宽断言，断言仍是「集合精确相等」）：
+ * - 2026-12-02：新增 A 类键 showAuditCenter（G8 审计中心开关的初值）。它在上游
+ *   基线里同样不存在，属纯追加；148→149 键、19→20 个 A 类键。加它是因为状态形状
+ *   要有唯一真源 —— 此前该键只由 openAuditCenter 首次写入时动态产生。
  */
 
 const { describe, test } = require('node:test')
@@ -63,8 +68,8 @@ describe('P1-7 契约①：键集合与外提前快照相等（顺序可变，�
   test('快照基线完整（schemaVersion / 键数 / A 类清单）', () => {
     assert.equal(SNAPSHOT.schemaVersion, 1, '快照 schemaVersion 不是 1')
     assert.equal(SNAPSHOT.keys.length, SNAPSHOT.keyCount, '快照键数与 keyCount 不一致')
-    assert.equal(SNAPSHOT.keys.length, 148, '外提前基线应为 148 键')
-    assert.equal(LOCAL_KEYS.length, 19, 'A 类纯追加键应为 19 个')
+    assert.equal(SNAPSHOT.keys.length, 149, '外提前基线应为 149 键')
+    assert.equal(LOCAL_KEYS.length, 20, 'A 类纯追加键应为 20 个')
     for (const k of LOCAL_KEYS) {
       assert.ok(SNAPSHOT.keys.includes(k), `A 类键 ${k} 不在快照基线里`)
     }
@@ -96,7 +101,7 @@ describe('P1-7 契约②：A 类键与表达式逐字在 init-state-local.js', (
     return entry.value
   }
 
-  test('19 个 A 类键全部只在 local，init-state.js 里不再有任何 A 类键字面量', () => {
+  test('20 个 A 类键全部只在 local，init-state.js 里不再有任何 A 类键字面量', () => {
     for (const key of LOCAL_KEYS) {
       assert.match(LOCAL, new RegExp(`^\\s*${key}\\s*[,:]`, 'm'), `local 里没有 ${key}`)
       assert.doesNotMatch(STATE, new RegExp(`^\\s*${key}\\s*[,:]`, 'm'), `init-state.js 还残留 ${key}`)
@@ -216,6 +221,10 @@ describe('P1-7 契约④：接线与真实执行（ESM 沙箱，代码逐字节�
       assert.deepEqual(state.mcpServerStates, [])
       assert.equal(state.pendingAiPrompt, null)
       assert.equal(state.rightPanelMonitor, false)
+      // G8 审计中心开关：初值必须是显式 false（不是 undefined）。
+      // 它同时是 local-boot-registry 的 LocalModals 用 auto 追踪的键，
+      // 「声明过」才谈得上状态形状有唯一真源。
+      assert.equal(state.showAuditCenter, false, 'showAuditCenter 的初值应为 false')
       assert.equal(state.showWindtermImportModal, false)
       assert.deepEqual(state.moveItemIds, [])
       assert.deepEqual(state.sessionInfoMap, {})

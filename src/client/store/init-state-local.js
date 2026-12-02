@@ -76,6 +76,10 @@ export default (ls) => {
     pendingAiPrompt: null,
     // 右面板「监控」页的资源采集：默认关闭，用户手动开启后才采集
     rightPanelMonitor: false,
+    // G8 审计中心开关。必须在这里声明（不能让它只由 openAuditCenter 首次写入时
+    // 动态产生）：状态形状要有唯一真源，且 local-boot-registry.jsx 的 LocalModals
+    // 靠 auto 追踪这个键 —— 声明的初值 false 与「未定义」在追踪上等价，但形状不同。
+    showAuditCenter: false,
     showWindtermImportModal: false,
     // 多选批量移动: 非空且 length>1 时 move modal 按批量处理
     moveItemIds: []
