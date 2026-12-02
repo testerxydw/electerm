@@ -27,13 +27,21 @@
  * 关于 git：第 2 组需要 `git` 与 `upstreamBase` 这个提交。取不到时**不静默跳过**
  * ——skip 会让这道护栏重新变成"看起来有锁"。取不到就红，并在报错里写清是
  * "没有 git / 不是仓库"还是"这个提交在本仓库取不到（浅克隆？）"，因为这两种
- * 情况的修法完全不同（一个装 git，一个 `git fetch` 加深克隆）。代价是浅克隆
- * 环境下这 7 条会红，这是有意的：宁可让环境问题显形，也不要让护栏悄悄消失。
+ * 情况的修法完全不同（一个装 git，一个 `git fetch` 加深克隆）。
  *
- * 清单**只许增不许悄删**：新增的 `-local.*` 文件如果既不进清单、也不进豁免表，
- * 第二组第一条就会红，逼着当场做一次"它是 fork 还是外提"的判断。反过来，删条目
- * 由 review 把关（spec 校验不了"以前有过现在没了"），所以每条的 `forkedBy` 必须
- * 写成引入 fork 的那个 commit —— 删它的人得先解释为什么那个 commit 做的事被撤销了。
+ * **代价是明确的、有意的**：浅克隆（或没有 git）环境下，第 4 组每一条 + 第 2 组
+ * "豁免表宿主必须仍不等于基线"那一条都会红（共 `FILES.length + 1` 条）。这里不写
+ * 死数字，因为清单会长，写死的数字自己就会漂 —— 而这正是本文件在治的病。修法是
+ * 加深克隆 / 装 git，**不是**把断言改成 skip：第一次撞上的人请先看那条红的报错，
+ * 它已经把三种情况的排查路径写在里面了。
+ *
+ * 清单**只许增不许删**：两层把关。
+ *   - 机械层：`MIN_ENTRIES` 是**棘轮**（只许往上抬，加条目时一起抬），清单变短直接红；
+ *   - 判断层：新增的 `-local.*` 如果既不进清单、也不进豁免表，第二组第一条就红，
+ *     逼着当场做"它是 fork 还是外提"的分类。
+ * 光靠 review 拦不住"悄悄删一条"，而删掉的后果是那个宿主从此无人看管、且没人会
+ * 注意到 —— 所以机械层这一条不能省。每条的 `forkedBy` 记的是引入 fork 的那个
+ * commit，删它的人得先解释为什么那个 commit 做的事被撤销了。
  */
 
 const { describe, test } = require('node:test')
@@ -47,6 +55,13 @@ const ROOT = path.join(__dirname, '../../..')
 const MANIFEST_REL = 'src/build/decouple/upstream-baselines.json'
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, MANIFEST_REL), 'utf8'))
 const FILES = MANIFEST.files
+
+// 棘轮：只许往上抬。加条目时一起抬；**删条目时不许下调**。
+// 它故意是一个"加条目就过期"的数字 —— 因为它的语义是**下限**而不是真值：
+// 真值由 `FILES.length` 自己持有，这里守的是"不许比上次少"。
+// 唯一的例外是某次 fork 被正式撤销：那时删条目 + 下调本值，在 commit body 里
+// 写清为什么那个 fork 做的事被撤销了 —— 而不是让条目悄悄消失。
+const MIN_ENTRIES = 9
 
 // 「外提」形态的 -local 文件：宿主仍含本地定制，不能钉成"等于基线"。
 // 每条都要写清宿主是谁、为什么它不是整文件 fork。
@@ -126,6 +141,18 @@ describe('整文件 fork 宿主：清单形态（只许增不许悄删的前置�
       'upstreamBase 必须是 40 位小写十六进制完整 sha（缩写会在浅克隆里解析歧义）'
     )
     assert.ok(Array.isArray(FILES) && FILES.length > 0, 'files 必须是非空数组')
+  })
+
+  test(`清单只许增：条目数不得少于 ${MIN_ENTRIES}（棘轮）`, () => {
+    assert.ok(
+      FILES.length >= MIN_ENTRIES,
+      `清单只剩 ${FILES.length} 条，少于棘轮下限 ${MIN_ENTRIES}。\n` +
+      '删掉一条 = 那个宿主的本地实现从此没人看管，而且**没有任何断言会因此变红** ——' +
+      '这正是"清单不许变短"要拦的事。\n' +
+      '两种合法做法：① 加条目时把 MIN_ENTRIES 一起往上抬；' +
+      '② 确实撤销了某个 fork → 删条目 + 下调 MIN_ENTRIES + 在 commit body 里写清' +
+      '为什么那个 fork 做的事被撤销了。'
+    )
   })
 
   test('每条必须有 path / localFile / sha256 / forkedBy，且都没有多余空字段', () => {
