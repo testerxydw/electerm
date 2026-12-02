@@ -13,6 +13,8 @@ const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 
 const AGENT_TOOLS = 'src/client/components/ai/agent-tools.js'
 const MCP_HANDLER = 'src/client/store/mcp-handler.js'
+// P2 批次2：DB 只读 API 整段外提到 -local，本文件对 DB 段的源码断言与 vm 行为测试改读新文件
+const MCP_HANDLER_DB_LOCAL = 'src/client/store/mcp-handler-db-local.js'
 const AGENT = 'src/client/components/ai/agent.js'
 const SESSION = 'src/client/components/database/db-session.jsx'
 const AI_REGISTER = 'src/client/components/database/use-db-ai-register.js'
@@ -356,7 +358,7 @@ describe('db-agent-tools：接线与边界（源码契约）', () => {
   })
 
   test('store 侧：五个方法齐全，且只碰只读 op', () => {
-    const src = read(MCP_HANDLER)
+    const src = read(MCP_HANDLER_DB_LOCAL)
     for (const m of ['mcpDbGetContext', 'mcpDbListTables', 'mcpDbDescribeTable', 'mcpDbReadResult', 'mcpDbInsertSql']) {
       assert.match(src, new RegExp(`Store\\.prototype\\.${m} = (async )?function`), `缺 ${m}`)
     }
@@ -612,7 +614,7 @@ describe('db-agent-tools：N10b Store IPC boundary', () => {
       }
     }
     function Store () {}
-    const source = read(MCP_HANDLER)
+    const source = read(MCP_HANDLER_DB_LOCAL)
     const start = source.indexOf('  const requireSqlDbTab =')
     assert.ok(start > 0)
     const body = source.slice(start, source.lastIndexOf('\n}'))
@@ -706,7 +708,7 @@ describe('db-agent-tools：N10b Redis 只读 + 结构 diff（源码契约）', (
   })
 
   test('store 侧：五个新方法齐全，只调只读 op，没有任何写 op', () => {
-    const src = read(MCP_HANDLER)
+    const src = read(MCP_HANDLER_DB_LOCAL)
     for (const m of ['mcpRedisScanKeys', 'mcpRedisGetKey', 'mcpRedisInfo', 'mcpRedisSlowlog', 'mcpDbStructureDiff']) {
       assert.match(src, new RegExp(`Store\\.prototype\\.${m} = (async )?function`), `缺 ${m}`)
     }
@@ -724,7 +726,7 @@ describe('db-agent-tools：N10b Redis 只读 + 结构 diff（源码契约）', (
   })
 
   test('结构 diff 走 refresh:true 绕缓存，且不生成/执行 DDL', () => {
-    const src = read(MCP_HANDLER)
+    const src = read(MCP_HANDLER_DB_LOCAL)
     const fn = src.slice(src.indexOf('Store.prototype.mcpDbStructureDiff'))
     assert.match(fn, /refresh: true/, '结构 diff 没绕开 60s 缓存，base 拿旧快照会静默错')
     assert.match(fn, /diffTableStructure/)

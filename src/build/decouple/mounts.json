@@ -163,67 +163,6 @@
         "isDbSession"
       ],
       "purpose": "书签树节点的引擎角标"
-    },
-    {
-      "id": "mcp-db-agent-tools",
-      "file": "src/client/store/mcp-handler.js",
-      "module": "../common/db-agent-tools",
-      "requiredSymbols": [
-        "buildDbContext",
-        "collectTables",
-        "resolveDbTab",
-        "summarizeResultSnapshot",
-        "summarizeStructure",
-        "summarizeStructureDiff"
-      ],
-      "purpose": "MCP 工具：DB 上下文构建、表收集与结果摘要"
-    },
-    {
-      "id": "mcp-db-agent-redis",
-      "file": "src/client/store/mcp-handler.js",
-      "module": "../common/db-agent-redis.js",
-      "requiredSymbols": [
-        "summarizeRedisKeys",
-        "summarizeRedisKeyDetail",
-        "summarizeRedisInfo",
-        "summarizeRedisSlowlog",
-        "normalizeRedisAgentLimit",
-        "REDIS_AGENT_SCAN_DEFAULT",
-        "REDIS_AGENT_SCAN_MAX",
-        "REDIS_AGENT_KEY_ITEMS_DEFAULT",
-        "REDIS_AGENT_KEY_ITEMS_MAX",
-        "REDIS_AGENT_SLOWLOG_DEFAULT",
-        "REDIS_AGENT_SLOWLOG_MAX"
-      ],
-      "purpose": "MCP 工具：Redis 键/详情/INFO/慢日志摘要与限额归一化"
-    },
-    {
-      "id": "mcp-db-diff",
-      "file": "src/client/store/mcp-handler.js",
-      "module": "../common/db-structure-diff.js",
-      "requiredSymbols": [
-        "diffTableStructure"
-      ],
-      "purpose": "MCP 工具：表结构 diff"
-    },
-    {
-      "id": "mcp-db-sql-target",
-      "file": "src/client/store/mcp-handler.js",
-      "module": "../common/db-sql-ai-target",
-      "requiredSymbols": [
-        "getSqlTarget",
-        "isSqlTargetReady"
-      ],
-      "purpose": "MCP 工具：SQL 目标读取与就绪判定"
-    },
-    {
-      "id": "mcp-db-sql-plan",
-      "file": "src/client/store/mcp-handler.js",
-      "module": "../common/db-sql-ai",
-      "requiredSymbols": [
-        "planSqlInsertion"
-      ],
-      "purpose": "MCP 工具：SQL 插入规划"
     }
   ]
 }
