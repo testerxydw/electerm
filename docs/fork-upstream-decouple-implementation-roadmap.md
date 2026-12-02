@@ -20,7 +20,7 @@
 | DB 常量拆分 import 改向 | v3 §11.1 记录 9→13 处，已全部改指向 | ✅ compile 通过 |
 | 挂载哨兵注册 `mounts.json` | `src/build/decouple/mounts.json`；`decouple-guard --mounts` 全绿。**条目数演进：22 → 17**（P1-8/P2-2 实证：宿主→本地模块的 import 随代码外提后变本地→本地，不再构成挂载点，条目消除；guard 的 unsentineled/sync-mounts 带 `isDbDomainPath` 过滤，DB 域外宿主不需哨兵） | ✅ 实测通过 |
 | 双向隔离护栏 | `src/build/bin/decouple-guard.js` + `code-scan.js` + `dep-resolve.js` + `baseline.json` + `db-upstream-deps.json`（direction 11→12，随 P1-8 新文件依赖重生成） | ✅ 实测 |
-| 契约 spec | `db-isolation-contract.spec.js`（防环/防漏/白名单闸门；硬编码 11/12 tripwire 已收敛为「派生数与白名单 counts 一致」）、`decouple-visual-contract.spec.js`（值篡改双侧断言 + `43px fallback 不得扩大`） | ✅ Node 24：35 pass / 0 fail |
+| 契约 spec | `db-isolation-contract.spec.js`（防环/防漏/白名单闸门；硬编码 11/12 tripwire 已收敛为「派生数与白名单 counts 一致」）、`decouple-visual-contract.spec.js`（值篡改双侧断言 + `43px fallback 不得扩大`） | ✅ Node 24：35 pass / 0 fail（收口时复核过，期间修掉一条陈旧的登记数 tripwire，见 §2.2 收口记录第五条） |
 | 值篡改定级 | 已把 `treeRowHeight`/`treeEditorRowHeight`/`sidebarWidth`/`borderRadius`/`footerHeight`/`useMonitorDetails` 收敛进 `decouple-visual-contract.spec.js` | ✅ |
 
 **结论**：**隔离层（P0）已经成体系并工作**。数据库模块 0 依赖 store、对上仅 6 个低频窄语义上游文件，`constants.js` 的 55 行 DB 常量已外提，挂载哨兵 + 契约守护在位。
@@ -30,7 +30,7 @@
 | 项 | 现状 |
 |---|---|
 | **P1 高 ROI 解耦（9 文件）** | ✅ **全部落地**（commits `8697aea6b`…`1267e690c`）。13 文件批量总账 4420/1095 → 769/222（−83%）（含 P2 批次 1/2；加批次 3/4/5 后 17 文件 5255/1176 → 1047/307）；highlight-addon 与 attach-addon-custom 整文件 fork 归零回上游基线（sha256 逐字节 = 基线）。逐项结果见 §2.1 |
-| **P2 中 ROI** | 🔄 进行中：批次 1（vnc/rdp/spice 三件套 L3 fork，−1414 行）✅ `1d4814c22`；批次 2（mcp-handler DB API 外提，−256 行）✅ `3ff1222d3`；批次 3（tab.jsx + store/tab.js 关联对，add 581→210）✅ `43863dc98`（含 3 处前批次破损修复）；批次 4（store/common.js 外提，add 83→29）✅ `e394f6a0e`；批次 5（session-ssh 隧道运行时下沉，add 171→39）✅ 收口提交；批次 6（session-control 5 个 renderer 外提，add 142→52，变更行 171→82）✅ `674add6e0`；专项批次（agent.js + layout.jsx）已 fork 落地，数值待回填；tree-list 建议接受不动（归 P3）。逐项见 §2.2 |
+| **P2 中 ROI** | 🔄 进行中：批次 1（vnc/rdp/spice 三件套 L3 fork，−1414 行）✅ `1d4814c22`；批次 2（mcp-handler DB API 外提，−256 行）✅ `3ff1222d3`；批次 3（tab.jsx + store/tab.js 关联对，add 581→210）✅ `43863dc98`（含 3 处前批次破损修复）；批次 4（store/common.js 外提，add 83→29）✅ `e394f6a0e`；批次 5（session-ssh 隧道运行时下沉，add 171→39）✅ 收口提交；批次 6（session-control 5 个 renderer 外提，add 142→52，变更行 171→82）✅ `674add6e0`；专项批次（`agent.js` 292/34 → **0/0**、`layout.jsx` 123/43 → **0/0**）✅ `41e5d7cdd` / `c219d10b2`，同法另 fork 掉 `keywords-form.jsx`（620/107 → **0/0**）与 `keyword-presets.js`（612/187 → **0/0**）✅ `f91078e7a` / `a40f911aa`，四处宿主 sha256 逐字节 = 基线；tree-list 建议接受不动（归 P3）。逐项见 §2.2 |
 | **P3 批量廉价** | 未开始（51 个 I/A 型小改；tree-list 多选织入建议在本阶段"接受"） |
 | **P4 白名单** | ⚠ **方案已改**（用户 2026-11-30 拍板）：原文的 `git checkout 6f0ec43c -- <5 文件>` 是数据丢失级操作——5 个白名单文件合计上千行本地定制（如 `keyword-presets.js` +612/−187），整文件覆盖会全部抹掉。改为 **dry-run 报告脚本**：只输出"哪些白名单文件会在下次 merge 冲突、最小人工处理集合"，绝不覆盖工作区。未实施 |
 | **值篡改 `error` 清零** | `treeEditorRowHeight`/`borderRadius` 已转 `registered`（契约锁定） | ✅ 已解决，确认无 `error` |
@@ -92,7 +92,8 @@
 | 4 | `store/common.js`（83/10） | A 外提 `common-local.js`（安装器模式 + `dropEntryImages` 具名导出） | **−54 ✅**（预期 −60） | ✅ 收口提交：83/10 → **29/12**（变更行 93 → 41，−56%）。3 个 A 类方法（`toggleTransferPanel`/`toggleMonitorPanel`/`setPendingAiPrompt`）+ 模块级 nonce + `dropEntryImages` 迁出；B 类（`explainWithAi` 换实现、`removeAiHistory`/`deleteChatSession`/`clearChatHistory` 里插调用、`buildAiRole` 换值、底部面板 tab 复位）逐字留宿主。见下方「批次 4 落地记录」 |
 | 5 | `app/server/session-ssh.js`（171/15） | A 下沉 `session-ssh/tunnel-runtime.js`（**不做 fork**，10 个测试文件依赖） | **−132 ✅**（预期 −130） | ✅ `ffd925c72`：171/15 → **39/15**（变更行 186 → 54，−71%）。9 个隧道运行时方法下沉、原型安装器在 class 之后立即挂载；B 类（`startTunnels` 重写、`manageTunnel` id 映射、`kill()` 里插 `closeTunnels()`、构造函数两个字段）逐字留宿主，10 个 require 本文件的 spec 一处未改。见下方「批次 5 落地记录」 |
 | 6 | `session/session-control.jsx`（142/29） | A 外提 `session-bar-local.jsx`（5 个顶栏 renderer：连接信息 / 录制三态 / 换行 / 查找全屏 / 信息段） | **−90 ✅**（预期 −110） | ✅ `674add6e0`：142/29 → **52/30**（变更行 171 → 82，−52%）。宿主只留 import + `barCtx` + 12 行内联 JSX 与挂载点，5 个 `function renderX (` 定义在宿主归零；`session-bar-local.spec.js` 6 条钉住"必须是宿主 render 期间被调用的普通函数，不是组件"。**为什么没到 −110**：目标按文件总行数估，未计入 ctx 注入的固定成本 —— renderer 拿不到宿主闭包，10 个依赖必须显式注入，`barCtx` 一项就是 12 行；把"搬走 5 个 renderer"这件事的算术下限算出来是 ≈30 行新增，实测 52 已贴着可达区间 |
-| 专项 | `ai/agent.js`（292/34）+ `layout/layout.jsx`（123/43） | L3 fork，**同批专项做**：agent.js 有 12 spec（含 2 个 golden 字节锁）+ whitelist 条目，layout.jsx 有 11 spec | −492 | 排队（最后） |
+| 专项 | `ai/agent.js`（292/34）+ `layout/layout.jsx`（123/43） | L3 fork，**同批专项做**：agent.js 有 12 spec（含 2 个 golden 字节锁）+ whitelist 条目，layout.jsx 有 11 spec | **−326 / −166 ✅** | ✅ `41e5d7cdd` / `c219d10b2`：两个宿主都 **0/0**，sha256 逐字节 = `6f0ec43c` 基线（`98ea9d33…` / `107e322a…`；374 行 / 206 行）；本地承载 `agent-local.js` 637 行、`layout-local.jsx` 286 行。agent.js 的 fork 是**特殊形态**：12 个 spec 靠 `agent-esm-sandbox.js` 夹具注入入口，所以夹具的 `AGENT_LOCAL` 默认入口要同步改，2 个 golden 字节锁与 `mcp-builtin-tool-baseline.spec.js` 的 `sandbox.url.replace(...)` 一并改指向 |
+| 专项 2 | `setting-panel/keywords-form.jsx`（620/107）+ `common/keyword-presets.js`（612/187） | L3 fork，**潜伏面最大的两处**（§4.2 排名第 1、第 3） | **−727 / −294 ✅** | ✅ `f91078e7a` / `a40f911aa`：宿主 0/0（`38255493…` 141 行 / 278 行）；`keywords-form-local.jsx` 656 行、`keyword-presets-local.js` 703 行。注意 `keyword-presets.js` 不是"只改一个 import"就能收的：本地版比上游**多 6 个导出**（`COLOR_GROUPS`/`FAMILY_COLOR`/`FAMILY_GROUP`/`FAMILY_HOME`/`FAMILY_LAYERS`/`FAMILY_RANK`）、预设 13 vs 9，把 `keywords-form-local.jsx` 指回宿主是**链接期报错**（`does not provide an export named 'FAMILY_COLOR'`）而非静默降级，所以 4 个产品文件 + 6 个 spec 的文件必须整体改指向 |
 | 接受 | `tree-list/tree-list.jsx`（230/8） | **不动**：多选特性织入 8+ 个上游方法、锚点 ~15 处，外提风险 > 收益 | 0 | 归 P3 接受 |
 
 > P2 全部做完预期 M 面 **−2500 行左右**（含批次 1/2 已落地的 −1670）。
@@ -153,6 +154,58 @@
 - 单测盲区登记：本 spec **不 require `session-ssh.js` 本体**（它拉 `terminal-base`/`iconv` 一条链，且 `app/common/log` 经 `runtime-constants` 读 `../package.json`，node 下不存在），所以用 `Module._load` 替掉 `../common/log` 后直接 require `-runtime`；真类路径的行为由 `session-ssh-tunnel-op.spec.js` 覆盖。
 - 单测（Node 24，480 spec = 全目录去掉 3 个需本地 ssh 服务的 `session-ssh*`）：tests **7253** / pass **7195** / fail **39** / cancelled **18** / exit 1——fail 集合与批次 4 逐条相同（零新增），cancelled 仍是那 3 个金标 spec 的既有 18 条。
 - 门禁：`npm run lint` exit 0、`npm run compile` exit 0（`[sync-app] 2 updated`，即新文件已被主进程包收进去）、`decouple-guard --mounts --direction` exit 0（mounts 17/17；`app/server/session-ssh.js → session-ssh/tunnel-runtime.js` 同样不构成挂载点）。
+
+**本轮收口记录（批次 6 + 4 个 L3 fork + 门禁加固，2026-12-02）**
+
+本轮的边界是明确的：**批次 6 落地即收尾**，P3（51 个小改）、P4（白名单 dry-run 报告）、批次 7（`term-search.jsx` / `footer-entry.jsx` / `batch-input.jsx` 等潜伏面前列）留给下一轮。理由是"四个整文件 fork + 六个外提批次"已经把 P2 的高 ROI 面吃完，再往下就是 P3 的廉价小改，性质变了。
+
+一、批次 6：`session/session-control.jsx`
+
+| 文件 | 外提前 | 外提后 | 说明 |
+|---|---|---|---|
+| `src/client/components/session/session-control.jsx` | 142/29 | **52/30** | 5 个顶栏 renderer（`renderConnInfo` / `renderRecordIcon` / `renderWrapIcon` / `renderBarActions` / `renderBarStatus`）迁出；宿主只留 import、`barCtx` 装配与挂载点 |
+| 新增 `src/client/components/session/session-bar-local.jsx` | — | 203 行 | 5 个 `export function renderX (ctx)` + 各自读 `ctx` 的具名解构 |
+
+- **目标 −110 不可达，这是估算口径问题，不是执行不力**：目标按"文件总行数"估（142 行宿主，砍掉 110 行）。但 renderer 拿不到宿主闭包，10 个依赖（`store`/`e`/`isMobile`/`toggleSessionRecord`/`toggleSessionRecordPause`/`wrap`/`setWrap`/`openSearch`/`searchOpen`/`connecting`）必须显式注入，`barCtx` 一项就是 12 行；把"搬走 5 个 renderer"这件事的算术下限算出来是 **≈30 行新增**，实测 52 已贴着可达区间。**结论：以后估外提收益必须先扣掉 ctx 注入的固定成本，别用总行数当预期。**
+- **硬约束：它们是"宿主 render 期间被调用的普通函数"，不是独立 React 组件**。`session-bar-local.spec.js` 6 条用"每个 `renderX` 的每一处提及后面必须紧跟 `(`"来判（同时咬住 `<RenderX` 与 `jsx(RenderX` 两种组件化写法）。理由：一旦变成组件，`Component` 基类换成函数组件后读 store 不触发 re-render，症状是速率段切 tab 后消失——就是这个项目已经踩过的坑。
+- 断言收紧：本轮的 17 条 `assert.match` 补 `\b`（`dc33f3c67`）里，批次 6 面占 7 条。原因是前缀正则放不过"改名加后缀"：`/onClick: toggleSessionRecord/` 对 `toggleSessionRecordBroken` 仍然命中。**独立复核**：把 `session-bar-local.jsx:116` 的 `onClick: toggleSessionRecord` 改成 `...Broken`，收紧前 fail=0、收紧后红在「onClick 必须走 props 回调」；还原后 6/6 复绿。
+
+二、4 个 L3 整文件 fork（宿主全部归零回基线）
+
+| 宿主 | fork 前 | fork 后 | 基线 sha256（前 16 位） | 本地承载 |
+|---|---|---|---|---|
+| `client/components/ai/agent.js` | 292/34 | **0/0** | `98ea9d333e10880f`（374 行） | `agent-local.js` 637 行 |
+| `client/components/layout/layout.jsx` | 123/43 | **0/0** | `107e322aa284c9d2`（206 行） | `layout-local.jsx` 286 行 |
+| `client/components/setting-panel/keywords-form.jsx` | 620/107 | **0/0** | `38255493cdc60977`（141 行） | `keywords-form-local.jsx` 656 行 |
+| `client/common/keyword-presets.js` | 612/187 | **0/0** | 上游原文（278 行） | `keyword-presets-local.js` 703 行 |
+
+四个 fork 合计消掉 M 面 **add 1647 / del 371**，且三个"潜伏面最大的文件"（§4.2 排名 1、3、11、12）一次性清零。统一护栏 `src/build/decouple/upstream-baselines.json` + `upstream-baselines.spec.js`（27 条）：9 个宿主逐个锁 sha256，带 `MIN_ENTRIES = 9` 棘轮"只许增"，另设 5 个外提宿主的豁免表（每条断言"必须仍 ≠ 基线"，防豁免变成永久放水），并闭环校验"每个 `src/client/**/*-local.*` 必须出现在清单或豁免表里"。
+
+三、这一轮的三条方法论沉淀（都已写进对应 spec 头注释，不是只写在对话里）
+
+1. **`\b` 方向性**：收紧边界对**正向**断言是"更严"，对 `assert.doesNotMatch` 的**反向**断言恰好是"更宽"（模式匹配更少 → 更不容易红）。所以反向断言不能用 `\b` 收紧，方向相反。
+2. **注入必须覆盖同一标识符的所有出现**：只改第一处，测的是"还有没有别的地方"，不是"这条判据咬不咬"。
+3. **断言不许被自己的注释满足**：`assert.match(src, /Import_leak_wo_local/)` 这类写法会被 spec 头注释里的同名串满足，必须钉模板字面量 + 变量名。
+
+四、门禁加固（与本轮解耦无直接关系，但都是这一轮踩出来的真故障）
+
+| 故障 | 修法 | 提交 |
+|---|---|---|
+| `--test-force-exit` 静默丢测试（实测 true=7271 / 带 flag=7264 / 两者=7233） | 显式禁用 + 把四个组合的实测数写进注释 | `13bebf7a5` |
+| 3 个 ssh spec 挂死（`ssh-agent -d` 守护进程占住 stdout，`spawnSync` 等 EOF 永不返回；且存在测试间泄漏） | 5 分钟 spawn 兜底（`timedOut && status===0` 判成功）+ pid 台账 + `ssh-agent -k` + SIGTERM 兜底；三个 spec 全绿，`SKIP_SPECS = []` | `72986b1d5` |
+| `--update-baseline` 会静默抹掉 `conflict` 段 | 改读-改-写 + `assertConflictKept` 写前写后各一次 | `7667c3d83` |
+| `merge-replay` 冲突数 31 → 130 静默膨胀 | `--no-messages` + `LC_ALL=C` + 空白前缀过滤（`Auto-merging`/`自动合并` 也算一行） | `3b44a25a8` |
+| agent 测试族自 `8f343e494` 起全死（`constants.js` 顶层 `import *.png` → `ERR_UNKNOWN_FILE_EXTENSION`） | 夹具注入资源桩 + `collectNonJsDeps` 一轮枚举 + `ensureWindowShape` | 夹具改造；29/35 复活，6 条真漂移重新冻结 |
+
+五、收口验证时抓到的一处真破损（不是这一轮引入的，但这一轮才被看见）
+
+`db-isolation-contract.spec.js:190` 的登记数 tripwire 硬编码成了 `22`，而 `mounts.json` 从 P2 批次 2 起就是 **17** 条 —— 也就是说 **P0 门禁实际上一直红着**，而 §1.1 那张表写着"35 pass / 0 fail"。为什么没被发现：`--mounts` 命令本身是绿的（`17 registered / 17 found / 0 missing / 0 stale`，登记表自洽），红的只有 spec 里那个"数字变动必须是显式的"的断言；而批次 2/3/4/5 报的都是"全量 fail 数零新增"，**基线本来就带着这条红，所以 '零新增' 是成立的，'门禁全绿' 是不成立的**——这两句话被混着用了。
+
+- 修法：`22 → 17`，并把 `25 → 22 → 17` 的演进写进注释（哪一次、谁、为什么），保持"显式改数"的原意而不是改成派生值。
+- 实证：修前 `fail=22`，修后 `fail=21`，两轮失败集合逐条 diff 只差这一条（leaf + suite rollup 两行）；`node --test db-isolation-contract.spec.js decouple-visual-contract.spec.js` 恢复 **35 pass / 0 fail / cancelled 0**。
+- **教训（已记）**：判断"门禁绿不绿"必须看 **`db-isolation-contract` + `decouple-visual-contract` 的 pass/fail**，不能只看 `--mounts` 的 CLI 输出，也不能用"全量 fail 零新增"替代。前者是"数据自洽"，后者是"没有变得更坏"，都不是"契约成立"。
+
+> ⚠ **两个我没有解决、必须记账的遗留**：`includes` 面的 14 处"值/CSS/标签片段"断言没动（`'allowClear'`、`'&.db-kw-cur'`、`'<TermSearch'` 之类，加后缀不构成有意义回归）——这是下一轮统一"断言质量"时唯一的剩余面；`restoreOnline` 没有真实点击路径覆盖，只有 store 实例上的存在性验证。
 
 ### 阶段 3：P3 批量廉价（51 个 I/A 型小改）
 
@@ -301,6 +354,8 @@ git merge-tree --write-tree --name-only <本地父> <上游父>
 3. **测试文件的潜伏面比想象中大**：`attach-addon-custom.spec.js` 685/105、`keyword-presets.spec.js` 511/44、`highlight-addon.spec.js` 439/5 —— 这些是给整文件 fork 立的守卫，本地几乎重写。上游改对应 spec 时同样会硬冲突，**但没人会去数测试文件的冲突**。
 
 > 使用提醒：本节数字只是"本地改动面"，**不等于冲突数**（上游不改就不冲突）。它的用途是排优先级，不是当门禁。要进门禁得等上游有新提交、跑 `merge-replay.js` 拿到真实 `measured`（见 §3.1）。
+
+> **收口后复核（2026-12-02）**：上面这张表是 fork 前的快照，前排里的四个文件已经全部归零 —— `keyword-presets.js` 612/187 → **0/0**（`a40f911aa`）、`agent.js` 292/34 → **0/0**（`41e5d7cdd`）、`layout.jsx` 123/43 → **0/0**（`c219d10b2`）、`keywords-form.jsx` 620/107 → **0/0**（`f91078e7a`）。也就是说"潜伏面排名前 12 里的 4 个"和"最大的一处"都在这一轮清掉了，`mCount` 仍为 287 而 `M_deleted_pct` 只动了 0.1（删除行 +371 相对全量 M 面太小），**行数指标看不见这种收益，得看这张表的排序变化**。
 
 ---
 
