@@ -5,9 +5,20 @@ const path = require('node:path')
 
 const ROOT = path.join(__dirname, '../../..')
 // L3 fork（2026-12-02）：实现在 `keywords-form-local.jsx`，宿主 `keywords-form.jsx`
-// 已还原成上游基线（死文件）。本 spec 的 11 条全部是**读源码文本**的断言，指向宿主
-// 会全部变成对着 141 行上游原文比对——下面每一条都会以"找不到 xx"的形式红，
-// 而红的原因是"读错文件"，不是"接线路回退"。
+// 已还原成上游基线（死文件）。**本文件每一处谓词读的必须是实现文件（-local）**，
+// 不是宿主 —— 宿主是死文件，读它等于测一个没人用的东西。
+//
+// 由此有一条必须遵守的写法规则：
+//
+//   **反向断言（`!includes(x)`）必须配对正向断言，否则指错文件时它只会静默通过。**
+//
+// 活教材就是下面的 "retired button labels are gone"：它指向宿主时是**绿的**，
+// 因为基线那 141 行里本来也没有那三个退役标签。指错文件不会让它红，只会让它
+// 失效 —— 没有人会注意到。配对的正向断言（"替代它的新标签必须存在"）才能戳破：
+// 指错文件时正的先红。
+//
+// （`layout.jsx` 那次的 `!triggerResize` 是同一形态，但旁边 `resizeTrigger` 那条
+// 是承重的，把它盖住了；运气不是设计，所以这里显式配对。）
 const JSX = path.join(ROOT, 'src/client/components/setting-panel/keywords-form-local.jsx')
 const LOCALES = path.join(ROOT, 'src/app/common/locales-extra.js')
 
@@ -99,10 +110,26 @@ describe('keywords form: toolbar tier toggles (real source)', () => {
   })
 
   test('retired button labels are gone from source and locales', () => {
+    // 反向：三个退役标签不许复活。
+    // 注意这一段**单独立不住** —— 指向宿主时它照样绿（基线里也没有这些标签）。
     for (const [file, src] of [[JSX, loadJsx()], [LOCALES, loadLocales()]]) {
       for (const stale of ['kwApplySemantic', 'kwUnapplyAll', 'applySemanticTier']) {
         assert.ok(!src.includes(stale), `${stale} must not survive in ${file}`)
       }
+    }
+
+    // 正向配对：退役项的替代者必须真的在。
+    // 没有这一段，上面三条在"指错文件"时只会静默通过（见文件头那条规则）。
+    const jsx = loadJsx()
+    const locales = loadLocales()
+    for (const live of ['kwApplyAll', 'kwSemanticTier', 'kwStructureTier']) {
+      assert.ok(jsx.includes(live), `替代标签 ${live} 必须出现在实现文件 ${JSX}`)
+      assert.ok(locales.includes(live), `替代标签 ${live} 的词条必须在 locales 里`)
+    }
+    // applySemanticTier 退役后，档位置位走 setTierOn / applyAllRules（不许回到
+    // "把一组 preset 整组点亮"那条会拖 requires 的老路）
+    for (const live of ['setTierOn', 'applyAllRules']) {
+      assert.ok(jsx.includes(live), `替代路径 ${live} 必须出现在实现文件 ${JSX}`)
     }
   })
 
