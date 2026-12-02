@@ -74,14 +74,35 @@ const TEST_TIMEOUT_MS = 45 * 1000
 // 跳过清单的公共说明：把"提供者到底是谁"钉死在这里，避免以后有人凭印象
 // 把它写成 `src/build/bin/local-ssh-test-server.sh`。
 // 那个脚本是 **e2e** 套件用的真 sshd（`sudo bash …` 起 2222 端口，配合
-// TEST_HOST/TEST_PORT 跑 playwright）；unit-ci 这三条 spec **不需要**它：
-// 它们在进程内 `server.listen(0, '127.0.0.1')` 起伪服务端，唯一的外部依赖是
-// 系统 `ssh-keygen`（`runCommand` 里 spawnSync 调它生成密钥对）。
-// 提供者记错账的后果是"以为有 sshd 就该绿"，实际仍然挂 —— 所以必须写清。
+// TEST_HOST/TEST_PORT 跑 playwright，本机 sudo 还被 no_new_privileges 挡着）；
+// unit-ci 这三条 spec **不需要**它：它们在进程内 `server.listen(0, '127.0.0.1')`
+// 起伪服务端。
+//
+// ⚠️ 这三条挂死的**真实原因不是缺二进制**（2026-12-02 实测 + QA 独立复现）：
+// `ssh-agent -a <sock> -s` 会 fork 出一个守护进程，**守护进程一直持有 stdout
+// 管道不关**，而 spec 侧的 `runCommand()` 用的是没有 timeout 的 `spawnSync`，
+// 于是 spawnSync 永远等不到 EOF。实测：
+//   spawnSync('ssh-agent', ['-a', sock, '-s'], { encoding: 'utf8', timeout: 5000 })
+//   → elapsedMs 5008 / status 0 / error.code ETIMEDOUT，stdout 其实已经收全
+//     （"SSH_AUTH_SOCK=…; export SSH_AUTH_SOCK; … echo Agent pid N;"）
+// 即"输出早就到齐了，只是管道不关"。没有 timeout 就是无限挂 —— 这才是 51 分钟
+// 无输出事故的触发点，而不是"没装 sshd / 没装 ssh-keygen"。
+// 记错账的后果很具体：有人装了 sshd 就以为可以取消跳过，照样挂。
 const SSH_PROVIDER_NOTE =
   'src/build/bin/local-ssh-test-server.sh 是 e2e 用的真 sshd（sudo 起 2222），' +
   'unit-ci 这三条不需要它：伪服务端在进程内起（ssh-test-server.js 的 ' +
-  'startTestSshServer → server.listen(0, "127.0.0.1")），外部只依赖系统 ssh-keygen。'
+  'startTestSshServer → server.listen(0, "127.0.0.1")）。真正的阻塞点是 ' +
+  'ssh-agent 守护进程不释放 stdout 管道 + spec 侧 spawnSync 没有 timeout。'
+
+// 三条 spec 共用的实测证据（写进每条，方便有人单独改一条时不会看不到它）。
+const SSH_AGENT_HANG_EVIDENCE =
+  '2026-12-02 实测（Node 24.22.3）：spawnSync("ssh-agent", ["-a", "/tmp/probe-agent.sock", "-s"], ' +
+  '{ encoding: "utf8", timeout: 5000 }) → elapsedMs 5008 / status 0 / error.code ETIMEDOUT，' +
+  'stdout 已收全（"SSH_AUTH_SOCK=…; export SSH_AUTH_SOCK; … echo Agent pid N;"）—— ' +
+  '守护进程持有管道，spawnSync 等 EOF 永远等不到。spec 侧 runCommand() 的 spawnSync ' +
+  '（session-ssh.spec.js:59 / session-ssh-agent.spec.js:64 / session-ssh-agent-forward.spec.js:49）' +
+  '没有 timeout，因此无 timeout 即无限挂。二进制都在：/usr/bin/ssh-keygen、' +
+  '/usr/bin/ssh-agent、/usr/bin/ssh-add。'
 
 /**
  * 需要外部条件、默认跳过的 spec 清单。
@@ -92,50 +113,66 @@ const SSH_PROVIDER_NOTE =
  *   - provider    谁提供（脚本 / 模块路径，能点开看的那种）
  *   - invalidWhen 什么情况下这条跳过就**不成立**了（失效判据：检到就说明
  *                 清单过期，要回来重判，而不是继续静默跳过）
+ *   - evidence    支撑上面几栏的实测记录（数字 + 命令），不是"我觉得"
  * 外加一个 `unskipEnv`：把它设为 `1` 就把该文件加回执行范围 —— 跳过必须是
  * 可关闭的，否则它就是永久失明。
  *
  * @type {Array<{spec: string, requires: string, provider: string,
- *   providerNote: string, invalidWhen: string, unskipEnv: string}>}
+ *   providerNote: string, invalidWhen: string, evidence: string, unskipEnv: string}>}
  */
 const SKIP_SPECS = [
   {
     spec: 'session-ssh.spec.js',
-    requires: '`ssh-keygen` 可执行文件 + 进程内伪 SSH 服务端（不是真 sshd）',
+    requires:
+      '进程内伪 SSH 服务端 + 系统 ssh-keygen/ssh-agent 二进制（都在）。' +
+      '阻塞点是 spec 侧 runCommand() 的 spawnSync 没有 timeout，而 ssh-agent ' +
+      '守护进程不释放 stdout 管道 → 永久等 EOF',
     provider:
-      '系统 /usr/bin/ssh-keygen；伪服务端取自 ' +
+      '系统 /usr/bin/ssh-keygen、/usr/bin/ssh-agent；伪服务端取自 ' +
       'src/test/integration/lib/ssh-test-server.js 的 startTestSshServer()',
     providerNote: SSH_PROVIDER_NOTE,
     invalidWhen:
-      '本机实测该文件 45s 内跑不完（历史 `timeout 45` → 124，属"挂住"而非"缺服务"），' +
-      '或 `which ssh-keygen` 失败 → 该文件在当前环境不产生可信结果，跳过才成立；' +
-      '若这两条都不再成立（能跑完且 ssh-keygen 在），必须把它移出清单',
+      '**不是**"缺二进制"：装了 sshd / ssh-agent 不会变好。失效判据是 spec 侧修好 —— ' +
+      'runCommand() 的 spawnSync 补上 timeout（或改用 spawn + 自行收 stdout）后这条跳过即失效；' +
+      '另外该文件还兼有"用例间状态泄漏"：QA 实测第 40 条 ' +
+      '`a label-less password prompt is still answered with the saved password` 单跑 1/1 pass（~1s），' +
+      '连着跑却挂在它 → 前面用例的 agent/服务端残留没收干净。补上 timeout 只会把它从"挂住"变成' +
+      '"报失败"，要真正取消跳过还得先修掉这个泄漏',
+    evidence: SSH_AGENT_HANG_EVIDENCE,
     unskipEnv: 'ELECTERM_SSH_TEST'
   },
   {
     spec: 'session-ssh-agent.spec.js',
-    requires: '`ssh-keygen` + `ssh-agent` 可执行文件 + 进程内伪 SSH 服务端',
+    requires:
+      '进程内伪 SSH 服务端 + 系统 ssh-keygen/ssh-agent/ssh-add 二进制（都在）。' +
+      '阻塞点同上：ssh-agent 守护进程不释放 stdout 管道 + spec 侧 spawnSync 无 timeout；' +
+      '实测在第一个用例之前就挂在起 agent 那一步（tests 0 / cancelled 1）',
     provider:
-      '系统 /usr/bin/ssh-keygen 与 ssh-agent；伪服务端取自 ' +
+      '系统 /usr/bin/ssh-keygen、/usr/bin/ssh-agent、/usr/bin/ssh-add；伪服务端取自 ' +
       'src/test/integration/lib/ssh-test-server.js 的 startTestSshServer()',
     providerNote: SSH_PROVIDER_NOTE,
     invalidWhen:
-      'spec 内对 ssh-agent / ssh-keygen 的探测走 t.skip（"ssh-agent / ssh-keygen not available"），' +
-      '即缺少 agent 时它不是失败而是静默跳过 —— 静默跳过会让"agent 路径"长期无人验证；' +
-      '反过来，环境齐备时它必须能跑完，届时移出清单',
+      'runCommand() 的 spawnSync 补上 timeout 之后失效（此时代理会从"挂住"变成"报失败"）；' +
+      '另需注意 spec 内有 4 处 `t.skip("ssh-agent / ssh-keygen not available")`，缺 agent 时' +
+      '它是静默跳过而不是失败 —— 那种"没有红"同样不能当成通过',
+    evidence: SSH_AGENT_HANG_EVIDENCE,
     unskipEnv: 'ELECTERM_SSH_TEST'
   },
   {
     spec: 'session-ssh-agent-forward.spec.js',
-    requires: '`ssh-keygen` + `ssh-agent` 可执行文件 + 进程内伪 SSH 服务端（含 agent forwarding）',
+    requires:
+      '进程内伪 SSH 服务端（含 agent forwarding）+ 系统 ssh-keygen/ssh-agent/ssh-add 二进制（都在）。' +
+      '阻塞点同上：ssh-agent 守护进程不释放 stdout 管道 + spec 侧 spawnSync 无 timeout',
     provider:
-      '系统 /usr/bin/ssh-keygen 与 ssh-agent；伪服务端取自 ' +
+      '系统 /usr/bin/ssh-keygen、/usr/bin/ssh-agent、/usr/bin/ssh-add；伪服务端取自 ' +
       'src/test/integration/lib/ssh-test-server.js 的 startTestSshServer()',
     providerNote: SSH_PROVIDER_NOTE,
     invalidWhen:
-      '同上：缺 agent 时三处 `t.skip("ssh-agent / ssh-keygen not available")` 会静默跳过，' +
-      'agent forwarding 的真正断言（auth-agent-req@openssh.com 只发一次、默认不发、' +
-      '无 agent 时不透传）会一条都不执行却看起来"没有红"',
+      'runCommand() 的 spawnSync 补上 timeout 之后失效；另需注意 3 处 ' +
+      '`t.skip("ssh-agent / ssh-keygen not available")` 会让 agent forwarding 的真正断言' +
+      '（auth-agent-req@openssh.com 只发一次、默认不发、无 agent 时不透传）一条都不执行，' +
+      '却看起来"没有红"',
+    evidence: SSH_AGENT_HANG_EVIDENCE,
     unskipEnv: 'ELECTERM_SSH_TEST'
   }
 ]

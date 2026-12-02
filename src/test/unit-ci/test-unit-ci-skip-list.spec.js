@@ -74,9 +74,9 @@ describe('unit-ci 跳过清单：每一条都必须可解释、可关闭、可�
     }
   })
 
-  it('每条都写清 requires / provider / invalidWhen / providerNote，且不是占位词', () => {
+  it('每条都写清 requires / provider / invalidWhen / providerNote / evidence，且不是占位词', () => {
     for (const entry of SKIP_SPECS) {
-      for (const key of ['requires', 'provider', 'invalidWhen', 'providerNote']) {
+      for (const key of ['requires', 'provider', 'invalidWhen', 'providerNote', 'evidence']) {
         const value = entry[key]
         assert.equal(typeof value, 'string', `${entry.spec}.${key} 必须是字符串`)
         assert.ok(value.trim().length >= 20,
@@ -85,6 +85,23 @@ describe('unit-ci 跳过清单：每一条都必须可解释、可关闭、可�
       // 提供者必须可点开看：要么是仓库内路径，要么是系统命令名
       assert.match(entry.provider, /src\/|ssh-keygen|ssh-agent/,
         `${entry.spec}.provider 要写成能点开的路径或具体命令名`)
+    }
+  })
+
+  it('evidence 必须是实测记录（数字/命令），不是"我觉得"', () => {
+    for (const entry of SKIP_SPECS) {
+      assert.match(entry.evidence, /\d{4}-\d{2}-\d{2}|elapsedMs|exit \d+/,
+        `${entry.spec}.evidence 要有日期或实测数字，否则它只是另一种"凭印象记账"`)
+    }
+  })
+
+  it('失效判据写的是"真正的阻塞点"，不是"缺二进制"', () => {
+    // 2026-12-02 实测 + QA 独立复现：ssh-agent 守护进程持有 stdout 管道、
+    // spec 侧 spawnSync 无 timeout 才是挂死原因；二进制都在。把 invalidWhen
+    // 写成"装 sshd 就能取消跳过"会让人白忙一场然后又挂一次。
+    for (const entry of SKIP_SPECS) {
+      assert.match(entry.requires + entry.invalidWhen, /stdout|spawnSync|timeout/,
+        `${entry.spec} 的 requires/invalidWhen 必须指向真正的阻塞点（管道不关 + 无 timeout）`)
     }
   })
 
