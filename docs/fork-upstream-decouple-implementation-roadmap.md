@@ -4,7 +4,7 @@
 > 上游分析见 `docs/fork-upstream-decouple-design.md`（v2，冲突根因/成本模型）、`docs/fork-upstream-isolation-design.md`（v3，接口洞/隔离契约）。
 > 本文不复述分析，只回答三件事：**现在到哪一步了、接下来按什么顺序做、每步怎么验收**。
 > 状态基线：merge-base `6f0ec43c`，差异 2028 文件 / 本地新增 1700 / 产品代码 M 面 262（原口径）。
-> **落地进度（2026-12-02 更新，HEAD `43863dc98` + P2 批次 4 收口提交）**：P1 全部落地（9/9，7 commits）；P2 批次 1/2/3/4 已落地、批次 5/6 与专项批次排队；已落地 16 文件 M 面 **5084/1161 → 1008/292（−80%）**，其中批次 3 关联对 `tabs/tab.jsx` + `store/tab.js` 单独看是 **637 → 268 变更行（−58%）**、批次 4 的 `store/common.js` 是 **93 → 41（−56%；add 83→29）**；mounts 22→17（本地→本地挂载随外提消除）。逐项见 §2.1/§2.2 的落地标注。
+> **落地进度（2026-12-02 更新，HEAD `e394f6a0e` + P2 批次 5 收口提交）**：P1 全部落地（9/9，7 commits）；P2 批次 1–5 已落地、批次 6 与专项批次排队；已落地 17 文件 M 面 **5255/1176 → 1047/307（−80%）**，其中批次 3 关联对 `tabs/tab.jsx` + `store/tab.js` 单独看是 **637 → 268 变更行（−58%）**、批次 4 `store/common.js` **93 → 41（−56%）**、批次 5 `app/server/session-ssh.js` **186 → 54（−71%）**；mounts 22→17（本地→本地挂载随外提消除）。逐项见 §2.1/§2.2 的落地标注。
 
 ---
 
@@ -29,8 +29,8 @@
 
 | 项 | 现状 |
 |---|---|
-| **P1 高 ROI 解耦（9 文件）** | ✅ **全部落地**（commits `8697aea6b`…`1267e690c`）。13 文件批量总账 4420/1095 → 769/222（−83%）（含 P2 批次 1/2；加批次 3/4 后 16 文件 5084/1161 → 1008/292）；highlight-addon 与 attach-addon-custom 整文件 fork 归零回上游基线（sha256 逐字节 = 基线）。逐项结果见 §2.1 |
-| **P2 中 ROI** | 🔄 进行中：批次 1（vnc/rdp/spice 三件套 L3 fork，−1414 行）✅ `1d4814c22`；批次 2（mcp-handler DB API 外提，−256 行）✅ `3ff1222d3`；批次 3（tab.jsx + store/tab.js 关联对，add 581→210）✅ `43863dc98`（含 3 处前批次破损修复）；批次 4（store/common.js 外提，add 83→29）✅ 收口提交；批次 5/6 与专项批次（agent.js + layout.jsx）排队；tree-list 建议接受不动（归 P3）。逐项见 §2.2 |
+| **P1 高 ROI 解耦（9 文件）** | ✅ **全部落地**（commits `8697aea6b`…`1267e690c`）。13 文件批量总账 4420/1095 → 769/222（−83%）（含 P2 批次 1/2；加批次 3/4/5 后 17 文件 5255/1176 → 1047/307）；highlight-addon 与 attach-addon-custom 整文件 fork 归零回上游基线（sha256 逐字节 = 基线）。逐项结果见 §2.1 |
+| **P2 中 ROI** | 🔄 进行中：批次 1（vnc/rdp/spice 三件套 L3 fork，−1414 行）✅ `1d4814c22`；批次 2（mcp-handler DB API 外提，−256 行）✅ `3ff1222d3`；批次 3（tab.jsx + store/tab.js 关联对，add 581→210）✅ `43863dc98`（含 3 处前批次破损修复）；批次 4（store/common.js 外提，add 83→29）✅ `e394f6a0e`；批次 5（session-ssh 隧道运行时下沉，add 171→39）✅ 收口提交；批次 6 与专项批次（agent.js + layout.jsx）排队；tree-list 建议接受不动（归 P3）。逐项见 §2.2 |
 | **P3 批量廉价** | 未开始（51 个 I/A 型小改；tree-list 多选织入建议在本阶段"接受"） |
 | **P4 白名单** | ⚠ **方案已改**（用户 2026-11-30 拍板）：原文的 `git checkout 6f0ec43c -- <5 文件>` 是数据丢失级操作——5 个白名单文件合计上千行本地定制（如 `keyword-presets.js` +612/−187），整文件覆盖会全部抹掉。改为 **dry-run 报告脚本**：只输出"哪些白名单文件会在下次 merge 冲突、最小人工处理集合"，绝不覆盖工作区。未实施 |
 | **值篡改 `error` 清零** | `treeEditorRowHeight`/`borderRadius` 已转 `registered`（契约锁定） | ✅ 已解决，确认无 `error` |
@@ -90,7 +90,7 @@
 | 2 | `store/mcp-handler.js`（276/2） | A 外提：尾部 DB 只读 API 224 行 → `mcp-handler-db-local.js`（安装器模式） | **−256 ✅** | ✅ `3ff1222d3`：20/2、4 hunks；mounts 22→17 |
 | 3 | `tabs/tab.jsx`（225/7）+ `store/tab.js`（356/49） | A 外提关联对：`tab-menu-local.jsx`（246 行：8 个本地菜单项/HANDLER + `insertTabMenuLocalItems`/`extendTabMenuLocalApis` 双安装器 + `defaultTabColor` 单一真源）+ `tab-local.js`（288 行：`extendTabLocalApis(Store)` 安装器 + `pushClosedTab`/`closeTabsBatch` 复用导出） | **−371 ✅** | ✅ 收口提交：`tabs/tab.jsx` 225/7 → **79/4**、`store/tab.js` 356/49 → **131/54**（关联对 M 面变更行 637 → 268，−58%；add 581→210）。3 处前批次破损同批修复，见下方「批次 3 落地记录」 |
 | 4 | `store/common.js`（83/10） | A 外提 `common-local.js`（安装器模式 + `dropEntryImages` 具名导出） | **−54 ✅**（预期 −60） | ✅ 收口提交：83/10 → **29/12**（变更行 93 → 41，−56%）。3 个 A 类方法（`toggleTransferPanel`/`toggleMonitorPanel`/`setPendingAiPrompt`）+ 模块级 nonce + `dropEntryImages` 迁出；B 类（`explainWithAi` 换实现、`removeAiHistory`/`deleteChatSession`/`clearChatHistory` 里插调用、`buildAiRole` 换值、底部面板 tab 复位）逐字留宿主。见下方「批次 4 落地记录」 |
-| 5 | `app/server/session-ssh.js`（171/15） | A 下沉 `session-ssh/tunnel-runtime.js`（**不做 fork**，10 个测试文件依赖） | −130 | 排队 |
+| 5 | `app/server/session-ssh.js`（171/15） | A 下沉 `session-ssh/tunnel-runtime.js`（**不做 fork**，10 个测试文件依赖） | **−132 ✅**（预期 −130） | ✅ 收口提交：171/15 → **39/15**（变更行 186 → 54，−71%）。9 个隧道运行时方法下沉、原型安装器在 class 之后立即挂载；B 类（`startTunnels` 重写、`manageTunnel` id 映射、`kill()` 里插 `closeTunnels()`、构造函数两个字段）逐字留宿主，10 个 require 本文件的 spec 一处未改。见下方「批次 5 落地记录」 |
 | 6 | `session/session-control.jsx`（142/29） | A 外提 `session-bar-local.jsx`（SessionBarActions/Status 已存在，续接） | −110 | 排队 |
 | 专项 | `ai/agent.js`（292/34）+ `layout/layout.jsx`（123/43） | L3 fork，**同批专项做**：agent.js 有 12 spec（含 2 个 golden 字节锁）+ whitelist 条目，layout.jsx 有 11 spec | −492 | 排队（最后） |
 | 接受 | `tree-list/tree-list.jsx`（230/8） | **不动**：多选特性织入 8+ 个上游方法、锚点 ~15 处，外提风险 > 收益 | 0 | 归 P3 接受 |
@@ -127,7 +127,7 @@
 - `tests +12`：新增断言（`tab-reopen-closed` +5、`client-package` +4、`db-agent-tools` +2、`mcp-keepalive` +1）；`pass +22` = 新增 12 + `client-package` 1 + 端口修好后转绿的 9。
 - 门禁：`npm run lint` exit 0（含修掉批次 2 遗留的 `no-unused-vars`）、`npm run compile` exit 0（`[check-cm6-chunk] OK`）、`decouple-guard --mounts --direction` exit 0（mounts 17/17、direction 24/24、0 missing / 0 stale）。
 
-**批次 4 落地记录（`refactor(decouple): P2 批次4 store/common 本地方法外提`）**
+**批次 4 落地记录（`e394f6a0e` `refactor(decouple): P2 批次4 store/common 本地方法外提`）**
 
 | 文件 | 外提前 | 外提后 | 说明 |
 |---|---|---|---|
@@ -139,6 +139,20 @@
 - 新增契约 spec `common-local-extract.spec.js`（9 条）：① -local 导出安装器与 `dropEntryImages`；② 宿主 import + installer 尾行调用；③ 逻辑单元内每个成员只允许一份定义（`pendingAiSeq` 也只许一处）；④ 宿主清掉只为外提段服务的 import（且不许误删 B 类仍在用的两个）；⑤–⑨ 行为零变更——**真 import -local**（它只依赖 node 可跑的 `ai-image-cache.js`/`ai-image-persist.js`，故 import 说明符带 `.js`，与仓库既有 282 处同类写法一致）跑真函数：toggle 语义与"停在其他页签时不关面板"、`autoSubmit` 布尔化、来源无 `tabId` 时不带、nonce 逐次自增、空文本 no-op、无会话 id 先落定、`dropEntryImages` 只释放本条目图片且三种边界不抛。
 - 单测（Node 24，479 spec = 全目录去掉 3 个需本地 ssh 服务的 `session-ssh*`）：tests **7241** / pass **7183** / fail **39** / cancelled **18** / exit 1——fail 集合与批次 3 收口后逐条相同（零新增），cancelled 仍是那 3 个金标 spec 的既有 18 条。
 - 门禁：`npm run lint` exit 0、`npm run compile` exit 0、`decouple-guard --mounts --direction` exit 0（mounts 17/17：`common.js → common-local.js` 是宿主→本地，但在 DB 域外不需哨兵，与批次 3 同形）。
+
+**批次 5 落地记录（`refactor(decouple): P2 批次5 session-ssh 隧道运行时下沉`）**
+
+| 文件 | 外提前 | 外提后 | 说明 |
+|---|---|---|---|
+| `src/app/server/session-ssh.js` | 171/15 | **39/15** | 9 个隧道运行时方法下沉；宿主只留 import + `extendTunnelRuntimeApis(TerminalSsh)` 一行调用（位置在 class 定义之后、`commonExtends` 之前，即所有实例化之前） |
+| 新增 `src/app/server/session-ssh/tunnel-runtime.js` | — | 176 行 | `extendTunnelRuntimeApis(TerminalSsh)`：`tunnelListenPort`/`getTunnelSpec`/`tunnelRow`/`syncTunnelResults`/`pushTunnelResults`/`tunnelOp`/`stopTunnel`/`startTunnel`/`closeTunnels` |
+
+- 为什么是"下沉"而不是 fork：`session-ssh.js` 被 **10 个单测文件直接 require**（`session-ssh*.spec`、`session-ssh-tunnel-op`、`ssh-proxy-command`、`log-debug-level` 等）。fork 要把 10 处 require 全改指向、且上游每次改这个文件都要两边对账；下沉后 require 路径与实例形态完全不变，spec 一处未改（`session-ssh-tunnel-op.spec.js` 39 条行为断言原样通过）。
+- 分类先行：A 类 = 上游基线不存在的 9 个方法（面板 id ↔ manager id 桥接、结果快照、运行时单条启停、关闭释放）；B 类 = `startTunnels` 整段重写、`manageTunnel` 的 id 映射与 `syncTunnelResults(false)`、`kill()` 里插入的 `this.closeTunnels()`、构造函数的 `tunnelIds`/`tunnelResults` 字段——全部逐字留宿主。
+- 新增契约 spec `session-ssh-tunnel-runtime-extract.spec.js`（12 条）：① 宿主 require 安装器且调用点"在 class 右括号之后、`exports.session` 之前"（用下标比较而不是只匹配字符串，防"调用点写进注释里也算过"）；② 9 个方法在逻辑单元内各只有一份定义、宿主不再有同名方法；③ B 类仍在宿主、`kill()` 仍调 `closeTunnels()`、`-runtime` 不反依赖宿主（防环）；④–⑫ 行为：`tunnelListenPort` 三种类型、`getTunnelSpec` 的 id/`tunnel-{i}`/结果行三级回退、`tunnelRow` 的 id 桥接与 `stopped` 标记、`syncTunnelResults` 的"运行行在前 + 配置未起来的补 stopped 行 + 无 ws 落实例字段 / 有 ws 按 push 广播"、`tunnelOp` 三个拒绝分支（unknown op / not running / not configured / no listen port）、`startTunnel` 对已 running 不重复 `change(start)`（避免二次绑端口）、`closeTunnels` 单条失败不阻断其余且记 error 日志。
+- 单测盲区登记：本 spec **不 require `session-ssh.js` 本体**（它拉 `terminal-base`/`iconv` 一条链，且 `app/common/log` 经 `runtime-constants` 读 `../package.json`，node 下不存在），所以用 `Module._load` 替掉 `../common/log` 后直接 require `-runtime`；真类路径的行为由 `session-ssh-tunnel-op.spec.js` 覆盖。
+- 单测（Node 24，480 spec = 全目录去掉 3 个需本地 ssh 服务的 `session-ssh*`）：tests **7253** / pass **7195** / fail **39** / cancelled **18** / exit 1——fail 集合与批次 4 逐条相同（零新增），cancelled 仍是那 3 个金标 spec 的既有 18 条。
+- 门禁：`npm run lint` exit 0、`npm run compile` exit 0（`[sync-app] 2 updated`，即新文件已被主进程包收进去）、`decouple-guard --mounts --direction` exit 0（mounts 17/17；`app/server/session-ssh.js → session-ssh/tunnel-runtime.js` 同样不构成挂载点）。
 
 ### 阶段 3：P3 批量廉价（51 个 I/A 型小改）
 
@@ -179,10 +193,10 @@ git merge-tree --write-tree --name-only <本地父> <上游父>
 
 ## 4. 验收总判据（全做完后）
 
-| 指标 | 目标 | 实测（2026-12-02，HEAD `43863dc98` + P2 批次 4 收口提交） |
+| 指标 | 目标 | 实测（2026-12-02，HEAD `e394f6a0e` + P2 批次 5 收口提交） |
 |---|---|---|
 | M 面文件数 | 262 → <175（P1 −9 + P2 若干 + P3 不减文件数） | 进行中：P1 归零 2（highlight/attach-addon）、P2 批次 1 归零 3（vnc/rdp/spice） |
-| M 面变更行 | 产品口径 → 结构性下降 | **P1 9 文件 3189/634 → 743/217；加 P2 批次 1/2/3/4，16 文件 5084/1161 → 1008/292（−80%）**；批次 3 关联对单独看 637 → 268（−58%）、批次 4 单独看 93 → 41（−56%） |
+| M 面变更行 | 产品口径 → 结构性下降 | **P1 9 文件 3189/634 → 743/217；加 P2 批次 1–5，17 文件 5255/1176 → 1047/307（−80%）**；批次 3 关联对单独看 637 → 268（−58%）、批次 4 单独看 93 → 41（−56%）、批次 5 单独看 186 → 54（−71%） |
 | 每次合并冲突数 | 不上升（以 `git merge-tree` 重放为准） | 未系统重放（P1/P2 各批次以 spec+guard 代替，重放待 P2 收口后补一轮） |
 | `Value_tamper_error` | = 0（P0 已达成，保持） | = 0，保持 |
 | `AddAdd_count` | = 0（保持） | = 0，保持 |
