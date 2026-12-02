@@ -3,9 +3,6 @@ import { lazy, Suspense, useEffect } from 'react'
 import Layout from '../layout/layout'
 import FileInfoModal from '../sftp/file-info-modal'
 import FileCompareModal from '../sftp/file-compare-modal'
-import FilePreviewModal from '../sftp/file-preview-modal'
-import RemoteArchiveModal from '../sftp/remote-archive-modal'
-import DirMirrorModal from '../sftp/dir-mirror-modal'
 import UpdateCheck from './upgrade'
 import SettingModal from '../setting-panel/setting-modal'
 import TextEditor from '../text-editor/text-editor-entry'
@@ -45,7 +42,6 @@ import QuickCommandsFooterBox from '../quick-commands/quick-commands-box'
 import ConnectionHoppingWarning from './connection-hopping-warnning'
 import SshConfigLoadNotify from '../ssh-config/ssh-config-load-notify'
 import LoadSshConfigs from '../ssh-config/load-ssh-configs'
-import WindtermImportModal from '../windterm-import/windterm-import-modal'
 import AIChat from '../ai/ai-chat-entry'
 import MoveItemModal from '../tree-list/move-item-modal'
 import InputContextMenu from '../common/input-context-menu'
@@ -62,11 +58,9 @@ import './wrapper.styl'
 import TerminalInfo from '../terminal-info/terminal-info-entry'
 import ShortcutBarEntry from '../terminal/shortcut-bar-entry'
 import LazyBoundary from '../common/lazy-boundary'
-import CommandPalette from '../command-palette'
-import MonitorPanel from '../remote-monitor/monitor-panel'
-import TransferPanel from '../file-transfer/transfer-panel'
 import { isRemoteMonitorBarVisible } from '../remote-monitor/visibility'
 import { normalizeLeftSideBarIcons } from '../../common/left-sidebar-icon-defs'
+import { LocalModals, LocalRightPanelContent } from './local-boot-registry'
 import '../../common/fs.js'
 import installAutoCapitalizeOff from '../../common/input-autocapitalize.js'
 import { initWidgetStyleHost } from '../../common/widget-style-host'
@@ -74,7 +68,6 @@ import './term-fullscreen.styl'
 
 const Resolutions = lazy(() => import('../rdp/resolution-edit'))
 const InfoModal = lazy(() => import('../sidebar/info-modal.jsx'))
-const AuditCenter = lazy(() => import('../terminal/audit-center.jsx'))
 // window opacity is electron-only: lazy so the web app never loads the chunk
 const Opacity = lazy(() => import('../common/opacity'))
 
@@ -424,9 +417,6 @@ export default auto(function Index (props) {
         />
         <FileInfoModal />
         <FileCompareModal />
-        <FilePreviewModal />
-        <RemoteArchiveModal />
-        <DirMirrorModal />
         <SettingModal store={store} />
         <MoveItemModal store={store} />
         <div
@@ -459,31 +449,11 @@ export default auto(function Index (props) {
             </Suspense>
           </LazyBoundary>
         )}
-        {/* G8 审计中心：三来源合并在组件里做，这里只给两份历史（store 的代理数组可直接读） */}
-        {store.showAuditCenter && (
-          <LazyBoundary>
-            <Suspense fallback={null}>
-              <AuditCenter
-                open={store.showAuditCenter}
-                history={store.history}
-                transferHistory={store.transferHistory}
-                onClose={() => store.closeAuditCenter()}
-              />
-            </Suspense>
-          </LazyBoundary>
-        )}
+        {/* 本地弹层/浮层组（6 个，全部 portal/fixed，见 local-boot-registry.jsx 头注释） */}
+        <LocalModals store={store} />
         <RightSidePanel {...rightPanelProps}>
           {!isAIDisabled() && <AIChat {...aiChatProps} />}
-          {
-            store.rightPanelTab === 'transfer' && (
-              <TransferPanel store={store} />
-            )
-          }
-          {
-            store.rightPanelTab === 'monitor' && (
-              <MonitorPanel store={store} />
-            )
-          }
+          <LocalRightPanelContent store={store} />
           <TerminalInfo key={store.activeTabId} store={store} {...store.terminalInfoProps} />
           {/* the cmd history panel has two homes; the footer popover is the
               other one, and both are the same component (see cmd-history.jsx) */}
@@ -497,7 +467,6 @@ export default auto(function Index (props) {
           showSshConfigModal={store.showSshConfigModal}
           sshConfigs={store.sshConfigs}
         />
-        <WindtermImportModal showWindtermImportModal={store.showWindtermImportModal} />
         <ConnectionHoppingWarning {...warningProps} />
         <TerminalCmdSuggestions {...cmdSuggestionsProps} />
         <TransferQueue />
@@ -512,7 +481,6 @@ export default auto(function Index (props) {
           <ExportBookmarksModal request={store.bookmarkExport} />
         )}
         <NotificationContainer />
-        <CommandPalette store={store} />
         <BatchOpRunner />
         <ImportProgress />
         <ShortcutBarEntry store={store} />

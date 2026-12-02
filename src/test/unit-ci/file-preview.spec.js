@@ -22,7 +22,6 @@ const APP_KEYS = 'src/app/common/constants.js'
 const CLIENT_KEYS = 'src/client/common/constants.js'
 const ITEM = 'src/client/components/sftp/file-item.jsx'
 const MODAL = 'src/client/components/sftp/file-preview-modal.jsx'
-const MAIN = 'src/client/components/main/main.jsx'
 const LOCALES = 'src/app/common/locales-extra.js'
 const ICONS = 'src/client/components/sys-menu/icons-map.jsx'
 
@@ -93,7 +92,8 @@ describe('G3: 入口与挂载', () => {
   })
 
   test('Modal 挂到主界面（漏挂 = 点了没反应）', () => {
-    const src = read(MAIN)
+    // main.jsx 挂载已外提到 local-boot-registry.jsx（P1-3），断言读拼接后的逻辑单元
+    const src = require('../../build/decouple/main-source.js').mainSources()
     assert.match(src, /import FilePreviewModal from '\.\.\/sftp\/file-preview-modal'/)
     assert.match(src, /<FilePreviewModal \/>/)
   })

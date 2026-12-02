@@ -13,11 +13,10 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8')
 const codeOf = src => src.split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')
 
 const MODAL = 'src/client/components/sftp/dir-mirror-modal.jsx'
-const STYL = 'src/client/components/sftp/dir-mirror-modal.styl'
 const ITEM = 'src/client/components/sftp/file-item.jsx'
-const MAIN = 'src/client/components/main/main.jsx'
 const LOCALES = 'src/app/common/locales-extra.js'
 const ICONS = 'src/client/components/sys-menu/icons-map.jsx'
+const STYL = 'src/client/components/sftp/dir-mirror-modal.styl'
 
 const WALK = path.join(ROOT, 'src/client/common/dir-mirror-walk.js')
 const DIFF = path.join(ROOT, 'src/client/common/dir-mirror.js')
@@ -84,7 +83,8 @@ describe('G5 镜像弹层：接线契约', () => {
     assert.match(src, /refsStatic\.add\('dir-mirror-modal', this\)/)
     assert.match(src, /import Modal from '\.\.\/common\/modal'/)
     assert.match(src, /<Modal[\s\S]*className='dir-mirror-modal'/)
-    const main = read(MAIN)
+    // main.jsx 挂载已外提到 local-boot-registry.jsx（P1-3），断言读拼接后的逻辑单元
+    const main = require('../../build/decouple/main-source.js').mainSources()
     assert.match(main, /import DirMirrorModal from '\.\.\/sftp\/dir-mirror-modal'/)
     assert.match(main, /<DirMirrorModal \/>/)
   })

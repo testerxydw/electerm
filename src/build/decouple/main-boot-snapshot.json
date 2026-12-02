@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "sourceFile": "src/client/components/main/main.jsx",
+  "generatedFromCommit": "7825731612b6c8cb46c60f6c3b745e381c1d8c7c",
+  "sourceSha256": "cfcc2b3fc5f6e2b6bcb294951a72ab9ebd46a815d60b26dd1b9cb6400e3d9168",
+  "note": "P1-3 外提前基线：main.jsx 里 6 个本地弹层/面板挂载块 + lazy 声明的源码文本（逐行 trim 后保序）。外提后契约 spec 断言这些块逐行逐序出现在 local-boot-registry.jsx 里（缩进允许变，内容与顺序不变），且不在 main.jsx。",
+  "blocks": {
+    "sftpPreviewGroup": [
+      "<FilePreviewModal />",
+      "<RemoteArchiveModal />",
+      "<DirMirrorModal />"
+    ],
+    "auditCenter": [
+      "{/* G8 审计中心：三来源合并在组件里做，这里只给两份历史（store 的代理数组可直接读） */}",
+      "{store.showAuditCenter && (",
+      "<LazyBoundary>",
+      "<Suspense fallback={null}>",
+      "<AuditCenter",
+      "open={store.showAuditCenter}",
+      "history={store.history}",
+      "transferHistory={store.transferHistory}",
+      "onClose={() => store.closeAuditCenter()}",
+      "/>",
+      "</Suspense>",
+      "</LazyBoundary>",
+      ")}"
+    ],
+    "rightPanelContent": [
+      "{",
+      "store.rightPanelTab === 'transfer' && (",
+      "<TransferPanel store={store} />",
+      ")",
+      "}",
+      "{",
+      "store.rightPanelTab === 'monitor' && (",
+      "<MonitorPanel store={store} />",
+      ")",
+      "}"
+    ],
+    "windtermImport": [
+      "<WindtermImportModal showWindtermImportModal={store.showWindtermImportModal} />"
+    ],
+    "commandPalette": [
+      "<CommandPalette store={store} />"
+    ],
+    "auditCenterLazy": [
+      "const AuditCenter = lazy(() => import('../terminal/audit-center.jsx'))"
+    ]
+  }
+}
