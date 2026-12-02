@@ -102,17 +102,23 @@ function cleanupSandbox (dir, createdFiles) {
   }
 }
 
+// L3 fork 后的真实入口：本地 agent 循环在 `agent-local.js`，宿主 `agent.js`
+// 保持上游基线（上游那份没有 guard/block/taint 这一整套）。默认入口必须指向
+// 本地这份 —— 否则沙箱建出来的是**上游闭包**，`common/external-tool-guard.js`
+// 与 `common/untrusted-block.js` 根本不会被拷进来。
+const AGENT_LOCAL = path.resolve(__dirname, '../../client/components/ai/agent-local.js')
+
 /**
- * 拷贝 agent.js 的 import 闭包到临时目录并返回可 import 的 URL。
+ * 拷贝 agent-local.js 的 import 闭包到临时目录并返回可 import 的 URL。
  *
  * 沙箱目录必须落在**仓库内**（`node_modules/.cache/` 下）：闭包里有裸包名
  * 导入（`uid.js` → `nanoid`），Node 的 node_modules 解析逐级向上，放到
  * /tmp 就断了；`.cache/` 又保证沙箱对 git 不可见。
- * @param {string} [entry] 入口文件绝对路径，默认 agent.js
+ * @param {string} [entry] 入口文件绝对路径，默认 `AGENT_LOCAL`（`agent-local.js`）
  * @returns {{url: string, dir: string, cleanup: Function}}
  */
 function buildAgentSandbox (entry) {
-  const entryFile = entry || path.resolve(__dirname, '../../client/components/ai/agent.js')
+  const entryFile = entry || AGENT_LOCAL
   const repoRoot = path.resolve(__dirname, '../..')
   const files = walkGraph(entryFile)
   const cacheRoot = path.join(repoRoot, 'node_modules', '.cache')
@@ -161,4 +167,4 @@ function buildAgentSandbox (entry) {
   }
 }
 
-module.exports = { buildAgentSandbox, rewriteSpecifiers, walkGraph, cleanupSandbox }
+module.exports = { buildAgentSandbox, rewriteSpecifiers, walkGraph, cleanupSandbox, AGENT_LOCAL }

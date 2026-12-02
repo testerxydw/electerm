@@ -15,7 +15,7 @@ const AGENT_TOOLS = 'src/client/components/ai/agent-tools.js'
 const MCP_HANDLER = 'src/client/store/mcp-handler.js'
 // P2 批次2：DB 只读 API 整段外提到 -local，本文件对 DB 段的源码断言与 vm 行为测试改读新文件
 const MCP_HANDLER_DB_LOCAL = 'src/client/store/mcp-handler-db-local.js'
-const AGENT = 'src/client/components/ai/agent.js'
+const AGENT = 'src/client/components/ai/agent-local.js'
 const SESSION = 'src/client/components/database/db-session.jsx'
 const AI_REGISTER = 'src/client/components/database/use-db-ai-register.js'
 

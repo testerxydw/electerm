@@ -1,6 +1,7 @@
 // AI 回复语言注入收口：一处决定"用哪种语言回复"，不再各处贴中文模板串
 const { describe, test } = require('node:test')
 const assert = require('node:assert/strict')
+const crypto = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
 
@@ -30,6 +31,26 @@ const code = src => src
   .split('\n')
   .filter(line => !/^\s*(\/\/|\/?\*)/.test(line))
   .join('\n')
+
+// P2 专项 L3 fork（agent.js）：宿主已回归上游基线 `6f0ec43c`，本地实现在同名
+// `agent-local.js`。上游那份**自己就写着**这两处旧写法 ——
+//   `const lang = config.languageAI || window.store.getLangName()`
+//   `Reply in ${lang} language.`
+// 而本地收口契约要求的是"**本地**代码不再各处贴语言模板串"。宿主是逐字节上游
+// 基线、一个字都不许动，所以它不在本 sweep 范围内。口径与 P2 批次1 的
+// `t1-sweep-guard.spec.js:49` `FORKED_UPSTREAM_PAGES` 完全一致。
+//
+// 排除不是"放过"：下面第一条 sweep 会先断言宿主仍**逐字节等于**那份基线。
+// 一旦有人编辑了宿主，"它是上游基线"这个排除理由就消失了，那条断言先红，
+// 逼着重新分类，而不是让排除悄悄永久生效（同 client-package.spec.js:36 的口径）。
+const FORKED_UPSTREAM_FILES = ['client/components/ai/agent.js']
+const UPSTREAM_AGENT_SHA256 = '98ea9d333e10880f06717cdb219492818ae1abf3354a33f067ff87ff22ea068d'
+
+const isForkedUpstream = p =>
+  FORKED_UPSTREAM_FILES.includes(path.relative(SRC, p).replaceAll('\\', '/'))
+
+const sha256Of = p =>
+  crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 
 describe('AI 回复语言（ai-role）', () => {
   test('语言解析：配置优先，空值退到界面语言', async () => {
@@ -75,7 +96,15 @@ describe('AI 回复语言（ai-role）', () => {
   })
 
   test('源码契约：不再有硬编码的中文回复语言模板串', () => {
-    const offenders = walk(SRC).filter(p => {
+    // 排除清单的前提先成立，否则后面三条 sweep 的"放过"就没有依据（见文件头）
+    const host = path.join(SRC, FORKED_UPSTREAM_FILES[0])
+    assert.equal(
+      sha256Of(host),
+      UPSTREAM_AGENT_SHA256,
+      `${FORKED_UPSTREAM_FILES[0]} 已不再是上游基线 6f0ec43c —— "它是上游基线"` +
+      '的排除理由消失，要按本地代码重新分类，而不是继续放过'
+    )
+    const offenders = walk(SRC).filter(p => !isForkedUpstream(p)).filter(p => {
       const src = code(fs.readFileSync(p, 'utf8'))
       return /`;?\s*用\[\$\{/.test(src) || /'；?用\[' *\+/.test(src) || /;\s*用\[.{0,12}\]回复`/.test(src)
     })
@@ -87,7 +116,7 @@ describe('AI 回复语言（ai-role）', () => {
   })
 
   test('源码契约：AI 提示词的语言解析都走同一个函数', () => {
-    const offenders = walk(SRC).filter(p => {
+    const offenders = walk(SRC).filter(p => !isForkedUpstream(p)).filter(p => {
       const src = code(fs.readFileSync(p, 'utf8'))
       return /languageAI \|\| [\w.()]*getLangName\(\)/.test(src)
     })
@@ -100,7 +129,7 @@ describe('AI 回复语言（ai-role）', () => {
 
   test('源码契约：这句话的写法只有 ai-role.js 一处', () => {
     // 只看产品代码：单测里断言这句话本身就该出现
-    const offenders = walk(path.join(SRC, 'client')).filter(p => {
+    const offenders = walk(path.join(SRC, 'client')).filter(p => !isForkedUpstream(p)).filter(p => {
       return /Reply in \$?\{?[\w.]*\}? language/.test(code(fs.readFileSync(p, 'utf8')))
     }).map(p => path.relative(ROOT, p)).filter(p => !p.endsWith(path.join('common', 'ai-role.js')))
     assert.deepEqual(offenders, [], '要追加语言指令就调 replyLanguageInstruction()')

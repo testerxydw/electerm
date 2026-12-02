@@ -47,7 +47,7 @@ const path = require('node:path')
 const { buildAgentSandbox } = require('../fixtures/agent-esm-sandbox')
 
 const ROOT = path.join(__dirname, '..', '..')
-const AGENT = path.join(ROOT, 'client/components/ai/agent.js')
+const AGENT = path.join(ROOT, 'client/components/ai/agent-local.js')
 const RAILS = path.join(ROOT, 'client/components/ai/ai-guardrails.js')
 const ROLE = path.join(ROOT, 'client/common/ai-role.js')
 

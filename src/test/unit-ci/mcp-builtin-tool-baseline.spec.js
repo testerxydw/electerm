@@ -17,6 +17,7 @@ const { describe, it, before, after } = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
+const { pathToFileURL } = require('node:url')
 
 const { buildAgentSandbox } = require('../fixtures/agent-esm-sandbox')
 
@@ -24,27 +25,28 @@ const ROOT = path.join(__dirname, '..', '..')
 const AGENT_TOOLS = path.join(ROOT, 'client/components/ai/agent-tools.js')
 const TOOL_NAME = path.join(ROOT, 'app/mcp/client/tool-name.js')
 const GUARD = path.join(ROOT, 'client/common/external-tool-guard.js')
+// 这两个模块都是**零 import** 的纯 ESM，可以直连动态 import —— 不需要沙箱。
+// 以前这三条断言是从 `sandbox.url` 用字符串 replace 派生出它们的路径的，那个
+// 写法隐含依赖「入口文件名恰好是 components/ai/agent.js」+「入口闭包里恰好
+// 含这两个模块」两个事实；L3 fork 后入口变成 agent-local.js，两个事实都不再
+// 自动成立（前者 replace 不再匹配，后者换回上游宿主就 404）。改成直接指向
+// 真实文件：目标写死、不派生，也就没有"派生错了还悄悄测别的模块"的余地。
+const BLOCK = path.join(ROOT, 'client/common/untrusted-block.js')
 
 // F1（判据文档 §0）：内置工具 37 个，这是 M10 基线的数字。
 // 2026-11-13 合并上游 v5.10.1：#4728 新增 export_bookmarks，36 -> 37。
 const BUILTIN_COUNT = 37
 
 let mod = null
-let sandbox = null
 let toolsSandbox = null
 
 before(async () => {
-  sandbox = buildAgentSandbox()
-  mod = await import(sandbox.url)
-  // agent.js 不转出 agentTools —— 以 agent-tools.js 为入口再建一个沙箱
+  // agent-local.js 不转出 agentTools —— 以 agent-tools.js 为入口再建一个沙箱
   toolsSandbox = buildAgentSandbox(AGENT_TOOLS)
   mod = await import(toolsSandbox.url)
 })
 
 after(() => {
-  if (sandbox) {
-    sandbox.cleanup()
-  }
   if (toolsSandbox) {
     toolsSandbox.cleanup()
   }
@@ -96,8 +98,7 @@ describe('builtin tool baseline (M10 / F1)', () => {
   })
 
   it('isExternalAlias 行为：mcp__ 前缀才判定为外部', async () => {
-    const guardUrl = sandbox.url.replace('components/ai/agent.js', 'common/external-tool-guard.js')
-    const guard = await import(guardUrl)
+    const guard = await import(pathToFileURL(GUARD).href)
     assert.equal(guard.isExternalAlias('mcp__a1b2c3d__echo'), true)
     assert.equal(guard.isExternalAlias('db_insert_sql'), false)
     assert.equal(guard.isExternalAlias('mcp_'), false)
@@ -109,8 +110,7 @@ describe('builtin tool baseline (M10 / F1)', () => {
 
 describe('untrusted-block wrap shape (M27 配套)', () => {
   it('wrapUntrusted 产出 <untrusted-tool-result server/tool> 结构', async () => {
-    const blockUrl = sandbox.url.replace('components/ai/agent.js', 'common/untrusted-block.js')
-    const block = await import(blockUrl)
+    const block = await import(pathToFileURL(BLOCK).href)
     const wrapped = block.wrapUntrusted('hello', {
       serverLabel: 'fs-server',
       toolName: 'read_file'
@@ -126,8 +126,7 @@ describe('untrusted-block wrap shape (M27 配套)', () => {
   })
 
   it('truncateResult 超预算截断并留痕，未超预算原样返回', async () => {
-    const blockUrl = sandbox.url.replace('components/ai/agent.js', 'common/untrusted-block.js')
-    const block = await import(blockUrl)
+    const block = await import(pathToFileURL(BLOCK).href)
     const small = block.truncateResult('abc')
     assert.equal(small, 'abc')
     const big = block.truncateResult('x'.repeat(200), 100)

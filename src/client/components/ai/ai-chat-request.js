@@ -1,6 +1,8 @@
 import { getAIHistoryConfig } from './ai-config-props'
 import wait from '../../common/wait'
-import { runAgentLoop, stopAgentRun } from './agent'
+// L3 fork：agent 循环本体已外提为本地文件 agent-local.js（宿主 agent.js 保持
+// 上游基线，不受本地改动影响）。导出面未变，只有模块路径改变。
+import { runAgentLoop, stopAgentRun } from './agent-local'
 import { appendMandatoryGuardrails } from './ai-guardrails'
 import { buildAiRole } from '../../common/ai-role'
 import {
