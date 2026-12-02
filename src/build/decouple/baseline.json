@@ -16,5 +16,47 @@
   "priority": {
     "hotCount": null,
     "targetCount": null
+  },
+  "conflict": {
+    "note": "由 merge-replay.js --write-baseline 生成。files 为仓库根相对路径。该数字是「重放 ref 指定的那次合并」的冲突文件数，不是对未来上游更新的预测；gate 时用 --base/--upstream 指定要度量的窗口，与本字段的 count/files 比对",
+    "count": 31,
+    "files": [
+      "src/app/common/bookmark-zod-schemas.js",
+      "src/app/lib/create-app.js",
+      "src/app/server/session-server.js",
+      "src/app/widgets/widget-mcp-server.js",
+      "src/client/common/bookmark-schemas.js",
+      "src/client/components/ai/agent-tools.js",
+      "src/client/components/ai/ai-attachments.js",
+      "src/client/components/ai/ai-chat-history-item.jsx",
+      "src/client/components/ai/ai-chat-request.js",
+      "src/client/components/ai/ai-chat.jsx",
+      "src/client/components/ai/ai-context.js",
+      "src/client/components/bookmark-form/config/ssh.js",
+      "src/client/components/session/session-control.jsx",
+      "src/client/components/session/session.jsx",
+      "src/client/components/setting-panel/keywords-form.jsx",
+      "src/client/components/setting-panel/setting-common.jsx",
+      "src/client/components/setting-panel/setting-terminal.jsx",
+      "src/client/components/sftp/address-bar.jsx",
+      "src/client/components/sftp/file-item.jsx",
+      "src/client/components/sftp/list-table-ui.jsx",
+      "src/client/components/sftp/sftp-entry.jsx",
+      "src/client/components/sftp/sftp.styl",
+      "src/client/components/terminal-info/terminal-info.jsx",
+      "src/client/components/terminal/attach-addon-custom.js",
+      "src/client/components/terminal/highlight-addon.js",
+      "src/client/components/terminal/mixins/term-init.js",
+      "src/client/components/terminal/mixins/term-socket.js",
+      "src/client/components/terminal/shell.js",
+      "src/client/components/terminal/startup-queue.js",
+      "src/client/components/terminal/terminal.jsx",
+      "src/test/unit-ci/ai-context.spec.js"
+    ],
+    "base": "126cc1b6",
+    "baseSha": "126cc1b6bedcf965550dbbee7c10923bec83e23b",
+    "upstream": "6f0ec43c",
+    "upstreamSha": "6f0ec43c26c26b7424daa84ead019dba9dbb453b",
+    "replayedAt": "2026-12-02T10:42:01.100Z"
   }
 }
