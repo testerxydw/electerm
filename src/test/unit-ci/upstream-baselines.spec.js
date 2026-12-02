@@ -166,6 +166,19 @@ describe('整文件 fork 宿主：清单形态（只许增不许悄删的前置�
     }
   })
 
+  test('forkedBy 必须是 commit hash，或"就是本 commit"的字面量标记', () => {
+    for (const e of FILES) {
+      assert.match(
+        e.forkedBy,
+        /^([0-9a-f]{7,40}|<本 commit>)$/,
+        `${e.path} 的 forkedBy 既不是 commit hash 也不是 \`<本 commit>\`：` +
+        JSON.stringify(e.forkedBy) +
+        '（提交无法引用自己的 hash，所以"fork 与登记同在一个 commit"时写 <本 commit>，' +
+        '取真 hash 用 git log --diff-filter=A -1 -- ' + e.localFile + '）'
+      )
+    }
+  })
+
   test('localFile 必须与 path 同目录、带 -local 后缀，且文件真的在盘上', () => {
     for (const e of FILES) {
       assert.match(

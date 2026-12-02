@@ -4,7 +4,11 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const ROOT = path.join(__dirname, '../../..')
-const JSX = path.join(ROOT, 'src/client/components/setting-panel/keywords-form.jsx')
+// L3 fork（2026-12-02）：实现在 `keywords-form-local.jsx`，宿主 `keywords-form.jsx`
+// 已还原成上游基线（死文件）。本 spec 的 11 条全部是**读源码文本**的断言，指向宿主
+// 会全部变成对着 141 行上游原文比对——下面每一条都会以"找不到 xx"的形式红，
+// 而红的原因是"读错文件"，不是"接线路回退"。
+const JSX = path.join(ROOT, 'src/client/components/setting-panel/keywords-form-local.jsx')
 const LOCALES = path.join(ROOT, 'src/app/common/locales-extra.js')
 
 // 关键字高亮"新增规则 / 新建分组"UI 接线契约（无 DOM 渲染设施，按

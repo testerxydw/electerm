@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "upstreamBase": "6f0ec43c26c26b7424daa84ead019dba9dbb453b",
-  "note": "整文件 fork 后回归上游基线的宿主文件清单。每个 path 都是「本地实现已经搬走、这里只剩上游原文」的宿主：它的 sha256 必须同时等于 (1) 工作区实际内容 和 (2) 上游基线 6f0ec43c 的同名文件。改了宿主就必须从本清单移除并重新分类，而不是把 sha256 改成新值继续留在这里 —— 后者会让 ForkedUpstream 的排除理由变成一句空话。本地实现在同目录的 localFile 里，不在本清单（它不是「必须等于上游」的那一类）。只应用字段：path / localFile / sha256 / forkedBy；不存 bytes / lines 之类派生值 —— 派生值一旦没人断言就会悄悄漂，这正是本清单要消灭的那类问题。",
+  "note": "整文件 fork 后回归上游基线的宿主文件清单。每个 path 都是「本地实现已经搬走、这里只剩上游原文」的宿主：它的 sha256 必须同时等于 (1) 工作区实际内容 和 (2) 上游基线 6f0ec43c 的同名文件。改了宿主就必须从本清单移除并重新分类，而不是把 sha256 改成新值继续留在这里 —— 后者会让 ForkedUpstream 的排除理由变成一句空话。本地实现在同目录的 localFile 里，不在本清单（它不是「必须等于上游」的那一类）。只应用字段：path / localFile / sha256 / forkedBy；不存 bytes / lines 之类派生值 —— 派生值一旦没人断言就会悄悄漂，这正是本清单要消灭的那类问题。forkedBy 写「引入这个 -local 的 commit」；当这一步和登记发生在同一个 commit 里时（提交无法引用自己的 hash），写字面量 <本 commit>，取真 hash 用 git log --diff-filter=A -1 -- <localFile>。",
   "files": [
     {
       "path": "src/client/components/ai/agent.js",
@@ -20,6 +20,12 @@
       "localFile": "src/client/components/rdp/rdp-session-local.jsx",
       "sha256": "82de1d9ac00731e429806f600929b4a044799f0eeb12e11a22a3d041f9f9404a",
       "forkedBy": "1d4814c22"
+    },
+    {
+      "path": "src/client/components/setting-panel/keywords-form.jsx",
+      "localFile": "src/client/components/setting-panel/keywords-form-local.jsx",
+      "sha256": "38255493cdc609773a49cec332b02fc9be841d9951dcc1e77b181ee0b9b59b25",
+      "forkedBy": "<本 commit>"
     },
     {
       "path": "src/client/components/spice/spice-session.jsx",
