@@ -43,11 +43,27 @@ const code = src => src
 // 排除不是"放过"：下面第一条 sweep 会先断言宿主仍**逐字节等于**那份基线。
 // 一旦有人编辑了宿主，"它是上游基线"这个排除理由就消失了，那条断言先红，
 // 逼着重新分类，而不是让排除悄悄永久生效（同 client-package.spec.js:36 的口径）。
-const FORKED_UPSTREAM_FILES = ['client/components/ai/agent.js']
-const UPSTREAM_AGENT_SHA256 = '98ea9d333e10880f06717cdb219492818ae1abf3354a33f067ff87ff22ea068d'
+//
+// 数据源是 `src/build/decouple/upstream-baselines.json`（整文件 fork 宿主的唯一清单）。
+// 这里**不再存第二份 sha**：以前是 `UPSTREAM_AGENT_SHA256` 写死在这，再给
+// `layout.jsx` 配一套就变成 N 个文件 N 套常量，加第三个要改三处、抄漏一处就是
+// 一条永远绿着的假护栏。清单的形态校验与"工作区/上游双向 sha"由
+// `upstream-baselines.spec.js` 负责；本 spec 只用它回答两个问题：
+// 哪些文件不该被本 sweep 管、以及放过之前宿主是否仍逐字节等于上游基线。
+//
+// 范围从"只有 agent.js"扩到"清单里全部宿主"，因为判据本来就该是
+// "它是不是整文件 fork 的宿主"，而不是"当年谁撞上了这条 sweep"。
+// 扩范围不会放过任何本地代码：宿主被另一条 spec 钉死为上游原文，改不动。
+const BASELINES = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'src/build/decouple/upstream-baselines.json'), 'utf8')
+)
+const FORKED_UPSTREAM = BASELINES.files.map(e => ({
+  path: e.path,
+  abs: path.resolve(ROOT, e.path),
+  sha256: e.sha256
+}))
 
-const isForkedUpstream = p =>
-  FORKED_UPSTREAM_FILES.includes(path.relative(SRC, p).replaceAll('\\', '/'))
+const isForkedUpstream = p => FORKED_UPSTREAM.some(e => e.abs === p)
 
 const sha256Of = p =>
   crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
@@ -96,14 +112,16 @@ describe('AI 回复语言（ai-role）', () => {
   })
 
   test('源码契约：不再有硬编码的中文回复语言模板串', () => {
-    // 排除清单的前提先成立，否则后面三条 sweep 的"放过"就没有依据（见文件头）
-    const host = path.join(SRC, FORKED_UPSTREAM_FILES[0])
-    assert.equal(
-      sha256Of(host),
-      UPSTREAM_AGENT_SHA256,
-      `${FORKED_UPSTREAM_FILES[0]} 已不再是上游基线 6f0ec43c —— "它是上游基线"` +
-      '的排除理由消失，要按本地代码重新分类，而不是继续放过'
-    )
+    // 放过清单的前提先成立，否则后面三条 sweep 的"放过"就没有依据（见文件头）
+    for (const e of FORKED_UPSTREAM) {
+      assert.equal(
+        sha256Of(e.abs),
+        e.sha256,
+        `${e.path} 已不再是上游基线 6f0ec43c —— "它是上游基线"的排除理由消失，` +
+        '要按本地代码重新分类，而不是继续放过。清单在 ' +
+        'src/build/decouple/upstream-baselines.json'
+      )
+    }
     const offenders = walk(SRC).filter(p => !isForkedUpstream(p)).filter(p => {
       const src = code(fs.readFileSync(p, 'utf8'))
       return /`;?\s*用\[\$\{/.test(src) || /'；?用\[' *\+/.test(src) || /;\s*用\[.{0,12}\]回复`/.test(src)

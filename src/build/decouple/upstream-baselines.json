@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "upstreamBase": "6f0ec43c26c26b7424daa84ead019dba9dbb453b",
+  "note": "整文件 fork 后回归上游基线的宿主文件清单。每个 path 都是「本地实现已经搬走、这里只剩上游原文」的宿主：它的 sha256 必须同时等于 (1) 工作区实际内容 和 (2) 上游基线 6f0ec43c 的同名文件。改了宿主就必须从本清单移除并重新分类，而不是把 sha256 改成新值继续留在这里 —— 后者会让 ForkedUpstream 的排除理由变成一句空话。本地实现在同目录的 localFile 里，不在本清单（它不是「必须等于上游」的那一类）。只应用字段：path / localFile / sha256 / forkedBy；不存 bytes / lines 之类派生值 —— 派生值一旦没人断言就会悄悄漂，这正是本清单要消灭的那类问题。",
+  "files": [
+    {
+      "path": "src/client/components/ai/agent.js",
+      "localFile": "src/client/components/ai/agent-local.js",
+      "sha256": "98ea9d333e10880f06717cdb219492818ae1abf3354a33f067ff87ff22ea068d",
+      "forkedBy": "41e5d7cdd"
+    },
+    {
+      "path": "src/client/components/layout/layout.jsx",
+      "localFile": "src/client/components/layout/layout-local.jsx",
+      "sha256": "107e322aa284c9d24538387b3280970f4dcc1a76493eb6de20a4e00fe9f5faca",
+      "forkedBy": "c219d10b2"
+    },
+    {
+      "path": "src/client/components/rdp/rdp-session.jsx",
+      "localFile": "src/client/components/rdp/rdp-session-local.jsx",
+      "sha256": "82de1d9ac00731e429806f600929b4a044799f0eeb12e11a22a3d041f9f9404a",
+      "forkedBy": "1d4814c22"
+    },
+    {
+      "path": "src/client/components/spice/spice-session.jsx",
+      "localFile": "src/client/components/spice/spice-session-local.jsx",
+      "sha256": "97d438be90eee802485403b4cdea3b0bf82b723d076048588c924f2275acf187",
+      "forkedBy": "1d4814c22"
+    },
+    {
+      "path": "src/client/components/terminal/attach-addon-custom.js",
+      "localFile": "src/client/components/terminal/attach-addon-local.js",
+      "sha256": "b5dce114075169ba31c92736ed7ac8c1d49b4be88750f831a8148a58a7ddfb8d",
+      "forkedBy": "633b7050e"
+    },
+    {
+      "path": "src/client/components/terminal/highlight-addon.js",
+      "localFile": "src/client/components/terminal/highlight-addon-local.js",
+      "sha256": "dbc2a27c9a69a9dbfa1ba8c58479684361474cd7dc6b8d375051b64b004a6139",
+      "forkedBy": "1267e690c"
+    },
+    {
+      "path": "src/client/components/vnc/vnc-session.jsx",
+      "localFile": "src/client/components/vnc/vnc-session-local.jsx",
+      "sha256": "ecebd99f9c6106bf940db1e568ada08af47e1fb28f52a5d80de4588b7edbd967",
+      "forkedBy": "1d4814c22"
+    }
+  ]
+}
