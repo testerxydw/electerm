@@ -98,6 +98,34 @@ describe('--update-baseline 不许写丢 conflict（真·数据丢失回归）',
     assert.equal(out.conflict.note, src.note)
   })
 
+  it('真仓库那份：真跑过 --update-baseline 之后，conflict 仍完好（这次修复的唯一实证）', () => {
+    // 上面几条都在 tmpdir 副本上用 **合成 report** 验；这一条验的是**真文件、真跑过**。
+    // 2026-12-02 12:55:04 为了消掉 4 个 L3 fork 带来的指标差，在真仓库上跑过一次
+    // `decouple-guard --update-baseline`（gate 数字全部重写）。那正是旧 writeBaseline
+    // 会把 conflict 抹掉的场景 —— 写完 conflict 还在，就是那次读-改-写修复的实证。
+    //
+    // 下面钉的全是**不可变的历史事实**（哪次重放、重放在哪个 base/upstream 之间），
+    // 不是"当前状态"的副本：它们不会因为以后再跑 --update-baseline 而变。
+    // 相反，如果哪天有人把它改成"跟着重放走"，这条会红 —— 那正是预期。
+    const now = JSON.parse(read('src/build/decouple/baseline.json'))
+    assert.ok(now.conflict, 'guard 写完之后 conflict 必须还在 —— 写丢了就是这次回归本身')
+    assert.equal(now.conflict.count, 31)
+    assert.equal(now.conflict.files.length, 31, '31 条冲突文件必须逐条仍在')
+    assert.equal(now.conflict.replayedAt, '2026-12-02T10:42:01.100Z',
+      'replayedAt 是 merge-replay 的重放记录；guard 写 gate 时不许碰它')
+    assert.equal(now.conflict.base, '126cc1b6')
+    assert.equal(now.conflict.upstream, '6f0ec43c')
+    assert.equal(now.conflict.baseSha, '126cc1b6bedcf965550dbbee7c10923bec83e23b')
+    assert.equal(now.conflict.upstreamSha, '6f0ec43c26c26b7424daa84ead019dba9dbb453b')
+    // gate 侧确实被这次 update 重写过（generatedAt 比 replayedAt 新），
+    // 也就是"真写了东西"而不是"什么都没发生所以 conflict 当然还在"
+    assert.ok(
+      Date.parse(now.generatedAt) > Date.parse(now.conflict.replayedAt),
+      `generatedAt(${now.generatedAt}) 必须晚于 replayedAt(${now.conflict.replayedAt})：` +
+      '否则无法排除"根本没写"这种平凡解释'
+    )
+  })
+
   it('它该写的照写：gate 8 个键取新值，note/generatedAt/base/upstream 更新', () => {
     const file = copyBaseline('own-keys.json')
     const before = JSON.parse(realBefore)
