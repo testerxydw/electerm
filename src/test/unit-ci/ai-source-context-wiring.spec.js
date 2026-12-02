@@ -17,7 +17,11 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8')
 
 const SESSION = read('src/client/components/database/db-session.jsx')
 const MENU = read('src/client/components/terminal/mixins/term-context-menu.jsx')
-const STORE = read('src/client/store/common.js')
+// P2 批次4：本地 store 方法（setPendingAiPrompt 等）已外提到 common-local.js，
+// 源码契约按"两个物理文件 = 一个逻辑单元"读宿主 + -local 的组合源（先例：
+// init-state-source / ipc-source）。断言与正则一处未改。
+const STORE = read('src/client/store/common.js') + '\n' +
+  read('src/client/store/common-local.js')
 const CHAT = read('src/client/components/ai/ai-chat.jsx')
 // P1-9 G3：来源条计算与渲染外提到 ai-source-bar.jsx，接线留在宿主
 const SOURCE_BAR = read('src/client/components/ai/ai-source-bar.jsx')

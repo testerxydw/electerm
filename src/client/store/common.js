@@ -6,8 +6,8 @@ import handleError from '../common/error-handler'
 import Modal from '../components/common/modal'
 import { appendMandatoryGuardrails } from '../components/ai/ai-guardrails'
 import { buildSessionMessages } from '../components/ai/ai-context'
-import { dropImage, clearImages } from '../components/ai/ai-image-cache'
-import { forgetImage, clearPersistedImages } from '../components/ai/ai-image-persist'
+import { clearImages } from '../components/ai/ai-image-cache'
+import { clearPersistedImages } from '../components/ai/ai-image-persist'
 import { COMPRESS_SUMMARY_PROMPT } from '../components/ai/ai-auto-compress'
 import { debounce, some, get, pickBy } from 'lodash-es'
 import {
@@ -34,6 +34,9 @@ import uid from '../common/uid'
 import deepCopy from 'json-deep-copy'
 import { getAIHistoryConfig } from '../components/ai/ai-config-props'
 import { buildAiRole } from '../common/ai-role'
+// P2 批次4：本地自有方法外提到 ./common-local.js（安装器 + dropEntryImages 复用）
+// 本文件 installer 末尾一行 `extendCommonLocalApis(Store)` 完成挂载；方法体在那边
+import { dropEntryImages, extendCommonLocalApis } from './common-local.js'
 
 const e = window.translate
 const { assign } = Object
@@ -441,58 +444,6 @@ export default Store => {
     store.handleOpenAIPanel()
   }
 
-  // 传输/监控页签开关（对齐 toggleAIPanel 的 toggle 语义），供底栏与左侧图标栏共用
-  Store.prototype.toggleTransferPanel = function () {
-    const { store } = window
-    if (store.rightPanelVisible && store.rightPanelTab === 'transfer') {
-      store.rightPanelVisible = false
-      return
-    }
-    store.rightPanelVisible = true
-    store.rightPanelTab = 'transfer'
-  }
-
-  Store.prototype.toggleMonitorPanel = function () {
-    const { store } = window
-    if (store.rightPanelVisible && store.rightPanelTab === 'monitor') {
-      store.rightPanelVisible = false
-      return
-    }
-    store.rightPanelVisible = true
-    store.rightPanelTab = 'monitor'
-  }
-
-  // 递交给右侧 AI 面板的一段 prompt（{ text, autoSubmit, source, nonce }）。
-  // 为什么是状态而不是"调用方猜延时"：AI 面板是懒加载的，只有切到 AI 页签才挂载。
-  // 以前 explainWithAi / askAiAboutSql 用 setTimeout(500) 填词、setTimeout(1200)
-  // 提交，面板挂载慢一点这句就丢了，快一点又会拿到还没注册的 refs。现在改成
-  // "放进 store，面板拿到它的这次渲染里消费一次"，谁先到都不影响结果。
-  let pendingAiSeq = 0
-  Store.prototype.setPendingAiPrompt = function (text, autoSubmit = true, source = null) {
-    const { store } = window
-    const t = String(text || '')
-    if (!t) {
-      return
-    }
-    store.handleOpenAIPanel()
-    // 会话 id 必须在递交方就落定，不能指望面板挂载时补：面板的同一次挂载里
-    // "建会话"和"消费这句"两个 effect 都会跑，但消费拿到的 currentChatSessionId
-    // 还是这一帧的 props（全新档案下是空串），条目就被写进了 '' 会话 —— 既不会
-    // 被按会话过滤的历史列表显示，也不会发出请求，用户看到的就是一片空白。
-    if (!store.currentChatSessionId) {
-      store.startNewChat()
-    }
-    store.pendingAiPrompt = {
-      text: t,
-      autoSubmit: !!autoSubmit,
-      // 递交方那份只读快照（页签/方言/库表）：面板把它记进历史条目，用于
-      // "本会话在说哪张表"的提示。没有来源（用户在输入框里手输）就没有这条提示。
-      source: source && source.tabId ? source : null,
-      // nonce 让"同一段文字连交两次"也能被面板识别成两次
-      nonce: ++pendingAiSeq
-    }
-  }
-
   Store.prototype.explainWithAi = function (txt, source) {
     window.store.setPendingAiPrompt('explain terminal output: ' + txt, true, source)
   }
@@ -518,20 +469,6 @@ export default Store => {
     const next = [...aiChatHistory]
     next[index] = { ...next[index], ...updates }
     window.store.aiChatHistory = next
-  }
-
-  // 图片本体只活在内存缓存里（历史条目只有 id），条目没了就该把字节还回去：
-  // 否则一条被删掉的会话会一直占着 buffer，等到 LRU 自己挤出去。
-  // 每个附件 id 只属于承载它的那一条条目，所以不需要引用计数。
-  function dropEntryImages (entry) {
-    if (!entry || !Array.isArray(entry.images)) {
-      return
-    }
-    for (const img of entry.images) {
-      dropImage(img && img.id)
-      // 磁盘冷层同样只归这条条目所有（附件 id 一次性），一起删掉才不占配额
-      forgetImage(img && img.id)
-    }
   }
 
   Store.prototype.removeAiHistory = function (id) {
@@ -826,4 +763,11 @@ export default Store => {
     window.store.runQuickCommand(cmd)
     window.store.addCmdHistory(cmd)
   }
+
+  // P2 批次4 A 类外提：本地 Store 方法（toggleTransferPanel / toggleMonitorPanel /
+  // setPendingAiPrompt）装在 ./common-local.js 的 extendCommonLocalApis 里。
+  // 必须是本 installer 的最后一行：挂载时机与外提前同一次 installer 调用内完成，
+  // 宿主之外的调用方（footer-entry.jsx 的面板开关、db-session.jsx 的 AI 递交）
+  // 拿到的 store 实例上这些方法必须已经存在。
+  extendCommonLocalApis(Store)
 }

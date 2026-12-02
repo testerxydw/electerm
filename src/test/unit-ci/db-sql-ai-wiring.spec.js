@@ -21,7 +21,11 @@ const SESSION = read('src/client/components/database/db-session.jsx') + '\n' +
 const EDITOR = read('src/client/components/database/db-sql-editor.jsx')
 const OUTPUT = read('src/client/components/ai/ai-output.jsx')
 const CHAT = read('src/client/components/ai/ai-chat.jsx')
-const STORE = read('src/client/store/common.js')
+// P2 批次4：本地 store 方法（setPendingAiPrompt 等）已外提到 common-local.js，
+// 契约按"两个物理文件 = 一个逻辑单元"读组合源；下方的函数体切片（'\n  }' 收口）
+// 在 -local 里同样成立（方法体仍是 installer 内 2 空格缩进），正则与断言语义不变。
+const STORE = read('src/client/store/common.js') + '\n' +
+  read('src/client/store/common-local.js')
 const LOCALES = read('src/app/common/locales-extra.js')
 
 // `//` `/* */` 注释、'…' "…" 引号串、`…` 模板串、/…/ 正则里的括号都不算代码括号。
