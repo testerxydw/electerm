@@ -1,0 +1,774 @@
+{
+  "schemaVersion": 1,
+  "sourceFile": "src/client/store/init-state.js",
+  "generatedFromCommit": "8697aea6b504ca7b5561aa96d7a951db6740f3e9",
+  "sourceSha256": "4b7c30265a874459e10473524c85020fc68d851def17474e641dcb522072edff",
+  "note": "init-state 外提前的基线：返回对象全部键（有序）+ 每键初始化表达式文本（注释行已剥除）。localKeys 是外提到 init-state-local.js 的 A 类纯追加键。重构后契约 spec 只比键集合（顺序可变），A 类表达式与 init-state-local.js 逐字比对。",
+  "keyCount": 148,
+  "localKeyCount": 19,
+  "localKeys": [
+    "closedTabs",
+    "_configVersion",
+    "splitRatios",
+    "sessionInfoMap",
+    "recState",
+    "broadcast",
+    "broadcastPickerOpen",
+    "broadcastPickerMode",
+    "agentTainted",
+    "agentTaintedServer",
+    "agentTaintedTool",
+    "aiMcpTaintLog",
+    "mcpExternalTools",
+    "mcpExternalToolMeta",
+    "mcpServerStates",
+    "pendingAiPrompt",
+    "rightPanelMonitor",
+    "showWindtermImportModal",
+    "moveItemIds"
+  ],
+  "keys": [
+    "wsInited",
+    "configLoaded",
+    "initLoadingData",
+    "loadTime",
+    "lastDataUpdateTime",
+    "tabs",
+    "closedTabs",
+    "activeTabId",
+    "history",
+    "sshConfigs",
+    "bookmarks",
+    "bookmarksMap",
+    "sidebarPanelTab",
+    "profiles",
+    "bookmarkGroups",
+    "_config",
+    "_configVersion",
+    "terminalThemes",
+    "itermThemes",
+    "currentBookmarkGroupId",
+    "splitRatios",
+    "expandedKeys",
+    "bookmarkSelectMode",
+    "checkedKeys",
+    "addressBookmarks",
+    "addressBookmarksLocal",
+    "openResolutionEdit",
+    "resolutions",
+    "terminalCommandHistory",
+    "workspaces",
+    "workspaceSaveModalVisible",
+    "selectedSessions",
+    "sessionModalVisible",
+    "sessionInfoMap",
+    "recState",
+    "_batchInputSelectedTabIds",
+    "broadcast",
+    "broadcastPickerOpen",
+    "broadcastPickerMode",
+    "aiConfigs",
+    "aiChatHistory",
+    "agentRunning",
+    "agentTainted",
+    "agentTaintedServer",
+    "agentTaintedTool",
+    "aiMcpTaintLog",
+    "mcpExternalTools",
+    "mcpExternalToolMeta",
+    "mcpServerStates",
+    "aiAutoCompress",
+    "aiContextInfo",
+    "pendingAiPrompt",
+    "currentChatSessionId",
+    "showChatSessions",
+    "fileOperation",
+    "pauseAllTransfer",
+    "transferTab",
+    "transferHistory",
+    "fileTransfers",
+    "transferToConfirm",
+    "sftpSortSetting",
+    "layout",
+    "prevLayout",
+    "currentLayoutBatch",
+    "activeTabId0",
+    "activeTabId1",
+    "activeTabId2",
+    "activeTabId3",
+    "terminalInfoProps",
+    "rightPanelVisible",
+    "rightPanelTab",
+    "rightPanelMonitor",
+    "rightPanelPinned",
+    "cmdHistoryInRightPanel",
+    "quickCommandsInRightPanel",
+    "_rightPanelWidth",
+    "settingItem",
+    "settingTab",
+    "bookmarkId",
+    "showModal",
+    "settingMobileView",
+    "autoSyncReady",
+    "isSyncingSetting",
+    "isSyncUpload",
+    "isSyncDownload",
+    "syncType",
+    "syncServerStatus",
+    "termSearchOpen",
+    "termSearch",
+    "termSearchMatchCount",
+    "termSearchMatchIndex",
+    "_termSearchOptions",
+    "quickCommands",
+    "runningQuickCommands",
+    "qmRunInTabsId",
+    "qmRecording",
+    "qmRecordedSteps",
+    "qmPrompts",
+    "quickCommandId",
+    "openQuickCommandBar",
+    "pinnedQuickCommandBar",
+    "qmSortByFrequency",
+    "qmGroupByLabel",
+    "qmCollapsedLabels",
+    "triggers",
+    "triggerSessionOpen",
+    "shortcutBarVisible",
+    "shortcutBarKbOffset",
+    "openedSideBar",
+    "_leftSidePanelWidth",
+    "_leftSideBarOpen",
+    "addPanelWidth",
+    "menuOpened",
+    "pinned",
+    "showInfoModal",
+    "infoModalTab",
+    "commandLineHelp",
+    "showEditor",
+    "textEditorRequested",
+    "showFileModal",
+    "upgradeInfo",
+    "serials",
+    "loaddingSerials",
+    "appPath",
+    "exePath",
+    "isPortable",
+    "installSrc",
+    "widgetLogPath",
+    "showSshConfigModal",
+    "showWindtermImportModal",
+    "bookmarkExport",
+    "batchInputs",
+    "innerWidth",
+    "height",
+    "isMaximized",
+    "hasNodePty",
+    "isMobile",
+    "isTouchDevice",
+    "fullscreen",
+    "tabsHeight",
+    "widgets",
+    "widgetInstances",
+    "autoRunWidgets",
+    "credentialProviderName",
+    "openMoveModal",
+    "moveItem",
+    "moveItemIsGroup",
+    "moveItemIds"
+  ],
+  "entries": [
+    {
+      "key": "wsInited",
+      "value": "false"
+    },
+    {
+      "key": "configLoaded",
+      "value": "false"
+    },
+    {
+      "key": "initLoadingData",
+      "value": "false"
+    },
+    {
+      "key": "loadTime",
+      "value": "0"
+    },
+    {
+      "key": "lastDataUpdateTime",
+      "value": "0"
+    },
+    {
+      "key": "tabs",
+      "value": "[]"
+    },
+    {
+      "key": "closedTabs",
+      "value": "[]"
+    },
+    {
+      "key": "activeTabId",
+      "value": "''"
+    },
+    {
+      "key": "history",
+      "value": "[]"
+    },
+    {
+      "key": "sshConfigs",
+      "value": "[]"
+    },
+    {
+      "key": "bookmarks",
+      "value": "[]"
+    },
+    {
+      "key": "bookmarksMap",
+      "value": "new Map()"
+    },
+    {
+      "key": "sidebarPanelTab",
+      "value": "'bookmarks'"
+    },
+    {
+      "key": "profiles",
+      "value": "[]"
+    },
+    {
+      "key": "bookmarkGroups",
+      "value": "getDefaultBookmarkGroups([])"
+    },
+    {
+      "key": "_config",
+      "value": "{}"
+    },
+    {
+      "key": "_configVersion",
+      "value": "0"
+    },
+    {
+      "key": "terminalThemes",
+      "value": "[]"
+    },
+    {
+      "key": "itermThemes",
+      "value": "exclude([])"
+    },
+    {
+      "key": "currentBookmarkGroupId",
+      "value": "defaultBookmarkGroupId"
+    },
+    {
+      "key": "splitRatios",
+      "value": "splitRatios"
+    },
+    {
+      "key": "expandedKeys",
+      "value": "ls.getItemJSON(expandedKeysLsKey, [\n      defaultBookmarkGroupId\n    ])"
+    },
+    {
+      "key": "bookmarkSelectMode",
+      "value": "false"
+    },
+    {
+      "key": "checkedKeys",
+      "value": "ls.getItemJSON(checkedKeysLsKey, [])"
+    },
+    {
+      "key": "addressBookmarks",
+      "value": "[]"
+    },
+    {
+      "key": "addressBookmarksLocal",
+      "value": "ls.getItemJSON(localAddrBookmarkLsKey, [])"
+    },
+    {
+      "key": "openResolutionEdit",
+      "value": "false"
+    },
+    {
+      "key": "resolutions",
+      "value": "ls.getItemJSON(resolutionsLsKey, [])"
+    },
+    {
+      "key": "terminalCommandHistory",
+      "value": "[]"
+    },
+    {
+      "key": "workspaces",
+      "value": "[]"
+    },
+    {
+      "key": "workspaceSaveModalVisible",
+      "value": "false"
+    },
+    {
+      "key": "selectedSessions",
+      "value": "[]"
+    },
+    {
+      "key": "sessionModalVisible",
+      "value": "false"
+    },
+    {
+      "key": "sessionInfoMap",
+      "value": "{}"
+    },
+    {
+      "key": "recState",
+      "value": "{}"
+    },
+    {
+      "key": "_batchInputSelectedTabIds",
+      "value": "new Set()"
+    },
+    {
+      "key": "broadcast",
+      "value": "{\n      on: false,\n      sourceTabId: '',\n      targets: [],\n      blocked: null\n    }"
+    },
+    {
+      "key": "broadcastPickerOpen",
+      "value": "false"
+    },
+    {
+      "key": "broadcastPickerMode",
+      "value": "'continuous'"
+    },
+    {
+      "key": "aiConfigs",
+      "value": "[]"
+    },
+    {
+      "key": "aiChatHistory",
+      "value": "[]"
+    },
+    {
+      "key": "agentRunning",
+      "value": "false"
+    },
+    {
+      "key": "agentTainted",
+      "value": "false"
+    },
+    {
+      "key": "agentTaintedServer",
+      "value": "''"
+    },
+    {
+      "key": "agentTaintedTool",
+      "value": "''"
+    },
+    {
+      "key": "aiMcpTaintLog",
+      "value": "[]"
+    },
+    {
+      "key": "mcpExternalTools",
+      "value": "[]"
+    },
+    {
+      "key": "mcpExternalToolMeta",
+      "value": "{}"
+    },
+    {
+      "key": "mcpServerStates",
+      "value": "[]"
+    },
+    {
+      "key": "aiAutoCompress",
+      "value": "ls.getItem(aiAutoCompressLsKey) === 'true'"
+    },
+    {
+      "key": "aiContextInfo",
+      "value": "null"
+    },
+    {
+      "key": "pendingAiPrompt",
+      "value": "null"
+    },
+    {
+      "key": "currentChatSessionId",
+      "value": "window.localStorage.getItem(lastAiChatSessionIdKey) || ''"
+    },
+    {
+      "key": "showChatSessions",
+      "value": "false"
+    },
+    {
+      "key": "fileOperation",
+      "value": "fileOperationsMap.cp"
+    },
+    {
+      "key": "pauseAllTransfer",
+      "value": "false"
+    },
+    {
+      "key": "transferTab",
+      "value": "'transfer'"
+    },
+    {
+      "key": "transferHistory",
+      "value": "[]"
+    },
+    {
+      "key": "fileTransfers",
+      "value": "[]"
+    },
+    {
+      "key": "transferToConfirm",
+      "value": "{}"
+    },
+    {
+      "key": "sftpSortSetting",
+      "value": "ls.getItemJSON(sftpDefaultSortSettingKey, {\n      local: {\n        prop: 'modifyTime',\n        direction: 'desc'\n      },\n      remote: {\n        prop: 'modifyTime',\n        direction: 'desc'\n      }\n    })"
+    },
+    {
+      "key": "layout",
+      "value": "layout"
+    },
+    {
+      "key": "prevLayout",
+      "value": "layout"
+    },
+    {
+      "key": "currentLayoutBatch",
+      "value": "0"
+    },
+    {
+      "key": "activeTabId0",
+      "value": "''"
+    },
+    {
+      "key": "activeTabId1",
+      "value": "''"
+    },
+    {
+      "key": "activeTabId2",
+      "value": "''"
+    },
+    {
+      "key": "activeTabId3",
+      "value": "''"
+    },
+    {
+      "key": "terminalInfoProps",
+      "value": "{}"
+    },
+    {
+      "key": "rightPanelVisible",
+      "value": "false"
+    },
+    {
+      "key": "rightPanelTab",
+      "value": "'ai'"
+    },
+    {
+      "key": "rightPanelMonitor",
+      "value": "false"
+    },
+    {
+      "key": "rightPanelPinned",
+      "value": "ls.getItem(rightPanelPinnedKey) === null\n      ? true\n      : ls.getItem(rightPanelPinnedKey) === 'true'"
+    },
+    {
+      "key": "cmdHistoryInRightPanel",
+      "value": "ls.getItem(cmdHistoryInRightPanelKey) === 'true'"
+    },
+    {
+      "key": "quickCommandsInRightPanel",
+      "value": "ls.getItem(quickCommandsInRightPanelKey) === 'true'"
+    },
+    {
+      "key": "_rightPanelWidth",
+      "value": "parseInt(ls.getItem(rightSidebarWidthKey), 10) || 308"
+    },
+    {
+      "key": "settingItem",
+      "value": "initSettingItem([], settingMap.bookmarks)"
+    },
+    {
+      "key": "settingTab",
+      "value": "settingMap.bookmarks"
+    },
+    {
+      "key": "bookmarkId",
+      "value": "undefined"
+    },
+    {
+      "key": "showModal",
+      "value": "0"
+    },
+    {
+      "key": "settingMobileView",
+      "value": "'menu'"
+    },
+    {
+      "key": "autoSyncReady",
+      "value": "false"
+    },
+    {
+      "key": "isSyncingSetting",
+      "value": "false"
+    },
+    {
+      "key": "isSyncUpload",
+      "value": "false"
+    },
+    {
+      "key": "isSyncDownload",
+      "value": "false"
+    },
+    {
+      "key": "syncType",
+      "value": "syncTypes.github"
+    },
+    {
+      "key": "syncServerStatus",
+      "value": "ls.getItemJSON(syncServerDataKey, {})"
+    },
+    {
+      "key": "termSearchOpen",
+      "value": "false"
+    },
+    {
+      "key": "termSearch",
+      "value": "''"
+    },
+    {
+      "key": "termSearchMatchCount",
+      "value": "0"
+    },
+    {
+      "key": "termSearchMatchIndex",
+      "value": "0"
+    },
+    {
+      "key": "_termSearchOptions",
+      "value": "{\n      caseSensitive: false,\n      wholeWord: false,\n      regex: false,\n      decorations: {\n        activeMatchColorOverviewRuler: 'yellow'\n      }\n    }"
+    },
+    {
+      "key": "quickCommands",
+      "value": "[]"
+    },
+    {
+      "key": "runningQuickCommands",
+      "value": "{}"
+    },
+    {
+      "key": "qmRunInTabsId",
+      "value": "''"
+    },
+    {
+      "key": "qmRecording",
+      "value": "null"
+    },
+    {
+      "key": "qmRecordedSteps",
+      "value": "null"
+    },
+    {
+      "key": "qmPrompts",
+      "value": "[]"
+    },
+    {
+      "key": "quickCommandId",
+      "value": "''"
+    },
+    {
+      "key": "openQuickCommandBar",
+      "value": "false"
+    },
+    {
+      "key": "pinnedQuickCommandBar",
+      "value": "ls.getItem(pinnedQuickCommandBarKey) === 'y'"
+    },
+    {
+      "key": "qmSortByFrequency",
+      "value": "ls.getItem(qmSortByFrequencyKey) === 'yes'"
+    },
+    {
+      "key": "qmGroupByLabel",
+      "value": "ls.getItem(qmGroupByLabelKey) === 'yes'"
+    },
+    {
+      "key": "qmCollapsedLabels",
+      "value": "ls.getItemJSON(qmCollapsedLabelsKey, [])"
+    },
+    {
+      "key": "triggers",
+      "value": "[]"
+    },
+    {
+      "key": "triggerSessionOpen",
+      "value": "false"
+    },
+    {
+      "key": "shortcutBarVisible",
+      "value": "false"
+    },
+    {
+      "key": "shortcutBarKbOffset",
+      "value": "0"
+    },
+    {
+      "key": "openedSideBar",
+      "value": "ls.getItem(openedSidebarKey) || ''"
+    },
+    {
+      "key": "_leftSidePanelWidth",
+      "value": "parseInt(ls.getItem(leftSidePanelWidthKey), 10) || 236"
+    },
+    {
+      "key": "_leftSideBarOpen",
+      "value": "leftSideBarOpen"
+    },
+    {
+      "key": "addPanelWidth",
+      "value": "parseInt(ls.getItem(addPanelWidthLsKey), 10) || 300"
+    },
+    {
+      "key": "menuOpened",
+      "value": "false"
+    },
+    {
+      "key": "pinned",
+      "value": "ls.getItem(sidebarPinnedKey) === 'true'"
+    },
+    {
+      "key": "showInfoModal",
+      "value": "false"
+    },
+    {
+      "key": "infoModalTab",
+      "value": "infoTabs.info"
+    },
+    {
+      "key": "commandLineHelp",
+      "value": "''"
+    },
+    {
+      "key": "showEditor",
+      "value": "false"
+    },
+    {
+      "key": "textEditorRequested",
+      "value": "false"
+    },
+    {
+      "key": "showFileModal",
+      "value": "false"
+    },
+    {
+      "key": "upgradeInfo",
+      "value": "{}"
+    },
+    {
+      "key": "serials",
+      "value": "[]"
+    },
+    {
+      "key": "loaddingSerials",
+      "value": "false"
+    },
+    {
+      "key": "appPath",
+      "value": "''"
+    },
+    {
+      "key": "exePath",
+      "value": "''"
+    },
+    {
+      "key": "isPortable",
+      "value": "false"
+    },
+    {
+      "key": "installSrc",
+      "value": "''"
+    },
+    {
+      "key": "widgetLogPath",
+      "value": "''"
+    },
+    {
+      "key": "showSshConfigModal",
+      "value": "false"
+    },
+    {
+      "key": "showWindtermImportModal",
+      "value": "false"
+    },
+    {
+      "key": "bookmarkExport",
+      "value": "null"
+    },
+    {
+      "key": "batchInputs",
+      "value": "ls.getItemJSON(batchInputLsKey, [])"
+    },
+    {
+      "key": "innerWidth",
+      "value": "window.innerWidth"
+    },
+    {
+      "key": "height",
+      "value": "500"
+    },
+    {
+      "key": "isMaximized",
+      "value": "window.pre.runSync('isMaximized')"
+    },
+    {
+      "key": "hasNodePty",
+      "value": "window.pre.runSync('nodePtyCheck')"
+    },
+    {
+      "key": "isMobile",
+      "value": "window.innerWidth <= mobileBreakpoint"
+    },
+    {
+      "key": "isTouchDevice",
+      "value": "false"
+    },
+    {
+      "key": "fullscreen",
+      "value": "false"
+    },
+    {
+      "key": "tabsHeight",
+      "value": "36"
+    },
+    {
+      "key": "widgets",
+      "value": "[]"
+    },
+    {
+      "key": "widgetInstances",
+      "value": "[]"
+    },
+    {
+      "key": "autoRunWidgets",
+      "value": "[]"
+    },
+    {
+      "key": "credentialProviderName",
+      "value": "''"
+    },
+    {
+      "key": "openMoveModal",
+      "value": "false"
+    },
+    {
+      "key": "moveItem",
+      "value": "null"
+    },
+    {
+      "key": "moveItemIsGroup",
+      "value": "false"
+    },
+    {
+      "key": "moveItemIds",
+      "value": "[]"
+    }
+  ]
+}

@@ -107,7 +107,8 @@ describe('批次 B：config 快照缓存', () => {
     assert.ok(/store\._config = globs\.config[\s\S]{0,80}_configVersion \+= 1/.test(load), 'initApp must bump version')
     const aiConfigs = loadSrc(path.join(ROOT, 'src/client/store/ai-configs.js'))
     assert.ok(/store\._config = clean[\s\S]{0,80}_configVersion \+= 1/.test(aiConfigs), 'AI migration must bump version')
-    const init = loadSrc(path.join(ROOT, 'src/client/store/init-state.js'))
+    // init-state 已拆两个物理文件（P1-7 外提），_configVersion 在 init-state-local.js
+    const init = require('../../build/decouple/init-state-source.js').initStateSources()
     assert.ok(init.includes('_configVersion: 0'), 'initial version missing')
   })
 

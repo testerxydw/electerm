@@ -24,7 +24,8 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8')
 
 const STORE = read('src/client/store/tab.js')
 const MENU = read('src/client/components/tabs/tab.jsx')
-const STATE = read('src/client/store/init-state.js')
+// init-state 已拆两个物理文件（P1-7 外提），断言读拼接后的逻辑单元
+const STATE = require('../../build/decouple/init-state-source.js').initStateSources()
 const LOCALES = read('src/app/common/locales-extra.js')
 const CARD = read('src/client/components/common/color-card.jsx')
 const PICKER = read('src/client/components/bookmark-form/common/color-picker.jsx')

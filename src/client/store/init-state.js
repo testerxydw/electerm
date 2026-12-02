@@ -35,6 +35,7 @@ import {
 import * as ls from '../common/safe-local-storage'
 import { exclude } from 'manate'
 import initSettingItem from '../common/init-setting-item'
+import getLocalInitState from './init-state-local'
 
 const e = window.translate
 
@@ -51,8 +52,6 @@ function getDefaultBookmarkGroups (bookmarks) {
 
 export default () => {
   const layout = ls.getItem('layout') || splitMap.c1
-  // 分屏分界线比例 (S2-4 / #4549)：按布局各存一份，切换布局后各自的拖拽结果还在
-  const splitRatios = ls.getItemJSON('splitRatios', {})
   // far-left icon bar is open by default; once the user toggles it, honor the
   // saved preference ('true'/'false') from localStorage.
   const storedSideBarOpen = ls.getItem(leftSideBarOpenKey)
@@ -65,9 +64,6 @@ export default () => {
     loadTime: 0,
     lastDataUpdateTime: 0,
     tabs: [],
-    // 关掉的 tab 快照栈（右键"重新打开已关闭的页签"弹栈重开）。只存可重建的
-    // 连接字段，运行时字段在关那一刻就被剪掉；栈顶封顶，防止连关/批量关膨胀。
-    closedTabs: [],
     activeTabId: '',
     history: [],
     sshConfigs: [],
@@ -77,12 +73,9 @@ export default () => {
     profiles: [],
     bookmarkGroups: getDefaultBookmarkGroups([]),
     _config: {},
-    // config 快照缓存版本：任何配置写入都必须 +1（setConfig / initApp）
-    _configVersion: 0,
     terminalThemes: [],
     itermThemes: exclude([]),
     currentBookmarkGroupId: defaultBookmarkGroupId,
-    splitRatios,
     expandedKeys: ls.getItemJSON(expandedKeysLsKey, [
       defaultBookmarkGroupId
     ]),
@@ -104,46 +97,11 @@ export default () => {
     selectedSessions: [],
     sessionModalVisible: false,
 
-    // 会话顶栏数据 (key=tabId): ssh2 算法 / shell 信息 / 流量等, 见 common/session-bar-data.js
-    sessionInfoMap: {},
-
-    // 会话录制状态 (key=tabId): { path, startTime, width, height }, 见 store/session.js toggleSessionRecord
-    recState: {},
-
     // batch input selected tab ids
     _batchInputSelectedTabIds: new Set(),
-    // G1 广播输入（设计 §14.2）：同一时刻只有一个主控，targets 为快照
-    // { on, sourceTabId, targets: [{tabId,title,host,isProduction}], blocked }
-    broadcast: {
-      on: false,
-      sourceTabId: '',
-      targets: [],
-      blocked: null
-    },
-    broadcastPickerOpen: false,
-    // 打开广播弹层时的默认档：continuous（顶栏/右键/快捷键） / once（底栏入口）
-    broadcastPickerMode: 'continuous',
     aiConfigs: [],
     aiChatHistory: [],
     agentRunning: false,
-    // SEC-13（T04）：本次 run 读过外部工具结果后置 true，面板渲染常驻提示条；
-    // run 结束（settle/stop）归 false，不跨轮。server/tool 取最近一次外部
-    // 结果的来源，供提示条展示；aiMcpTaintLog 是对象字段审计日志（截断在
-    // agent.js 写入侧），断言对象字段（runId/server/tool），不做文本包含断言
-    agentTainted: false,
-    agentTaintedServer: '',
-    agentTaintedTool: '',
-    aiMcpTaintLog: [],
-    // 外部 MCP 工具（设计 P0-1）。工具集与反查元数据都缓存在这里：
-    // - mcpExternalTools：已并入 runTools 的 openaiTools（前缀 mcp__）
-    // - mcpExternalToolMeta：alias → { serverId, originalName, annotations,
-    //   needsApproval, degraded, degradationNotes }，供审批与徽章读取
-    // - mcpServerStates：每台 server 的状态徽章
-    // （曾有 mcpToolsFetchedAt 时间戳，是只写不读的死字段，随 T03/F6 三点同删；
-    // 门面没有 stale 缓存语义，不要在没有读取方之前把它加回来）
-    mcpExternalTools: [],
-    mcpExternalToolMeta: {},
-    mcpServerStates: [],
     // ask turns and the agent loop compact their conversation when the window
     // gets full; persisted here so the toggle survives a reload
     // (see components/ai/ai-compress.js)
@@ -152,9 +110,6 @@ export default () => {
     // carries tool schemas and tool results that the session history does
     // not, so it publishes its own figure here (see components/ai/agent.js)
     aiContextInfo: null,
-    // 外部（终端 / 数据库页）递交给 AI 面板的一句话：{ text, autoSubmit, source, nonce }
-    // 面板消费后置空，见 store/common.js 的 setPendingAiPrompt
-    pendingAiPrompt: null,
     currentChatSessionId: window.localStorage.getItem(lastAiChatSessionIdKey) || '',
     showChatSessions: false,
 
@@ -187,8 +142,6 @@ export default () => {
     rightPanelVisible: false,
     // 对齐重设计草图：右面板默认 AI 页
     rightPanelTab: 'ai',
-    // 右面板「监控」页的资源采集：默认关闭，用户手动开启后才采集
-    rightPanelMonitor: false,
     // 对齐重设计草图：右面板默认**停靠(dock)**，内容区（终端/控制条）据此让位。
     // 若是浮层(overlay)，内容区仍按全宽布局，右侧控制条图标会被面板盖住（实测 .term-controls 落在面板区域内）。
     rightPanelPinned: ls.getItem(rightPanelPinnedKey) === null
@@ -300,7 +253,6 @@ export default () => {
     // where running widgets write their logs, from the main process
     widgetLogPath: '',
     showSshConfigModal: false,
-    showWindtermImportModal: false,
     // pending bookmark export request from the AI agent: { filter, ids,
     // requestedAt }, rendered by components/bookmark-export. Null when the
     // panel is closed.
@@ -334,7 +286,7 @@ export default () => {
     openMoveModal: false,
     moveItem: null,
     moveItemIsGroup: false,
-    // 多选批量移动: 非空且 length>1 时 move modal 按批量处理
-    moveItemIds: []
+    // 本地纯追加键（A 类）统一外提在 init-state-local.js（上游基线不存在），末尾一次引入
+    ...getLocalInitState(ls)
   }
 }

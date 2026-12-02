@@ -12,7 +12,8 @@ const read = p => fs.readFileSync(path.join(srcRoot, p), 'utf8')
 const addonJs = read('client/components/terminal/attach-addon-custom.js')
 const ipcJs = require('../../build/decouple/ipc-source.js').ipcSources()
 const sessionStoreJs = read('client/store/session.js')
-const initStateJs = read('client/store/init-state.js')
+// init-state 已拆两个物理文件（P1-7 外提），断言读拼接后的逻辑单元
+const initStateJs = require('../../build/decouple/init-state-source.js').initStateSources()
 
 // window stub: recorder 消费 store.recState + pre.runGlobalAsync 落盘
 const appends = []

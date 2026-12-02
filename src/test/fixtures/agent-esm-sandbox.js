@@ -161,4 +161,4 @@ function buildAgentSandbox (entry) {
   }
 }
 
-module.exports = { buildAgentSandbox, rewriteSpecifiers, walkGraph }
+module.exports = { buildAgentSandbox, rewriteSpecifiers, walkGraph, cleanupSandbox }

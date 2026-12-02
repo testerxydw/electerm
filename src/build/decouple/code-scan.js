@@ -289,29 +289,27 @@ function stronglyConnectedGroups (edges) {
 }
 
 /**
- * 解析 `const <name> = { ... }` 的顶层条目，保留源码顺序。
+ * 解析 openIndex 处 `{` 开始的对象字面量的顶层条目，保留源码顺序。
  *
- * 用于 IPC 分发对象的键名/函数文本比对：键名集合就是渲染层的可调用面，
- * 顺序也要锁（快照是按序数组，重排会让 diff 失去定位能力）。
+ * `objectEntries` 的通用底座：不只服务 `const name = {` 形态，也服务
+ * `return {` / 函数体内的对象字面量（init-state 快照就是 `return {`）。
  * 展开运算符 `...x` 记为 `{ key: null, value: '...x' }`，调用方自己决定怎么展开。
  *
  * 下标一律基于原文；用 maskLiterals 屏蔽注释/字符串后再数括号，
  * 所以 `// ...` 里的逗号和模板串里的 `}` 都不会把条目切开。
  *
  * @param {string} src 源文本
- * @param {string} name 对象变量名
+ * @param {number} openIndex 对象字面量 `{` 的下标
  * @returns {{keys: string[], entries: {key: string|null, value: string}[]}}
  */
-function objectEntries (src, name) {
+function objectEntriesAt (src, openIndex) {
   const text = String(src === null || src === undefined ? '' : src)
   const clean = maskLiterals(text)
-  const at = clean.indexOf(`const ${name} = {`)
-  if (at < 0) throw new Error(`找不到 const ${name} = {`)
-  const open = clean.indexOf('{', at)
-  const close = balancedBlockEnd(text, open)
-  if (close < 0) throw new Error(`${name} 的大括号不配对`)
-  const body = text.slice(open + 1, close)
-  const mask = clean.slice(open + 1, close)
+  if (clean[openIndex] !== '{') throw new Error(`openIndex 处不是 {：${openIndex}`)
+  const close = balancedBlockEnd(text, openIndex)
+  if (close < 0) throw new Error('对象字面量的大括号不配对')
+  const body = text.slice(openIndex + 1, close)
+  const mask = clean.slice(openIndex + 1, close)
 
   const chunks = []
   let depth = 0
@@ -358,6 +356,19 @@ function objectEntries (src, name) {
 }
 
 /**
+ * 解析 `const <name> = { ... }` 的顶层条目（`objectEntriesAt` 的便捷包装）。
+ * @param {string} src 源文本
+ * @param {string} name 对象变量名
+ * @returns {{keys: string[], entries: {key: string|null, value: string}[]}}
+ */
+function objectEntries (src, name) {
+  const clean = maskLiterals(String(src === null || src === undefined ? '' : src))
+  const at = clean.indexOf(`const ${name} = {`)
+  if (at < 0) throw new Error(`找不到 const ${name} = {`)
+  return objectEntriesAt(src, clean.indexOf('{', at))
+}
+
+/**
  * 取顶层 `const <name> = <expr>` 里 `<expr>` 的源码文本。
  *
  * 用于解析对象字面量里的简写属性（`{ createRecordFile }`）：快照存的是函数体，
@@ -396,5 +407,6 @@ module.exports = {
   importsIn,
   stronglyConnectedGroups,
   objectEntries,
+  objectEntriesAt,
   constValue
 }
