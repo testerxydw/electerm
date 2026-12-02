@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "sourceFile": "src/client/components/session/session.jsx",
+  "generatedFromCommit": "a95b565231703be69ec9064a314dc167e714cd1f",
+  "note": "P1-8 外提前基线（a95b56523）：renderTerminals 的 DB 挂载分支（22 行）与 session-db-lazy 哨兵块。契约 spec 断言分支代码行（扣除 if 条件行与 const width 行——前者留宿主接线、后者改由 props.width 传入）与注释经归一化后逐行逐序出现在 db-session-mount.jsx；哨兵块的 lazy 行归一化（../database/db-session → ./db-session，同一模块仅相对层级变化）后锁在新文件；哨兵本身随外提消除（guard 归属判定：本地→本地不是挂载点，unregistered 判据不允许留无主哨兵）。session-db-type 哨兵（terminalDatabaseType import）留宿主，不在快照。",
+  "blocks": {
+    "dbMountBranch": [
+      "if (type === terminalDatabaseType) {",
+      "// 数据库页自己渲染 32px 工具条（.db-head，高度 = --session-bar-h），",
+      "// 内容高由 .session-wrap 的竖向 flex 分配（T3a）：页面根不再需要",
+      "// \"H - tabsHeight\" 这类算术，也不会随顶栏高度变化而失效",
+      "const width = this.getWidth()",
+      "const dbProps = {",
+      "tab,",
+      "width",
+      "}",
+      "return (",
+      "<div",
+      "className='db-session-box'",
+      "style={{ width }}",
+      ">",
+      "<LazyBoundary>",
+      "<DbSession",
+      "{...dbProps}",
+      "/>",
+      "</LazyBoundary>",
+      "</div>",
+      ")",
+      "}"
+    ],
+    "dbLazySentinel": [
+      "// >>> local:mount session-db-lazy",
+      "const DbSession = lazy(() => import('../database/db-session'))",
+      "// <<< local:mount session-db-lazy"
+    ]
+  }
+}

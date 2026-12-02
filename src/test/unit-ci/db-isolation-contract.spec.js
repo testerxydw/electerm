@@ -314,8 +314,13 @@ describe('DB 隔离契约 ④：DB 域外依赖的归属白名单（洞 3 闭合
 
   test('闸门只挂在 upstreamDeps 上，不把本地兄弟文件算成暴露', () => {
     assert.equal(diff.classified, true, '无上游基线时无法分类，这条断言必须失败而不是跳过')
-    assert.equal(diff.upstream, 11, 'upstreamDeps 应为 11（上游文件）')
-    assert.equal(diff.local, 12, 'localSiblings 应为 12（本地新增文件）')
+    // P1-8 收敛：原硬编码 11/12 是登记时的快照 tripwire，DB 域文件集随外提
+    // 演进（session.jsx 的 DB 挂载分支迁入 db-session-mount.jsx 后，新文件对
+    // lazy-boundary 的依赖新增 1 条上游域外依赖）。数量契约的 SSOT 在白名单
+    // 文件的 counts 字段，此处改为派生数与登记数一致；归属判据（下面两个
+    // 成员检查）才是这条测试的本意，保持不变。
+    assert.equal(diff.upstream, whitelist.counts.upstreamDeps, 'upstreamDeps 派生数与白名单登记数不一致')
+    assert.equal(diff.local, whitelist.counts.localSiblings, 'localSiblings 派生数与白名单登记数不一致')
     for (const dep of derived.upstreamDeps) {
       assert.ok(upstream.has(dep.file), `${dep.file} 不在上游基线里，不该归到 upstreamDeps`)
     }

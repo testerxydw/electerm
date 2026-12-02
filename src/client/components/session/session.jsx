@@ -26,6 +26,9 @@ import {
 // >>> local:mount session-db-type
 import { terminalDatabaseType } from '../../common/db-constants'
 // <<< local:mount session-db-type
+// >>> local:mount session-database-db-session-mount
+import DbSessionMount from '../database/db-session-mount.jsx'
+// <<< local:mount session-database-db-session-mount
 import { refs } from '../common/ref'
 import sanitizeFilename from '../../common/sanitize-filename.js'
 import { getRightClickBehavior } from '../../common/right-click-behavior.js'
@@ -39,9 +42,6 @@ import './session.styl'
 
 const RdpSession = lazy(() => import('../rdp/rdp-session'))
 const VncSession = lazy(() => import('../vnc/vnc-session'))
-// >>> local:mount session-db-lazy
-const DbSession = lazy(() => import('../database/db-session'))
-// <<< local:mount session-db-lazy
 const WebSession = lazy(() => import('../web/web-session.jsx'))
 const SpiceSession = lazy(() => import('../spice/spice-session'))
 const e = window.translate
@@ -239,26 +239,7 @@ export default class SessionWrapper extends Component {
       pane, type, sshSftpSplitView
     } = tab
     if (type === terminalDatabaseType) {
-      // 数据库页自己渲染 32px 工具条（.db-head，高度 = --session-bar-h），
-      // 内容高由 .session-wrap 的竖向 flex 分配（T3a）：页面根不再需要
-      // "H - tabsHeight" 这类算术，也不会随顶栏高度变化而失效
-      const width = this.getWidth()
-      const dbProps = {
-        tab,
-        width
-      }
-      return (
-        <div
-          className='db-session-box'
-          style={{ width }}
-        >
-          <LazyBoundary>
-            <DbSession
-              {...dbProps}
-            />
-          </LazyBoundary>
-        </div>
-      )
+      return <DbSessionMount tab={tab} width={this.getWidth()} />
     }
     if (type === terminalWebType) {
       const webProps = {

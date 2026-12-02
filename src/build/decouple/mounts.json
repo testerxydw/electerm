@@ -97,14 +97,13 @@
       "purpose": "会话组件按类型分流（同步判定，与下一条的 lazy 分属两种形态）"
     },
     {
-      "id": "session-db-lazy",
+      "id": "session-database-db-session-mount",
       "file": "src/client/components/session/session.jsx",
-      "module": "../database/db-session",
+      "module": "../database/db-session-mount.jsx",
       "requiredSymbols": [
         "default"
       ],
-      "form": "lazy",
-      "purpose": "DB 会话主体组件延迟加载；数据库模块唯一的重型页面挂载点，是出口耦合的范本形态"
+      "purpose": "DB 挂载分支整体外提后的宿主一行接线（P1-8）；哨兵由 sync-mounts 自动派生，包裹 DbSessionMount 接线 import。原 session-db-lazy（lazy DbSession）条目随外提消除：lazy import 迁入本地新文件后是本地→本地，不再构成挂载点（guard 归属判定），哨兵随之移除"
     },
     {
       "id": "tab-db-constants",

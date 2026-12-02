@@ -11,7 +11,7 @@
   },
   "generatedBy": "node src/build/bin/decouple-guard.js --direction",
   "counts": {
-    "upstreamDeps": 11,
+    "upstreamDeps": 12,
     "localSiblings": 12
   },
   "upstreamDeps": [
@@ -69,6 +69,13 @@
       "usedBy": 1,
       "symbols": [
         "appendMandatoryGuardrails"
+      ]
+    },
+    {
+      "file": "src/client/components/common/lazy-boundary.jsx",
+      "usedBy": 1,
+      "symbols": [
+        "default"
       ]
     },
     {
