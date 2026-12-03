@@ -379,10 +379,13 @@ describe('卡点接线契约', () => {
     assert.match(read(AI), /addBookmark\(fixedBm\)/)
     assert.match(read(TREE), /addBookmark\(newbookmark, \{ force: true \}\)/,
       '复制是同一条连接再来一份，force 是它的语义')
-    assert.match(read(MCP), /store\.addBookmark\(bookmark\)/)
-    assert.match(read(MCP), /store\.editBookmark\(id, safeUpdates\)/)
+    // 上游 10cb7399f：MCP 创建/更新书签先过 savedSshAuthFields 防过期凭据，
+    // 本地判重卡点不变——写入仍必须走 addBookmark / editBookmark（输入变量
+    // 是 normalized / updated）
+    assert.match(read(MCP), /store\.addBookmark\(normalized\)/)
+    assert.match(read(MCP), /store\.editBookmark\(id, updated\)/)
     // 按块直推（为了进度条）的导入必须自己判，口径同一个
-    assert.match(read(UPLOAD), /findDuplicateBookmarks\(bg, pool\)/)
+    assert.match(read(UPLOAD), /findDuplicateBookmarks\(bookmarks?, pool\)/)
     for (const f of [PWD, KEY]) {
       assert.match(read(f), /editBookmark\(/, f + ' 还在裸写 editItem')
       assert.equal(read(f).includes('editItem('), false, f + ' 不许再留 editItem')
@@ -397,7 +400,8 @@ describe('卡点接线契约', () => {
     assert.match(form, /onValuesChange=\{dismissDuplicate\}/, '字段一改，上一次碰撞就说明不了了')
     assert.equal(form.includes("message.warning(e('bookmarkDuplicateWarn')"), false,
       '同一件事只说一遍：toast 和横幅各来一条就是吵')
-    const reset = form.match(/form\.resetFields\(\)[\s\S]{0,160}?\]/)
+    // 160 窗口放不下上游合并进来的 setAuthType 行（同属 reset 收尾段），放宽到 240
+    const reset = form.match(/form\.resetFields\(\)[\s\S]{0,240}?\]/)
     assert.ok(reset && /setDuplicate\(null\)/.test(reset[0]), '切到别的书签要收起旧横幅')
     const styl = read('src/client/components/bookmark-form/bookmark-form.styl')
     assert.match(styl, /\.bookmark-dup-warn/)

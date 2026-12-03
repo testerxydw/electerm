@@ -158,7 +158,7 @@ export default class SettingTerminal extends Component {
         message.error('invalid log folder')
         return false
       }
-      const testFile = osResolve(path, uid + '.test.log')
+      const testFile = osResolve(path, uid() + '.test.log')
       await window.fs.touch(testFile)
       await window.fs.unlink(testFile)
       return true
@@ -168,8 +168,8 @@ export default class SettingTerminal extends Component {
     }
   }
 
-  handleLogChange = (v) => {
-    if (v && !this.testFolderPathCanSaveLog(v)) {
+  handleLogChange = async (v) => {
+    if (v && !(await this.testFolderPathCanSaveLog(v))) {
       return
     }
     this.onChangeValue(v, 'sessionLogPath')
@@ -178,7 +178,7 @@ export default class SettingTerminal extends Component {
   handleChooseFolder = async () => {
     const path = await chooseSaveDirectory()
     if (path) {
-      this.handleLogChange(path)
+      await this.handleLogChange(path)
     }
   }
 

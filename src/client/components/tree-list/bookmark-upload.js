@@ -2,6 +2,7 @@
  * bookmark import/upload logic
  */
 
+import { importBookmarksById } from '../../common/import-bookmarks-by-id.js'
 import copy from 'json-deep-copy'
 import { uniq, isPlainObject } from 'lodash-es'
 import { action } from 'manate'
@@ -14,6 +15,7 @@ import { parseNcx } from '../../common/navicat-ncx'
 import { parseDbeaverDataSources } from '../../common/dbeaver-config'
 import message from '../common/message'
 import { collectUncategorizedBookmarks } from '../../common/bookmark-uncategorized'
+import parseBookmarkImport from '../../common/parse-bookmark-import'
 
 const e = window.translate
 
@@ -29,72 +31,88 @@ function fixBookmarksId (bookmarks) {
   }).filter(Boolean)
 }
 
-export const bookmarkUpload = action(async (file) => {
-  const { store } = window
-  const { bookmarks, bookmarkGroups } = store
-
-  const txt = file.fileContent !== undefined
-    ? file.fileContent
-    : await window.fs.readFile(file.filePath)
-
-  // Navicat .ncx 导出文件: 解析成 database bookmark 数组,
-  // 之后复用下方 JSON 数组导入流程 (自动建 imported_ 分组)
-  const isNcxFile = /\.ncx$/i.test(file.filePath || file.fileName || file.name || '')
-  let content
-  if (isNcxFile) {
-    content = await parseNcx(txt)
-  } else {
-    content = JSON.parse(txt)
-    // N12b: DBeaver data-sources.json 与 electerm 自身导出同为 .json，
-    // 按形状分流（connections 对象映射且无 bookmarks 键）；
-    // electerm 导出**永远优先**走原路径，不会被误判
-    const dbeaver = parseDbeaverDataSources(content)
-    if (dbeaver !== null) {
-      content = dbeaver
+// Merge category memberships while retaining titles the user already assigned.
+function mergeGroups (byId, groups) {
+  for (const group of groups) {
+    const previous = byId.get(group.id)
+    if (!previous) {
+      byId.set(group.id, group)
+      continue
     }
-  }
-  let bookmarkGroups1 = []
-  let bookmarks1 = []
-  if (Array.isArray(content)) {
-    bookmarks1 = fixBookmarksId(content)
-    bookmarkGroups1 = [{
-      id: uid(),
-      title: 'imported_' + time(),
-      color: '#0088cc',
-      bookmarkGroupIds: [],
-      bookmarkIds: bookmarks1.map(b => b.id)
-    }]
-    // 与 UI 创建行为一致 (getColorFromCategory): 无色书签取所属分组颜色,
-    // 否则列表里没有色点、与既有书签视觉不一致
-    bookmarks1.forEach(b => {
-      if (!b.color) {
-        b.color = bookmarkGroups1[0].color
-      }
+    byId.set(group.id, {
+      ...previous,
+      title: previous.title || group.title,
+      bookmarkIds: uniq([...(previous.bookmarkIds || []), ...(group.bookmarkIds || [])]),
+      bookmarkGroupIds: uniq([...(previous.bookmarkGroupIds || []), ...(group.bookmarkGroupIds || [])])
     })
-  } else {
-    bookmarkGroups1 = content.bookmarkGroups || []
-    bookmarks1 = fixBookmarksId(content.bookmarks || [])
+  }
+}
+
+export const bookmarkUpload = action(async (file, { overwrite = false } = {}) => {
+  const { store } = window
+
+  // a bare array (the bookmarks export), a `{ bookmarks, bookmarkGroups }`
+  // object (the full data export), or a single bookmark object; only the
+  // wrapper carries categories, and the sweep at the end of the import puts
+  // every category-less bookmark in `uncategory-bookmarks-<stamp>`
+  let parsed
+  try {
+    const txt = file.fileContent !== undefined
+      ? file.fileContent
+      : await window.fs.readFile(file.filePath)
+
+    // 本地：Navicat .ncx 导出文件解析成 database bookmark 数组，
+    // 之后复用下方 JSON 数组导入流程（自动建 imported_ 分组）
+    const isNcxFile = /\.ncx$/i.test(file.filePath || file.fileName || file.name || '')
+    let content
+    if (isNcxFile) {
+      content = await parseNcx(txt)
+    } else {
+      content = JSON.parse(txt)
+      // N12b: DBeaver data-sources.json 与 electerm 自身导出同为 .json，
+      // 按形状分流（connections 对象映射且无 bookmarks 键）；
+      // electerm 导出**永远优先**走原路径，不会被误判
+      const dbeaver = parseDbeaverDataSources(content)
+      if (dbeaver !== null) {
+        content = dbeaver
+      }
+    }
+    // 本地：裸数组导入自动建 imported_ 分组（保留本地 UX，不走上游的
+    // uncategory 兜底分组），无色书签取分组颜色保持列表色点一致
+    if (Array.isArray(content)) {
+      const bookmarks1 = fixBookmarksId(content)
+      content = {
+        bookmarks: bookmarks1,
+        bookmarkGroups: [{
+          id: uid(),
+          title: 'imported_' + time(),
+          color: '#0088cc',
+          bookmarkGroupIds: [],
+          bookmarkIds: bookmarks1.map(b => b.id)
+        }]
+      }
+      // 与 UI 创建行为一致 (getColorFromCategory): 无色书签取所属分组颜色,
+      // 否则列表里没有色点、与既有书签视觉不一致
+      bookmarks1.forEach(b => {
+        if (!b.color) {
+          b.color = content.bookmarkGroups[0].color
+        }
+      })
+    }
+    parsed = parseBookmarkImport(content)
+  } catch (err) {
+    // a file that is not bookmarks at all used to import nothing and say
+    // nothing; report it instead of leaving the user wondering
+    store.onError(err)
+    return { ok: false, error: err }
   }
 
-  const bookmarkGroups0 = copy(bookmarkGroups)
-  const bookmarks0 = copy(bookmarks)
-
-  const bmTree = new Map(
-    bookmarks0.map(bookmark => [bookmark.id, bookmark])
-  )
-  const bmgTree = new Map(
-    bookmarkGroups0.map(group => [group.id, group])
-  )
-
-  const fixed = fixBookmarks(bookmarks1)
-
-  // 按块直推 store.bookmarks 是为了进度条（addBookmarks 一次性写完没有过程），
-  // 但判重口径必须是同一个：id 相同只是"同一份数据再导一次"，
-  // 同名同连接才是侧栏堆重复的来源（换台机器导出，id 就全变了）。
-  const pool = [...bookmarks0]
+  const imported = []
+  const importedGroups = new Map()
+  // 本地判重（非覆盖导入时）：id 相同只是"同一份数据再导一次"，交给
+  // importBookmarksById 按 id 处理；同名同连接才是侧栏堆重复的来源
+  // （换台机器导出，id 就全变了）。覆盖导入尊重替换语义，不做判重。
   let skipped = 0
-  // 本次导入真正落地的书签 id：判重全跳过的分组不该落地（见下方分组 step）
-  const importedIds = new Set()
 
   const task = await runImportTask({
     title: e('import'),
@@ -103,74 +121,50 @@ export const bookmarkUpload = action(async (file) => {
     steps: [
       {
         label: e('bookmarks'),
-        items: fixed,
-        process: (chunk) => {
-          chunk.forEach(bg => {
-            if (bmTree.has(bg.id)) {
-              return
-            }
-            if (findDuplicateBookmarks(bg, pool).length) {
-              skipped++
-              return
-            }
-            pool.push(bg)
-            importedIds.add(bg.id)
-            store.bookmarks.push(bg)
-          })
-        }
+        items: parsed.bookmarks,
+        process: chunk => imported.push(...fixBookmarks(fixBookmarksId(chunk)))
       },
       {
         label: e('bookmarkCategory'),
-        items: bookmarkGroups1,
-        process: (chunk) => {
-          chunk.forEach(bg => {
-            if (!bmgTree.has(bg.id)) {
-              // 同一文件导两次：第二次书签全被判重跳过，此时再 push 分组
-              // 只会堆一个 bookmarkIds 全是死引用的空 imported_ 分组。
-              // 引用全部落空的新建分组不落地（合法的无书签空组不受影响）
-              const ids = bg.bookmarkIds || []
-              if (ids.length && !ids.some(id => importedIds.has(id))) {
-                return
-              }
-              store.bookmarkGroups.push(bg)
-            } else {
-              const bg1 = store.bookmarkGroups.find(
-                b => b.id === bg.id
-              )
-              // a category is named by `title`; an imported file that names it
-              // (and a category already in the store without one, e.g. written
-              // by a widget that used `name`) leaves a blank node in the tree
-              if (!bg1.title && bg.title) {
-                bg1.title = bg.title
-              }
-              bg1.bookmarkIds = uniq(
-                [
-                  ...(bg1.bookmarkIds || []),
-                  ...(bg.bookmarkIds || [])
-                ]
-              )
-              bg1.bookmarkGroupIds = uniq(
-                [
-                  ...(bg1.bookmarkGroupIds || []),
-                  ...(bg.bookmarkGroupIds || [])
-                ]
-              )
-            }
-          })
-        }
+        items: parsed.bookmarkGroups,
+        process: chunk => mergeGroups(importedGroups, chunk)
       },
       {
         label: e('bookmarks'),
-        weight: 1,
-        run: () => {
-          // bookmarks the file left uncategorized (all of them, for a bare
-          // array) would be invisible in the sidebar: the tree is built from
-          // the category references, so they need a category of their own
-          action(() => {
-            collectUncategorizedBookmarks(store.bookmarks, store.bookmarkGroups)
-            store.fixBookmarkGroups()
-          })()
-        }
+        run: action(() => {
+          // Other windows and MCP can edit bookmarks between batches; compare
+          // against the live store instead of a pre-import snapshot, and the
+          // pool grows with kept items so in-file duplicates are caught too.
+          let incoming = imported
+          if (!overwrite) {
+            const pool = [...store.bookmarks]
+            const kept = []
+            for (const bookmark of incoming) {
+              if (findDuplicateBookmarks(bookmark, pool).length) {
+                skipped++
+                continue
+              }
+              pool.push(bookmark)
+              kept.push(bookmark)
+            }
+            incoming = kept
+          }
+          // 本次导入真正落地的书签 id：判重全跳过的分组不该落地
+          // （合法的无书签空组不受影响）
+          const importedIds = new Set(incoming.map(b => b.id))
+          const keptGroups = [...importedGroups.values()].filter(bg => {
+            const ids = bg.bookmarkIds || []
+            return !ids.length || ids.some(id => importedIds.has(id))
+          })
+          const bookmarks = importBookmarksById(store.bookmarks, incoming, overwrite)
+          const byId = new Map(copy(store.bookmarkGroups).map(group => [group.id, group]))
+          mergeGroups(byId, keptGroups)
+          const bookmarkGroups = [...byId.values()]
+          collectUncategorizedBookmarks(bookmarks, bookmarkGroups)
+          store.fixBookmarkGroups({ bookmarks, bookmarkGroups })
+          store.setItems('bookmarks', bookmarks)
+          store.setItems('bookmarkGroups', bookmarkGroups)
+        })
       }
     ]
   })

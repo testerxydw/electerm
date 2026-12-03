@@ -3,6 +3,7 @@
  * Handles IPC requests from the MCP server widget
  */
 
+import { savedSshAuthFields } from '../common/ssh-auth-fields.js'
 import uid from '../common/uid'
 import { settingMap } from '../common/constants'
 import { refs, refsTabs } from '../components/common/ref'
@@ -330,7 +331,7 @@ export default Store => {
   // ==================== Bookmark APIs ====================
 
   const bookmarkSensitiveFields = [
-    'password', 'privateKey', 'privateKeyPath', 'passphrase', 'certificate',
+    'password', 'privateKey', 'privateKeyPath', 'identityFiles', 'passphrase', 'certificate',
     'certificatePath', 'proxy', 'connectionHoppings', 'sshTunnels'
   ]
   const bookmarkFeatureFields = [
@@ -375,9 +376,11 @@ export default Store => {
       throw new Error(errors.join(', '))
     }
 
-    // MCP 侧不做"仍然创建"这种交互：撞了就报错，把撞在哪几条回给调用方，
-    // 让它换个名字再来 —— 静默收下或静默丢掉都是更糟的答案。
-    const res = store.addBookmark(bookmark)
+    // 上游：SSH 书签先过 savedSshAuthFields，避免保存过期凭据；
+    // 本地：MCP 侧不做"仍然创建"这种交互：撞了就报错，把撞在哪几条回给
+    // 调用方，让它换个名字再来 —— 静默收下或静默丢掉都是更糟的答案。
+    const normalized = bookmark.type === 'ssh' ? savedSshAuthFields(null, bookmark) : bookmark
+    const res = store.addBookmark(normalized)
     if (!res.ok) {
       const hits = res.duplicates.map(d => `${d.id}(${d.title})`).join(', ')
       throw new Error(
@@ -403,7 +406,11 @@ export default Store => {
 
     const safeUpdates = stripTabInternalProps(stripDangerousTabProps({ ...(updates || {}) }))
     delete safeUpdates.id
-    const res = store.editBookmark(id, safeUpdates)
+    // 上游：SSH 书签先过 savedSshAuthFields 同步身份凭据；本地：更新撞重复时报错回调用方
+    const updated = (safeUpdates.type || bookmark.type || 'ssh') === 'ssh'
+      ? savedSshAuthFields(bookmark, safeUpdates, { editIdentityFiles: true })
+      : safeUpdates
+    const res = store.editBookmark(id, updated)
     if (!res.ok) {
       const hits = res.duplicates.map(d => `${d.id}(${d.title})`).join(', ')
       throw new Error(

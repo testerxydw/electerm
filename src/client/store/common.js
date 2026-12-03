@@ -2,6 +2,7 @@
  * common functions
  */
 
+import { resolveSshAuth } from '../common/ssh-auth-fields.js'
 import handleError from '../common/error-handler'
 import Modal from '../components/common/modal'
 import { appendMandatoryGuardrails } from '../components/ai/ai-guardrails'
@@ -9,7 +10,7 @@ import { buildSessionMessages } from '../components/ai/ai-context'
 import { clearImages } from '../components/ai/ai-image-cache'
 import { clearPersistedImages } from '../components/ai/ai-image-persist'
 import { COMPRESS_SUMMARY_PROMPT } from '../components/ai/ai-auto-compress'
-import { debounce, some, get, pickBy } from 'lodash-es'
+import { debounce, get, pickBy } from 'lodash-es'
 import {
   leftSidePanelWidthKey,
   leftSideBarOpenKey,
@@ -341,18 +342,11 @@ export default Store => {
   }
 
   Store.prototype.applyProfile = function (tab) {
-    const {
-      profile,
-      type,
-      authType
-    } = tab
-    // SSH picks auth type explicitly (password/privateKey/profiles radio),
-    // other types only have the profile dropdown, so a selected profile
-    // always means profile auth for them
-    const useProfile = type === connectionMap.ssh
-      ? authType === 'profiles'
-      : true
-    if (!profile || !useProfile) {
+    const { profile, type } = tab
+    if (type === connectionMap.ssh || (!type && tab.host)) {
+      return resolveSshAuth(tab, window.store.profiles)
+    }
+    if (!profile) {
       return tab
     }
     let p = window.store.profiles.find(x => x.id === profile)
@@ -360,9 +354,6 @@ export default Store => {
       return tab
     }
     p = deepCopy(p)
-    // delete tab.password
-    // delete tab.privateKey
-    // delete tab.passphrase
     delete p.name
     delete p.id
     if (type === connectionMap.rdp) {
@@ -406,11 +397,7 @@ export default Store => {
     }
   }
   Store.prototype.applyProfileToTabs = function (tab) {
-    if (
-      tab.connectionHoppings &&
-      tab.connectionHoppings.length &&
-      some(tab.connectionHoppings, s => s.profile)
-    ) {
+    if (tab.connectionHoppings?.length) {
       tab.connectionHoppings = tab.connectionHoppings.map(s => {
         return window.store.applyProfile(s)
       })

@@ -29,6 +29,10 @@ const DSR_PROBE = ESC + '[5n'
 const DSR_REPLY = ESC + '[0n'
 // 查询发下去后等应答的窗口；超时只丢掉这次探针，不重试。
 const DSR_REPLY_TIMEOUT = 1000
+// 上游 0d242f89a 帧机制：抑制窗口内对 OSC 633 的跨 chunk 重组装与确认判据
+const OSC633_PREFIX = ESC + ']633;'
+const MAX_OSC633_CARRY = 8192
+const MAX_SUPPRESSED_CHARS = 200000
 
 // 旧通道的纯函数（ansiSequenceEnd / stripLeadingCursorOps /
 // truncateTerminalOutput / startAfterPartialAnsi / findAltBufferSwitch）全部随
@@ -163,6 +167,8 @@ export default class AttachAddonCustom {
     this.onSuppressionEndCallback = null
     // 注入命令原文（去尾 \r），抑制窗口回放时剥它自己的回显
     this._injectionEcho = null
+    // OSC 633 跨 chunk 组装缓冲（新窗口不得继承上一窗口的残帧）
+    this._osc633Carry = ''
     this.hasReceivedInitialData = false
     this.onInitialDataCallback = null
     this._bidirectional = true
@@ -344,7 +350,7 @@ export default class AttachAddonCustom {
    * 自己的回显行除外（setInjectionEcho + filterSuppressedEcho 只剥这一行，
    * 其余回显照常上屏）；找不到回显时不剥，宁可多显示不误删。
    */
-  startOutputSuppression = (timeout = 3000, onEnd = null) => {
+  startOutputSuppression = (timeout = 3000, onEnd = null, discardOnTimeout = false) => {
     if (this.disposed) {
       onEnd?.()
       return
@@ -365,13 +371,22 @@ export default class AttachAddonCustom {
     this.outputSuppressed = true
     this.suppressedData = []
     this.suppressedChars = 0
+    this._osc633Carry = ''
     this.onSuppressionEndCallback = onEnd
     this.suppressTimeout = setTimeout(() => {
-      this.stopOutputSuppression()
+      this.stopOutputSuppression(discardOnTimeout)
     }, timeout)
   }
 
-  stopOutputSuppression = () => {
+  // discard：true 时窗口内字节不回放屏幕（OSC 633 帧收尾 / 超时丢弃——
+  // 注入脚本不上屏），字节已进 taps / 录制 / 服务端无损归档，零丢弃口径
+  // 不受影响；false（默认，与上游相反——本地零丢弃口径）时按序补写进
+  // xterm（giveUp 收尾 / 密码行打断 / dispose 前释放），注入回显行仍被
+  // filterSuppressedEcho 剥除。
+  // confirmed：只有 OSC 633 Cwd 帧证明 shell integration 活着才为 true；
+  // 超时 / 打断 / dispose 一律 false——调用方不得把"窗口结束"读成"注入
+  // 成功"（否则失败注入永不重试，SFTP follow 整个会话卡死，上游 0d242f89a）。
+  stopOutputSuppression = (discard = false, confirmed = false) => {
     if (this.suppressTimeout) {
       clearTimeout(this.suppressTimeout)
       this.suppressTimeout = null
@@ -384,9 +399,8 @@ export default class AttachAddonCustom {
     this.suppressedChars = 0
     // 按序补写：窗口内每个字节交给 xterm，注入回显行除外——其空片段
     // （str='' + bytes>0）走 _enqueueWrite 的纯 ACK 通道，账目按原帧全额
-    // 记，只是不写屏。连接已关闭时不再写屏幕（term 即将销毁），字节仍在
-    // 服务端无损归档里。
-    if (!this.disposed) {
+    // 记，只是不写屏。discard 时跳过写屏；连接已关闭同样不写。
+    if (!discard && !this.disposed) {
       for (const item of pending) {
         this._enqueueWrite(item.str, item.bytes)
       }
@@ -394,7 +408,7 @@ export default class AttachAddonCustom {
     if (this.onSuppressionEndCallback) {
       const callback = this.onSuppressionEndCallback
       this.onSuppressionEndCallback = null
-      callback()
+      callback(confirmed)
     }
   }
 
@@ -477,19 +491,23 @@ export default class AttachAddonCustom {
     /contraseña[:\]]\s*$/i
   ]
 
-  _checkPasswordPrompt = (str) => {
+  // 上游 _passwordPromptLine 口径：返回命中的提示行原文（taps 用它只放行
+  // 提示行本体），pty 甚至能把 "Password" 一词切进两个 chunk——用
+  // _lastOutputLine 拼接未完成行（有界尾部，含空白）
+  _passwordPromptLine = (str) => {
     // Extract last non-empty line from the output
     const lines = str.split(/\r?\n|\r/)
+    lines[0] = this._lastOutputLine + lines[0]
+    // The pty can split even the word "Password" between two messages.
+    // Keep a bounded tail of the unfinished line, including its whitespace.
+    this._lastOutputLine = lines[lines.length - 1].slice(-1024)
     for (let i = lines.length - 1; i >= 0; i--) {
       const line = lines[i].trim()
       if (line) {
-        this._lastOutputLine = line
-        break
+        return AttachAddonCustom.passwordPromptPatterns.some(p => p.test(line)) ? lines[i] : ''
       }
     }
-    return AttachAddonCustom.passwordPromptPatterns.some(
-      p => p.test(this._lastOutputLine)
-    )
+    return ''
   }
 
   _onEchoCheckTimeout = () => {
@@ -519,6 +537,59 @@ export default class AttachAddonCustom {
   indexOfShellIntegration = (str) => {
     const ESC = String.fromCharCode(27)
     return str.indexOf(ESC + ']633;')
+  }
+
+  // 上游 0d242f89a：pty 在任意字节边界切分输出，OSC 633 帧的前缀/载荷/终结符
+  // 可能落在不同 chunk——逐段重组装，完整帧才构成确认。hasCwd 只在载荷
+  // `P;Cwd=<非空>` 时为 true；控制字节（ESC/CAN/SUB）会中断未终结的帧。
+  _findOsc633Frame = (buf) => {
+    let start = -1
+    let lastEnd = 0
+    let hasCwd = false
+    let at = buf.indexOf(OSC633_PREFIX)
+    while (at !== -1) {
+      const payloadStart = at + OSC633_PREFIX.length
+      const limit = Math.min(buf.length, payloadStart + MAX_OSC633_CARRY)
+      let end = -1
+      for (let i = payloadStart; i < limit; i++) {
+        const ch = buf[i]
+        if (ch === '\x07') {
+          end = i + 1
+          break
+        }
+        if (ch === ESC && buf[i + 1] === '\\') {
+          end = i + 2
+          break
+        }
+        // Control bytes aren't path data. In particular, ESC, CAN and SUB
+        // interrupt this OSC before a subsequent sequence's terminator.
+        if (ch < ' ' || (ch >= '\x7f' && ch <= '\x9f')) break
+      }
+      if (end !== -1) {
+        if (start === -1) start = at
+        lastEnd = end
+        const payload = buf.slice(payloadStart, end - (buf[end - 1] === '\\' ? 2 : 1))
+        if (payload.startsWith('P;Cwd=') && payload.length > 'P;Cwd='.length) {
+          hasCwd = true
+        }
+      }
+      at = buf.indexOf(OSC633_PREFIX, at + 1)
+    }
+    return start === -1 ? null : { start, lastEnd, hasCwd }
+  }
+
+  // 下一窗口的组装起点：只保留可能是残帧前缀的尾巴，其余照常处理
+  _osc633PartialTail = (buf) => {
+    const i = buf.lastIndexOf(OSC633_PREFIX)
+    if (i !== -1 && buf.length - i <= MAX_OSC633_CARRY) {
+      return buf.slice(i)
+    }
+    for (let n = Math.min(OSC633_PREFIX.length - 1, buf.length); n > 0; n--) {
+      if (buf.endsWith(OSC633_PREFIX.slice(0, n))) {
+        return buf.slice(buf.length - n)
+      }
+    }
+    return ''
   }
 
   /** 解码后的字符串与原始字节一起进完整账本：taps / 录制一个不落。 */
@@ -575,35 +646,84 @@ export default class AttachAddonCustom {
       }
     }
 
-    // 抑制窗口只「延后显示」，不再丢弃。窗口内每个字节都进 taps / 录制 /
-    // 服务端归档，窗口结束（OSC 633 或超时）时按序补写进 xterm。
-    if (this.outputSuppressed) {
-      // 结束窗口的那个 chunk 不能走下面的原样写屏：pty 可能把注入命令的回显
-      // 和首个 OSC 633 合并进同一帧（本地 pty 很快，echo/执行/prompt 常在同一
-      // 个 flush 批次），也可能回显跨 chunk 恰好断在这里——原样写屏会漏出回
-      // 显。先推入缓冲再统一回放，让 filterSuppressedEcho 按全文定位剥除。
-      const endsWindow = this.indexOfShellIntegration(str) !== -1
-      this._notifyDataConsumers(str)
-      this.suppressedData.push({ str, bytes })
-      this.suppressedChars += str.length
-      this._suppressedBytes += bytes
-      if (endsWindow) {
-        this.stopOutputSuppression()
-      }
-      return
-    }
-
-    this._notifyDataConsumers(str)
-    this._handleEchoDetection(str)
-    if (this._checkPasswordPrompt(str) && !this._passwordPromptDetected) {
+    // 录制零丢弃：窗口内外每个字节都进录制（密码暂停语义由 recorder 自己处理）。
+    // 回显检测只在未抑制时跑（窗口内的脚本回显不构成"有回显"证据）。
+    this.recorder?.onData(str)
+    if (!this.outputSuppressed) this._handleEchoDetection(str)
+    let tapData = str
+    const passwordLine = this._passwordPromptLine(str)
+    if (passwordLine && !this._passwordPromptDetected) {
       this._passwordPromptDetected = true
       window.store?.setBroadcastBlocked?.('password')
       if (window.store?.config?.recordAvoidPassword !== false) {
         this.recorder?.pause()
       }
+      this.term?.parent?.startupQueue?.pauseForPassword(this)
       setTimeout(() => {
-        this.term?.parent?.onPasswordPromptDetected?.()
+        if (this._passwordPromptDetected) this.term?.parent?.onPasswordPromptDetected?.()
       }, 100)
+      if (this.suppressTimeout) {
+        // A trigger can answer a split prompt. Give it the complete prompt
+        // line while keeping earlier lines of suppressed script echo out.
+        if (this.outputSuppressed) tapData = passwordLine
+        // 回放缓冲（本地默认不丢弃），让用户看到提示行与此前缓冲
+        this.stopOutputSuppression(false)
+      }
+    }
+
+    // 抑制窗口只「延后显示」，不再丢弃。窗口内每个字节都进 taps / 录制 /
+    // 服务端归档，窗口结束（OSC 633 帧或超时）时按序补写进 xterm。
+    // 注意以 suppressTimeout（窗口仍 armed）为闸：A 帧可先可视结束窗口、
+    // 回调挂起，等后续 chunk 补全 Cwd 帧再确认（上游同口径）。
+    if (this.suppressTimeout) {
+      // 结束窗口的那个 chunk 不能走下面的原样写屏：pty 可能把注入命令的回显
+      // 和首个 OSC 633 合并进同一帧（本地 pty 很快，echo/执行/prompt 常在同一
+      // 个 flush 批次），也可能回显跨 chunk 恰好断在这里——原样写屏会漏出回
+      // 显。统一进缓冲，由 stop 的回放（filterSuppressedEcho）或 prompt 直写
+      // 收口；帧内字节已进 taps / 录制 / 服务端无损归档，零丢弃不受影响。
+      const buf = this._osc633Carry + str
+      const frame = this._findOsc633Frame(buf)
+      this._osc633Carry = this._osc633PartialTail(frame ? buf.slice(frame.lastEnd) : buf)
+      const wasHidden = this.outputSuppressed
+      if (frame?.hasCwd || (frame && !this.onSuppressionEndCallback)) {
+        // Cwd 帧确认注入；无回调的窗口（keepalive 类）见帧即收
+        this.stopOutputSuppression(true, frame.hasCwd)
+      }
+      if (frame && wasHidden) {
+        // Show the prompt immediately. Fish writes A before its cwd report,
+        // which can arrive in a later chunk within the same deadline.
+        // 本地：直写这段帧（含 prompt 标记），回显行在 frame.start 之前，不上屏
+        this.outputSuppressed = false
+        this.suppressedData = []
+        this.suppressedChars = 0
+        const tail = '\r\n' + buf.slice(frame.start)
+        this._enqueueWrite(tail, bytesOf(tail))
+        return
+      }
+      if (wasHidden) {
+        // 抑制期间不写屏；缓冲带上限（上游 MAX_SUPPRESSED_CHARS），超限字节
+        // 仍已进录制 / 归档，不算丢弃
+        if (this.suppressedChars < MAX_SUPPRESSED_CHARS) {
+          this.suppressedChars += str.length
+          this.suppressedData.push({ str, bytes })
+          this._suppressedBytes += bytes
+        }
+        return
+      }
+    }
+
+    // Coalesce the actual write (see _enqueueWrite). Automation taps run on
+    // the decoded string before coalescing — and after the suppression
+    // early-return above, so suppressed keepalive/shell-integration echo
+    // never triggers automations. 密码行打断时 taps 只收提示行本体。
+    if (this._dataTaps.size) {
+      for (const fn of this._dataTaps) {
+        try {
+          fn(tapData)
+        } catch (e) {
+          console.error('[dataTap]', e)
+        }
+      }
     }
     this._enqueueWrite(str, bytes)
   }

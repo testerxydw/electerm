@@ -248,6 +248,75 @@
     .hero-grid { grid-template-columns: 1fr; gap: 26px; }
     .hero-num { display: none; }
   }
+  /* 全功能工作台入口 */
+  .feature {
+    display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    margin-top: 26px; border: 1px solid var(--ink); background: var(--bg-2);
+    box-shadow: 8px 8px 0 rgba(22, 21, 16, .1);
+    transition: transform 240ms cubic-bezier(.22, 1, .36, 1), box-shadow 240ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .feature:hover { transform: translate(-3px, -3px); box-shadow: 12px 12px 0 rgba(22, 21, 16, .16); }
+  .fcopy { padding: 26px 28px; display: flex; flex-direction: column; }
+  .fkicker { font-family: var(--mono); font-size: 9px; letter-spacing: .24em; color: var(--muted); }
+  .fcopy h3 { margin: 8px 0 2px; font-family: var(--serif); font-size: clamp(34px, 4vw, 46px); line-height: 1; letter-spacing: .02em; }
+  .fcopy h3 em { font-style: normal; color: var(--accent); }
+  .fsub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .fcopy p { margin: 12px 0 0; font-size: 12.5px; line-height: 1.85; color: var(--ink-2); max-width: 560px; }
+  .fchips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+  .fchips span { font-family: var(--mono); font-size: 8px; letter-spacing: .05em; color: var(--muted); border: 1px solid var(--rule-2); padding: 2px 6px; }
+  .flist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 11px; color: var(--muted); }
+  .flist li::before { content: "——"; font-family: var(--mono); font-size: 9px; color: var(--faint); margin-right: 6px; }
+  .fcta { margin-top: auto; padding-top: 18px; display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; color: var(--ink); }
+  .fcta .go { background: var(--ink); color: var(--bg); padding: 8px 12px; }
+  .feature:hover .fcta .go { background: var(--accent); }
+  .fcta .arrow { font-size: 15px; }
+  .fvisual { background: #0b0f0c; padding: 18px; display: grid; place-items: center; border-left: 1px solid var(--ink); }
+  .fwin {
+    width: 100%; height: 100%; min-height: 312px;
+    display: grid; grid-template-columns: 28px 88px 1fr; grid-template-rows: 24px 1fr 18px;
+    border: 1px solid #2f4338; background: #0c110e; overflow: hidden;
+  }
+  .fwin .ftop { grid-column: 1 / -1; border-bottom: 1px solid #223029; background: #101713; display: flex; align-items: center; gap: 3px; padding: 0 6px; }
+  .fwin .fdot { width: 4px; height: 4px; border-radius: 50%; background: #3b5144; }
+  .fwin .fdot.on { background: #ff7a1a; }
+  .fwin .ftitle { margin-left: 4px; width: 34%; height: 3px; background: #26382e; }
+  .fwin .frail { border-right: 1px solid #223029; background: #0e1511; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 6px; }
+  .fwin .frail b { width: 14px; height: 14px; border: 1px solid #2b3d32; border-radius: 2px; }
+  .fwin .frail b.on { background: rgba(255, 122, 26, .22); border-color: #ff7a1a; }
+  .fwin .fside { border-right: 1px solid #223029; background: #101713; padding: 6px 5px; display: flex; flex-direction: column; gap: 4px; }
+  .fwin .fside i { height: 3px; background: #243329; border-radius: 1px; }
+  .fwin .fside i.on { background: rgba(255, 122, 26, .55); }
+  .fwin .fmain { position: relative; padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+  .fwin .fl { height: 3px; background: #2b3d32; border-radius: 1px; }
+  .fwin .fl.g { background: #78e3b4; width: 42%; }
+  .fwin .fl.o { background: #ff7a1a; width: 64%; }
+  .fwin .fl.r { background: #ff6b5a; width: 51%; }
+  .fwin .fl.w { width: 78%; }
+  .fwin .finsp { position: absolute; right: 5px; top: 8px; bottom: 8px; width: 27%; border: 1px solid #2f4338; background: #121a15; padding: 4px; display: flex; flex-direction: column; gap: 3px; }
+  .fwin .finsp i { height: 3px; background: #3c4d42; border-radius: 1px; }
+  .fwin .finsp i:first-child { height: 2px; background: #b9a1ff; width: 60%; }
+  .fwin .ffoot { grid-column: 1 / -1; border-top: 1px solid #223029; background: #0e1511; display: flex; align-items: center; gap: 6px; padding: 0 6px; font-family: var(--mono); font-size: 4px; color: #6f8578; }
+  .fwin .ffoot b { color: #78e3b4; font-weight: 500; }
+
+  /* 功能覆盖矩阵 */
+  .coverage { margin-top: 22px; border: 1px solid var(--ink); background: var(--bg-2); }
+  .cov-head { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--ink); font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--muted); }
+  .cov-head .spacer { flex: 1; }
+  .cov-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cov-item { padding: 11px 16px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .cov-item:nth-child(2n) { border-right: none; }
+  .cov-item .ck { display: flex; align-items: baseline; gap: 8px; font-family: var(--serif); font-size: 14px; font-weight: 700; }
+  .cov-item .ck span { font-family: var(--mono); font-size: 8px; letter-spacing: .14em; color: var(--faint); font-weight: 400; }
+  .cov-item p { margin: 3px 0 0; font-size: 11px; line-height: 1.75; color: var(--muted); }
+  .cov-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .cov-tags span { font-family: var(--mono); font-size: 7.5px; color: var(--faint); border: 1px solid var(--rule); padding: 0 4px; }
+
+  @media (max-width: 900px) {
+    .feature { grid-template-columns: 1fr; }
+    .fvisual { border-left: none; border-top: 1px solid var(--ink); }
+    .cov-grid { grid-template-columns: 1fr; }
+    .cov-item { border-right: none; }
+  }
   @media (max-width: 760px) {
     .wrap, .topbar { padding-left: 20px; padding-right: 20px; }
     .topbar nav { display: none; }
@@ -267,6 +336,7 @@
   <span class="mark">E</span>
   <span class="title">ELECTERM / DESIGN FILE / 2026.12</span>
   <nav>
+    <a href="#workbench">00 全功能</a>
     <a href="#concepts">01 三套概念</a>
     <a href="#interactions">02 交互说明</a>
     <a href="#how">03 使用方式</a>
@@ -276,29 +346,139 @@
 
 <section class="hero">
   <div class="wrap" style="position:relative">
-    <div class="kicker">INTERFACE REDESIGN · 三套可交互草案</div>
-    <h1>终端工作台<br><em>三种气质</em></h1>
+    <div class="kicker">INTERFACE REDESIGN · 全功能工作台 + 三套概念</div>
+    <h1>全功能工作台<br><em>四种打开方式</em></h1>
     <div class="hero-grid">
       <div class="hero-lead">
-        基于 electerm 现有能力——SSH 终端、SFTP、数据库工作台、AI 副驾、命令面板与多标签会话——做三套<strong>视觉语言与交互节奏完全不同</strong>的界面草案。纯前端静态原型，不连接真实主机与数据库，不修改仓库源码。
+        以 electerm 现有源码能力为底：SSH 终端、SFTP、7 引擎数据库、远程桌面、AI 与审计、快捷命令、地址簿、同步、组件、传输历史。先做一套<strong>覆盖全部模块、可直接操作</strong>的高保真工作台，再保留三套气质完全不同的概念草案用于比较。纯前端静态原型，不连接真实主机与数据库，不修改仓库源码。
       </div>
       <div class="hero-meta">
         <div class="meta-row"><span class="k">项目</span><span class="v">electerm 6.0.6</span></div>
-        <div class="meta-row"><span class="k">范围</span><span class="v">桌面端工作台 / 终端 / SFTP / 数据库</span></div>
-        <div class="meta-row"><span class="k">产物</span><span class="v">3 个独立 HTML 可交互预览</span></div>
+        <div class="meta-row"><span class="k">范围</span><span class="v">11 个模块 / 全功能工作台</span></div>
+        <div class="meta-row"><span class="k">产物</span><span class="v">1 个全功能 + 3 个概念 HTML</span></div>
         <div class="meta-row"><span class="k">约束</span><span class="v">零依赖 · 离线可开 · 不改源码</span></div>
       </div>
     </div>
   </div>
-  <div class="hero-num" aria-hidden="true">03</div>
+  <div class="hero-num" aria-hidden="true">04</div>
 </section>
 
 <main>
+  <section id="workbench" class="wrap">
+    <div class="section-head">
+      <span class="no">SECTION 00</span>
+      <h2>全功能工作台</h2>
+      <span class="note">覆盖 11 个模块 · 每个入口都可点击<br>建议在 1440px 以上窗口查看</span>
+    </div>
+
+    <a class="feature" href="04-meridian.html" target="_blank" rel="noopener">
+      <div class="fcopy">
+        <div class="fkicker">04 / MERIDIAN · 子午台 / FULL WORKBENCH</div>
+        <h3>MERIDIAN <em>子午台</em></h3>
+        <div class="fsub">深色地面站控制台 · 从终端到数据库的完整工作台</div>
+        <p>不是概念草图：左侧模块导轨切换 11 个真实功能域，右侧上下文检查器承载 AI 与连接信息，顶部标签混合终端、SFTP、数据库、Web、串口；每个模块都有可操作的表单、表格、队列、审批与设置。底部遥测栏保留 electerm 的连接状态与快捷入口。</p>
+        <div class="fchips">
+          <span>终端</span><span>SFTP</span><span>数据库</span><span>远程桌面</span><span>AI / MCP</span><span>快捷命令</span><span>地址簿</span><span>设置</span><span>同步</span><span>组件</span><span>传输</span>
+        </div>
+        <ul class="flist">
+          <li>命令面板与模块跳转</li>
+          <li>数据库单元格编辑与变更条</li>
+          <li>SFTP 双栏 / 队列 / 冲突</li>
+          <li>AI 工具审批 + 审计留痕</li>
+          <li>8 页签设置中心</li>
+          <li>导入导出 / 同步差异比较</li>
+        </ul>
+        <div class="fcta"><span class="go">打开全功能预览</span><span>04-meridian.html</span><span class="arrow">↗</span></div>
+      </div>
+
+      <div class="fvisual" aria-hidden="true">
+        <div class="fwin">
+          <div class="ftop"><i class="fdot on"></i><i class="fdot"></i><i class="fdot"></i><span class="ftitle"></span></div>
+          <div class="frail"><b class="on"></b><b></b><b></b><b></b><b></b><b></b></div>
+          <div class="fside">
+            <i class="on"></i><i style="width:74%"></i><i></i><i style="width:62%"></i><i></i><i style="width:80%"></i><i></i><i style="width:56%"></i>
+          </div>
+          <div class="fmain">
+            <span class="fl g"></span><span class="fl w"></span><span class="fl o"></span><span class="fl w"></span><span class="fl r"></span><span class="fl w"></span><span class="fl w"></span><span class="fl g" style="width:28%"></span><span class="fl w"></span><span class="fl o" style="width:36%"></span><span class="fl w"></span>
+            <div class="finsp"><i></i><i></i><i style="width:72%"></i><i></i><i style="width:48%"></i><i></i><i style="width:64%"></i></div>
+          </div>
+          <div class="ffoot"><span><b>SSH</b> prod-db-01</span><span>18ms</span><span>↑1.2</span><span>↓8.4</span><span style="margin-left:auto">UTF-8</span><span>AI</span></div>
+        </div>
+      </div>
+    </a>
+
+    <div class="coverage">
+      <div class="cov-head"><span>功能覆盖矩阵 / COVERAGE</span><span class="spacer"></span><span>12 个界面域 · 均有可操作入口</span></div>
+      <div class="cov-grid">
+        <div class="cov-item">
+          <div class="ck">终端会话 <span>SESSION</span></div>
+          <p>多标签、分屏、终端内搜索、命令历史、录制、端口转发、跳板机、串口 / Telnet、批量输入、关键字触发。</p>
+          <div class="cov-tags"><span>标签</span><span>分屏</span><span>隧道</span><span>录制</span><span>广播</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">文件传输 <span>SFTP</span></div>
+          <p>本地 / 远程双栏、目录书签、多选、上传下载、远程到远程、传输队列、冲突解决、镜像目录、远程解压、权限展示。</p>
+          <div class="cov-tags"><span>双栏</span><span>队列</span><span>冲突</span><span>镜像</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">数据库 <span>DATA</span></div>
+          <p>MySQL / PostgreSQL / TiDB / OceanBase / Redis / SQLite / KingbaseES；对象树、SQL 编辑、结果编辑、ER 图、执行计划、Redis 键空间与控制台。</p>
+          <div class="cov-tags"><span>7 引擎</span><span>SQL</span><span>ER</span><span>Redis</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">远程桌面 <span>REMOTE</span></div>
+          <p>Web / RDP / VNC / SPICE / Serial / Telnet 六种协议；地址栏、认证、剪贴板同步、音频重定向、缩放与只读模式。</p>
+          <div class="cov-tags"><span>Web</span><span>RDP</span><span>VNC</span><span>SPICE</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">AI 与审计 <span>INTEL</span></div>
+          <p>会话上下文、SQL 生成、MCP 服务与工具策略、执行审批卡、上下文脱敏、审计中心事件表与导出。</p>
+          <div class="cov-tags"><span>AI 对话</span><span>MCP</span><span>审批</span><span>审计</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">快捷命令 <span>RUNBOOK</span></div>
+          <p>分组、模板、变量占位、多标签运行、运行次数、录制回放、AI 生成、导入导出。</p>
+          <div class="cov-tags"><span>模板</span><span>变量</span><span>批量</span><span>AI</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">地址簿 <span>BOOK</span></div>
+          <p>分组、标签、多选、详情表单；SSH / SFTP / Telnet / Serial / RDP / VNC / SPICE / Web / Database；私钥、代理、跳板、端口转发。</p>
+          <div class="cov-tags"><span>分组</span><span>认证</span><span>跳板</span><span>导入导出</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">设置中心 <span>CONTROL</span></div>
+          <p>书签 / 通用 / 界面主题 / 快捷命令 / 触发器 / 配置档案 / 组件 / AI 八个页签；终端行为、快捷键、同步、密码、SSH 密钥、保险库。</p>
+          <div class="cov-tags"><span>8 页签</span><span>主题</span><span>快捷键</span><span>保险库</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">同步 <span>SYNC</span></div>
+          <p>WebDAV / GitHub Gist / 本地文件；数据选择、同步方向、差异比较、冲突策略、自动同步与快照导出；凭据永不进入载荷。</p>
+          <div class="cov-tags"><span>WebDAV</span><span>Gist</span><span>差异</span><span>冲突</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">监控组件 <span>INSTRUMENTS</span></div>
+          <p>活跃会话、CPU、内存、吞吐、慢查询、AI 动作；迷你折线、轮询间隔、组件库、跨工作区共享。</p>
+          <div class="cov-tags"><span>指标</span><span>折线</span><span>轮询</span><span>组件库</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">传输历史 <span>LOG</span></div>
+          <p>按方向筛选、文件 / 源 / 目标、大小、速度、状态；失败原因、保留策略、导出 CSV、清理记录。</p>
+          <div class="cov-tags"><span>筛选</span><span>失败</span><span>保留</span><span>导出</span></div>
+        </div>
+        <div class="cov-item">
+          <div class="ck">主壳与全局 <span>SHELL</span></div>
+          <p>命令面板、工作区、布局切换、模块导轨、上下文侧栏、右侧检查器、底部遥测、主题切换、通知与键盘操作。</p>
+          <div class="cov-tags"><span>⌘K</span><span>工作区</span><span>检查器</span><span>主题</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="concepts" class="wrap">
     <div class="section-head">
       <span class="no">SECTION 01</span>
       <h2>三套概念</h2>
-      <span class="note">点击任意卡片打开完整可交互预览<br>建议在 1440px 以上窗口查看</span>
+      <span class="note">04 是落地版；01–03 用于比较气质<br>三套都保留独立可交互预览</span>
     </div>
 
     <div class="concepts">
@@ -402,23 +582,24 @@
     <div class="section-head">
       <span class="no">SECTION 02</span>
       <h2>交互说明</h2>
-      <span class="note">三套都实现了同一组核心动作<br>方便横向对比设计语言</span>
+      <span class="note">全功能版与三套概念共享同一组核心动作<br>方便先落地、再比较</span>
     </div>
     <div class="notes-grid">
       <div class="note-box">
         <span class="no">A / 导航与命令</span>
         <h3>命令面板是统一的快入口</h3>
-        <p>三套均支持 <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> 打开命令面板，<kbd>↑</kbd><kbd>↓</kbd> 选择，<kbd>↵</kbd> 执行，<kbd>Esc</kbd> 关闭。可跳转终端、数据库、SFTP，也可切换侧栏与 AI 面板。</p>
+        <p>全功能版与三套概念都支持 <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> 打开命令面板，<kbd>↑</kbd><kbd>↓</kbd> 选择，<kbd>↵</kbd> 执行，<kbd>Esc</kbd> 关闭。04 还可以用左侧导轨切换 11 个模块，并随时开合右侧检查器。</p>
       </div>
       <div class="note-box">
         <span class="no">B / 会话结构</span>
         <h3>标签、侧栏、状态栏三层不变</h3>
-        <p>三套都保留 electerm 的心智模型：左侧图标栏 + 连接目录、顶部多标签、底部状态栏。变化的是密度、字号、边界与强调色，而不是把用户熟悉的结构推翻。</p>
+        <p>四套都保留 electerm 的心智模型：左侧图标栏 + 连接目录、顶部多标签、底部状态栏。04 进一步把模块、布局、检查器与遥测整理成可扩展的工作台骨架，而不是推翻用户熟悉的结构。</p>
       </div>
       <div class="note-box">
         <span class="no">C / 核心工作流</span>
         <h3>终端、传输、数据各有一套主角</h3>
         <ul>
+          <li>MERIDIAN：11 模块全覆盖，终端 / 数据 / 传输 / AI 同一壳内切换</li>
           <li>FORGE：输入命令、AI 诊断、日志定位</li>
           <li>LEDGER：执行 SQL、编辑单元格、看批注</li>
           <li>CITRUS：勾选文件、拖拽上传、看队列</li>
@@ -436,30 +617,30 @@
     <div class="how-grid">
       <div class="how-item">
         <div class="k">STEP 01</div>
-        <h4>选择一套</h4>
-        <p>点击上方卡片，或直接打开目录中的 HTML 文件。</p>
+        <h4>先开全功能版</h4>
+        <p>建议从 04-meridian.html 开始，沿左侧导轨走一遍 11 个模块。</p>
       </div>
       <div class="how-item">
         <div class="k">STEP 02</div>
         <h4>键盘优先</h4>
-        <p>先按 <kbd>⌘K</kbd> 试命令面板，再点标签切换终端 / 数据库 / SFTP。</p>
+        <p>先按 <kbd>⌘K</kbd> 试命令面板，再点标签与导轨切换终端 / 数据库 / SFTP。</p>
       </div>
       <div class="how-item">
         <div class="k">STEP 03</div>
         <h4>动手操作</h4>
-        <p>终端可输入演示命令；数据库可点单元格编辑；SFTP 可勾选文件并上传。</p>
+        <p>04 可输入命令、编辑数据库单元格、勾选文件并上传；AI 审批会写入审计。</p>
       </div>
       <div class="how-item">
         <div class="k">STEP 04</div>
         <h4>横向对比</h4>
-        <p>三套结构同源、气质不同，适合直接对比信息密度与视觉重心。</p>
+        <p>04 是完整落地方向；01–03 是三种气质探索，可横向比较信息密度与视觉重心。</p>
       </div>
     </div>
   </section>
 
   <footer class="footer wrap">
-    <span>ELECTERM · UI CONCEPTS · 2026-12-02</span>
-    <span>纯静态原型 · 演示数据 · 不连接真实主机 / 数据库</span>
+    <span>ELECTERM · UI CONCEPTS · 2026-12-03</span>
+    <span>1 个全功能工作台 + 3 套概念 · 演示数据 · 不连接真实主机 / 数据库</span>
     <span class="right">未修改仓库既有源码<br>所有页面离线可打开</span>
   </footer>
 </main>
