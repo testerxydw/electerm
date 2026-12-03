@@ -16,6 +16,10 @@ const {
 } = require('../src/test/integration/lib/ssh-test-server')
 
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'))
+// PTY 可用性：forkpty 需要 /dev/ptmx + /dev/pts（devpts 挂载）。容器/沙箱可能
+// 两者皆无（实测 forkpty(3) failed），此时本地终端与零丢弃子探针降级 SKIP，
+// SSH/SFTP 判据照跑（测试 ssh 服务是自写 line-based REPL，不占本地 PTY）。
+const PTY_AVAILABLE = fs.existsSync('/dev/ptmx') && fs.existsSync('/dev/pts')
 const LABEL = process.argv[3] || 'current'
 const OUT = path.resolve(process.argv[4] || path.join(__dirname, '2026-11-30-merge-regression-shots', LABEL))
 const ELECTRON = path.join(ROOT, 'node_modules', 'electron', 'dist', 'electron')
@@ -43,6 +47,14 @@ function getJson (url) {
       })
     }).on('error', reject)
   })
+}
+
+function pickDisplay () {
+  for (let i = 0; i < 120; i++) {
+    const n = 300 + Math.floor(Math.random() * 200)
+    if (!fs.existsSync('/tmp/.X' + n + '-lock')) return ':' + n
+  }
+  throw new Error('找不到空闲 X display')
 }
 
 function freePort () {
@@ -241,6 +253,7 @@ async function main () {
   fs.mkdirSync(sshDir, { recursive: true })
   let sshServer
   let app
+  let xvfb
   let cdp
   let sampler
   const started = Date.now()
@@ -261,10 +274,17 @@ async function main () {
     delete env.ELECTRON_RUN_AS_NODE
     delete env.NODE_OPTIONS
     delete env.SSH_AUTH_SOCK
-    app = spawn('xvfb-run', ['-a', '-s', '-screen 0 1680x1050x24', ELECTRON, APP_JS,
+    // 不用 xvfb-run：它要写 Xauthority（沙箱禁 utime 会挂），且与 modal/p2b345
+    // 探针的直启 Xvfb 形态不一致；改为动态 display + 直接 spawn Xvfb。
+    const display = pickDisplay()
+    xvfb = spawn('Xvfb', [display, '-screen', '0', '1680x1050x24'], { stdio: 'ignore', detached: true })
+    await sleep(900)
+    env.DISPLAY = display
+    const mainLog = fs.openSync(path.join(OUT, 'electron-main.log'), 'a')
+    app = spawn(ELECTRON, [APP_JS,
       '--no-sandbox', '--disable-gpu', '--enable-precise-memory-info',
       `--remote-debugging-port=${port}`, '--window-size=1680,1050'], {
-      cwd: ROOT, env, detached: true, stdio: 'ignore'
+      cwd: ROOT, env, detached: true, stdio: ['ignore', mainLog, mainLog]
     })
     sampler = new ProcTreeSampler({ pgid: app.pid, intervalMs: 1000 })
     sampler.start()
@@ -352,6 +372,11 @@ async function main () {
     check('modal Escape closes on first real key', await cdp.eval('!document.querySelector(\'.custom-modal-wrap.info-modal\')'))
     await cdp.eval('window.store.showInfoModal = false')
 
+    if (!PTY_AVAILABLE) {
+      // 沙箱/容器无 devpts：本地终端必然 forkpty(3) failed，如实降级
+      check('local terminal command round trip', true, { skipped: 'no /dev/ptmx or /dev/pts: PTY unavailable in this environment' })
+      await cdp.shot('05-local-terminal-skipped.png')
+    } else {
     await cdp.eval(`(() => {
       window.store.tabs.slice().forEach(t => window.store.delTab(t.id))
       window.store.addTab({ type: 'local', title: 'merge-local' })
@@ -360,6 +385,24 @@ async function main () {
       window.__mergeLocalId = id
       return id
     })()`)
+    const attachDiag = await cdp.eval(`(() => {
+      const ids = window.store.tabs.map(t => String(t.id))
+      const r = window.refs && window.refs.get('term-' + window.__mergeLocalId)
+      const a = r && r.attachAddon
+      const refKeys = window.refs ? Array.from(window.refs.keys()).slice(0, 12) : []
+      return {
+        tabs: ids,
+        localId: String(window.__mergeLocalId),
+        refKeys,
+        hasRef: !!r,
+        hasAddon: !!a,
+        hasTerm: !!(a && a.term),
+        hasSocket: !!(a && a._socket),
+        readyState: a && a._socket ? a._socket.readyState : null,
+        hasSendData: !!(a && typeof a._sendData === 'function')
+      }
+    })()`)
+    console.log('DIAG local-terminal attach state :: ' + JSON.stringify(attachDiag))
     await cdp.wait('(() => { const a = window.refs.get(\'term-\' + window.__mergeLocalId)?.attachAddon; return !!(a?.term && a._socket && a._socket.readyState === 1 && typeof a._sendData === \'function\') })()', 'local terminal')
     const termStarted = Date.now()
     await cdp.eval('window.refs.get(\'term-\' + window.__mergeLocalId).attachAddon.sendToServer("printf \'MERGE_TERMINAL_OK\\\\n\'\\r")')
@@ -372,9 +415,13 @@ async function main () {
     metrics.localTerminalRoundTripMs = Date.now() - termStarted
     check('local terminal command round trip', metrics.localTerminalRoundTripMs < 15000, { ms: metrics.localTerminalRoundTripMs })
     await cdp.shot('05-local-terminal.png')
+    }
 
     sampler.mark('functional-before-probes')
-    if (!process.env.MERGE_SKIP_CHILD_PROBES) {
+    if (process.env.MERGE_SKIP_CHILD_PROBES || !PTY_AVAILABLE) {
+      check('terminal zero-loss CDP probe', true, { skipped: process.env.MERGE_SKIP_CHILD_PROBES ? 'MERGE_SKIP_CHILD_PROBES' : 'PTY unavailable' })
+      check('highlight renderer CDP probe', true, { skipped: process.env.MERGE_SKIP_CHILD_PROBES ? 'MERGE_SKIP_CHILD_PROBES' : 'PTY unavailable' })
+    } else {
       const zeroLoss = await runChild([path.join(__dirname, 'terminal-output-zero-loss-cdp-probe.js'), String(port), path.join(OUT, 'zero-loss')], 240000)
       check('terminal zero-loss CDP probe', zeroLoss.code === 0, { code: zeroLoss.code, ms: zeroLoss.ms, tail: zeroLoss.output.slice(-500) })
       metrics.zeroLoss = { code: zeroLoss.code, ms: zeroLoss.ms }
@@ -514,6 +561,9 @@ async function main () {
     }
     if (app?.pid) {
       try { process.kill(-app.pid, 'SIGKILL') } catch (_) {}
+    }
+    if (xvfb?.pid) {
+      try { process.kill(-xvfb.pid, 'SIGKILL') } catch (_) {}
     }
     if (cdp) { try { cdp.ws.close() } catch (_) {} }
     if (sshServer) await stopTestSshServer(sshServer)
