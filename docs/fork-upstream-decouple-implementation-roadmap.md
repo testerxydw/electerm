@@ -4,7 +4,7 @@
 > 上游分析见 `docs/fork-upstream-decouple-design.md`（v2，冲突根因/成本模型）、`docs/fork-upstream-isolation-design.md`（v3，接口洞/隔离契约）。
 > 本文不复述分析，只回答三件事：**现在到哪一步了、接下来按什么顺序做、每步怎么验收**。
 > 状态基线：merge-base `6f0ec43c`，差异 2028 文件 / 本地新增 1700 / 产品代码 M 面 262（原口径）。
-> **落地进度（2026-12-02 更新，HEAD `e394f6a0e` + P2 批次 5 收口提交）**：P1 全部落地（9/9，7 commits）；P2 批次 1–6 已落地、专项批次排队；已落地 17 文件 M 面 **5255/1176 → 1047/307（−80%）**，其中批次 3 关联对 `tabs/tab.jsx` + `store/tab.js` 单独看是 **637 → 268 变更行（−58%）**、批次 4 `store/common.js` **93 → 41（−56%）**、批次 5 `app/server/session-ssh.js` **186 → 54（−71%）**、批次 6 `session/session-control.jsx` **171 → 82（−52%）**；mounts 22→17（本地→本地挂载随外提消除）。逐项见 §2.1/§2.2 的落地标注。
+> **落地进度（2026-12-03 更新，HEAD `c48821eff`）**：P1 全部落地（9/9）；P2 批次 1–6 + 4 个专项 L3 fork 全部落地；**批次 7 落地 `ac855f7c5`**（term-search / footer-entry / batch-input 三文件 L3 整文件 fork，宿主 numstat 0/0，M 面 −782 行，`upstream-baselines.json` 9→12 条）；**P4 白名单 dry-run 报告落地 `fef5f322f`**（11 条存量白名单 + 只读报告脚本 + 11 tests，历史重放 31 冲突白名单零命中）；**P3 批次 1 落地 `c48821eff`**（file-item 4→3 hunks + 地板盘点：剩余高 hunk 文件多为 B 型语义交织已在地板）。全量 unit-ci（Node 24）：**fail 21（全为已知红族 ai-http/i18n/desktop-update/zmodem/ai-role）/ cancelled 0**，与批次 7 前基线逐条一致、零新增。未验证项：实机 CDP 回归（SSH/SFTP/DB/终端渲染）、打包版回归、Windows/macOS。逐项见 §2.1/§2.2/§1.2 的落地标注。
 
 ---
 
@@ -31,8 +31,8 @@
 |---|---|
 | **P1 高 ROI 解耦（9 文件）** | ✅ **全部落地**（commits `8697aea6b`…`1267e690c`）。13 文件批量总账 4420/1095 → 769/222（−83%）（含 P2 批次 1/2；加批次 3/4/5 后 17 文件 5255/1176 → 1047/307）；highlight-addon 与 attach-addon-custom 整文件 fork 归零回上游基线（sha256 逐字节 = 基线）。逐项结果见 §2.1 |
 | **P2 中 ROI** | 🔄 进行中：批次 1（vnc/rdp/spice 三件套 L3 fork，−1414 行）✅ `1d4814c22`；批次 2（mcp-handler DB API 外提，−256 行）✅ `3ff1222d3`；批次 3（tab.jsx + store/tab.js 关联对，add 581→210）✅ `43863dc98`（含 3 处前批次破损修复）；批次 4（store/common.js 外提，add 83→29）✅ `e394f6a0e`；批次 5（session-ssh 隧道运行时下沉，add 171→39）✅ 收口提交；批次 6（session-control 5 个 renderer 外提，add 142→52，变更行 171→82）✅ `674add6e0`；专项批次（`agent.js` 292/34 → **0/0**、`layout.jsx` 123/43 → **0/0**）✅ `41e5d7cdd` / `c219d10b2`，同法另 fork 掉 `keywords-form.jsx`（620/107 → **0/0**）与 `keyword-presets.js`（612/187 → **0/0**）✅ `f91078e7a` / `a40f911aa`，四处宿主 sha256 逐字节 = 基线；tree-list 建议接受不动（归 P3）。逐项见 §2.2 |
-| **P3 批量廉价** | 未开始（51 个 I/A 型小改；tree-list 多选织入建议在本阶段"接受"） |
-| **P4 白名单** | ⚠ **方案已改**（用户 2026-11-30 拍板）：原文的 `git checkout 6f0ec43c -- <5 文件>` 是数据丢失级操作——5 个白名单文件合计上千行本地定制（如 `keyword-presets.js` +612/−187），整文件覆盖会全部抹掉。改为 **dry-run 报告脚本**：只输出"哪些白名单文件会在下次 merge 冲突、最小人工处理集合"，绝不覆盖工作区。未实施 |
+| **P3 批量廉价** | 🔄 批次 1 落地 `c48821eff`：`file-item.jsx` 4→3 hunks（getMenu 去 `name` 解构依赖，行为零变更；`remote-archive-ui.spec.js` 字面断言随之放宽为闸语义）。**地板盘点结论（2026-12-03 实测）**：剩余高 hunk 文件多为 B 型语义交织、已在数学地板，不做无效搬迁——`term-init.js`（8 hunks，全是 await 后竞态闸）/ `webview-handler.js`（5，注册/清理/注入点）/ `widget-instance-detail.jsx`（4，UI 语义位）/ `constants.js`（9，上游结构上的值改，非追加）/ `setting-terminal.jsx`、`form-renderer.jsx`、`fields.jsx`（表单项按显示序织入）；`layout-item.jsx` / `on-tab-drop.js` / `preload.js` 已 ≤1 hunk。51 个小改的原清单经 P1/P2 fork 战役后已大量消失，P3 剩余工作 = 逐个核地板 + 个别纯追加文件（见 §6.4 更新） |
+| **P4 白名单** | ✅ **落地** `fef5f322f`：`src/build/decouple/whitelist.json`（11 条存量，只存身份与理由不存派生值）+ `src/build/bin/whitelist-conflict-report.js`（只读 dry-run：M 面现状 + 重放窗口冲突面 + 最小人工处理集合；no-signal exit 2；stale=已归零该摘牌、missing=路径错，`--gate` 下 exit 1）+ 契约 spec 11 tests（摘牌棘轮：白名单文件 M 面 ≠ 0/0；只读层静态锁：源码禁写文件与变更类 git 子命令）。**实测背书**：历史重放 126cc1b6→6f0ec43c 的 31 个冲突文件里白名单**零命中**（keywords-form 已 fork 摘牌）——"主动接受 churn"的决策拿到了第一份数据 |
 | **值篡改 `error` 清零** | `treeEditorRowHeight`/`borderRadius` 已转 `registered`（契约锁定） | ✅ 已解决，确认无 `error` |
 
 ---
@@ -211,6 +211,13 @@
 
 **目标不是减行数，是减 hunk 数**。规则：每个上游文件 ≤1 个不连续新增块 + 哨兵首行。优先 `main.jsx`（已在 P1）、`term-init.js`、`file-item.jsx`（+92/−0 纯追加也冲突）、`layout-item.jsx`、`on-tab-drop.js`、`preload.js`。
 
+> **2026-12-03 批次 1 落地后的盘点结论**：原 51 个清单经 P1/P2 fork 战役已大量消失；对现存 M 面全量扫描（hunks ≥3）后的分类——
+> - **已收敛**：`file-item.jsx` 4→3（`c48821eff`）；`layout-item.jsx` / `on-tab-drop.js` / `preload.js` 已 ≤1 hunk。
+> - **B 型地板（不做无效搬迁）**：`term-init.js` 8 hunks（全部是 await 之后的竞态闸，语义位置不可移动）、`webview-handler.js` 5（监听注册/清理/头注入点）、`widget-instance-detail.jsx` 4（UI 语义位）、`session.jsx` / `terminal.jsx` / `term-socket.js`（交织型宿主）。
+> - **值改不是追加**：`constants.js` 9 hunks 里多为上游结构上的值改（sidebarWidth/footerHeight/instSftpKeys 插入），纯追加部分与邻近上游常量内聚，不搬。
+> - **表单/样式织入**：`setting-terminal.jsx`（8）、`form-renderer.jsx`（12）、`fields.jsx`（6）按显示序织入上游 JSX，合并序即 UI 序，不可集中；`tabs.styl` 23 hunks 含 44 行删除（非纯追加），S 型外置不适用。
+> - P3 剩余 = 逐个核地板的工时，而非批量搬迁；后续只在发现"纯追加可集中"的新样本时单点处理。
+
 ### 阶段 4：P4 白名单——⚠ 方案已改（用户 2026-11-30 拍板）：dry-run 报告，不做还原
 
 ~~建 `src/build/decouple/restore-upstream.sh`~~ → **改为 dry-run 报告脚本** `src/build/decouple/whitelist-conflict-report.js`：
@@ -339,13 +346,13 @@ git merge-tree --write-tree --name-only <本地父> <上游父>
 | `test/unit-ci/keyword-presets.spec.js` | 511/44 | 配套关键字面 |
 | `client/components/layout/layout-alg.js` | 266/235 | layout 专项 |
 | `test/unit-ci/highlight-addon.spec.js` | 439/5 | 配套 P1-4 |
-| `client/components/terminal/term-search.jsx` | 120/210 | 无批次 |
-| `client/components/ai/agent.js` | **292/34** | **专项批次**（待 QA 后放行） |
-| `client/components/footer/footer-entry.jsx` | 183/70 | 底栏/隧道相关 |
-| `client/components/tree-list/tree-list.jsx` + `.styl` | 230/8 + 195/18 | 无批次 |
+| `client/components/terminal/term-search.jsx` | **0/0**（批次 7 已 fork，`ac855f7c5`） | 宿主回归基线，实现迁 `term-search-local.jsx` |
+| `client/components/ai/agent.js` | **292/34** → **0/0**（专项已落地 `41e5d7cdd`） | 宿主回归基线，实现迁 `agent-local.js` |
+| `client/components/footer/footer-entry.jsx` | **0/0**（批次 7 已 fork，`ac855f7c5`） | 宿主回归基线，实现迁 `footer-entry-local.jsx` |
+| `client/components/tree-list/tree-list.jsx` + `.styl` | 230/8 + 195/18 | 无批次（评估结论：接受不动） |
 | `client/store/tab.js` | 131/54 | P2 批次 3（已落地） |
-| `client/components/layout/layout.jsx` | **123/43** | **专项批次**（待 QA 后放行） |
-| `client/components/footer/batch-input.jsx` | 25/174 | 底栏相关 |
+| `client/components/layout/layout.jsx` | **0/0**（专项已落地 `c219d10b2`） | 宿主回归基线，实现迁 `layout-local.jsx` |
+| `client/components/footer/batch-input.jsx` | **0/0**（批次 7 已 fork，`ac855f7c5`） | 宿主回归基线，实现迁 `batch-input-local.jsx` |
 
 **三条读数**：
 
