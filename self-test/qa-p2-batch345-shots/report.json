@@ -1,0 +1,208 @@
+{
+  "at": "2026-12-03T02:25:52.915Z",
+  "head": "4dda3cd53",
+  "appRoot": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm",
+  "total": 33,
+  "passed": 30,
+  "failed": 3,
+  "results": [
+    {
+      "id": "A1",
+      "name": "审计中心 openAuditCenter() → 弹层 DOM 出现 < 600ms（3 次取最大）",
+      "ok": true,
+      "detail": "max=89ms trials=[76,89,72]"
+    },
+    {
+      "id": "A2",
+      "name": "审计中心 closeAuditCenter() → 弹层 DOM 消失 < 600ms（3 次取最大）",
+      "ok": true,
+      "detail": "max=11ms trials=[5,9,11]"
+    },
+    {
+      "id": "B1",
+      "name": "审计中心首屏出数据（total>0 且可见行数一致）",
+      "ok": true,
+      "detail": "total=28 visible=28"
+    },
+    {
+      "id": "B2",
+      "name": "类型筛选：点第一组 facet 首项后可见行数收敛（< 全量）",
+      "ok": true,
+      "detail": "rows 28 → 24"
+    },
+    {
+      "id": "B3",
+      "name": "主机筛选：点主机 facet 首项后可见行数收敛",
+      "ok": true,
+      "detail": "rows 28 → 19"
+    },
+    {
+      "id": "B4",
+      "name": "日期筛选：点日期 facet 首项后可见行数 ≤ 当前可见行数且 > 0",
+      "ok": true,
+      "detail": "rows 28 → 15"
+    },
+    {
+      "id": "B5",
+      "name": "关键字搜索：输入主机名后可见行数收敛到匹配子集",
+      "ok": true,
+      "detail": "rows 28 → 9"
+    },
+    {
+      "id": "B6",
+      "name": "点行选中后出现详情面板（含主机等字段）",
+      "ok": true,
+      "detail": "连接 2026-12-03 10:24:28 主机地址 10.0.0.9 用户 root 连接方式 ssh 时长 — 大小 — 产物 — 详情 qa0 这条来自历史记录，本身不对应日志文件。 日志尾部 只有 .log 有可读的尾部；录制请用"
+    },
+    {
+      "id": "B7",
+      "name": "日志尾部读取：600 行文件只读尾部 500 行",
+      "ok": true,
+      "detail": "lines=500"
+    },
+    {
+      "id": "B8",
+      "name": "导出 CSV：文件非空，数据行数 = 屏幕可见行数",
+      "ok": false,
+      "detail": "未生成文件 writes=[]"
+    },
+    {
+      "id": "B9",
+      "name": "导出 Markdown：文件非空，表体行数 = 屏幕可见行数",
+      "ok": false,
+      "detail": "未生成文件 writes=[]"
+    },
+    {
+      "id": "C0",
+      "name": "批次3 的 8 个 Store 方法都挂在 store 上（extendTabLocalApis 已调用）",
+      "ok": true,
+      "detail": "missing=[]"
+    },
+    {
+      "id": "C0b",
+      "name": "批次4 的 3 个 Store 方法都挂在 store 上（extendCommonLocalApis 已调用）",
+      "ok": true,
+      "detail": "missing=[]"
+    },
+    {
+      "id": "C1",
+      "name": "右键菜单含：关闭左侧 / 关闭全部 / 分屏水平 / 分屏垂直 / 选色",
+      "ok": true,
+      "detail": "missing=[] items=[\"关闭 alt+w\",\"关闭其他连接\",\"关闭左侧页签\",\"关闭全部页签\",\"本地终端\",\"复制 alt+c\",\"水平拆分 alt+w alt+h\",\"垂直拆分 alt+w alt+v\",\"将标签页复制到下一个分栏 alt+/\",\"重命名\",\"固定\",\"设置页签颜色\",\"刷新 alt+r\",\"重新加载全部 alt+y\"]"
+    },
+    {
+      "id": "C2",
+      "name": "条件项门控：单窗格无「迁移」、已关闭栈空无「重开」",
+      "ok": true,
+      "detail": "noMove=true noReopen=true"
+    },
+    {
+      "id": "C3",
+      "name": "真点「关闭左侧」：左侧页签被关闭并压入已关闭栈",
+      "ok": true,
+      "detail": "tabs 4 → 1, closedTabs=2"
+    },
+    {
+      "id": "C4",
+      "name": "真点「重开已关闭页签」：栈顶快照重开成新页签",
+      "ok": true,
+      "detail": "items=[\"关闭 alt+w\",\"关闭其他连接\",\"关闭全部页签\",\"重新打开已关闭的页签\",\"本地终端\",\"复制 alt+c\",\"水平拆分 alt+w alt+h\",\"垂直拆分 alt+w alt+v\",\"将标签页复制到下一个分栏 alt+/\",\"重命名\",\"固定\",\"设置页签颜色\",\"刷新 alt+r\",\"重新加载全部 alt+y\"] tabs 1 → 2, closedTabs 2 → 1"
+    },
+    {
+      "id": "C5",
+      "name": "真点「分屏（水平）」：布局切到左右分栏且页签迁入新窗格",
+      "ok": true,
+      "detail": "layout c1 → c2 batches=[0,1]"
+    },
+    {
+      "id": "C6",
+      "name": "多窗格时菜单出现「迁移到窗格」，真点后该页签 batch 改变",
+      "ok": true,
+      "detail": "item=\"迁移到窗格 2\" batches [0,1] → [1,1]"
+    },
+    {
+      "id": "C7",
+      "name": "真点「关闭全部」：当前窗格页签清零且已关闭栈累积（不抛 TypeError）",
+      "ok": true,
+      "detail": "tabs 2 → 0, closedTabs=3"
+    },
+    {
+      "id": "C8",
+      "name": "菜单操作全程零未捕获异常（右键关闭左侧/全部路径）",
+      "ok": true,
+      "detail": "无异常"
+    },
+    {
+      "id": "C3b",
+      "name": "真点「关闭其他」：只保留右键那一个页签，其余压入已关闭栈",
+      "ok": true,
+      "detail": "item=\"关闭其他连接\" tabs 3 → 1, closedTabs 3 → 5, survivor=[\"Chc-Pa7_2026-12-03-10-25-24\"], target=Chc-Pa7_2026-12-03-10-25-24"
+    },
+    {
+      "id": "C5b",
+      "name": "真点「分屏（垂直）」：布局 c1 → r2（上下两行）且页签迁入新窗格",
+      "ok": true,
+      "detail": "item=\"垂直拆分 alt+w alt+v\" layout c1 → r2, batches [0,0] → [0,1]"
+    },
+    {
+      "id": "C9",
+      "name": "真点「选色」→ 色卡打开且点色点后写进 tab.color（徽标跟着变色）",
+      "ok": true,
+      "detail": "chip=\"● #0366d6\" color=#0366d6 badgeBg=rgb(3, 102, 214)"
+    },
+    {
+      "id": "C10",
+      "name": "设过色后菜单出现「清除页签颜色」，真点后 tab.color 被删除",
+      "ok": true,
+      "detail": "color after clear=null"
+    },
+    {
+      "id": "D1",
+      "name": "拖页签到另一窗格：页签迁到目标 batch",
+      "ok": false,
+      "detail": "batches [0,1] → [0,1] carried=\"{\\\"type\\\":\\\"database\\\",\\\"from\\\":\\\"quick-connect\""
+    },
+    {
+      "id": "D2",
+      "name": "原窗格被搬空后自动收起（autoCloseEmptyPane=true）",
+      "ok": true,
+      "detail": "layout c2 → c1"
+    },
+    {
+      "id": "E1",
+      "name": "底栏「传输」图标真点：打开传输面板 / 再点关闭",
+      "ok": true,
+      "detail": "before={\"visible\":false,\"tab\":\"ai\",\"transferDom\":false,\"monitorDom\":false} open={\"visible\":true,\"tab\":\"transfer\",\"transferDom\":true,\"monitorDom\":false} close={\"visible\":false,\"tab\":\"transfer\",\"transferDom\":false,\"monitorDom\":false}"
+    },
+    {
+      "id": "E2",
+      "name": "底栏「监控」图标真点：打开监控面板 / 再点关闭",
+      "ok": true,
+      "detail": "open={\"visible\":true,\"tab\":\"monitor\",\"transferDom\":false,\"monitorDom\":true} close={\"visible\":false,\"tab\":\"monitor\",\"transferDom\":false,\"monitorDom\":false}"
+    },
+    {
+      "id": "F1",
+      "name": "setPendingAiPrompt(\"\") 空文本不递交、不抛异常",
+      "ok": true,
+      "detail": "{\"ok\":true,\"pending\":null}"
+    },
+    {
+      "id": "F2",
+      "name": "有文本时 prompt 正确落位（text/autoSubmit/nonce/source 齐全）",
+      "ok": true,
+      "detail": "{\"ok\":true,\"text\":\"select * from qa_demo\",\"autoSubmit\":true,\"nonce\":1,\"sourceTab\":\"qa-tab\",\"aiPanel\":\"ai\",\"session\":\"YA_GEVJ\"}"
+    },
+    {
+      "id": "F3",
+      "name": "同一段文字连交两次 nonce 递增（面板能识别成两次）",
+      "ok": true,
+      "detail": "nonce 1 → 2"
+    },
+    {
+      "id": "F4",
+      "name": "A–F 全流程零未捕获异常（渲染层）",
+      "ok": true,
+      "detail": "无异常 阶段快照=[\"boot:0\",\"B-audit:0\",\"C-tabmenu:0\",\"D-drag:0\",\"E-panels:0\"]"
+    }
+  ]
+}

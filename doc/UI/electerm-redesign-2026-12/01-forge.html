@@ -1,0 +1,1428 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORGE · electerm 概念 A</title>
+<style>
+  :root {
+    --bg: #090a0c;
+    --bg-2: #0d0f12;
+    --panel: #12151a;
+    --panel-2: #171b21;
+    --panel-3: #1d222a;
+    --line: #242a33;
+    --line-2: #333c48;
+    --text: #dde3ea;
+    --dim: #8a94a2;
+    --faint: #5b6572;
+    --amber: #ffb020;
+    --amber-2: #ffd27a;
+    --amber-wash: rgba(255, 176, 32, .12);
+    --green: #6fe08a;
+    --red: #ff6b5e;
+    --blue: #6fb3ff;
+    --violet: #b79cff;
+    --cyan: #5fd6d0;
+    --mono: "思源等宽", "Source Han Mono SC", "JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+    --sans: "思源黑体", "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --radius: 4px;
+    --shadow: 0 18px 48px rgba(0, 0, 0, .55);
+    --dur: 180ms;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  ::selection { background: rgba(255, 176, 32, .28); color: #fff; }
+
+  .app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(900px 420px at 78% -10%, rgba(255, 176, 32, .07), transparent 60%),
+      radial-gradient(700px 380px at 8% 108%, rgba(95, 214, 208, .05), transparent 65%),
+      var(--bg);
+    position: relative;
+  }
+
+  /* CRT texture */
+  .crt {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .018) 0 1px, transparent 1px 3px);
+    mix-blend-mode: screen;
+  }
+  .crt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0, 0, 0, .42) 100%);
+  }
+
+  /* ---------- title bar ---------- */
+  .titlebar {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent), var(--bg-2);
+    position: relative;
+    z-index: 20;
+  }
+  .traffic { display: flex; gap: 7px; margin-right: 6px; }
+  .traffic i {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #2b313a; border: 1px solid #3a424e;
+  }
+  .traffic i:first-child { background: #4a2a28; border-color: #6d3a36; }
+  .traffic i:nth-child(2) { background: #4a4028; border-color: #6d5f36; }
+  .traffic i:nth-child(3) { background: #284a33; border-color: #366d4a; }
+
+  .brand { display: flex; align-items: center; gap: 9px; letter-spacing: .18em; font-family: var(--mono); font-size: 11px; font-weight: 700; }
+  .brand-mark {
+    width: 22px; height: 22px;
+    display: grid; place-items: center;
+    background: var(--amber);
+    color: #141004;
+    font-size: 12px;
+    font-weight: 800;
+    clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
+    box-shadow: 0 0 18px rgba(255, 176, 32, .35);
+  }
+  .brand .slash { color: var(--faint); }
+  .brand .concept { color: var(--amber); }
+
+  .env-chip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 10px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    background: rgba(255, 255, 255, .015);
+  }
+  .led { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px var(--green); animation: pulse 2.4s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+  .titlebar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .palette-trigger {
+    display: flex; align-items: center; gap: 9px;
+    height: 27px; padding: 0 8px 0 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    color: var(--dim);
+    font-size: 11px;
+    transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .palette-trigger:hover { border-color: var(--amber); color: var(--text); }
+  .kbd {
+    font-family: var(--mono); font-size: 10px;
+    padding: 2px 5px;
+    border: 1px solid var(--line-2);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    color: var(--dim);
+    background: var(--bg);
+    white-space: nowrap;
+  }
+  .sync { font-family: var(--mono); font-size: 10px; color: var(--faint); letter-spacing: .08em; }
+  .icon-btn {
+    width: 27px; height: 27px;
+    display: grid; place-items: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--dim);
+    transition: var(--dur) var(--ease);
+  }
+  .icon-btn:hover { background: var(--panel-2); border-color: var(--line-2); color: var(--text); }
+  .ic { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- body ---------- */
+  .body { flex: 1; display: flex; min-height: 0; }
+
+  /* rail */
+  .rail {
+    flex: 0 0 56px;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 12px 0;
+    gap: 4px;
+    border-right: 1px solid var(--line);
+    background: var(--bg-2);
+    z-index: 15;
+  }
+  .rail-btn {
+    position: relative;
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--faint);
+    transition: var(--dur) var(--ease);
+  }
+  .rail-btn:hover { color: var(--text); background: var(--panel-2); border-color: var(--line); }
+  .rail-btn.active { color: var(--amber); background: var(--amber-wash); border-color: rgba(255, 176, 32, .3); }
+  .rail-btn.active::before {
+    content: ""; position: absolute; left: -9px; top: 9px; bottom: 9px; width: 2px;
+    background: var(--amber); box-shadow: 0 0 10px var(--amber);
+  }
+  .rail-btn[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%) translateX(-4px);
+    background: var(--panel-3); border: 1px solid var(--line-2);
+    color: var(--text); font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+    padding: 4px 8px; border-radius: 3px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: var(--dur) var(--ease); z-index: 80;
+  }
+  .rail-btn[data-tip]:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+  .rail-spacer { flex: 1; }
+
+  /* sidebar */
+  .sidebar {
+    flex: 0 0 252px;
+    display: flex; flex-direction: column;
+    border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .012), transparent 140px), var(--panel);
+    transition: margin-left 220ms var(--ease), opacity 180ms var(--ease);
+    min-width: 0;
+    z-index: 10;
+  }
+  .sidebar.hidden { margin-left: -252px; opacity: 0; pointer-events: none; }
+  .side-head { padding: 14px 14px 10px; display: flex; align-items: center; gap: 8px; }
+  .side-title { font-family: var(--mono); font-size: 10px; letter-spacing: .2em; color: var(--dim); font-weight: 700; }
+  .count-chip {
+    font-family: var(--mono); font-size: 9px; color: var(--amber);
+    border: 1px solid rgba(255, 176, 32, .35); background: var(--amber-wash);
+    border-radius: 999px; padding: 1px 6px; letter-spacing: .06em;
+  }
+  .side-head .spacer { flex: 1; }
+  .add-btn {
+    width: 22px; height: 22px; display: grid; place-items: center;
+    border: 1px dashed var(--line-2); border-radius: 3px; background: transparent; color: var(--dim);
+    transition: var(--dur) var(--ease);
+  }
+  .add-btn:hover { color: var(--amber); border-color: var(--amber); border-style: solid; }
+  .search-wrap { padding: 0 12px 10px; position: relative; }
+  .search-wrap .ic { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); width: 13px; height: 13px; color: var(--faint); }
+  .search {
+    width: 100%; height: 28px;
+    padding: 0 10px 0 30px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text); font-size: 11px;
+    outline: none;
+    transition: var(--dur) var(--ease);
+  }
+  .search:focus { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(255, 176, 32, .12); }
+  .search::placeholder { color: var(--faint); }
+
+  .tree { flex: 1; overflow-y: auto; padding: 2px 8px 12px; }
+  .tree::-webkit-scrollbar, .term-scroll::-webkit-scrollbar, .file-list::-webkit-scrollbar, .db-rows::-webkit-scrollbar { width: 8px; height: 8px; }
+  .tree::-webkit-scrollbar-thumb, .term-scroll::-webkit-scrollbar-thumb, .file-list::-webkit-scrollbar-thumb, .db-rows::-webkit-scrollbar-thumb { background: #2a313b; border-radius: 8px; }
+  .group { margin-top: 8px; }
+  .group-head {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 6px; color: var(--dim);
+    font-family: var(--mono); font-size: 9px; letter-spacing: .18em; font-weight: 700;
+    text-transform: uppercase;
+  }
+  .group-head .chev { width: 10px; height: 10px; transition: transform var(--dur) var(--ease); }
+  .group.open .chev { transform: rotate(90deg); }
+  .group-head .g-count { margin-left: auto; color: var(--faint); letter-spacing: .05em; }
+  .group-items { display: none; }
+  .group.open .group-items { display: block; }
+  .host {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 8px 7px 19px;
+    border-radius: 3px;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+    transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    position: relative;
+  }
+  .host:hover { background: var(--panel-2); }
+  .host.active { background: var(--amber-wash); border-left-color: var(--amber); }
+  .host .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex: 0 0 auto; box-shadow: 0 0 6px rgba(111, 224, 138, .6); }
+  .host .dot.idle { background: var(--faint); box-shadow: none; }
+  .host .dot.warn { background: var(--amber); box-shadow: 0 0 6px rgba(255, 176, 32, .5); }
+  .host-main { min-width: 0; }
+  .host-name { display: block; font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .host.active .host-name { color: var(--amber-2); }
+  .host-meta { display: block; font-family: var(--mono); font-size: 9px; color: var(--faint); margin-top: 2px; letter-spacing: .04em; }
+  .tag {
+    margin-left: auto; font-family: var(--mono); font-size: 8px; letter-spacing: .08em;
+    padding: 1px 4px; border: 1px solid var(--line-2); border-radius: 2px; color: var(--dim);
+  }
+  .tag.db { color: var(--blue); border-color: rgba(111, 179, 255, .35); }
+  .tag.ftp { color: var(--cyan); border-color: rgba(95, 214, 208, .35); }
+
+  .side-foot {
+    border-top: 1px solid var(--line);
+    padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 7px;
+    font-family: var(--mono); font-size: 9px; color: var(--faint); letter-spacing: .06em;
+  }
+  .side-foot .row { display: flex; justify-content: space-between; }
+  .side-foot b { color: var(--dim); font-weight: 500; }
+
+  /* ---------- workspace ---------- */
+  .workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+
+  .tabs {
+    height: 38px; flex: 0 0 38px;
+    display: flex; align-items: stretch;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-2);
+    padding-right: 6px;
+    overflow: hidden;
+  }
+  .tab {
+    position: relative;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px;
+    max-width: 220px;
+    border: 0; border-right: 1px solid var(--line);
+    background: transparent;
+    color: var(--dim);
+    font-size: 11px;
+    white-space: nowrap;
+    transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .tab .ic { width: 13px; height: 13px; opacity: .8; }
+  .tab:hover { color: var(--text); background: rgba(255, 255, 255, .02); }
+  .tab.active {
+    color: var(--text);
+    background: linear-gradient(180deg, rgba(255, 176, 32, .1), transparent 80%), var(--panel);
+  }
+  .tab.active::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: var(--amber); box-shadow: 0 0 12px rgba(255, 176, 32, .7);
+  }
+  .tab.active .ic { color: var(--amber); opacity: 1; }
+  .tab .close { margin-left: 2px; width: 15px; height: 15px; display: grid; place-items: center; border: 0; background: transparent; color: var(--faint); border-radius: 2px; }
+  .tab .close:hover { background: var(--panel-3); color: var(--text); }
+  .tab .close .ic { width: 10px; height: 10px; }
+  .tab-add { width: 34px; display: grid; place-items: center; border: 0; background: transparent; color: var(--faint); }
+  .tab-add:hover { color: var(--amber); background: rgba(255, 255, 255, .02); }
+  .tabs-tools { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+
+  .views { flex: 1; min-height: 0; position: relative; }
+  .view { position: absolute; inset: 0; display: none; flex-direction: column; }
+  .view.active { display: flex; animation: viewIn 260ms var(--ease); }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+  /* session bar */
+  .session-bar {
+    height: 34px; flex: 0 0 34px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    font-family: var(--mono); font-size: 10px; color: var(--faint);
+    letter-spacing: .05em;
+  }
+  .crumb { display: flex; align-items: center; gap: 7px; white-space: nowrap; overflow: hidden; }
+  .crumb b { color: var(--dim); font-weight: 500; }
+  .crumb .sep { color: #3d4551; }
+  .crumb .cur { color: var(--text); }
+  .live { margin-left: 4px; display: inline-flex; align-items: center; gap: 5px; color: var(--green); font-size: 9px; letter-spacing: .12em; }
+  .live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 7px var(--green); }
+  .session-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+  .sbtn {
+    display: flex; align-items: center; gap: 6px;
+    height: 24px; padding: 0 8px;
+    border: 1px solid transparent; border-radius: 3px;
+    background: transparent; color: var(--dim);
+    font-family: var(--mono); font-size: 9px; letter-spacing: .08em;
+    transition: var(--dur) var(--ease);
+  }
+  .sbtn:hover { color: var(--text); border-color: var(--line-2); background: var(--panel-2); }
+  .sbtn.on { color: var(--amber); border-color: rgba(255, 176, 32, .35); background: var(--amber-wash); }
+
+  /* terminal */
+  .term-shell { flex: 1; min-height: 0; display: flex; }
+  .term-main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+  .term-scroll {
+    flex: 1; overflow-y: auto;
+    padding: 16px 20px 20px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .022) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-position: -1px -1px;
+  }
+  .tline { white-space: pre-wrap; word-break: break-word; }
+  .tline.dim { color: var(--faint); }
+  .tline.muted { color: var(--dim); }
+  .prompt { color: var(--green); }
+  .prompt .user { color: var(--amber); }
+  .prompt .path { color: var(--blue); }
+  .cmd { color: #f0f3f6; }
+  .out { color: #aeb7c2; }
+  .mtx { color: var(--faint); }
+  .ok { color: var(--green); }
+  .warn { color: var(--amber); }
+  .err { color: var(--red); }
+  .info { color: var(--blue); }
+  .tok { color: var(--violet); }
+  .term-input-line { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
+  .term-input-line .prompt { flex: 0 0 auto; }
+  .term-input {
+    flex: 1; min-width: 0;
+    background: transparent; border: 0; outline: none;
+    color: #f0f3f6;
+    font-family: var(--mono); font-size: 12.5px;
+    caret-color: var(--amber);
+    padding: 0;
+  }
+  .term-input::placeholder { color: #4d5662; }
+
+  /* quick bar */
+  .quickbar {
+    flex: 0 0 40px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 12px;
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .quick-label { font-family: var(--mono); font-size: 9px; letter-spacing: .18em; color: var(--faint); }
+  .qchip {
+    height: 24px; padding: 0 9px;
+    border: 1px solid var(--line); border-radius: 3px;
+    background: var(--bg-2); color: var(--dim);
+    font-family: var(--mono); font-size: 10px;
+    transition: var(--dur) var(--ease);
+  }
+  .qchip:hover { border-color: var(--amber); color: var(--amber-2); background: var(--amber-wash); }
+  .quick-hint { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--faint); letter-spacing: .06em; white-space: nowrap; }
+
+  /* AI panel */
+  .ai-panel {
+    flex: 0 0 326px;
+    display: flex; flex-direction: column;
+    border-left: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(183, 156, 255, .05), transparent 180px), var(--panel);
+    transition: margin-right 220ms var(--ease), opacity 180ms var(--ease);
+  }
+  .ai-panel.hidden { margin-right: -326px; opacity: 0; pointer-events: none; }
+  .ai-head { padding: 11px 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+  .ai-orb {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: conic-gradient(from 180deg, var(--violet), var(--blue), var(--cyan), var(--violet));
+    box-shadow: 0 0 14px rgba(183, 156, 255, .45);
+    animation: spin 8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ai-title { font-size: 11px; letter-spacing: .08em; }
+  .ai-state { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--green); letter-spacing: .08em; }
+  .ai-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .msg-label { font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--faint); margin-bottom: 5px; }
+  .bubble {
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--bg-2);
+    color: var(--dim);
+    font-size: 11.5px;
+    line-height: 1.65;
+  }
+  .bubble.user { border-color: rgba(255, 176, 32, .3); background: var(--amber-wash); color: var(--text); }
+  .bubble.ai { border-color: rgba(183, 156, 255, .28); background: rgba(183, 156, 255, .06); }
+  .bubble.ai strong { color: var(--text); font-weight: 600; }
+  .bubble .mono { font-family: var(--mono); font-size: 10.5px; color: var(--cyan); }
+  .ai-steps { margin: 7px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+  .ai-steps li { display: flex; gap: 7px; }
+  .ai-steps li::before { content: "›"; color: var(--violet); font-family: var(--mono); }
+  .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .ai-chip {
+    padding: 4px 8px;
+    border: 1px solid var(--line-2); border-radius: 3px;
+    background: transparent; color: var(--dim);
+    font-size: 10px;
+    transition: var(--dur) var(--ease);
+  }
+  .ai-chip:hover { border-color: var(--violet); color: var(--violet); background: rgba(183, 156, 255, .08); }
+  .ai-input-wrap { padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+  .ai-input {
+    width: 100%; height: 34px;
+    padding: 0 34px 0 10px;
+    border: 1px solid var(--line-2); border-radius: 4px;
+    background: var(--bg);
+    color: var(--text); font-size: 11px; outline: none;
+  }
+  .ai-input:focus { border-color: var(--violet); box-shadow: 0 0 0 2px rgba(183, 156, 255, .12); }
+  .ai-send {
+    position: absolute; right: 18px; bottom: 17px;
+    width: 24px; height: 24px; display: grid; place-items: center;
+    border: 0; border-radius: 3px; background: var(--violet); color: #171126;
+  }
+  .ai-input-wrap { position: relative; }
+
+  /* SFTP */
+  .sftp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px; gap: 10px; }
+  .sftp-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 44px 1fr; gap: 10px; }
+  .pane {
+    display: flex; flex-direction: column; min-height: 0;
+    border: 1px solid var(--line); border-radius: 4px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .pane-head { padding: 9px 11px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+  .pane-kicker { font-family: var(--mono); font-size: 9px; letter-spacing: .18em; color: var(--amber); }
+  .pane-path { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--faint); }
+  .file-head, .file-row { display: grid; grid-template-columns: 18px 1fr 76px 92px; gap: 8px; align-items: center; padding: 0 11px; }
+  .file-head { height: 26px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .12em; color: var(--faint); border-bottom: 1px solid var(--line); }
+  .file-list { flex: 1; overflow-y: auto; padding: 3px 0; }
+  .file-row { height: 30px; font-family: var(--mono); font-size: 10.5px; color: var(--dim); cursor: pointer; border-left: 2px solid transparent; }
+  .file-row:hover { background: var(--panel-2); color: var(--text); }
+  .file-row.sel { background: var(--amber-wash); border-left-color: var(--amber); color: var(--amber-2); }
+  .file-row .ic { width: 13px; height: 13px; color: var(--faint); }
+  .file-row .size, .file-row .time { color: var(--faint); font-size: 9.5px; }
+  .file-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .transfer-col { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .transfer-btn {
+    width: 34px; height: 34px; display: grid; place-items: center;
+    border: 1px solid var(--line-2); border-radius: 4px;
+    background: var(--panel); color: var(--dim);
+    transition: var(--dur) var(--ease);
+  }
+  .transfer-btn:hover { color: var(--amber); border-color: var(--amber); box-shadow: 0 0 14px rgba(255, 176, 32, .2); }
+  .queue { flex: 0 0 96px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); padding: 8px 11px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; }
+  .queue-head { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 9px; letter-spacing: .16em; color: var(--faint); }
+  .queue-item { display: grid; grid-template-columns: 1fr 150px 54px; gap: 10px; align-items: center; font-family: var(--mono); font-size: 10px; color: var(--dim); }
+  .bar { height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--amber-2)); transition: width .18s linear; }
+  .queue-item.done .bar i { background: var(--green); }
+
+  /* DB */
+  .db-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px; gap: 10px; }
+  .sql-box { flex: 0 0 126px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); overflow: hidden; display: flex; flex-direction: column; }
+  .sql-bar { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+  .sql-bar .tab-mini { font-family: var(--mono); font-size: 9px; color: var(--amber); letter-spacing: .1em; }
+  .sql-bar .spacer { flex: 1; }
+  .sql-code { flex: 1; padding: 9px 12px; font-family: var(--mono); font-size: 11px; line-height: 1.65; overflow: auto; }
+  .ln { color: #3f4854; user-select: none; display: inline-block; width: 22px; }
+  .grid-wrap { flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); display: flex; flex-direction: column; overflow: hidden; }
+  .grid-head { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+  .grid-filter { width: 180px; height: 23px; padding: 0 8px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 9.5px; outline: none; }
+  .grid-filter:focus { border-color: var(--amber); }
+  .grid-meta { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--faint); }
+  .db-rows { flex: 1; overflow: auto; }
+  .db-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 10.5px; }
+  .db-table th { position: sticky; top: 0; z-index: 2; text-align: left; font-weight: 500; color: var(--faint); font-size: 8.5px; letter-spacing: .12em; background: var(--panel-2); border-bottom: 1px solid var(--line-2); padding: 7px 10px; white-space: nowrap; }
+  .db-table td { padding: 6px 10px; border-bottom: 1px solid var(--line); color: var(--dim); white-space: nowrap; }
+  .db-table tr:hover td { background: var(--panel-2); color: var(--text); }
+  .db-table td.num { color: var(--amber-2); }
+  .db-table td.mono { color: var(--cyan); }
+  .pill-status { display: inline-block; padding: 1px 6px; border-radius: 2px; font-size: 8.5px; letter-spacing: .06em; }
+  .pill-status.paid { color: var(--green); background: rgba(111, 224, 138, .1); border: 1px solid rgba(111, 224, 138, .3); }
+  .pill-status.pending { color: var(--amber); background: var(--amber-wash); border: 1px solid rgba(255, 176, 32, .3); }
+  .pill-status.refund { color: var(--red); background: rgba(255, 107, 94, .1); border: 1px solid rgba(255, 107, 94, .3); }
+
+  /* status bar */
+  .statusbar {
+    flex: 0 0 30px;
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 12px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-2);
+    font-family: var(--mono); font-size: 9px; color: var(--faint); letter-spacing: .06em;
+    white-space: nowrap; overflow: hidden;
+  }
+  .status-item { display: flex; align-items: center; gap: 6px; }
+  .status-item b { color: var(--dim); font-weight: 500; }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .status-right { margin-left: auto; display: flex; gap: 16px; }
+
+  /* command palette */
+  .overlay {
+    position: fixed; inset: 0; z-index: 120;
+    display: none;
+    background: rgba(4, 5, 7, .62);
+    backdrop-filter: blur(3px);
+    padding-top: 12vh;
+  }
+  .overlay.open { display: block; animation: fadeIn 160ms ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .palette {
+    width: min(600px, calc(100vw - 48px));
+    margin: 0 auto;
+    background: var(--panel);
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+    box-shadow: var(--shadow), 0 0 0 1px rgba(255, 176, 32, .12);
+    overflow: hidden;
+    animation: popIn 200ms var(--ease);
+  }
+  @keyframes popIn { from { transform: translateY(-10px) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
+  .palette-input-wrap { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .palette-input-wrap .ic { color: var(--amber); }
+  .palette-input { flex: 1; background: transparent; border: 0; outline: none; color: var(--text); font-size: 14px; }
+  .palette-input::placeholder { color: var(--faint); }
+  .palette-list { max-height: 340px; overflow-y: auto; padding: 6px; }
+  .palette-group { font-family: var(--mono); font-size: 8.5px; letter-spacing: .18em; color: var(--faint); padding: 8px 10px 4px; }
+  .palette-item {
+    display: flex; align-items: center; gap: 10px;
+    height: 36px; padding: 0 10px;
+    border-radius: 3px; cursor: pointer;
+    color: var(--dim); font-size: 12px;
+  }
+  .palette-item .ic { width: 14px; height: 14px; color: var(--faint); }
+  .palette-item .hint { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--faint); }
+  .palette-item.sel { background: var(--amber-wash); color: var(--text); box-shadow: inset 2px 0 0 var(--amber); }
+  .palette-item.sel .ic { color: var(--amber); }
+  .palette-foot { display: flex; gap: 14px; padding: 9px 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 9px; color: var(--faint); }
+
+  /* toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 52px; transform: translateX(-50%) translateY(12px);
+    z-index: 130;
+    background: var(--panel-3); border: 1px solid var(--line-2); border-left: 2px solid var(--amber);
+    color: var(--text); font-family: var(--mono); font-size: 11px;
+    padding: 9px 14px; border-radius: 4px;
+    opacity: 0; pointer-events: none;
+    transition: var(--dur) var(--ease);
+    box-shadow: var(--shadow);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 1180px) {
+    .ai-panel { flex-basis: 286px; }
+    .ai-panel.hidden { margin-right: -286px; }
+    .sidebar { flex-basis: 228px; }
+    .sidebar.hidden { margin-left: -228px; }
+  }
+  @media (max-width: 900px) {
+    .ai-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 300px; z-index: 40; box-shadow: -20px 0 50px rgba(0, 0, 0, .45); }
+    .sidebar { position: absolute; left: 56px; top: 0; bottom: 0; z-index: 30; box-shadow: 20px 0 50px rgba(0, 0, 0, .45); }
+    .sync, .env-chip { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    .crt { display: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h4M11 16.5h4"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 7h13"/><path d="m14 4 3 3-3 3"/><path d="M20 17H7"/><path d="m10 14-3 3 3 3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 16l.7 1.8L21.5 19l-1.8.7L19 21.5l-.7-1.8L16.5 19l1.8-.7L19 16Z"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/><path d="M4.5 11.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M12 4v16"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4Z"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3Z"/><path d="M14 3v4h4"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+</svg>
+
+<div class="app">
+  <div class="crt" aria-hidden="true"></div>
+
+  <header class="titlebar">
+    <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="brand">
+      <span class="brand-mark">E</span>
+      <span>ELECTERM</span>
+      <span class="slash">/</span>
+      <span class="concept">FORGE</span>
+    </div>
+    <div class="env-chip"><span class="led"></span>PROD-EAST · 生产环境</div>
+    <div class="titlebar-right">
+      <button class="palette-trigger" id="paletteBtn">
+        <svg class="ic"><use href="#i-command"/></svg>
+        <span>命令面板</span>
+        <span class="kbd">⌘ K</span>
+      </button>
+      <span class="sync">同步 · 12s 前</span>
+      <button class="icon-btn" data-toast="通知中心：2 条未读告警" aria-label="通知">
+        <svg class="ic"><use href="#i-bell"/></svg>
+      </button>
+      <button class="icon-btn" data-toast="打开设置" aria-label="设置">
+        <svg class="ic"><use href="#i-settings"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="body">
+    <nav class="rail" aria-label="主导航">
+      <button class="rail-btn active" data-tip="连接" id="railBookmarks"><svg class="ic"><use href="#i-server"/></svg></button>
+      <button class="rail-btn" data-tip="历史" data-toast="命令历史：最近 48 条"><svg class="ic"><use href="#i-history"/></svg></button>
+      <button class="rail-btn" data-tip="传输" id="railTransfer"><svg class="ic"><use href="#i-transfer"/></svg></button>
+      <button class="rail-btn" data-tip="AI 副驾" id="railAI"><svg class="ic"><use href="#i-spark"/></svg></button>
+      <button class="rail-btn" data-tip="数据库" id="railDB"><svg class="ic"><use href="#i-db"/></svg></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-btn" data-tip="设置" data-toast="打开设置"><svg class="ic"><use href="#i-settings"/></svg></button>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="side-head">
+        <span class="side-title">CONNECTIONS</span>
+        <span class="count-chip">12</span>
+        <span class="spacer"></span>
+        <button class="add-btn" data-toast="新建连接" aria-label="新建连接"><svg class="ic" style="width:12px;height:12px"><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="search-wrap">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input class="search" id="hostSearch" placeholder="搜索主机 / 标签 / 数据库…">
+      </div>
+      <div class="tree">
+        <div class="group open">
+          <div class="group-head" data-group><svg class="ic chev"><use href="#i-chev"/></svg>生产 / Production<span class="g-count">3</span></div>
+          <div class="group-items">
+            <div class="host active" data-host="prod-api-01" data-toast="当前会话：prod-api-01">
+              <span class="dot"></span>
+              <span class="host-main"><span class="host-name">prod-api-01</span><span class="host-meta">10.8.4.21 · SSH</span></span>
+              <span class="tag">SSH</span>
+            </div>
+            <div class="host" data-host="prod-worker-02" data-toast="连接 prod-worker-02 …">
+              <span class="dot"></span>
+              <span class="host-main"><span class="host-name">prod-worker-02</span><span class="host-meta">10.8.4.22 · SSH</span></span>
+              <span class="tag">SSH</span>
+            </div>
+            <div class="host" data-host="order-db" data-toast="打开数据库工作区">
+              <span class="dot warn"></span>
+              <span class="host-main"><span class="host-name">订单库 · order_db</span><span class="host-meta">10.8.2.7 · MySQL 8.0</span></span>
+              <span class="tag db">DB</span>
+            </div>
+          </div>
+        </div>
+        <div class="group open">
+          <div class="group-head" data-group><svg class="ic chev"><use href="#i-chev"/></svg>预发 / Staging<span class="g-count">2</span></div>
+          <div class="group-items">
+            <div class="host" data-host="stage-api" data-toast="连接 stage-api …">
+              <span class="dot idle"></span>
+              <span class="host-main"><span class="host-name">stage-api</span><span class="host-meta">10.9.1.11 · SSH</span></span>
+              <span class="tag">SSH</span>
+            </div>
+            <div class="host" data-host="stage-static" data-toast="打开 SFTP 工作区">
+              <span class="dot idle"></span>
+              <span class="host-main"><span class="host-name">静态资源 · CDN</span><span class="host-meta">10.9.1.12 · SFTP</span></span>
+              <span class="tag ftp">SFTP</span>
+            </div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-head" data-group><svg class="ic chev"><use href="#i-chev"/></svg>本地 / Local<span class="g-count">4</span></div>
+          <div class="group-items">
+            <div class="host" data-host="local-dev" data-toast="连接 local-dev …">
+              <span class="dot idle"></span>
+              <span class="host-main"><span class="host-name">local-dev</span><span class="host-meta">127.0.0.1 · SSH</span></span>
+              <span class="tag">SSH</span>
+            </div>
+            <div class="host" data-host="local-redis" data-toast="打开 Redis 控制台">
+              <span class="dot idle"></span>
+              <span class="host-main"><span class="host-name">Redis · cache</span><span class="host-meta">127.0.0.1:6379 · Redis</span></span>
+              <span class="tag db">DB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="side-foot">
+        <div class="row"><span>SSH KEYS</span><b>3</b></div>
+        <div class="row"><span>LAST SYNC</span><b>12s AGO</b></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-view="term" role="tab" aria-selected="true">
+          <svg class="ic"><use href="#i-terminal"/></svg>
+          <span>prod-api-01</span>
+          <span class="close" data-close aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></span>
+        </button>
+        <button class="tab" data-view="db" role="tab" aria-selected="false">
+          <svg class="ic"><use href="#i-db"/></svg>
+          <span>订单库 · MySQL</span>
+          <span class="close" data-close aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></span>
+        </button>
+        <button class="tab" data-view="sftp" role="tab" aria-selected="false">
+          <svg class="ic"><use href="#i-transfer"/></svg>
+          <span>SFTP · 静态资源</span>
+          <span class="close" data-close aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></span>
+        </button>
+        <button class="tab-add" data-toast="新建会话" aria-label="新建会话"><svg class="ic" style="width:13px;height:13px"><use href="#i-plus"/></svg></button>
+        <div class="tabs-tools">
+          <button class="icon-btn" data-toast="分屏终端" aria-label="分屏"><svg class="ic"><use href="#i-split"/></svg></button>
+          <button class="icon-btn" data-toast="全屏" aria-label="全屏"><svg class="ic"><use href="#i-expand"/></svg></button>
+        </div>
+      </div>
+
+      <div class="views">
+        <!-- TERMINAL -->
+        <section class="view active" id="view-term" role="tabpanel">
+          <div class="session-bar">
+            <div class="crumb">
+              <span>SSH</span><span class="sep">/</span><b>prod-api-01</b><span class="sep">/</span><span class="cur">~/apps/order-api</span>
+            </div>
+            <span class="live">LIVE</span>
+            <div class="session-actions">
+              <button class="sbtn" id="toggleAI"><svg class="ic" style="width:12px;height:12px"><use href="#i-spark"/></svg>AI 副驾</button>
+              <button class="sbtn" data-toast="已复制会话摘要" >复制摘要</button>
+              <button class="sbtn" data-toast="已发送 Ctrl+C"><span class="kbd" style="border:0;padding:0">^C</span></button>
+            </div>
+          </div>
+          <div class="term-shell">
+            <div class="term-main">
+              <div class="term-scroll" id="termScroll">
+                <div class="tline dim">electerm forge · kernel 6.0.6 · secure shell</div>
+                <div class="tline muted">Last login: Tue Dec  2 21:14:07 2026 from 10.8.4.21</div>
+                <div class="tline">&nbsp;</div>
+                <div class="tline"><span class="prompt"><span class="user">deploy</span>@<span class="path">prod-api-01</span>:~$</span> <span class="cmd">docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"</span></div>
+                <div class="tline out">NAMES               STATUS                      PORTS</div>
+                <div class="tline out">edge-gateway        <span class="ok">Up 12 days (healthy)</span>       0.0.0.0:443-&gt;443/tcp</div>
+                <div class="tline out">order-api           <span class="ok">Up 12 days (healthy)</span>       0.0.0.0:8080-&gt;8080/tcp</div>
+                <div class="tline out">order-worker        <span class="ok">Up 12 days (healthy)</span>       -</div>
+                <div class="tline out">redis-cache         <span class="warn">Up 12 days (unhealthy)</span>     6379/tcp</div>
+                <div class="tline out">mysql-primary       <span class="ok">Up 12 days (healthy)</span>       3306/tcp</div>
+                <div class="tline">&nbsp;</div>
+                <div class="tline"><span class="prompt"><span class="user">deploy</span>@<span class="path">prod-api-01</span>:~$</span> <span class="cmd">tail -n 4 ./logs/app.log</span></div>
+                <div class="tline out"><span class="mtx">21:41:02</span> <span class="info">INFO</span>  request_id=<span class="tok">a91f</span> GET /api/orders 200 <span class="mtx">18ms</span></div>
+                <div class="tline out"><span class="mtx">21:41:03</span> <span class="info">INFO</span>  request_id=<span class="tok">a920</span> POST /api/checkout 201 <span class="mtx">42ms</span></div>
+                <div class="tline out"><span class="mtx">21:41:07</span> <span class="warn">WARN</span>  redis pool wait 214ms · saturation 0.87</div>
+                <div class="tline out"><span class="mtx">21:41:08</span> <span class="err">ERROR</span> upstream timeout: gateway -&gt; order-api (10.8.4.21:8080)</div>
+                <div class="tline">&nbsp;</div>
+                <div class="term-input-line">
+                  <span class="prompt"><span class="user">deploy</span>@<span class="path">prod-api-01</span>:~$</span>
+                  <input class="term-input" id="termInput" autocomplete="off" spellcheck="false" placeholder="输入命令，回车执行；试试 help / docker ps / df -h">
+                </div>
+              </div>
+              <div class="quickbar">
+                <span class="quick-label">QUICK</span>
+                <button class="qchip" data-cmd="docker ps">容器状态</button>
+                <button class="qchip" data-cmd="tail -n 20 ./logs/app.log">应用日志</button>
+                <button class="qchip" data-cmd="df -h">磁盘</button>
+                <button class="qchip" data-cmd="ss -lntp">端口</button>
+                <button class="qchip" data-cmd="curl -s localhost:8080/health">健康检查</button>
+                <span class="quick-hint">⌘K 命令面板 · ↑↓ 历史</span>
+              </div>
+            </div>
+            <aside class="ai-panel" id="aiPanel">
+              <div class="ai-head">
+                <span class="ai-orb"></span>
+                <span class="ai-title">AI 副驾</span>
+                <span class="ai-state">DEEPSEEK · 在线</span>
+              </div>
+              <div class="ai-body" id="aiBody">
+                <div>
+                  <div class="msg-label">YOU · 21:41</div>
+                  <div class="bubble user">order-api 刚出现 502，先看哪里？</div>
+                </div>
+                <div>
+                  <div class="msg-label">FORGE AI · 21:41</div>
+                  <div class="bubble ai">
+                    先区分是<strong>网关超时</strong>还是<strong>应用崩溃</strong>。从日志看 21:41:08 网关到 order-api 超时，但容器仍 healthy，更像是 Redis 连接池饱和导致的阻塞。
+                    <ul class="ai-steps">
+                      <li>检查 <span class="mono">redis pool wait</span> 与慢查询</li>
+                      <li>确认 order-api P99 与线程池队列</li>
+                      <li>必要时先扩容 worker，再滚动重启</li>
+                    </ul>
+                    <div class="ai-chips">
+                      <button class="ai-chip" data-ai="查看 Redis 连接池">查看 Redis 连接池</button>
+                      <button class="ai-chip" data-ai="生成回滚命令">生成回滚命令</button>
+                      <button class="ai-chip" data-ai="检查网关路由">检查网关路由</button>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div class="msg-label">SUGGESTED</div>
+                  <div class="bubble" style="border-style:dashed">我可以把诊断命令直接插入终端，执行前会先向你确认。</div>
+                </div>
+              </div>
+              <div class="ai-input-wrap">
+                <input class="ai-input" placeholder="描述问题，或粘贴一段日志…">
+                <button class="ai-send" data-toast="已发送给 AI" aria-label="发送"><svg class="ic" style="width:12px;height:12px"><use href="#i-play"/></svg></button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- SFTP -->
+        <section class="view" id="view-sftp" role="tabpanel">
+          <div class="session-bar">
+            <div class="crumb"><span>SFTP</span><span class="sep">/</span><b>stage-static</b><span class="sep">/</span><span class="cur">/var/www/cdn</span></div>
+            <div class="session-actions">
+              <button class="sbtn" id="uploadBtn"><svg class="ic" style="width:12px;height:12px"><use href="#i-upload"/></svg>上传</button>
+              <button class="sbtn" data-toast="开始下载所选文件"><svg class="ic" style="width:12px;height:12px"><use href="#i-download"/></svg>下载</button>
+              <button class="sbtn" data-toast="新建目录">新建目录</button>
+            </div>
+          </div>
+          <div class="sftp-body">
+            <div class="sftp-grid">
+              <div class="pane">
+                <div class="pane-head"><span class="pane-kicker">LOCAL</span><span class="pane-path">~/projects/cdn</span></div>
+                <div class="file-head"><span></span><span>名称</span><span>大小</span><span>修改时间</span></div>
+                <div class="file-list" data-pane="local">
+                  <div class="file-row"><svg class="ic"><use href="#i-folder"/></svg><span class="name">assets/</span><span class="size">—</span><span class="time">12-02 20:11</span></div>
+                  <div class="file-row"><svg class="ic"><use href="#i-folder"/></svg><span class="name">fonts/</span><span class="size">—</span><span class="time">12-01 09:40</span></div>
+                  <div class="file-row sel"><svg class="ic"><use href="#i-file"/></svg><span class="name">app.9f2c1a.js</span><span class="size">1.8 MB</span><span class="time">12-02 21:03</span></div>
+                  <div class="file-row"><svg class="ic"><use href="#i-file"/></svg><span class="name">app.8b1d0e.css</span><span class="size">214 KB</span><span class="time">12-02 21:03</span></div>
+                  <div class="file-row"><svg class="ic"><use href="#i-file"/></svg><span class="name">index.html</span><span class="size">3.2 KB</span><span class="time">12-02 21:03</span></div>
+                  <div class="file-row"><svg class="ic"><use href="#i-file"/></svg><span class="name">manifest.json</span><span class="size">1.1 KB</span><span class="time">11-28 13:22</span></div>
+                </div>
+              </div>
+              <div class="transfer-col">
+                <button class="transfer-btn" id="transferBtn" title="传输所选文件"><svg class="ic"><use href="#i-transfer"/></svg></button>
+                <span style="font-family:var(--mono);font-size:8px;color:var(--faint);writing-mode:vertical-rl;letter-spacing:.14em">TRANSFER</span>
+              </div>
+              <div class="pane">
+                <div class="pane-head"><span class="pane-kicker">REMOTE</span><span class="pane-path">/var/www/cdn</span></div>
+                <div class="file-head"><span></span><span>名称</span><span>大小</span><span>修改时间</span></div>
+                <div class="file-list" data-pane="remote">
+                  <div class="file-row"><svg class="ic"><use href="#i-folder"/></svg><span class="name">assets/</span><span class="size">—</span><span class="time">12-02 20:11</span></div>
+                  <div class="file-row"><svg class="ic"><use href="#i-folder"/></svg><span class="name">releases/</span><span class="size">—</span><span class="time">12-02 21:03</span></div>
+                  <div class="file-row"><svg class="ic"><use href="#i-file"/></svg><span class="name">app.7c8e1d.js</span><span class="size">1.7 MB</span><span class="time">12-02 18:44</span></div>
+                  <div class="file-row"><svg class="ic"><use href="#i-file"/></svg><span class="name">app.6a2b3c.css</span><span class="size">208 KB</span><span class="time">12-02 18:44</span></div>
+                  <div class="file-row"><svg class="ic"><use href="#i-file"/></svg><span class="name">index.html</span><span class="size">3.1 KB</span><span class="time">12-02 18:44</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="queue" id="queue">
+              <div class="queue-head"><span>TRANSFER QUEUE</span><span style="margin-left:auto;color:var(--faint)">1 ACTIVE · 1 WAITING</span></div>
+              <div class="queue-item" data-progress="0">
+                <span>↑ app.9f2c1a.js → /releases/2026-12-02/</span>
+                <div class="bar"><i></i></div>
+                <span class="pct">0%</span>
+              </div>
+              <div class="queue-item done" data-progress="100">
+                <span>↑ app.8b1d0e.css → /releases/2026-12-02/</span>
+                <div class="bar"><i style="width:100%"></i></div>
+                <span class="pct">100%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DATABASE -->
+        <section class="view" id="view-db" role="tabpanel">
+          <div class="session-bar">
+            <div class="crumb"><span>MYSQL</span><span class="sep">/</span><b>order_db</b><span class="sep">/</span><span class="cur">public.orders</span></div>
+            <div class="session-actions">
+              <button class="sbtn" id="runQuery"><svg class="ic" style="width:12px;height:12px"><use href="#i-play"/></svg>执行</button>
+              <button class="sbtn" data-toast="已导出 CSV（演示）">导出</button>
+              <button class="sbtn" data-toast="只读模式已开启">只读</button>
+            </div>
+          </div>
+          <div class="db-body">
+            <div class="sql-box">
+              <div class="sql-bar">
+                <span class="tab-mini">SQL · 01</span>
+                <span style="font-family:var(--mono);font-size:9px;color:var(--faint)">LIMIT 200 · 只读</span>
+                <span class="spacer"></span>
+                <span style="font-family:var(--mono);font-size:9px;color:var(--faint)">⌘↵ 执行</span>
+              </div>
+              <div class="sql-code">
+                <div><span class="ln">1</span><span class="tok">SELECT</span> id, order_no, customer, amount, status, created_at</div>
+                <div><span class="ln">2</span><span class="tok">FROM</span> orders</div>
+                <div><span class="ln">3</span><span class="tok">WHERE</span> created_at &gt;= <span class="warn">'2026-12-01'</span></div>
+                <div><span class="ln">4</span><span class="tok">ORDER BY</span> created_at <span class="tok">DESC</span>;</div>
+              </div>
+            </div>
+            <div class="grid-wrap">
+              <div class="grid-head">
+                <input class="grid-filter" id="dbFilter" placeholder="过滤结果…">
+                <span class="grid-meta" id="dbMeta">128 行 · 42 ms · page 1/7</span>
+              </div>
+              <div class="db-rows">
+                <table class="db-table">
+                  <thead><tr><th>ID</th><th>ORDER_NO</th><th>CUSTOMER</th><th>AMOUNT</th><th>STATUS</th><th>CREATED_AT</th></tr></thead>
+                  <tbody id="dbBody">
+                    <tr><td class="num">10428</td><td class="mono">SO-20261202-8841</td><td>林知远</td><td class="num">¥ 1,280.00</td><td><span class="pill-status paid">PAID</span></td><td>2026-12-02 21:39:12</td></tr>
+                    <tr><td class="num">10427</td><td class="mono">SO-20261202-8840</td><td>周未然</td><td class="num">¥ 328.50</td><td><span class="pill-status pending">PENDING</span></td><td>2026-12-02 21:38:47</td></tr>
+                    <tr><td class="num">10426</td><td class="mono">SO-20261202-8839</td><td>陈见山</td><td class="num">¥ 6,400.00</td><td><span class="pill-status paid">PAID</span></td><td>2026-12-02 21:37:02</td></tr>
+                    <tr><td class="num">10425</td><td class="mono">SO-20261202-8838</td><td>苏晚晴</td><td class="num">¥ 96.00</td><td><span class="pill-status refund">REFUND</span></td><td>2026-12-02 21:35:18</td></tr>
+                    <tr><td class="num">10424</td><td class="mono">SO-20261202-8837</td><td>许一鸣</td><td class="num">¥ 2,150.00</td><td><span class="pill-status paid">PAID</span></td><td>2026-12-02 21:33:55</td></tr>
+                    <tr><td class="num">10423</td><td class="mono">SO-20261202-8836</td><td>赵屿</td><td class="num">¥ 780.00</td><td><span class="pill-status pending">PENDING</span></td><td>2026-12-02 21:31:20</td></tr>
+                    <tr><td class="num">10422</td><td class="mono">SO-20261202-8835</td><td>何青禾</td><td class="num">¥ 12,900.00</td><td><span class="pill-status paid">PAID</span></td><td>2026-12-02 21:29:41</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="statusbar">
+        <div class="status-item"><span class="status-dot"></span><b id="statConn">SSH 已连接</b></div>
+        <div class="status-item" id="statHost">10.8.4.21:22</div>
+        <div class="status-item">RTT <b>18 ms</b></div>
+        <div class="status-item" id="statCrypto">AES-256-GCM</div>
+        <div class="status-item">UTF-8</div>
+        <div class="status-item">80 × 24</div>
+        <div class="status-right">
+          <div class="status-item">zsh</div>
+          <div class="status-item" id="clock">--:--:-- CST</div>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<div class="overlay" id="paletteOverlay" role="dialog" aria-modal="true" aria-label="命令面板">
+  <div class="palette">
+    <div class="palette-input-wrap">
+      <svg class="ic"><use href="#i-command"/></svg>
+      <input class="palette-input" id="paletteInput" placeholder="输入命令、主机或动作…" autocomplete="off">
+      <span class="kbd">ESC</span>
+    </div>
+    <div class="palette-list" id="paletteList"></div>
+    <div class="palette-foot"><span>↑↓ 选择</span><span>↵ 执行</span><span>ESC 关闭</span><span style="margin-left:auto">FORGE PALETTE v1</span></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict'
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel) }
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)) }
+
+  /* ---------- toast ---------- */
+  var toastEl = $('#toast')
+  var toastTimer = null
+  function toast (msg) {
+    toastEl.textContent = msg
+    toastEl.classList.add('show')
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show') }, 2200)
+  }
+
+  /* ---------- tabs ---------- */
+  var tabs = $$('.tab')
+  var views = $$('.view')
+  function switchView (name) {
+    tabs.forEach(function (tab) {
+      var on = tab.getAttribute('data-view') === name
+      tab.classList.toggle('active', on)
+      tab.setAttribute('aria-selected', on ? 'true' : 'false')
+    })
+    views.forEach(function (view) {
+      view.classList.toggle('active', view.id === 'view-' + name)
+    })
+    var railMap = { term: '#railBookmarks', sftp: '#railTransfer', db: '#railDB' }
+    var rail = railMap[name]
+    if (rail) {
+      $$('.rail-btn').forEach(function (b) { b.classList.remove('active') })
+      $(rail).classList.add('active')
+    }
+    var statusMap = {
+      term: ['SSH 已连接', '10.8.4.21:22', 'AES-256-GCM'],
+      sftp: ['SFTP 已连接', '10.9.1.12:22', 'AES-256-GCM'],
+      db: ['MySQL 已连接', '10.8.2.7:3306', 'utf8mb4']
+    }
+    var st = statusMap[name]
+    if (st) {
+      $('#statConn').textContent = st[0]
+      $('#statHost').textContent = st[1]
+      $('#statCrypto').textContent = st[2]
+    }
+    if (name === 'term') { setTimeout(function () { var i = $('#termInput'); if (i) i.focus() }, 60) }
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function (e) {
+      if (e.target.closest('[data-close]')) {
+        e.stopPropagation()
+        toast('演示模式：保留标签页')
+        return
+      }
+      switchView(tab.getAttribute('data-view'))
+    })
+  })
+
+  /* ---------- rail / sidebar ---------- */
+  var sidebar = $('#sidebar')
+  $('#railBookmarks').addEventListener('click', function () {
+    sidebar.classList.toggle('hidden')
+    this.classList.toggle('active', !sidebar.classList.contains('hidden'))
+  })
+  $('#railTransfer').addEventListener('click', function () { switchView('sftp') })
+  $('#railDB').addEventListener('click', function () { switchView('db') })
+  $('#railAI').addEventListener('click', function () {
+    switchView('term')
+    var panel = $('#aiPanel')
+    panel.classList.toggle('hidden')
+    this.classList.toggle('active', !panel.classList.contains('hidden'))
+  })
+  $$('[data-toast]').forEach(function (el) {
+    el.addEventListener('click', function () { toast(el.getAttribute('data-toast')) })
+  })
+  $$('[data-group]').forEach(function (head) {
+    head.addEventListener('click', function () { head.parentElement.classList.toggle('open') })
+  })
+  $$('.host').forEach(function (host) {
+    host.addEventListener('click', function () {
+      $$('.host').forEach(function (h) { h.classList.remove('active') })
+      host.classList.add('active')
+      toast(host.getAttribute('data-toast'))
+    })
+  })
+  $('#hostSearch').addEventListener('input', function () {
+    var q = this.value.trim().toLowerCase()
+    $$('.host').forEach(function (host) {
+      host.style.display = (!q || host.textContent.toLowerCase().indexOf(q) > -1) ? '' : 'none'
+    })
+  })
+
+  /* ---------- AI panel ---------- */
+  var aiPanel = $('#aiPanel')
+  $('#toggleAI').addEventListener('click', function () {
+    aiPanel.classList.toggle('hidden')
+    this.classList.toggle('on', !aiPanel.classList.contains('hidden'))
+  })
+  $('#railAI').addEventListener('click', function () {
+    this.classList.toggle('active', !aiPanel.classList.contains('hidden'))
+  })
+
+  var aiReplies = {
+    '查看 Redis 连接池': 'Redis 当前连接 4,812 / 上限 5,000，等待队列 37。建议先把 pool_max 提到 6,000，并排查 21:40 之后的慢命令（SLOWLOG GET 10）。',
+    '生成回滚命令': '已生成，但不会自动执行：\ndocker tag order-api:2026-12-02 order-api:rollback\ndocker compose up -d --no-deps order-api\n需要我插入终端吗？',
+    '检查网关路由': '网关到 order-api 的上游健康检查间隔 5s、超时 2s。当前 3 个实例中有 1 个在 21:41:08 返回 504，已自动摘除。'
+  }
+  $$('.ai-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var q = chip.getAttribute('data-ai')
+      var body = $('#aiBody')
+      var user = document.createElement('div')
+      user.innerHTML = '<div class="msg-label">YOU · NOW</div><div class="bubble user"></div>'
+      user.querySelector('.bubble').textContent = q
+      body.appendChild(user)
+      var reply = document.createElement('div')
+      reply.innerHTML = '<div class="msg-label">FORGE AI · 分析中</div><div class="bubble ai"><span class="typing"></span></div>'
+      body.appendChild(reply)
+      body.scrollTop = body.scrollHeight
+      var target = reply.querySelector('.typing')
+      var text = aiReplies[q] || '收到。'
+      var i = 0
+      var timer = setInterval(function () {
+        i += 2
+        target.textContent = text.slice(0, i)
+        body.scrollTop = body.scrollHeight
+        if (i >= text.length) {
+          clearInterval(timer)
+          reply.querySelector('.msg-label').textContent = 'FORGE AI · NOW'
+        }
+      }, 24)
+    })
+  })
+
+  /* ---------- terminal ---------- */
+  var termScroll = $('#termScroll')
+  var termInput = $('#termInput')
+  var history = []
+  var historyIndex = 0
+
+  var commandOutput = {
+    'help': [
+      '可用演示命令：docker ps / df -h / ss -lntp / tail -n 20 ./logs/app.log',
+      'curl -s localhost:8080/health / deploy / whoami / uptime / clear'
+    ],
+    'whoami': ['deploy'],
+    'uptime': [' 21:44:07 up 12 days,  4:12,  2 users,  load average: 0.42, 0.51, 0.48'],
+    'df -h': [
+      'Filesystem      Size  Used Avail Use% Mounted on',
+      '/dev/nvme0n1p2  476G  213G  239G  48% /',
+      'tmpfs           3.9G   12M  3.9G   1% /run',
+      '/dev/nvme0n1p1  511M  6.1M  505M   2% /boot/efi'
+    ],
+    'ss -lntp': [
+      'State  Recv-Q Send-Q Local Address:Port  Peer Address:Port Process',
+      'LISTEN 0      511    0.0.0.0:80           0.0.0.0:*     users:(("nginx",pid=812,fd=6))',
+      'LISTEN 0      511    0.0.0.0:443          0.0.0.0:*     users:(("nginx",pid=812,fd=7))',
+      'LISTEN 0      511    127.0.0.1:8080       0.0.0.0:*     users:(("node",pid=2041,fd=22))'
+    ],
+    'deploy': [
+      '→ 拉取镜像 order-api:2026-12-02 … ok',
+      '→ 健康检查 /health … 200 (18ms)',
+      '→ 切换流量 10% → 50% → 100% … ok',
+      '✓ 部署完成，耗时 23s。'
+    ]
+  }
+  commandOutput['docker ps'] = [
+    'NAMES               STATUS                      PORTS',
+    'edge-gateway        Up 12 days (healthy)        0.0.0.0:443->443/tcp',
+    'order-api           Up 12 days (healthy)        0.0.0.0:8080->8080/tcp',
+    'order-worker        Up 12 days (healthy)        -',
+    'redis-cache         Up 12 days (unhealthy)      6379/tcp',
+    'mysql-primary       Up 12 days (healthy)        3306/tcp'
+  ]
+  commandOutput['tail -n 20 ./logs/app.log'] = [
+    '21:41:02 INFO  request_id=a91f GET /api/orders 200 18ms',
+    '21:41:03 INFO  request_id=a920 POST /api/checkout 201 42ms',
+    '21:41:07 WARN  redis pool wait 214ms · saturation 0.87',
+    '21:41:08 ERROR upstream timeout: gateway -> order-api (10.8.4.21:8080)'
+  ]
+  commandOutput['curl -s localhost:8080/health'] = ['{"status":"ok","uptime":1038812,"redis":"degraded"}']
+
+  function appendLine (text, cls) {
+    var line = document.createElement('div')
+    line.className = 'tline ' + (cls || 'out')
+    line.textContent = text
+    termScroll.insertBefore(line, termScroll.lastElementChild)
+    termScroll.scrollTop = termScroll.scrollHeight
+  }
+  function appendPrompt (cmd) {
+    var line = document.createElement('div')
+    line.className = 'tline'
+    line.innerHTML = '<span class="prompt"><span class="user">deploy</span>@<span class="path">prod-api-01</span>:~$</span> '
+    var span = document.createElement('span')
+    span.className = 'cmd'
+    span.textContent = cmd
+    line.appendChild(span)
+    termScroll.insertBefore(line, termScroll.lastElementChild)
+    termScroll.scrollTop = termScroll.scrollHeight
+  }
+  function runCommand (raw) {
+    var cmd = raw.trim()
+    if (!cmd) return
+    history.push(cmd)
+    historyIndex = history.length
+    appendPrompt(cmd)
+    if (cmd === 'clear') {
+      $$('.tline', termScroll).forEach(function (l) { l.remove() })
+      return
+    }
+    if (cmd === 'ls') {
+      appendLine('apps  backups  logs  releases  shared  tmp')
+      return
+    }
+    var out = commandOutput[cmd]
+    if (!out) {
+      appendLine('zsh: command not found: ' + cmd + '  (演示仅支持 help 里的命令)', 'err')
+      return
+    }
+    out.forEach(function (line) {
+      var cls = 'out'
+      if (/healthy|✓|ok|200|201/.test(line)) cls = 'out'
+      if (/unhealthy|WARN|wait/.test(line)) cls = 'warn'
+      if (/ERROR|timeout/.test(line)) cls = 'err'
+      appendLine(line, cls)
+    })
+  }
+  termInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      runCommand(termInput.value)
+      termInput.value = ''
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      if (historyIndex > 0) {
+        historyIndex--
+        termInput.value = history[historyIndex] || ''
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      if (historyIndex < history.length - 1) {
+        historyIndex++
+        termInput.value = history[historyIndex] || ''
+      } else {
+        historyIndex = history.length
+        termInput.value = ''
+      }
+    }
+  })
+  $$('.qchip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      termInput.value = chip.getAttribute('data-cmd')
+      termInput.focus()
+    })
+  })
+
+  /* ---------- SFTP ---------- */
+  $$('.file-row').forEach(function (row) {
+    row.addEventListener('click', function () {
+      row.classList.toggle('sel')
+    })
+  })
+  var uploading = false
+  function markUpload () {
+    if (uploading) { toast('传输已在进行中'); return }
+    uploading = true
+    var item = $('.queue-item')
+    var bar = item.querySelector('.bar i')
+    var pct = item.querySelector('.pct')
+    item.classList.remove('done')
+    var value = 0
+    var timer = setInterval(function () {
+      value = Math.min(100, value + 4 + Math.random() * 7)
+      bar.style.width = value + '%'
+      pct.textContent = Math.round(value) + '%'
+      if (value >= 100) {
+        clearInterval(timer)
+        item.classList.add('done')
+        uploading = false
+        toast('传输完成：app.9f2c1a.js · 1.8 MB')
+      }
+    }, 180)
+  }
+  $('#transferBtn').addEventListener('click', markUpload)
+  $('#uploadBtn').addEventListener('click', markUpload)
+
+  /* ---------- DB ---------- */
+  var dbFilter = $('#dbFilter')
+  if (dbFilter) {
+    dbFilter.addEventListener('input', function () {
+      var q = dbFilter.value.trim().toLowerCase()
+      var rows = $$('#dbBody tr')
+      var shown = 0
+      rows.forEach(function (row) {
+        var hit = !q || row.textContent.toLowerCase().indexOf(q) > -1
+        row.style.display = hit ? '' : 'none'
+        if (hit) shown++
+      })
+      $('#dbMeta').textContent = shown + ' 行 · 42 ms · 演示过滤'
+    })
+  }
+  $('#runQuery').addEventListener('click', function () {
+    $('#dbMeta').textContent = '执行中…'
+    setTimeout(function () {
+      $('#dbMeta').textContent = '128 行 · 42 ms · page 1/7'
+      toast('查询完成：128 行 · 42 ms')
+    }, 620)
+  })
+
+  /* ---------- command palette ---------- */
+  var paletteOverlay = $('#paletteOverlay')
+  var paletteInput = $('#paletteInput')
+  var paletteList = $('#paletteList')
+  var paletteSel = 0
+  var commands = [
+    { group: '跳转', icon: 'i-terminal', label: '切换到终端 · prod-api-01', hint: 'TAB 1', action: function () { switchView('term') } },
+    { group: '跳转', icon: 'i-db', label: '切换到数据库 · 订单库', hint: 'TAB 2', action: function () { switchView('db') } },
+    { group: '跳转', icon: 'i-transfer', label: '切换到 SFTP · 静态资源', hint: 'TAB 3', action: function () { switchView('sftp') } },
+    { group: '动作', icon: 'i-spark', label: '切换 AI 副驾', hint: '⌘ ⇧ A', action: function () { aiPanel.classList.toggle('hidden'); toast('AI 副驾' + (aiPanel.classList.contains('hidden') ? '已收起' : '已展开')) } },
+    { group: '动作', icon: 'i-split', label: '分屏终端', hint: '⌘ D', action: function () { toast('演示：分屏终端需要真实会话') } },
+    { group: '动作', icon: 'i-server', label: '显示 / 隐藏连接侧栏', hint: '⌘ B', action: function () { sidebar.classList.toggle('hidden'); $('#railBookmarks').classList.toggle('active', !sidebar.classList.contains('hidden')) } },
+    { group: '动作', icon: 'i-upload', label: '上传文件到当前目录', hint: 'U', action: function () { switchView('sftp'); markUpload() } },
+    { group: '连接', icon: 'i-server', label: '连接 stage-api · 10.9.1.11', hint: 'SSH', action: function () { toast('连接 stage-api …') } },
+    { group: '连接', icon: 'i-db', label: '连接 Redis · 127.0.0.1:6379', hint: 'DB', action: function () { toast('打开 Redis 控制台') } },
+    { group: '设置', icon: 'i-settings', label: '打开设置', hint: '⌘ ,', action: function () { toast('打开设置') } }
+  ]
+  function renderPalette (query) {
+    var q = (query || '').toLowerCase()
+    var filtered = commands.filter(function (c) { return !q || c.label.toLowerCase().indexOf(q) > -1 || c.group.indexOf(q) > -1 })
+    paletteSel = Math.min(paletteSel, Math.max(0, filtered.length - 1))
+    paletteList.innerHTML = ''
+    var lastGroup = ''
+    filtered.forEach(function (c, i) {
+      if (c.group !== lastGroup) {
+        lastGroup = c.group
+        var g = document.createElement('div')
+        g.className = 'palette-group'
+        g.textContent = c.group
+        paletteList.appendChild(g)
+      }
+      var item = document.createElement('div')
+      item.className = 'palette-item' + (i === paletteSel ? ' sel' : '')
+      item.innerHTML = '<svg class="ic"><use href="#' + c.icon + '"/></svg><span></span><span class="hint"></span>'
+      item.querySelector('span').textContent = c.label
+      item.querySelector('.hint').textContent = c.hint
+      item.addEventListener('click', function () {
+        closePalette()
+        c.action()
+      })
+      paletteList.appendChild(item)
+    })
+    if (!filtered.length) {
+      var empty = document.createElement('div')
+      empty.className = 'palette-item'
+      empty.textContent = '没有匹配的命令'
+      paletteList.appendChild(empty)
+    }
+    paletteList._filtered = filtered
+  }
+  function openPalette () {
+    paletteOverlay.classList.add('open')
+    paletteInput.value = ''
+    paletteSel = 0
+    renderPalette('')
+    setTimeout(function () { paletteInput.focus() }, 20)
+  }
+  function closePalette () { paletteOverlay.classList.remove('open') }
+  $('#paletteBtn').addEventListener('click', openPalette)
+  paletteInput.addEventListener('input', function () { paletteSel = 0; renderPalette(paletteInput.value) })
+  paletteInput.addEventListener('keydown', function (e) {
+    var filtered = paletteList._filtered || []
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      paletteSel = Math.min(filtered.length - 1, paletteSel + 1)
+      renderPalette(paletteInput.value)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      paletteSel = Math.max(0, paletteSel - 1)
+      renderPalette(paletteInput.value)
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      var c = filtered[paletteSel]
+      if (c) { closePalette(); c.action() }
+    } else if (e.key === 'Escape') {
+      closePalette()
+    }
+  })
+  paletteOverlay.addEventListener('click', function (e) { if (e.target === paletteOverlay) closePalette() })
+
+  document.addEventListener('keydown', function (e) {
+    var mod = e.metaKey || e.ctrlKey
+    if (mod && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault()
+      paletteOverlay.classList.contains('open') ? closePalette() : openPalette()
+    } else if (e.key === 'Escape' && paletteOverlay.classList.contains('open')) {
+      closePalette()
+    }
+  })
+
+  /* ---------- clock ---------- */
+  function tickClock () {
+    var now = new Date()
+    var p = function (n) { return String(n).padStart(2, '0') }
+    var el = $('#clock')
+    if (el) el.textContent = p(now.getHours()) + ':' + p(now.getMinutes()) + ':' + p(now.getSeconds()) + ' CST'
+  }
+  tickClock()
+  setInterval(tickClock, 1000)
+
+  /* keep terminal scrolled */
+  setTimeout(function () { termScroll.scrollTop = termScroll.scrollHeight }, 120)
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,517 @@
+{
+  "label": "batch7-1203",
+  "root": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm",
+  "commit": "4dda3cd53f3449e1823aa646202cf34f08290cb4",
+  "metrics": {
+    "processTree": {
+      "enabled": true,
+      "pgid": 12,
+      "intervalMs": 1000,
+      "clkTck": 100,
+      "msPerTick": 10,
+      "samples": 63,
+      "scanMs": {
+        "median": 2.54,
+        "max": 19.64
+      },
+      "durationS": 60.2,
+      "marks": [
+        {
+          "name": "start",
+          "rel": 17
+        }
+      ],
+      "notes": [],
+      "na": [
+        {
+          "pid": 13,
+          "type": "wrapper",
+          "why": "status 不可读（权限或已退出）",
+          "rel": 17
+        }
+      ],
+      "series": [
+        {
+          "rel": 6,
+          "tag": "start",
+          "n": 1,
+          "pids": {
+            "12": {
+              "type": "wrapper",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 1.56640625,
+              "hwmMB": 1.56640625
+            }
+          },
+          "deltas": {
+            "12": {
+              "type": "wrapper",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 17,
+          "tag": null,
+          "n": 2,
+          "pids": {
+            "12": {
+              "type": "wrapper",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 1.56640625,
+              "hwmMB": 1.56640625
+            },
+            "13": {
+              "type": "wrapper",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": null,
+              "hwmMB": null
+            }
+          },
+          "deltas": {
+            "12": {
+              "type": "wrapper",
+              "cpu": 0
+            },
+            "13": {
+              "type": "wrapper",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 1009,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 2009,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 3009,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 4011,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 5009,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 6010,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 7008,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 8008,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 9011,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 10010,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 11011,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 12009,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 13010,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 14010,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 15011,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 16011,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 17012,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 18014,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 19013,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 20013,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 21014,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 22013,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 23013,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 24016,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 25015,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 26014,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 27014,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 28014,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 29014,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 30018,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 31014,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 32016,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 33016,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 34016,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 35017,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 36018,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 37017,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 38017,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 39017,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 40017,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 41037,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 42021,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 43021,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 44021,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 45021,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 46021,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 47021,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 48021,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 49021,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 50022,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 51024,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 52024,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 53023,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 54024,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 55023,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 56023,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 57024,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 58024,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 59026,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 60027,
+          "tag": null,
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        },
+        {
+          "rel": 60216,
+          "tag": "stop",
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        }
+      ]
+    }
+  },
+  "results": [],
+  "pageErrors": []
+}
