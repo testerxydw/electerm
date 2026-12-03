@@ -94,7 +94,7 @@ describe('右面板终端日志页签 gating', () => {
       'type 缺省必须视为 ssh'
     )
     // 底栏监控按钮：inActiveTerminal 且 hasShellSession
-    const footerJsx = read('src/client/components/footer/footer-entry.jsx')
+    const footerJsx = read('src/client/components/footer/footer-entry-local.jsx')
     assert.match(
       footerJsx,
       /inActiveTerminal && props\.store\.hasShellSession && renderMonitorIcon\(\)/,

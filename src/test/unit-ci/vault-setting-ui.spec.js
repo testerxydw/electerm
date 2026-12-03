@@ -16,7 +16,7 @@ const LOCK = 'src/client/components/setting-panel/vault-lock.jsx'
 const FORM = 'src/client/components/bookmark-form/form-renderer.jsx'
 const LIST = 'src/client/common/setting-list.js'
 const TABS = 'src/client/components/setting-panel/tab-settings.jsx'
-const FOOTER = 'src/client/components/footer/footer-entry.jsx'
+const FOOTER = 'src/client/components/footer/footer-entry-local.jsx'
 const LOCALES = 'src/app/common/locales-extra.js'
 
 const extra = require(path.join(ROOT, LOCALES))

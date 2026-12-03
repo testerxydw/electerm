@@ -23,7 +23,7 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8')
 const SRC_TB = 'src/client/common/term-broadcast.js'
 const SRC_STORE = 'src/client/store/broadcast.js'
 const SRC_MODAL = 'src/client/components/session/broadcast-modal.jsx'
-const SRC_TRIGGER = 'src/client/components/footer/batch-input.jsx'
+const SRC_TRIGGER = 'src/client/components/footer/batch-input-local.jsx'
 const SRC_E2E = 'src/test/e2e/024.broadcast-once.spec.js'
 const SRC_LOCALES = 'src/app/common/locales-extra.js'
 const ESC = String.fromCharCode(27)

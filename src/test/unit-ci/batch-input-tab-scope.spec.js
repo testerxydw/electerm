@@ -58,7 +58,7 @@ describe('批量输入目标 tab 白名单口径', () => {
 
   test('底栏触发器 + 广播弹层：入口统一、目标列表用白名单', () => {
     // 批量输入已并入广播：底栏控件只负责打开弹层，不再自带目标列表/发送逻辑
-    const trigger = read('src/client/components/footer/batch-input.jsx')
+    const trigger = read('src/client/components/footer/batch-input-local.jsx')
     assert.match(trigger, /openBroadcastPicker\('once'\)/,
       '底栏入口须打开广播弹层（发送一次档）')
     assert.doesNotMatch(trigger, /getTabs|batchInputSelectedTabIds|\.batchInput\(/,

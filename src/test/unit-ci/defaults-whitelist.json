@@ -163,7 +163,7 @@
         "src/client/components/database/db-redis-info.jsx",
         "src/client/components/database/use-db-sql-result-columns.jsx",
         "src/client/components/footer/cmd-history.jsx",
-        "src/client/components/footer/footer-entry.jsx"
+        "src/client/components/footer/footer-entry-local.jsx"
       ],
       "names": [
         "NA",

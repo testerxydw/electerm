@@ -6,7 +6,7 @@ const vm = require('node:vm')
 
 const ROOT = path.join(__dirname, '../../..')
 const DB_DIR = path.join(ROOT, 'src/client/components/database')
-const FOOTER = path.join(ROOT, 'src/client/components/footer/footer-entry.jsx')
+const FOOTER = path.join(ROOT, 'src/client/components/footer/footer-entry-local.jsx')
 const HIGHLIGHT = path.join(DB_DIR, 'db-highlight.jsx')
 const DB_SESSION = path.join(DB_DIR, 'db-session.jsx')
 // N11a：纯常量/纯函数搬到了 common/db-session-const.js，声明级断言跟过去

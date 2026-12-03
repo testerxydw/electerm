@@ -16,7 +16,7 @@ const codeOf = src => src.split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l))
 const PANEL = 'src/client/components/terminal/tunnel-runtime.jsx'
 const STYL = 'src/client/components/terminal/tunnel-runtime.styl'
 const APIS = 'src/client/components/terminal/terminal-apis.js'
-const FOOTER = 'src/client/components/footer/footer-entry.jsx'
+const FOOTER = 'src/client/components/footer/footer-entry-local.jsx'
 const FOOTER_STYL = 'src/client/components/footer/footer.styl'
 const RUNTIME = 'src/client/common/tunnel-runtime.js'
 const LOCALES = 'src/app/common/locales-extra.js'

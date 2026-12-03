@@ -25,7 +25,7 @@ import SessionMenuSettings from './session-menu-settings'
 import { SplitViewIcon } from '../icons/split-view'
 import { HeartbeatIcon } from '../icons/heartbeat'
 import { rightClickBehaviors } from '../../common/right-click-behavior'
-import TermSearch from '../terminal/term-search'
+import TermSearch from '../terminal/term-search-local'
 import TerminalArchiveMenu from '../terminal/terminal-archive-menu'
 // 批次 6（A 类外提）：5 个顶栏 renderer 的实现搬到 session-bar-local.jsx。
 // 它们仍是**在下面这个 render 里被直接调用的普通函数** —— 不是组件，见该文件头。

@@ -16,6 +16,18 @@
       "forkedBy": "41e5d7cdd"
     },
     {
+      "path": "src/client/components/footer/batch-input.jsx",
+      "localFile": "src/client/components/footer/batch-input-local.jsx",
+      "sha256": "db77ba285963b472f3c707cc871950db7562735573343042992b25fedacf95bc",
+      "forkedBy": "<本 commit>"
+    },
+    {
+      "path": "src/client/components/footer/footer-entry.jsx",
+      "localFile": "src/client/components/footer/footer-entry-local.jsx",
+      "sha256": "2cce79046def136d65d9f7cd2512cd62002674b03395a22eede7e282f7f06965",
+      "forkedBy": "<本 commit>"
+    },
+    {
       "path": "src/client/components/layout/layout.jsx",
       "localFile": "src/client/components/layout/layout-local.jsx",
       "sha256": "107e322aa284c9d24538387b3280970f4dcc1a76493eb6de20a4e00fe9f5faca",
@@ -50,6 +62,12 @@
       "localFile": "src/client/components/terminal/highlight-addon-local.js",
       "sha256": "dbc2a27c9a69a9dbfa1ba8c58479684361474cd7dc6b8d375051b64b004a6139",
       "forkedBy": "1267e690c"
+    },
+    {
+      "path": "src/client/components/terminal/term-search.jsx",
+      "localFile": "src/client/components/terminal/term-search-local.jsx",
+      "sha256": "80a2546effd78d28d73ab3357e1b6e9a2fd167348008a55ee7fe2d246b319592",
+      "forkedBy": "<本 commit>"
     },
     {
       "path": "src/client/components/vnc/vnc-session.jsx",

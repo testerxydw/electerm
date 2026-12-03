@@ -7,7 +7,7 @@ const vm = require('node:vm')
 const ROOT = path.join(__dirname, '../../..')
 const SEARCH_BAR = path.join(ROOT, 'src/client/components/common/search-bar.jsx')
 const SEARCH_BAR_STYL = path.join(ROOT, 'src/client/components/common/search-bar.styl')
-const TERM_SEARCH = path.join(ROOT, 'src/client/components/terminal/term-search.jsx')
+const TERM_SEARCH = path.join(ROOT, 'src/client/components/terminal/term-search-local.jsx')
 const TERM_SEARCH_STYL = path.join(ROOT, 'src/client/components/terminal/term-search.styl')
 const SESSION_CONTROL = path.join(ROOT, 'src/client/components/session/session-control.jsx')
 // 批次 6（A 类外提）：5 个顶栏 renderer 的实现已搬到同目录的 `session-bar-local.jsx`，

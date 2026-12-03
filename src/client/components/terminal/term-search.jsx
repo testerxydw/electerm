@@ -1,12 +1,13 @@
-/**
- * 终端查找条（SSH/终端页顶栏内联展开，由 SessionControl 挂载；原右上浮层已废弃）。
- * UI 骨架来自 common/search-bar；引擎 = xterm SearchAddon（findNext/findPrevious）。
- * 大小写/整词/正则开关作为 SearchBar 的 suffix 插槽。
- */
-import { useEffect } from 'react'
-import { auto } from 'manate/react'
-import { Tooltip } from 'antd'
-import SearchBar from '../common/search-bar'
+import { PureComponent } from 'react'
+import {
+  Tooltip
+} from 'antd'
+import InputAutoFocus from '../common/input-auto-focus'
+import {
+  ArrowLeftOutlined,
+  ArrowRightOutlined,
+  CloseCircleOutlined
+} from '@ant-design/icons'
 import { paneMap } from '../../common/constants'
 import { MatchCaseIcon } from '../icons/match-case'
 import { MatchWholWordIcon } from '../icons/match-whole-word'
@@ -18,106 +19,188 @@ import { refsStatic, refs } from '../common/ref'
 import './term-search.styl'
 
 const e = window.translate
+
+/**
+ * A keystroke here used to run a full highlight pass, which costs
+ * matches x the length of the logical line each match sits in (#4726). One
+ * pass after the typing settles keeps the input responsive; Enter and the
+ * prev/next arrows still search immediately.
+ */
 const searchDebounceMs = 150
 
-// 清空 xterm 搜索装饰与结果态
-function clearSearch () {
-  runSearchDebounced.cancel()
-  const term = refs.get('term-' + window.store.activeTabId)
-  if (term) {
-    term.searchAddon?.clearDecorations()
-    term.setState({
-      searchResults: [],
-      matchIndex: -1
-    })
-  }
-}
+export default class TermSearch extends PureComponent {
+  searchControls = [{
+    id: 'matchCase',
+    icon: MatchCaseIcon,
+    prop: 'caseSensitive'
+  }, {
+    id: 'matchWholeWord',
+    icon: MatchWholWordIcon,
+    prop: 'wholeWord'
+  }, {
+    id: 'useRegExp',
+    icon: RegularExpIcon,
+    prop: 'regex'
+  }]
 
-// 注册到 refsStatic['term-search']：供快捷键（shortcut-control）与终端右键
-// 菜单（term-context-menu）调用 toggleSearch/next。全部由 store 驱动，无实例态。
-const controller = {
-  toggleSearch () {
-    const isClosing = window.store.termSearchOpen
+  searchActions = [{
+    id: 'prev',
+    icon: ArrowLeftOutlined,
+    cls: 'mg1l'
+  }, {
+    id: 'next',
+    icon: ArrowRightOutlined,
+    cls: 'mg1l'
+  }, {
+    id: 'close',
+    icon: CloseCircleOutlined,
+    cls: 'mg2l'
+  }]
+
+  runSearchDebounced = debounce(v => this.prev(v), searchDebounceMs)
+
+  componentDidMount () {
+    refsStatic.add('term-search', this)
+  }
+
+  componentDidUpdate (prevProps) {
+    const { activeTabId, termSearchOpen } = this.props
+    if (termSearchOpen && prevProps.activeTabId !== activeTabId && refs.get('term-' + activeTabId)?.isViewPaused()) {
+      this.close()
+    }
+  }
+
+  componentWillUnmount () {
+    this.runSearchDebounced.cancel()
+  }
+
+  toggleSearch = () => {
+    const isClosing = this.props.termSearchOpen
     if (isClosing) {
-      clearSearch()
+      this.clearSearch()
     }
     window.store.toggleTerminalSearch()
     if (isClosing) {
       setTimeout(window.store.focus, 200)
     }
-  },
-  prev (searchTerm) {
-    runSearchDebounced.cancel()
-    refs.get('term-' + window.store.activeTabId)
+  }
+
+  prev = (searchTerm) => {
+    this.runSearchDebounced.cancel()
+    const {
+      activeTabId,
+      termSearchOptions
+    } = this.props
+    refs.get('term-' + activeTabId)
       ?.searchPrev(
-        typeof searchTerm === 'string' ? searchTerm : window.store.termSearch,
-        copy(window.store.termSearchOptions)
+        typeof searchTerm === 'string' ? searchTerm : this.props.termSearch,
+        copy(termSearchOptions)
       )
-  },
-  next () {
-    runSearchDebounced.cancel()
-    refs.get('term-' + window.store.activeTabId)
+  }
+
+  next = () => {
+    this.runSearchDebounced.cancel()
+    refs.get('term-' + this.props.activeTabId)
       ?.searchNext(
-        window.store.termSearch,
-        copy(window.store.termSearchOptions)
+        this.props.termSearch,
+        copy(this.props.termSearchOptions)
       )
-  },
-  close () {
-    clearSearch()
+  }
+
+  handleChange = e => {
+    const v = e.target.value
+    window.store.termSearch = v
+    if (!v) {
+      // nothing to scan: clearing the highlights can happen right away
+      this.runSearchDebounced.cancel()
+      this.prev(v)
+      return
+    }
+    this.runSearchDebounced(v)
+  }
+
+  clearSearch = () => {
+    this.runSearchDebounced.cancel()
+    const term = refs.get('term-' + this.props.activeTabId)
+    term?.searchAddon?.clearDecorations()
+    term?.setState({
+      searchResults: [],
+      matchIndex: -1
+    })
+  }
+
+  close = () => {
+    this.clearSearch()
     window.store.termSearchOpen = false
   }
-}
 
-const runSearchDebounced = debounce(v => controller.prev(v), searchDebounceMs)
-
-const searchControls = [{
-  id: 'matchCase',
-  icon: MatchCaseIcon,
-  prop: 'caseSensitive'
-}, {
-  id: 'matchWholeWord',
-  icon: MatchWholWordIcon,
-  prop: 'wholeWord'
-}, {
-  id: 'useRegExp',
-  icon: RegularExpIcon,
-  prop: 'regex'
-}]
-
-function TermSearch (props) {
-  const { tab } = props
-  useEffect(() => {
-    refsStatic.add('term-search', controller)
-    return () => {
-      refsStatic.remove('term-search')
-      runSearchDebounced.cancel()
+  renderSearchAction = item => {
+    const {
+      id,
+      icon: Icon,
+      cls
+    } = item
+    const props = {
+      onClick: this[id],
+      className: 'term-search-act mg1x ' + cls
     }
-  }, [])
-  useEffect(() => {
-    const term = refs.get('term-' + window.store.activeTabId)
-    if (window.store.termSearchOpen && term?.isViewPaused?.()) {
-      controller.close()
-    }
-  }, [props.tab?.id])
-  const {
-    termSearchOpen,
-    termSearch,
-    termSearchOptions,
-    termSearchMatchCount,
-    termSearchMatchIndex
-  } = window.store
-  if (
-    !termSearchOpen ||
-    !tab ||
-    tab.pane === paneMap.fileManager
-  ) {
-    return null
+    return (
+      <Icon
+        key={id}
+        {...props}
+      />
+    )
   }
 
-  // 大小写/整词/正则开关：切换后立即按新选项重查
-  function renderSearchControl (item) {
-    const { id, icon: Icon, prop } = item
+  renderMatchData = () => {
+    const {
+      termSearchMatchCount,
+      termSearchMatchIndex
+    } = this.props
+    if (!termSearchMatchCount) {
+      return null
+    }
+    // Only the first `highlightLimit` matches are tracked, so a search that
+    // starts from the bottom (findPrevious) often selects a match outside that
+    // window and the addon reports index -1. Show the count alone rather than
+    // a bogus "(0/100)".
+    if (termSearchMatchIndex < 0) {
+      return <span className='mg1x'>({termSearchMatchCount}+)</span>
+    }
+    return <span className='mg1x'>({termSearchMatchIndex + 1}/{termSearchMatchCount})</span>
+  }
+
+  renderAfter = () => {
+    return (
+      <>
+        {
+          this.renderMatchData()
+        }
+        {
+          this.searchActions.map(this.renderSearchAction)
+        }
+      </>
+    )
+  }
+
+  toggle = prop => {
+    const {
+      termSearchOptions
+    } = this.props
     const v = termSearchOptions[prop]
+    window.store.setTermSearchOption({
+      [prop]: !v
+    })
+    this.next()
+  }
+
+  renderSearchControl = (item) => {
+    const {
+      id,
+      icon: Icon,
+      prop
+    } = item
+    const v = this.props.termSearchOptions[prop]
     const cls = classNames('term-search-opt-icon', {
       'term-search-on': v
     })
@@ -128,42 +211,49 @@ function TermSearch (props) {
       >
         <Icon
           className={cls}
-          onClick={() => {
-            window.store.setTermSearchOption({
-              [prop]: !v
-            })
-            controller.next()
-          }}
+          onClick={() => this.toggle(prop)}
         />
       </Tooltip>
     )
   }
 
-  function handleChange (ev) {
-    const v = ev.target.value
-    window.store.termSearch = v
-    if (v) {
-      runSearchDebounced(v)
-    } else {
-      clearSearch()
-    }
+  renderSuffix = () => {
+    return (
+      <>
+        {
+          this.searchControls.map(this.renderSearchControl)
+        }
+      </>
+    )
   }
 
-  return (
-    <div className='term-search-wrap'>
-      <SearchBar
-        value={termSearch}
-        onChange={handleChange}
-        onClose={() => controller.close()}
-        onPrev={() => controller.prev()}
-        onNext={() => controller.next()}
-        matchIndex={termSearchMatchIndex}
-        matchCount={termSearchMatchCount}
-        placeholder={e('search')}
-        suffix={searchControls.map(renderSearchControl)}
-      />
-    </div>
-  )
+  render () {
+    const {
+      termSearchOpen,
+      termSearch,
+      currentTab
+    } = this.props
+    if (
+      !termSearchOpen ||
+      !currentTab ||
+      currentTab.pane === paneMap.fileManager
+    ) {
+      return null
+    }
+    const props = {
+      value: termSearch,
+      className: 'iblock',
+      onChange: this.handleChange,
+      suffix: <>{this.renderSuffix()} {this.renderAfter()}</>,
+      onPressEnter: this.next,
+      selectall: true
+    }
+    return (
+      <div className='term-search-wrap'>
+        <InputAutoFocus
+          {...props}
+        />
+      </div>
+    )
+  }
 }
-
-export default auto(TermSearch)

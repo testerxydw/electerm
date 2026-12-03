@@ -61,7 +61,7 @@ const FILES = MANIFEST.files
 // 真值由 `FILES.length` 自己持有，这里守的是"不许比上次少"。
 // 唯一的例外是某次 fork 被正式撤销：那时删条目 + 下调本值，在 commit body 里
 // 写清为什么那个 fork 做的事被撤销了 —— 而不是让条目悄悄消失。
-const MIN_ENTRIES = 9
+const MIN_ENTRIES = 12
 
 // 「外提」形态的 -local 文件：宿主仍含本地定制，不能钉成"等于基线"。
 // 每条都要写清宿主是谁、为什么它不是整文件 fork。
