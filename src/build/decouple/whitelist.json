@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "note": "P4 白名单：主动接受上游 churn、不投入改造的上游文件集合（design §6.5 / §A.4 判决）。判据 = churn ≤8 且（消费者是上游文件 或 del% ≥30%）。这里只登记「身份与理由」，不登记任何会漂的派生值——M 面行数、冲突与否一律由 whitelist-conflict-report.js 在运行时从 git 现算（项目纪律：白名单绝不存取值）。文件一旦被 L3 fork 归零（numstat 0/0），报告会标 stale，下一批就把它摘牌：本清单只许减不许增，新增解耦目标走路线图批次，不走这里。",
+  "acceptedPolicy": "software-company 主理人评审定案（docs/fork-upstream-decouple-design.md §6.5，2026-12-03 收口）",
+  "entries": [
+    {
+      "path": "src/app/lib/on-close.js",
+      "churn": 1,
+      "reason": "churn 1，单文件影响，改造工时 > 收益；EARC ≤8"
+    },
+    {
+      "path": "src/app/lib/proxy-agent.js",
+      "churn": 0,
+      "reason": "churn 0，上游从不碰，纯敲门成本为零"
+    },
+    {
+      "path": "src/build/bin/prepare.js",
+      "churn": 2,
+      "reason": "构建脚本独立处置（非客户端运行面），del 36.8%，churn 2"
+    },
+    {
+      "path": "src/client/components/bookmark-form/common/color-picker.jsx",
+      "churn": 5,
+      "reason": "churn 5，del 63.2%，低频大改；fork 不出 M 面（消费者是上游骨架）"
+    },
+    {
+      "path": "src/client/components/bookmark-form/common/color-picker.styl",
+      "churn": 2,
+      "reason": "churn 2，del 90.5%，与 color-picker.jsx 同族"
+    },
+    {
+      "path": "src/client/components/common/remote-float-control.jsx",
+      "churn": 2,
+      "reason": "churn 2，del 30.4%，低频"
+    },
+    {
+      "path": "src/client/components/footer/footer.styl",
+      "churn": 8,
+      "reason": "churn 8，del 40.4%，样式文件无独立测试面；S 型外置留 P3 评估"
+    },
+    {
+      "path": "src/client/components/layout/layout-alg.js",
+      "churn": 0,
+      "reason": "churn 0，上游从不碰；266/235 的体量全是本地布局算法定制"
+    },
+    {
+      "path": "src/client/components/setting-panel/keywords-transport.jsx",
+      "churn": 7,
+      "reason": "churn 7，del 50.0%，消费者是上游 setting-panel 骨架，fork 不出 M 面"
+    },
+    {
+      "path": "src/client/components/terminal/shortcut-bar.styl",
+      "churn": 6,
+      "reason": "churn 6，del 34.3%，样式文件；S 型外置留 P3 评估"
+    },
+    {
+      "path": "src/client/components/terminal/term-search.styl",
+      "churn": 1,
+      "reason": "churn 1，jsx 组件已 L3 fork（ac855f7c5），styl 仍被 -local 与基线宿主共用，随组件留在白名单"
+    }
+  ]
+}
