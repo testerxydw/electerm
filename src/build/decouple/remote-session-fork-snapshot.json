@@ -6,16 +6,18 @@
     "vnc": {
       "localFile": "src/client/components/vnc/vnc-session-local.jsx",
       "upstreamFile": "src/client/components/vnc/vnc-session.jsx",
-      "sha256": "f39d211c04a5458bc882de1fcbd5de114658ba8d22550fa657ceab640ba9da4e",
+      "sha256": "568b0df6f9600baa971e0da3e3e7efa13af8ebcb0e08a95cb4d6190238efd8bf",
       "bytes": 37345,
-      "lines": 1104
+      "lines": 1104,
+      "refreshNote": "2026-12-03 上游 7b64bbf3 合并：applyProfile→applyProfileToTabs 同步"
     },
     "rdp": {
       "localFile": "src/client/components/rdp/rdp-session-local.jsx",
       "upstreamFile": "src/client/components/rdp/rdp-session.jsx",
-      "sha256": "789e7da4d65ee91c98851e1bf14f175c664b4be7f43249512714d1a48f44864c",
+      "sha256": "cb248ef0c34d800e9bb07dde9b1f747be7a02cd32e792c542a905f5f74be9aca",
       "bytes": 36028,
-      "lines": 1112
+      "lines": 1112,
+      "refreshNote": "2026-12-03 上游 7b64bbf3 合并：applyProfile→applyProfileToTabs 同步"
     },
     "spice": {
       "localFile": "src/client/components/spice/spice-session-local.jsx",
