@@ -1037,7 +1037,6 @@ export default class FileSection extends React.Component {
     const {
       file: {
         type,
-        name,
         isDirectory,
         size,
         id,
@@ -1153,7 +1152,8 @@ export default class FileSection extends React.Component {
           ? `${e('remoteArchivePack')}:${e('selected')}(${len})`
           : e('remoteArchivePack')
       })
-      if (!isDirectory && isArchiveName(name)) {
+      // name 不进上面的解构（少占一个上游行位，合并时少一个冲突点），用取值表达式
+      if (!isDirectory && isArchiveName(this.props.file.name)) {
         res.push({
           func: 'extractArchive',
           icon: 'FolderOpenOutlined',

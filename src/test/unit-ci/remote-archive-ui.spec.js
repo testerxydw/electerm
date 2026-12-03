@@ -180,8 +180,9 @@ describe('G4 归档接线契约', () => {
     assert.match(gate, /hasHost/)
     assert.match(gate, /enableSsh !== false/)
     assert.match(gate, /!this\.props\.isFtp/)
-    // 解压入口只给认得出后缀的非目录项
-    assert.match(src, /!isDirectory && isArchiveName\(name\)/)
+    // 解压入口只给认得出后缀的非目录项（name 来源不锁死：file-item 渲染层
+    // 取值方式允许调整，锁的是"非目录 + 归档名"这道闸本身）
+    assert.match(src, /!isDirectory && isArchiveName\(/)
     // 完成后刷新远程列表，否则用户看不见刚生成的文件
     assert.match(src, /onDone: \(\) => this\.props\.remoteList\(\)/)
   })
