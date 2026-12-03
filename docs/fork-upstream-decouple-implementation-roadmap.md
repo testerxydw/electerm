@@ -4,7 +4,8 @@
 > 上游分析见 `docs/fork-upstream-decouple-design.md`（v2，冲突根因/成本模型）、`docs/fork-upstream-isolation-design.md`（v3，接口洞/隔离契约）。
 > 本文不复述分析，只回答三件事：**现在到哪一步了、接下来按什么顺序做、每步怎么验收**。
 > 状态基线：merge-base `6f0ec43c`，差异 2028 文件 / 本地新增 1700 / 产品代码 M 面 262（原口径）。
-> **落地进度（2026-12-03 更新，HEAD `0eb458669`）**：P1 全部落地（9/9）；P2 批次 1–6 + 4 个专项 L3 fork 全部落地；**批次 7 落地 `b0cde4d18`**（term-search / footer-entry / batch-input 三文件 L3 整文件 fork，宿主 numstat 0/0，M 面 −782 行，`upstream-baselines.json` 9→12 条）；**P4 白名单 dry-run 报告落地 `09bc30672`**（11 条存量白名单 + 只读报告脚本 + 11 tests，历史重放 31 冲突白名单零命中）；**P3 批次 1 落地 `0eb458669`**（file-item 4→3 hunks + 地板盘点：剩余高 hunk 文件多为 B 型语义交织已在地板）。全量 unit-ci（Node 24）：**fail 21（全为已知红族 ai-http/i18n/desktop-update/zmodem/ai-role）/ cancelled 0**，与批次 7 前基线逐条一致、零新增。未验证项：实机 CDP 回归（SSH/SFTP/DB/终端渲染）、打包版回归、Windows/macOS。逐项见 §2.1/§2.2/§1.2 的落地标注。
+> **落地进度（2026-12-03 更新，HEAD `0eb458669`）**：P1 全部落地（9/9）；P2 批次 1–6 + 4 个专项 L3 fork 全部落地；**批次 7 落地 `b0cde4d18`**（term-search / footer-entry / batch-input 三文件 L3 整文件 fork，宿主 numstat 0/0，M 面 −782 行，`upstream-baselines.json` 9→12 条）；**P4 白名单 dry-run 报告落地 `09bc30672`**（11 条存量白名单 + 只读报告脚本 + 11 tests，历史重放 31 冲突白名单零命中）；**P3 批次 1 落地 `0eb458669`**（file-item 4→3 hunks + 地板盘点：剩余高 hunk 文件多为 B 型语义交织已在地板）。全量 unit-ci（Node 24）：**fail 21（全为已知红族 ai-http/i18n/desktop-update/zmodem/ai-role）/ cancelled 0**，与批次 7 前基线逐条一致、零新增。
+> **实机回归已补（2026-12-03）**：① modal-scroll 探针 **74/74**；② qa-p2b345 探针 30/33（D1 拖页签 / B8 B9 导出为已知基线，与 12-02 参照报告逐条一致）；③ merge 回归探针 **21/22**（唯一 fail「closing tabs」与 11-30 baseline/current 两份历史报告一致；SSH 终端、SFTP 下载 sha256 对齐、SQLite RPC 全过；探针本身沙箱适配见 `2a85287fc`）；④ **打包版冒烟 11/11**（`d38b09886`：解包 `electerm-6.0.6-test.412-linux-amd64.deb` 直跑 app.asar，et.version 与 deb 版本一致、四布局、弹层、零异常）。剩余未验证：Windows/macOS 打包、真实远端（测试 SSH 服务为自写 REPL，非真实 sshd）。
 
 ---
 
