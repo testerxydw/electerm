@@ -270,7 +270,7 @@ export default class VncSession extends PureComponent {
     })
     const { config } = this.props
     const { id } = this.props
-    const tab = window.store.applyProfile(deepCopy(this.props.tab || {}))
+    const tab = window.store.applyProfileToTabs(deepCopy(this.props.tab || {}))
     // a bookmark that asks a password manager for its password, when it has
     // none saved: noVNC and the proxy both take it from here
     const credentials = await credentialsFromProvider(tab)

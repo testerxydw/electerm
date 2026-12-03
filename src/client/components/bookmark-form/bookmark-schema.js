@@ -1,4 +1,4 @@
-import { replyLanguageInstruction } from '../../common/ai-role'
+import { replyLanguageInstruction } from '../../common/ai-role.js'
 
 const bookmarkSchema = {
   ssh: {

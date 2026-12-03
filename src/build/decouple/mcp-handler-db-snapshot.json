@@ -271,15 +271,16 @@
       "}"
     ],
     "bookmarkAddBBlock": [
-      "// MCP 侧不做\"仍然创建\"这种交互：撞了就报错，把撞在哪几条回给调用方，",
-      "// 让它换个名字再来 —— 静默收下或静默丢掉都是更糟的答案。",
-      "const res = store.addBookmark(bookmark)",
+      "// 上游：SSH 书签先过 savedSshAuthFields，避免保存过期凭据；",
+      "// 本地：MCP 侧不做\"仍然创建\"这种交互：撞了就报错，把撞在哪几条回给",
+      "// 调用方，让它换个名字再来 —— 静默收下或静默丢掉都是更糟的答案。",
+      "const normalized = bookmark.type === 'ssh' ? savedSshAuthFields(null, bookmark) : bookmark",
+      "const res = store.addBookmark(normalized)",
       "if (!res.ok) {",
       "const hits = res.duplicates.map(d => `${d.id}(${d.title})`).join(', ')",
       "throw new Error(",
       "`Bookmark already exists (same title and same connection): ${hits}`",
-      ")",
-      "}"
+      ")"
     ]
   }
 }

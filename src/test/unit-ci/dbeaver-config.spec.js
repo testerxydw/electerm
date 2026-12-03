@@ -146,11 +146,11 @@ describe('dbeaver data-sources import', () => {
 
   test('wiring: 引用全部判重落空的新建分组不落地（重复导入不堆空 imported_ 分组）', () => {
     const src = read('src/client/components/tree-list/bookmark-upload.js')
-    assert.match(src, /const importedIds = new Set\(\)/)
-    assert.match(src, /importedIds\.add\(bg\.id\)/)
+    // 上游合并后判重挪进收尾 action：keptIds 由真正落地的书签集合派生
+    assert.match(src, /const importedIds = new Set\(incoming\.map\(b => b\.id\)\)/)
     const grp = src.indexOf("label: e('bookmarkCategory')")
     assert.ok(grp > 0)
-    const guard = src.indexOf('!ids.some(id => importedIds.has(id))')
+    const guard = src.indexOf('ids.some(id => importedIds.has(id))')
     assert.ok(guard > grp, '分组 step 内必须有死引用守卫')
   })
 })

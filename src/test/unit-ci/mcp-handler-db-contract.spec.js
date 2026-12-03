@@ -131,7 +131,9 @@ describe('P2-批次2 契约③：B 类 2 hunk 逐字留宿主', () => {
       HOST.split('\n').map(l => l.trim()),
       'bookmarkAddBBlock'
     )
-    assert.ok(HOST.includes('store.editBookmark(id, safeUpdates)'), 'editBookmark B hunk 不在')
+    // 上游 10cb7399f：MCP 更新书签先过 savedSshAuthFields（savedUpdates→updated），
+    // 写入路径仍是 store.editBookmark，判重报错块逐字不变
+    assert.ok(HOST.includes('store.editBookmark(id, updated)'), 'editBookmark B hunk 不在')
     assert.match(HOST, /Update would make this bookmark duplicate another one/, 'editBookmark 撞名报错不在')
     assert.doesNotMatch(HOST, /store\.addItem\(/, 'store.addItem 回潮')
     assert.doesNotMatch(HOST, /store\.editItem\(/, 'store.editItem 回潮')
