@@ -56,6 +56,7 @@ const requiredFields = {
   serial: ['path'],
   vnc: ['host'],
   rdp: ['host'],
+  spice: ['host'],
   ftp: ['host'],
   web: ['url']
 }

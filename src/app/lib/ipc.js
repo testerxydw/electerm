@@ -76,6 +76,7 @@ const {
   appPath,
   isDev,
   isMac,
+  isWin,
   exePath,
   isPortable,
   sshKeysPath
@@ -264,7 +265,7 @@ function initIpc () {
       // straight off disk (see widgets/instance-log.js)
       widgetLogPath: widgetLog.getLogDir()
     }
-    initApp(langMap, config)
+    globs.menuAccelerators = initApp(langMap, config)
     initShortCut(globalShortcut, globalState.get('win'), config)
     return globs
   }
@@ -377,7 +378,8 @@ function initIpc () {
       globalState.get('win').webContents.openDevTools()
     },
     setWindowSize: (update) => {
-      lastStateManager.set('windowSize', update)
+      // Windows saves native placement directly from BrowserWindow events.
+      if (!isWin) lastStateManager.set('windowSize', update)
     },
     saveUserConfig,
     saveAIChatImageTurn,

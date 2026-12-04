@@ -131,6 +131,10 @@ class Term extends Component {
   // the live xterm options instead.
   terminalConfigProps = [
     {
+      name: 'scrollOnEraseInDisplay',
+      type: 'glob'
+    },
+    {
       name: 'rightClickSelectsWord',
       type: 'glob'
     },
@@ -531,6 +535,7 @@ class Term extends Component {
             terminalInput={this.term?.textarea}
             stopped={this.state.sessionStopped}
             countdown={this.state.reconnectCountdown}
+            reloadLabel={this.sharedOpenFailed ? e('newSsh') : undefined}
             reloadShortcut={this.getShortcut('app_reloadCurrentTab')}
             closeShortcut={this.getShortcut('app_closeCurrentTab')}
             onReload={this.handleReloadStoppedSession}

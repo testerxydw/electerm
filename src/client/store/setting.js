@@ -107,7 +107,7 @@ export default Store => {
     }
     // 内部标记不能带进 tab
     delete item._sealed
-    store.addTab({
+    const tabId = store.addTab({
       ...item,
       from: 'bookmarks',
       srcId: item.id,
@@ -115,8 +115,8 @@ export default Store => {
       ...(sshSftpSplitView !== undefined && { sshSftpSplitView }),
       batch: batch ?? window.openTabBatch ?? store.currentLayoutBatch
     })
-
     delete window.openTabBatch
+    return tabId
   }
 
   Store.prototype.openSetting = function () {

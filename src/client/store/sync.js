@@ -930,6 +930,7 @@ export default (Store) => {
       'hotkey',
       'sshReadyTimeout',
       'scrollback',
+      'scrollOnEraseInDisplay',
       'fontSize',
       'execWindows',
       // 注意：这 6 个 exec 键虽仍在上传白名单（老版本落盘兼容），接收侧一律剥离

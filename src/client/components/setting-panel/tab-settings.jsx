@@ -1,6 +1,5 @@
 import { auto } from 'manate/react'
-import SettingCommon from './setting-common'
-import SettingTerminal from './setting-terminal'
+import SettingsPage from './settings-page'
 import SettingAI from './setting-ai'
 import SettingCol from './col'
 import SyncSetting from '../setting-sync/setting-sync'
@@ -10,7 +9,12 @@ import SettingSshKey from './setting-ssh-key'
 import SettingVault from './setting-vault'
 import List from './list'
 import {
+  CodeOutlined, ControlOutlined, KeyOutlined, RobotOutlined,
+  SwapOutlined, ThunderboltOutlined
+} from '@ant-design/icons'
+import {
   settingMap,
+  settingCommonId,
   settingSyncId,
   settingTerminalId,
   settingAIId,
@@ -21,6 +25,15 @@ import {
 } from '../../common/constants'
 import { pick } from 'lodash-es'
 import { isAIDisabled } from '../../common/ai-feature'
+
+const icons = {
+  [settingCommonId]: ControlOutlined,
+  [settingTerminalId]: CodeOutlined,
+  [settingAIId]: RobotOutlined,
+  [settingShortcutsId]: ThunderboltOutlined,
+  [settingSyncId]: SwapOutlined,
+  [settingPasswordsId]: KeyOutlined
+}
 
 export default auto(function TabSettings (props) {
   const {
@@ -47,23 +60,12 @@ export default auto(function TabSettings (props) {
       'syncServerStatus'
     ])
     elem = <SyncSetting {...syncProps} />
-  } else if (sid === settingTerminalId) {
-    elem = <SettingTerminal {...listProps} config={store.config} />
   } else if (sid === settingAIId && !isAIDisabled()) {
     elem = <SettingAI autoCompress={store.aiAutoCompress} />
   } else if (sid === settingShortcutsId) {
-    const shortcutsProps = {
-      quickCommands: store.quickCommands,
-      config: store.config
-    }
-    elem = <Shortcuts {...shortcutsProps} />
+    elem = <Shortcuts shortcuts={store.config.shortcuts} />
   } else if (sid === settingPasswordsId) {
-    const passwordsProps = {
-      bookmarks: store.bookmarks,
-      editBookmark: store.editBookmark,
-      copyToClipboard: window.copyToClipboard
-    }
-    elem = <SettingPasswords {...passwordsProps} />
+    elem = <SettingPasswords bookmarks={store.bookmarks} editItem={store.editItem} />
   } else if (sid === settingSshKeyId) {
     const sshKeyProps = {
       bookmarks: store.bookmarks,
@@ -74,12 +76,7 @@ export default auto(function TabSettings (props) {
     elem = <SettingVault />
   } else {
     elem = (
-      <SettingCommon
-        {...listProps}
-        config={store.config}
-        bookmarks={store.bookmarks}
-        bookmarkGroups={store.bookmarkGroups}
-      />
+      <SettingsPage key={sid} terminal={sid === settingTerminalId} config={store.config} store={store} />
     )
   }
 
@@ -88,9 +85,21 @@ export default auto(function TabSettings (props) {
       className='setting-tabs-setting'
     >
       <SettingCol>
-        <List
-          {...listProps}
-        />
+        <nav className='item-type-setting preferences-nav' aria-label={window.translate('settings')}>
+          {listProps.list.map(item => {
+            const Icon = icons[item.id]
+            return (
+              <button
+                key={item.id} type='button' className='item-list-unit'
+                aria-current={sid === item.id ? 'page' : undefined}
+                onClick={() => listProps.onClickItem(item, settingMap.setting)}
+              >
+                {Icon && <Icon />}
+                <span className='list-item-title'>{item.title}</span>
+              </button>
+            )
+          })}
+        </nav>
         {elem}
       </SettingCol>
     </div>

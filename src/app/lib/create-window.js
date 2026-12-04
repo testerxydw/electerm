@@ -9,11 +9,13 @@ const {
 const defaults = require('../common/default-setting')
 const {
   getWindowSize,
+  trackWindowsWindowState,
   setWindowPos,
   repairFullScreenGeometry
 } = require('./window-control')
 const {
   ensureWindowVisible,
+  applyWindowsWindowBounds,
   createDisplayRefitter
 } = require('./window-restore')
 const { onClose } = require('./on-close')
@@ -42,7 +44,7 @@ function safeSend (win, channel, data) {
 
 exports.createWindow = async function (userConfig) {
   globalState.set('closeAction', 'closeApp')
-  const { width, height, x, y } = await getWindowSize()
+  const { maximized, ...bounds } = await getWindowSize()
   const { useSystemTitleBar = defaults.useSystemTitleBar } = userConfig
   // Windows always keeps the native frame (window controls overlay, see
   // title-bar.js), so the renderer must treat the frame as the system one there
@@ -50,10 +52,7 @@ exports.createWindow = async function (userConfig) {
   // chrome.
   globalState.set('systemTitleBar', isWin || !!useSystemTitleBar)
   const win = new BrowserWindow({
-    width,
-    height,
-    x,
-    y,
+    ...bounds,
     fullscreenable: true,
     minWidth: minWindowWidth,
     minHeight: minWindowHeight,
@@ -74,12 +73,11 @@ exports.createWindow = async function (userConfig) {
   })
   // Safety net: verify the window is actually visible on a connected
   // display and move it to the primary display if not.
+  if (isWin) applyWindowsWindowBounds(win, bounds)
   ensureWindowVisible(win, screen)
-  // 系统标题栏模式下隐藏 Electron 原生菜单栏（编辑/视图/窗口/帮助），
-  // 避免其与系统标题栏叠加；仅隐藏显示，不删除 Menu 对象，
-  // role 快捷键（复制/粘贴/撤销等）仍由应用菜单提供
-  if (useSystemTitleBar && !isMac) {
-    win.setMenuBarVisibility(false)
+  if (isWin) {
+    if (maximized) win.maximize()
+    trackWindowsWindowState(win, screen)
   }
   // hides the traffic lights
   if (isMac) {
@@ -154,16 +152,6 @@ exports.createWindow = async function (userConfig) {
         win.center()
       }
     })
-    win.on('resize', _.debounce(() => {
-      if (!win.isMaximized()) {
-        globalState.set('oldRectangle', win.getBounds())
-      }
-    }, 200))
-    win.on('move', _.debounce(() => {
-      const { x, y } = win.getBounds()
-      setWindowPos({ x, y })
-    }, 100))
-
     // Windows only. Windows keeps a window's size in DIP across a per-monitor
     // DPI boundary and only refits *maximized* windows, so a window dragged
     // from a large monitor onto a smaller one is left hanging off the new
@@ -176,6 +164,16 @@ exports.createWindow = async function (userConfig) {
         minWindowWidth,
         minWindowHeight
       ))
+    } else {
+      win.on('resize', _.debounce(() => {
+        if (!win.isMaximized()) {
+          globalState.set('oldRectangle', win.getBounds())
+        }
+      }, 200))
+      win.on('move', _.debounce(() => {
+        const { x, y } = win.getBounds()
+        setWindowPos({ x, y })
+      }, 100))
     }
 
     win.on('focus', () => {

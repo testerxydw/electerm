@@ -11,7 +11,7 @@ import {
 import getProxy from '../../../common/get-proxy.js'
 import { credentialsFromProvider, connectedToProvider } from '../../../common/credential-provider.jsx'
 import { credentialOptions } from '../../../common/credential-provider-utils.js'
-import { refs } from '../../common/ref.js'
+import { refs, sharedSshRequests } from '../../common/ref.js'
 import { createTerm, resizeTerm } from '../terminal-apis.js'
 import { ZmodemClient } from '../zmodem-client.js'
 import { TrzszClient } from '../trzsz-client.js'
@@ -182,12 +182,22 @@ export const socketMixin = {
         config.startDirectoryLocal ||
         ''
     }
-    // a bookmark that asks a password manager for its password, when it has
-    // none saved: ssh and telnet both take it from the connection options
-    this.credentials = await credentialsFromProvider(tab)
-    if (!isCurrent()) return
-    Object.assign(opts, credentialOptions(this.credentials, tab.type))
-    const isAutoReconnect = !!(tab.autoReConnect && this.props.config.autoReconnectTerminal)
+    // upstream 新增：SSH 连接复用（shareFrom）
+    const liveTab = window.store.tabs.find(t => t.id === id)
+    const source = sharedSshRequests.get(liveTab)
+    sharedSshRequests.delete(liveTab)
+    this.sshShareToken = null
+    // Only the explicit tab menu action can request a shared connection.
+    delete opts.shareFrom
+    if (source) {
+      opts.shareFrom = source
+    } else {
+      // HEAD: 无共享请求时走凭据提供者获取密码
+      this.credentials = await credentialsFromProvider(tab)
+      if (!isCurrent()) return
+      Object.assign(opts, credentialOptions(this.credentials, tab.type))
+    }
+    const isAutoReconnect = !source && !!(tab.autoReConnect && this.props.config.autoReconnectTerminal)
     const desktop = !!window.et.openSessionSocket
     // Port output can follow the open acknowledgement immediately. Have
     // xterm's lazy attach dependency ready before starting the session.
@@ -197,9 +207,13 @@ export const socketMixin = {
     if (desktop && opts.enableSsh === false) this.fileSessionLifetime = new AbortController()
     const r = await createTerm(opts, this.fileSessionLifetime?.signal)
       .catch(err => {
-        if (isCurrent() && !isAutoReconnect) {
-          const text = err.message
-          this.handleError({ message: text, from, srcId })
+        // HEAD: isCurrent 守卫防止过期连接错误覆盖新连接；upstream: sharedOpenFailed 标记供共享连接场景使用
+        if (!isAutoReconnect) {
+          this.sharedOpenFailed = !!source
+          if (isCurrent()) {
+            const text = err.message
+            this.handleError({ message: text, from, srcId })
+          }
         }
       })
     // Guard: a newer attempt or unmount won while createTerm was pending.
@@ -236,7 +250,8 @@ export const socketMixin = {
     }
     this.supportsLocalCwd = r.supportsLocalCwd === true
     this.port = r.port
-    connectedToProvider(tab, this.credentials)
+    this.sshShareToken = r.shareToken
+    if (!source) connectedToProvider(tab, this.credentials)
     refs.get('sftp-' + id)?.initData(id, r.port, r)
     term.pid = id
     this.pid = id
@@ -280,7 +295,8 @@ export const socketMixin = {
           this.setStatus(statusMap.success)
           // First focus follows the React commit that enables xterm input.
           this.setState({ loading: false }, () => {
-            if (this.isActiveTerminal() && socket.readyState === WebSocket.OPEN) term.focus()
+            // A settings field may have taken focus while the connection opened.
+            if (!window.store.showModal && this.isActiveTerminal() && socket.readyState === WebSocket.OPEN) term.focus()
           })
         }
       } catch (e) {

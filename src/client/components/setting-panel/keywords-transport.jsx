@@ -91,6 +91,7 @@ export default class KeywordsTransport extends BookmarkTransport {
       store.onError(err)
       return false
     }
+    // HEAD: 校验 + 弹出导入方式对话框；upstream 简化为直接 reset（被 HEAD 覆盖）
     if (!Array.isArray(rules)) {
       store.onError(new Error('keywords file should be a JSON array'))
       return false

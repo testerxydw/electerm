@@ -354,9 +354,7 @@ export const contextMenuMixin = {
   pasteSelectedShortcut (e) {
     e.preventDefault()
     e.stopPropagation()
-    if (e.type === 'keydown') {
-      this.onPasteSelected()
-    }
+    this.onPasteSelected()
     return false
   },
 
@@ -386,17 +384,18 @@ export const contextMenuMixin = {
   },
 
   showNormalBufferShortcut (e) {
+    e.preventDefault()
     e.stopPropagation()
     this.openNormalBuffer()
+    return false
   },
 
-  // 会话录制开关 (T5-4): 状态与落盘在 store.toggleSessionRecord (store/session.js)
+  // HEAD 本地 fork 功能：会话录制 + 广播输入
   toggleSessionRecordShortcut (e) {
     e.stopPropagation()
     window.store.toggleSessionRecord(this.props.tab.id)
   },
 
-  // G1 广播输入开关：与顶栏图标/右键菜单同一条 store 路径
   onToggleBroadcast () {
     window.store.toggleBroadcast()
   },

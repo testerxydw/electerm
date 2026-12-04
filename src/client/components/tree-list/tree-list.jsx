@@ -653,7 +653,7 @@ export default class ItemListTree extends Component {
   }
 
   openAll = (item) => {
-    window.store.openAllBookmarkInCategory(item)
+    window.store.openAllBookmarkInCategory(item, this.props.panel)
   }
 
   onDragStart = e => {

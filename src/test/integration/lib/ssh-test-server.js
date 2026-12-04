@@ -363,12 +363,12 @@ function attachSftp (sftp, rootDir) {
   })
 }
 
-function startTestSshServer ({ port = TEST_PORT, rootDir, algorithms, onExec } = {}) {
+function startTestSshServer ({ port = TEST_PORT, rootDir, algorithms, onExec, onShell, authenticate } = {}) {
   const clients = new Set()
   const server = new Server({ hostKeys: [HOST_KEY_PRIVATE], algorithms }, (client) => {
     clients.add(client)
     client.on('close', () => clients.delete(client))
-    client.on('authentication', (ctx) => {
+    client.on('authentication', authenticate || (ctx => {
       if (ctx.method === 'password' &&
         ctx.username === TEST_USERNAME &&
         ctx.password === TEST_PASSWORD) {
@@ -376,7 +376,7 @@ function startTestSshServer ({ port = TEST_PORT, rootDir, algorithms, onExec } =
         return
       }
       ctx.reject(['password'])
-    })
+    }))
     client.on('ready', () => {
       // direct-tcpip（服务端事件名 tcpip）：db-tunnel 的 forwardOut 走这条通道。
       // 仅放行 127.0.0.1 目标——夹具只服务本机回环，不对外转发。
@@ -398,7 +398,9 @@ function startTestSshServer ({ port = TEST_PORT, rootDir, algorithms, onExec } =
           if (acceptPty) acceptPty()
         })
         session.on('shell', (acceptShell) => {
-          attachShell(acceptShell())
+          const channel = acceptShell()
+          onShell?.(channel)
+          attachShell(channel)
         })
         session.on('exec', (acceptExec, reject, info) => {
           onExec?.(info.command)

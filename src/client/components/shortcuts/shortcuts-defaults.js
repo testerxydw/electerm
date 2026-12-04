@@ -1,3 +1,8 @@
+import { numberedTabCombos } from './terminal-key-combo.js'
+import { isMacJs } from '../../common/platform.js'
+
+const keyLabels = { alt: isMacJs ? '⌥' : 'Alt', ctrl: 'Ctrl', meta: isMacJs ? '⌘' : 'Meta', shift: 'Shift', '1-9': '1–9' }
+
 export default () => {
   return [
     {
@@ -129,20 +134,24 @@ export default () => {
     },
     {
       name: 'terminal_zoominTerminal',
+      label: 'zoomin',
       shortcut: 'ctrl+▲',
       shortcutMac: 'meta+▲'
     },
     {
       name: 'terminal_zoomoutTerminal',
+      label: 'zoomout',
       shortcut: 'ctrl+▼',
       shortcutMac: 'meta+▼'
     },
     {
       name: 'terminal_syncSftpPath',
+      label: 'sftpPathFollowSsh',
       shortcut: 'alt+shift+f11',
       shortcutMac: 'alt+shift+f11'
     },
     {
+      // HEAD 本地 fork 功能：终端广播切换 + 会话录制
       name: 'terminal_toggleBroadcast',
       shortcut: 'ctrl+shift+b',
       shortcutMac: 'meta+shift+b'
@@ -153,6 +162,18 @@ export default () => {
       // macOS meta+r 与浏览器刷新无冲突且终端内无系统占用
       shortcut: '',
       shortcutMac: 'meta+r'
+    },
+    // upstream 新功能：按数字键切换标签页
+    {
+      name: 'app_switchToTab',
+      label: 'tabNumber',
+      labelSuffix: ' (1–9)',
+      shortcut: 'alt+1-9',
+      shortcutMac: 'alt+1-9',
+      options: [...numberedTabCombos.keys()].map(value => ({
+        value,
+        label: value.split('+').map(key => keyLabels[key]).join('+')
+      })).concat({ value: '', label: 'Not set' })
     }
   ]
 }

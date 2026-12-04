@@ -298,7 +298,9 @@ export default (Store) => {
     store.isPortable = globs.isPortable
     store.widgetLogPath = globs.widgetLogPath || ''
     store._config = globs.config
+    // HEAD: 配置版本号自增用于 auto 组件重渲染；upstream: 菜单快捷键配置
     store._configVersion += 1
+    window.et.menuAccelerators = globs.menuAccelerators || []
     window.et.langs = globs.langs
     store.zoom(store.config.zoom, false, true)
     await initWsCommon()

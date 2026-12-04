@@ -5,8 +5,10 @@
 
 import React from 'react'
 import { shortcutExtend } from './shortcut-handler.js'
+import { getKeyCombo } from './terminal-key-combo.js'
 import { throttle } from 'lodash-es'
 import {
+  splitConfig,
   typeMap
 } from '../../common/constants'
 import { refs, refsStatic } from '../common/ref'
@@ -24,25 +26,42 @@ function isInputActive () {
 
 class ShortcutControl extends React.PureComponent {
   componentDidMount () {
-    // bind 副本存到实例：卸载时 removeEventListener 必须用同一引用
-    this.boundKeyboardEvent = this.handleKeyboardEvent.bind(this)
     document.addEventListener('keydown', this.onEvent, true)
-    document.addEventListener('mousedown', this.boundKeyboardEvent)
-    document.addEventListener('mousewheel', this.boundKeyboardEvent)
+    document.addEventListener('mousedown', this.onMouseDown)
+    document.addEventListener('wheel', this.onTerminalWheel, { capture: true, passive: false })
+    document.addEventListener('wheel', this.onWheel, { passive: false })
   }
 
   componentWillUnmount () {
-    // keydown 挂载时带 capture=true，移除必须同样参数
     document.removeEventListener('keydown', this.onEvent, true)
-    document.removeEventListener('mousedown', this.boundKeyboardEvent)
-    document.removeEventListener('mousewheel', this.boundKeyboardEvent)
+    document.removeEventListener('mousedown', this.onMouseDown)
+    document.removeEventListener('wheel', this.onTerminalWheel, true)
+    document.removeEventListener('wheel', this.onWheel)
+  }
+
+  onMouseDown = e => this.handleKeyboardEvent(e)
+
+  onTerminalWheel = e => {
+    if (!getKeyCombo(e)) return
+    const terminal = refs.get('term-' + window.store.activeTabId)
+    const term = terminal?.term
+    if (!term?.element?.contains(e.target) || term.buffer.active.type === 'alternate') return
+    // These protocols report wheel movement to the running program, even in
+    // the normal buffer. X10 reports button presses only.
+    if (['vt200', 'drag', 'any'].includes(term.modes.mouseTrackingMode)) return
+    terminal.handleKeyboardEvent(e)
+    if (!e.cancelBubble) this.handleKeyboardEvent(e)
+  }
+
+  onWheel = e => {
+    // Remote desktops and terminal mouse reporting can claim the wheel at the target.
+    if (!e.defaultPrevented) this.handleKeyboardEvent(e)
   }
 
   onEvent = (e) => {
-    // First check SFTP shortcuts
-    this.handleSftpKeyboardEvent(e)
-    // Then handle extended shortcuts
+    if (e.isComposing || e.getModifierState?.('AltGraph')) return
     this.handleKeyboardEvent(e)
+    if (!e.cancelBubble) this.handleSftpKeyboardEvent(e)
   }
 
   getActiveSftp = () => {
@@ -171,6 +190,17 @@ class ShortcutControl extends React.PureComponent {
     e.stopPropagation()
     window.store.clickNextTab()
   }, 500)
+
+  switchToTabShortcut = e => {
+    const { store } = window
+    let index = Number(e.code.slice(5)) - 1
+    for (let batch = 0; batch < splitConfig[store.layout].children; batch++) {
+      const tabs = refs.get('tab-bar-' + batch)?.getSortedTabs() || []
+      const tab = tabs[index]
+      if (tab) return store.clickTab(tab.id, batch)
+      index -= tabs.length
+    }
+  }
 
   newBookmarkShortcut = throttle((e) => {
     e.stopPropagation()

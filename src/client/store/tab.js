@@ -10,8 +10,8 @@ import {
   maxHistory,
   isShellSessionTab
 } from '../common/constants'
+import { refs, refsTabs, sharedSshRequests } from '../components/common/ref'
 import { clearSessionInfo } from '../common/session-bar-data'
-import { refs, refsTabs } from '../components/common/ref'
 import message from '../components/common/message'
 import * as ls from '../common/safe-local-storage'
 import deepCopy from 'json-deep-copy'
@@ -227,7 +227,7 @@ export default Store => {
     })
   }
 
-  Store.prototype.duplicateTab = function (tabId) {
+  Store.prototype.duplicateTab = function (tabId, reuseConnection = false) {
     const { store } = window
     const { tabs } = store
 
@@ -238,7 +238,9 @@ export default Store => {
     }
 
     const sourceTab = tabs[targetIndex]
-    const sessionState = captureSshSessionState(sourceTab, store.config)
+    const source = reuseConnection && refs.get(`term-${tabId}`)?.sshShareToken
+    if (reuseConnection && !source) return
+    const sessionState = !reuseConnection && captureSshSessionState(sourceTab, store.config)
     const duplicatedTab = {
       ...deepCopy(sourceTab),
       id: generate(),
@@ -256,6 +258,7 @@ export default Store => {
 
     // Insert the duplicated tab after the source tab
     tabs.splice(targetIndex + 1, 0, duplicatedTab)
+    if (reuseConnection) sharedSshRequests.set(tabs[targetIndex + 1], { pid: tabId, token: source })
     store.updateHistory(duplicatedTab)
 
     // Set the duplicated tab as current
@@ -504,6 +507,7 @@ export default Store => {
     store.currentLayoutBatch = batchNum
     store.updateHistory(newTab)
     publishTabEvent('tabOpen', newTab)
+    return newTab.id
   }
 
   Store.prototype.ipcOpenTab = function (parsed) {

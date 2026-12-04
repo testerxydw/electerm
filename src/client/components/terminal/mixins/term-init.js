@@ -128,6 +128,9 @@ export const initMixin = {
     // onDimensionsChange 能捕获；补一次 fit 才不会留下少几列的空带
     this.termDimensionsDisposable = term.onDimensionsChange(this.fitToContainer)
     term.options.mouseEventsRequireAlt = !!this.props.config.mouseEventsRequireAlt
+    // upstream 新增：xterm 滚动行为配置
+    term.options.scrollOnEraseInDisplay = !!this.props.config.scrollOnEraseInDisplay
+    this.term = term
     term.onSelectionChange(this.onSelectionChange)
     term.attachCustomKeyEventHandler(this.handleKeyboardEvent.bind(this))
     this.initOsc8LinkHandler(term)
