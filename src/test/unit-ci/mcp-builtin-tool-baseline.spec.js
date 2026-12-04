@@ -38,8 +38,11 @@ const BLOCK = path.join(ROOT, 'client/common/untrusted-block.js')
 // 2026-12-02 重新冻结：8f343e494 合入 upstream 6f0ec43c 时带进 4 个工具
 // （add_theme / add_quick_command / list_settings / update_setting）与 3 行
 // 提示词（+640 字符），相对 8f343e494^1 为纯新增、其余逐行相同。37 -> 41。
+// 2026-12-04 合并上游 ee8f16af："Add bookmark editing to the built-in AI agent"
+// 带进 get_bookmark_edit_schema / edit_bookmark / list_bookmark_groups 三个纯新增
+// 工具（executeToolCall 同步有 case，已由下面的逐名断言覆盖）。41 -> 44。
 // 断言口径没有放宽：仍是 `agentTools.length === BUILTIN_COUNT` + 名字集合无重复。
-const BUILTIN_COUNT = 41
+const BUILTIN_COUNT = 44
 
 let mod = null
 let toolsSandbox = null
@@ -57,7 +60,7 @@ after(() => {
 })
 
 describe('builtin tool baseline (M10 / F1)', () => {
-  it('agentTools 恰好 41 个，agentToolNames 与之一一对应', () => {
+  it(`agentTools 恰好 ${BUILTIN_COUNT} 个，agentToolNames 与之一一对应`, () => {
     const { agentTools, agentToolNames } = mod
     assert.equal(agentTools.length, BUILTIN_COUNT, `内置工具数从 ${BUILTIN_COUNT} 漂了`)
     assert.equal(agentToolNames.length, BUILTIN_COUNT)
@@ -68,7 +71,7 @@ describe('builtin tool baseline (M10 / F1)', () => {
     )
   })
 
-  it('41 个名字全部 [a-z0-9_]、唯一、且不以 mcp__ 开头（S7）', () => {
+  it(`${BUILTIN_COUNT} 个名字全部 [a-z0-9_]、唯一、且不以 mcp__ 开头（S7）`, () => {
     const names = mod.agentToolNames
     assert.equal(new Set(names).size, BUILTIN_COUNT, '内置工具名出现重复')
     for (const name of names) {
@@ -77,7 +80,7 @@ describe('builtin tool baseline (M10 / F1)', () => {
     }
   })
 
-  it('executeToolCall 对 41 个名字逐个有 case（源码文本断言）', () => {
+  it(`executeToolCall 对 ${BUILTIN_COUNT} 个名字逐个有 case（源码文本断言）`, () => {
     const source = fs.readFileSync(AGENT_TOOLS, 'utf8')
     const missing = mod.agentToolNames.filter(name => !source.includes(`case '${name}'`))
     assert.deepEqual(

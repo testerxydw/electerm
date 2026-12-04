@@ -390,8 +390,12 @@ describe('session-recorder: 接线契约', () => {
     const expect = /recordInput: false,\s*\n\s*recordStripOsc: true,\s*\n\s*recordAvoidPassword: true,/
     assert.match(appDefaults, expect, '主进程默认值缺失会导致配置 key 被跳过')
     assert.match(clientDefaults, expect, '渲染层默认值缺失同样静默失效')
+    // upstream ee8f16af 起设置页是函数式配置数组：字符串 key + 能力位声明，
+    // 「可编辑」= 出现在终端设置组 rows 且 terminalSettingToggles 已声明。
+    const settingOptions = read('client/common/setting-options.js')
     for (const k of ['recordInput', 'recordStripOsc', 'recordAvoidPassword']) {
-      assert.match(settingTerminal, new RegExp(`renderToggle\\('${k}'`), `${k} 必须在设置页终端区可编辑`)
+      assert.match(settingTerminal, new RegExp(`'${k}'`), `${k} 必须在设置页终端区可编辑`)
+      assert.match(settingOptions, new RegExp(`'${k}'`), `${k} 必须在 terminalSettingToggles 中声明`)
     }
     // 反向: 不得引入上一版被否决的 recordFormat 三选
     assert.doesNotMatch(appDefaults, /recordFormat|recordAnsiFilter/)

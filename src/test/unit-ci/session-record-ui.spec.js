@@ -62,8 +62,13 @@ it('T5-4f 录制区文案走 translate: 中英文词条齐备, 页面不留裸�
   for (const key of keys.slice(1)) {
     assert.match(baseJsx, new RegExp(`e\\('${key}'\\)`), `终端日志页未翻译 ${key}`)
   }
+  // 设置页改用 upstream ee8f16af 的函数式配置数组：字符串 key + 能力位声明。
+  // 「可编辑」= key 出现在终端设置组 rows 里，且 terminalSettingToggles 声明了它
+  // （page-settings 只对声明过的 key 生成 bool 字段，否则渲染器不认）。
+  const settingOptionsJs = read('client/common/setting-options.js')
   for (const key of ['recordInput', 'recordStripOsc', 'recordAvoidPassword']) {
-    assert.match(settingTerminalJsx, new RegExp(`renderToggle\\('${key}', 'pd2b', e\\('${key}'\\)\\)`))
+    assert.match(settingTerminalJsx, new RegExp(`'${key}'`), `设置页终端区缺少 ${key}`)
+    assert.match(settingOptionsJs, new RegExp(`'${key}'`), `terminalSettingToggles 未声明 ${key}`)
   }
 })
 

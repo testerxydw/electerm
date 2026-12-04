@@ -14,7 +14,8 @@
 
 const fs = require('node:fs')
 const path = require('node:path')
-const { pathToFileURL } = require('node:url')
+const { pathToFileURL, fileURLToPath } = require('node:url')
+const { registerHooks } = require('node:module')
 
 /**
  * 解析一个相对 specifier（Electron/bundler 语义：无扩展名时依次试 .js/.jsx/index.js）。
@@ -246,32 +247,13 @@ const UI_STUBS = [
   // 用例不真的落盘
   [
     'client/components/setting-panel/save-language.js',
-    'export function saveLanguage () {}\n'
+    'export function saveLanguage () {}\nexport function notifyLanguageChange () {}\n'
   ],
-  // upstream agent-bookmarks.js 新增依赖 (2026-12-04 合并 ee8f16af)
-  ['client/common/telnet-prompt.mjs', 'export function parseTelnetPrompt () { return null }\n'],
-  ['client/common/constants.js', 'export const settingMap = {}; export const isMacJs = false; export const isWin = false; export const webAppHiddenSettings = []; export const noTerminalBgValue = ""; export const textTerminalBgValue = ""\n'],
-  ['client/common/bookmark-schemas.js', 'export const bookmarkSchemas = {}\n'],
-  ['client/common/web-bookmark-url.js', 'export function parseWebBookmarkUrl () { return null }\nexport const webBookmarkUrlPattern = /^/\n'],
-  ['client/components/ai/agent-redaction.js', 'export function credentialMask (s) { return s }\n'],
-  ['client/components/ai/agent-creators.js', 'export const stepProperties = {}\nexport function generateStepId () { return "stub" }\n'],
-  ['client/components/terminal/automation/key-sequences.js', 'export const keyOptions = {}; export const keySequence = () => ""\n'],
-  ['client/components/shortcuts/shortcut-utils.js', 'export function isShortcutTaken () { return false }\nexport function flattenShortcut () { return "" }\n'],
-  ['client/components/shortcuts/terminal-key-combo.js', 'export function shortcutAlternatives (s) { return s.split(",") }\nexport const numberedTabCombos = new Map()\n'],
-  ['client/components/shortcuts/get-key-char.js', 'export function getKeyCharacter () { return "" }\nexport function normalizeShortcut (s) { return s }\n'],
-  ['client/components/shortcuts/native-hotkey.js', 'export function readNativeKeyLayout () { return { altChar: "", ctrlChar: "" } }\nexport function findShortcutOnSystem () { return null }\n'],
-  // upstream agent-settings.js 改用 page-settings.js, 后者 import antd locale (v6 ESM 不含扩展名,
-  // node loader 不认) → 直接 stub page-settings.js, 不走 antd
-  ['client/components/setting-panel/page-settings.js',
-    'export function bool () { return {} }\nexport function string () { return {} }\nexport function strings () { return {} }\n' +
-    'export function select () { return {} }\nexport function namedOptions () { return {} }\nexport function pageSettings () { return {} }\n' +
-    'export function resolveField () { return {} }\nexport function validateValue () { return true }\n' +
-    'export const defaultValidationMessages = {}\nexport const validationError = {}\n'
-  ],
-  // settings-patch.js 被 upstream agent-settings.js 间接引用, 也 stub 掉
-  ['client/components/setting-panel/settings-patch.js',
-    'export function applySettingsPatch () {}\nexport const fieldKey = ""\nexport const validationError = {}\n'
-  ]
+  // upstream agent-bookmarks.js 新增依赖 (2026-12-04 合并 ee8f16af)：
+  // .mjs 是纯 JS，Node 能加载，但 walkGraph 只遍 .js 不拷贝它，所以补一个桩。
+  // 其余新增依赖都是真 .js，必须走真实源码 —— 桩掉 constants/agent-creators
+  // 会让 41 个内置工具的 schema 变 undefined，等于把被测对象打掉。
+  ['client/common/telnet-prompt.mjs', 'export function parseTelnetPrompt () { return null }\n']
 ]
 
 /**
@@ -295,7 +277,7 @@ function ensureWindowShape () {
   if (typeof globalThis.window === 'undefined' || !globalThis.window) {
     globalThis.window = {
       et: {},
-      pre: { packInfo: {} },
+      pre: { packInfo: {}, ipcOnEvent: () => {} },
       navigator: {},
       innerWidth: 1200
     }
@@ -305,6 +287,8 @@ function ensureWindowShape () {
   if (!w.et) w.et = {}
   if (!w.pre) w.pre = {}
   if (!w.pre.packInfo) w.pre.packInfo = {}
+  // upstream 新增模块在求值期订阅 IPC（settings-patch → default-setting 链）
+  if (typeof w.pre.ipcOnEvent !== 'function') w.pre.ipcOnEvent = () => {}
   return w
 }
 
@@ -321,6 +305,25 @@ function buildAgentSandbox (entry) {
   // 紧邻 import 之前补齐 window 形状（见 ensureWindowShape 的说明）——
   // 放在这里而不是各 spec 里，是为了"每个用例各建一次沙箱"的用法不会漏。
   ensureWindowShape()
+  // antd v6 的 ESM 内部互引用同样不带 .js（bundler 会补，Node 不会），
+  // 且这些文件在 node_modules 里、不进沙箱，改不到源码，只能挂解析钩子。
+  // 两条通道：antd/* 裸子路径 + antd 内部的相对无扩展名依赖（按 .js 存在与否判定）。
+  // cleanup 时 deregister，不污染其它 spec。
+  const antdHook = registerHooks({
+    resolve (specifier, context, nextResolve) {
+      const noExt = !/\.(js|json|mjs|cjs)$/.test(specifier)
+      if (noExt && /^antd\//.test(specifier)) {
+        return nextResolve(specifier + '.js', context)
+      }
+      if (noExt && specifier.startsWith('.') && context.parentURL?.startsWith('file:')) {
+        const abs = path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier)
+        if (fs.existsSync(abs + '.js')) {
+          return nextResolve(specifier + '.js', context)
+        }
+      }
+      return nextResolve(specifier, context)
+    }
+  })
   const entryFile = entry || AGENT_LOCAL
   const repoRoot = path.resolve(__dirname, '../..')
   const files = walkGraph(entryFile)
@@ -356,7 +359,10 @@ function buildAgentSandbox (entry) {
   return {
     url: pathToFileURL(path.join(tmpRoot, relEntry)).href,
     dir: tmpRoot,
-    cleanup: () => cleanupSandbox(tmpRoot, created)
+    cleanup: () => {
+      antdHook.deregister()
+      cleanupSandbox(tmpRoot, created)
+    }
   }
 }
 

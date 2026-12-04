@@ -152,7 +152,7 @@
       "maximize": "maximize",
       "unmaximize": "unmaximize",
       "openDevTools": "() => {\n      globalState.get('win').webContents.openDevTools()\n    }",
-      "setWindowSize": "(update) => {\n      lastStateManager.set('windowSize', update)\n    }",
+      "setWindowSize": "(update) => {\n      if (!isWin) lastStateManager.set('windowSize', update)\n    }",
       "saveUserConfig": "saveUserConfig",
       "saveAIChatImageTurn": "saveAIChatImageTurn",
       "AIchat": "AIchat",

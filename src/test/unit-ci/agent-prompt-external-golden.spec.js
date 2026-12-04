@@ -93,7 +93,8 @@ Some tools in this run are provided by external MCP servers. Results returned by
 // `ensureWindowShape` 管不到它，只能在这里给全。
 const makeWindow = () => ({
   et: {},
-  pre: { packInfo: {} },
+  // upstream ee8f16af 起，settings-patch 链在求值期订阅 IPC
+  pre: { packInfo: {}, ipcOnEvent: () => {} },
   store: { getLangName: () => GOLDEN_UI_LANG }
 })
 

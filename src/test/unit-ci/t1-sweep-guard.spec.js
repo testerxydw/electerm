@@ -208,33 +208,47 @@ describe('T1 sweep: keywords joins config sync whitelist', () => {
 describe('T1 sweep: shortcut document listeners cleanup', () => {
   const load = () => fs.readFileSync(SHORTCUT, 'utf8')
 
-  test('componentWillUnmount removes the 3 document listeners', () => {
+  test('componentWillUnmount removes every document listener (keydown/mousedown/wheel×2)', () => {
     const src = load()
     const m = src.match(/componentWillUnmount \(\) \{[\s\S]*?\n {2}\}/)
     assert.ok(m, 'componentWillUnmount exists')
-    for (const ev of ["'keydown'", "'mousedown'", "'mousewheel'"]) {
+    for (const ev of ["'keydown'", "'mousedown'", "'wheel'"]) {
       assert.ok(m[0].includes('removeEventListener(' + ev), 'removes ' + ev)
     }
+    // upstream ee8f16af 起终端滚轮拆成独立监听（onTerminalWheel），共 4 个
+    assert.equal(
+      (m[0].match(/removeEventListener\(/g) || []).length,
+      4,
+      '4 listeners removed'
+    )
   })
 
   test('every addEventListener has a matching remove (event, target, capture)', () => {
     const src = load()
     const rx = /(add|remove)EventListener\(([^)]+)\)/g
+    // add 写 { capture: true, passive: false }、remove 写 true，两者 capture 语义等价，
+    // 比较时归一化成 (event|handler|capture)
+    const normalize = args => {
+      const ev = (args.match(/^'([^']+)'/) || [])[1]
+      const rest = args.slice(args.indexOf(',') + 1)
+      const handler = rest.split(',')[0].trim()
+      const capture = /capture:\s*true/.test(args) || /,\s*true\s*$/.test(args)
+      return `${ev}|${handler}|${capture}`
+    }
     const adds = []
     const removes = []
     let m
     while ((m = rx.exec(src))) {
-      const args = m[2].split(',').map(s => s.trim())
-      ;(m[1] === 'add' ? adds : removes).push(args.join('|'))
+      ;(m[1] === 'add' ? adds : removes).push(normalize(m[2]))
     }
-    assert.equal(adds.length, 3, '3 listeners added')
-    assert.equal(removes.length, 3, '3 listeners removed')
+    assert.equal(adds.length, 4, '4 listeners added')
+    assert.equal(removes.length, 4, '4 listeners removed')
     for (const a of adds) {
       assert.ok(removes.includes(a), 'remove matches add args: ' + a)
     }
     // keydown 挂载带 capture=true，移除必须同参（反向：无参 remove 会漏移除）
     assert.ok(
-      adds.some(a => a.includes("'keydown'") && a.endsWith('true')),
+      adds.some(a => a.startsWith("keydown|") && a.endsWith('|true')),
       'keydown capture=true'
     )
   })
@@ -249,6 +263,7 @@ describe('T1 sweep: shortcut document listeners cleanup', () => {
       !/\bconst \w+ = [\w.]+\.bind\(this\)/.test(body),
       'bind copy must be stored on this, not a local const'
     )
-    assert.ok(src.includes('this.boundKeyboardEvent'), 'bind copy stored on instance')
+    // upstream 版用类字段箭头函数（this 已稳定绑定），引用天然可被 remove 复用
+    assert.ok(/^\s{2}onEvent = /m.test(src), 'onEvent 以类字段箭头函数稳定引用')
   })
 })

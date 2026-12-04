@@ -507,7 +507,7 @@ describe('images through the session and the size estimate', () => {
 describe('the Chat wire body keeps the part array intact', () => {
   const { buildRequest } = require('../../../src/app/lib/ai-format.js')
 
-  it('openai-chat passes content through; the other two flatten it away', () => {
+  it('每个 wire 格式都保住图片 part（chat 原样 / responses input_image / anthropic base64 image）', () => {
     const content = [
       { type: 'text', text: 'look' },
       { type: 'image_url', image_url: { url: PNG_1PX } }
@@ -515,11 +515,21 @@ describe('the Chat wire body keeps the part array intact', () => {
     const messages = [{ role: 'user', content }]
     const chat = buildRequest('openai-chat', { model: 'gpt-4o', messages })
     assert.deepEqual(chat.messages[0].content, content)
-    // why sending is gated on the transport: these builders keep text only
+    // upstream ee8f16af 起 responses/anthropic 也保留图片：responses 用
+    // input_image 结构、anthropic 转 base64 image block（不再是纯文本 flatten）
     const resp = buildRequest('openai-responses', { model: 'gpt-4o', messages })
-    assert.equal(resp.input[0].content, 'look')
+    assert.deepEqual(resp.input[0].content, [
+      { type: 'input_text', text: 'look' },
+      { type: 'input_image', image_url: PNG_1PX }
+    ])
     const ant = buildRequest('anthropic', { model: 'claude', messages })
-    assert.deepEqual(ant.messages[0].content, [{ type: 'text', text: 'look' }])
+    assert.deepEqual(ant.messages[0].content, [
+      { type: 'text', text: 'look' },
+      {
+        type: 'image',
+        source: { type: 'base64', media_type: 'image/png', data: 'A'.repeat(40000) }
+      }
+    ])
   })
 })
 

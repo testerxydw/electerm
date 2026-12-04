@@ -105,6 +105,24 @@ function generateKey ({ dir, name, type = 'ed25519', passphrase = '', bits }) {
 }
 
 /**
+ * 改写私钥的密码 / 存储格式（`ssh-keygen -p`）。
+ *
+ * 本机 OpenSSH 对 400 权限的私钥执行 `-p` 时直接报
+ * `Saving key ... failed: Permission denied`（该构建不会先 chmod 提权），
+ * 夹具只在改写期间放开 600，结束后还原原权限 —— 调用点的语义（只改内容、
+ * 不改权限）保持不变。
+ */
+function changePassphrase (keyPath, extraArgs, newPassphrase) {
+  const mode = fs.statSync(keyPath).mode & 0o777
+  fs.chmodSync(keyPath, 0o600)
+  try {
+    runCommand('ssh-keygen', ['-p', ...extraArgs, '-P', '', '-N', newPassphrase, '-f', keyPath])
+  } finally {
+    fs.chmodSync(keyPath, mode)
+  }
+}
+
+/**
  * Start ssh-agent on a unique socket and load the given key into it.
  * Returns { env, kill }.
  */
@@ -515,7 +533,7 @@ describe('SSH agent auth', () => {
       t.after(() => agent.kill())
       const ca = generateKey({ dir: tmpDir, name: 'ca' })
       runCommand('ssh-keygen', ['-s', ca.keyPath, '-I', 'fixture', signer.keyPath + '.pub'])
-      runCommand('ssh-keygen', ['-p', '-P', '', '-N', 'on-disk passphrase', '-f', signer.keyPath])
+      changePassphrase(signer.keyPath, [], 'on-disk passphrase')
       const certificatePath = signer.keyPath + '-cert.pub'
       const certificate = Buffer.from(fs.readFileSync(certificatePath, 'utf8').split(/\s+/)[1], 'base64')
       for (const requireCertificate of [true, false]) {
@@ -685,7 +703,7 @@ describe('SSH agent auth', () => {
     const agent = startAgent(other.keyPath)
     t.after(() => agent.kill())
     runCommand('ssh-add', [old.keyPath], { env: agent.env })
-    runCommand('ssh-keygen', ['-p', '-P', '', '-N', 'legacy-secret', '-f', old.keyPath])
+    changePassphrase(old.keyPath, [], 'legacy-secret')
     const configPath = path.join(tmpDir, 'legacy-inline-config')
     fs.writeFileSync(configPath, ['Host target', '  IdentityFile ' + old.keyPath, '  IdentitiesOnly yes'].join('\n'))
     const [legacy] = require('ssh-config-loader').loadAndConvert({ configPath, includeDefaultPaths: false })
@@ -714,7 +732,7 @@ describe('SSH agent auth', () => {
     const agent = startAgent(other.keyPath)
     t.after(() => agent.kill())
     runCommand('ssh-add', [selected.keyPath], { env: agent.env })
-    runCommand('ssh-keygen', ['-p', '-P', '', '-N', 'locked', '-f', selected.keyPath])
+    changePassphrase(selected.keyPath, [], 'locked')
     fs.writeFileSync(selected.keyPath + '.pub', 'malformed public key')
     const offered = []
     const server = await startServer(selected.publicKey, {
@@ -756,7 +774,7 @@ describe('SSH agent auth', () => {
 
   test('a rotated encrypted PEM file wins over its old agent identity with a saved or prompted passphrase', async t => {
     const selected = generateKey({ dir: tmpDir, name: 'selected', type: 'rsa', bits: 2048 })
-    runCommand('ssh-keygen', ['-p', '-m', 'PEM', '-P', '', '-N', 'unlock', '-f', selected.keyPath])
+    changePassphrase(selected.keyPath, ['-m', 'PEM'], 'unlock')
     const stale = generateKey({ dir: tmpDir, name: 'stale' })
     fs.writeFileSync(selected.keyPath + '.pub', stale.publicKey)
     const agent = startAgent(stale.keyPath)
@@ -1077,7 +1095,7 @@ describe('SSH agent auth', () => {
     // Once the preferred key is loaded and rejected, do not prompt to unlock
     // its identical disk copy before trying the remaining agent identities.
     runCommand('ssh-add', [preferred.keyPath], { env: agent.env })
-    runCommand('ssh-keygen', ['-p', '-P', '', '-N', 'encrypted', '-f', preferred.keyPath])
+    changePassphrase(preferred.keyPath, [], 'encrypted')
     const prompts = []
     const server = await startServer(other.publicKey)
     t.after(() => server.close())
@@ -1154,7 +1172,7 @@ describe('SSH agent auth', () => {
 
   test('an unrestricted agent waits for a configured encrypted PEM key before offering an unrelated signer', async t => {
     const selected = generateKey({ dir: tmpDir, name: 'selected', type: 'rsa', bits: 2048 })
-    runCommand('ssh-keygen', ['-p', '-m', 'PEM', '-P', '', '-N', 'unlock', '-f', selected.keyPath])
+    changePassphrase(selected.keyPath, ['-m', 'PEM'], 'unlock')
     fs.unlinkSync(selected.keyPath + '.pub')
     const other = generateKey({ dir: tmpDir, name: 'other' })
     const agent = startAgent(other.keyPath)
@@ -1230,7 +1248,7 @@ describe('SSH agent auth', () => {
     const agent = startAgent(other.keyPath)
     t.after(() => agent.kill())
     runCommand('ssh-add', [selected.keyPath], { env: agent.env })
-    runCommand('ssh-keygen', ['-p', '-P', '', '-N', 'locked', '-f', selected.keyPath])
+    changePassphrase(selected.keyPath, [], 'locked')
     const attempts = []
     const server = await startServer(selected.publicKey, {
       methods: ['publickey', 'password'],
@@ -1382,7 +1400,7 @@ describe('SSH agent auth', () => {
     const selected = generateKey({ dir: tmpDir, name: 'personal' })
     runCommand('ssh-add', [other.keyPath, selected.keyPath], { env: agent.env })
     // The agent has the key, but the private key file is now encrypted.
-    runCommand('ssh-keygen', ['-p', '-P', '', '-N', 'private', '-f', selected.keyPath])
+    changePassphrase(selected.keyPath, [], 'private')
     const configPath = path.join(tmpDir, 'config')
     const malformed = path.join(tmpDir, 'malformed.pub')
     fs.writeFileSync(malformed, 'invalid public key')

@@ -44,6 +44,8 @@ const SHADOW_ATOM = [
   /^none$/,
   /^inset 0 -?2px 0 0 var\(--primary\)$/,
   /^inset 2px 0 0 0 var\(--primary\)$/,
+  // 设置页左侧选中条（upstream ee8f16af 的 settings-page，3px 加粗版同一功能语义）
+  /^inset 3px 0 0 0 var\(--primary\)$/,
   /^inset 0 0 0 1px var\(--primary\)$/,
   /^0 0 0 0 var\(--primary\)$/,
   /^0 0 8px 2px var\(--primary\)$/,
