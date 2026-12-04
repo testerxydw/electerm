@@ -1,7 +1,7 @@
 {
   "label": "upstream-real-config",
   "root": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm",
-  "commit": "bab30e7e3842344bbd6ecd02e6a49bb6ffd5b07a",
+  "commit": "7eee762f699bd45c897d4dc78c8c7d35a1cc56f5",
   "sourceProfile": "/home/dp25/.config/electerm/users/default_user",
   "out": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm/self-test/2026-12-04-upstream-real-config-shots",
   "checks": {
@@ -1223,6 +1223,14 @@
       "resultCount": 1
     },
     "realDatabaseRoundTrip": true,
+    "settingsPanel": {
+      "panelTextLen": 637,
+      "navCount": 8,
+      "terminalClicked": true,
+      "recordToggles": 3,
+      "rendered": true
+    },
+    "settingsPanelRendered": true,
     "noRendererExceptions": true
   },
   "screenshots": [
@@ -1230,13 +1238,14 @@
     "02-upstream-tab-sidebar-clearance.png",
     "03-upstream-top-left-detail.png",
     "04-upstream-real-ssh-cleared.png",
-    "05-upstream-real-database-readonly.png"
+    "05-upstream-real-database-readonly.png",
+    "06-upstream-real-settings-panel.png"
   ],
   "pageErrorCount": 0,
   "isolation": {
-    "runRoot": "/tmp/electerm-upstream-real-config-oJs6Fx",
-    "dataPath": "/tmp/electerm-upstream-real-config-oJs6Fx/data",
-    "electronUserData": "/tmp/electerm-upstream-real-config-oJs6Fx/electron-profile",
+    "runRoot": "/tmp/electerm-upstream-real-config-WKcMGN",
+    "dataPath": "/tmp/electerm-upstream-real-config-WKcMGN/data",
+    "electronUserData": "/tmp/electerm-upstream-real-config-WKcMGN/electron-profile",
     "copied": [
       "electerm.db",
       "storage-key.enc",

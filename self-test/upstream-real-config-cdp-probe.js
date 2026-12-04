@@ -487,6 +487,39 @@ async function main () {
       }
     }
     report.checks.realDatabaseRoundTrip = dbVerified
+
+    // 设置页渲染：上游 ee8f16af 把设置页重写为函数式配置数组后新增的回归面。
+    // rows 引用的 key 若不在 catalog 里，resolveField(undefined) 会抛错并被
+    // LazyBoundary 兜底成 null —— 表现就是「设置页打开是空的」，页面无异常日志。
+    try {
+      await cdp.eval('window.store.openSetting()')
+      await cdp.wait("!!document.querySelector('.setting-tabs-setting')", 'settings panel', 15000)
+      const settingsInfo = await cdp.eval(`(() => {
+        const panel = document.querySelector('.setting-tabs-setting')
+        const navs = Array.from(document.querySelectorAll('.preferences-nav .item-list-unit'))
+        const terminalNav = navs.find(b => (b.innerText || '').trim() === window.translate('terminal'))
+        if (terminalNav) terminalNav.click()
+        return {
+          panelTextLen: panel ? (panel.innerText || '').length : 0,
+          navCount: navs.length,
+          terminalClicked: !!terminalNav
+        }
+      })()`)
+      await sleep(900)
+      const recordToggles = await cdp.eval(`
+        document.querySelectorAll('#setting-recordInput, #setting-recordStripOsc, #setting-recordAvoidPassword').length
+      `)
+      await cdp.shot('06-upstream-real-settings-panel.png')
+      report.checks.settingsPanel = {
+        ...settingsInfo,
+        recordToggles,
+        rendered: settingsInfo.panelTextLen > 100 && settingsInfo.navCount > 0
+      }
+      report.checks.settingsPanelRendered = report.checks.settingsPanel.rendered && recordToggles === 3
+      await cdp.eval('window.store.hideSettingModal()')
+    } catch (_) {
+      report.checks.settingsPanelRendered = false
+    }
     report.checks.noRendererExceptions = report.pageErrorCount === 0
   } catch (err) {
     report.failure = err.message
@@ -515,6 +548,8 @@ async function main () {
     databaseClientAvailable: report.checks.databaseClientAvailable,
     realDatabaseRoundTrip: report.checks.realDatabaseRoundTrip,
     realDatabaseReadonlyQuery: report.checks.realDatabaseReadonlyQuery,
+    settingsPanelRendered: report.checks.settingsPanelRendered,
+    settingsPanel: report.checks.settingsPanel || null,
     pageErrorCount: report.pageErrorCount,
     failure: report.failure || null,
     screenshots: report.screenshots

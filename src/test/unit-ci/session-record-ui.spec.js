@@ -66,9 +66,21 @@ it('T5-4f 录制区文案走 translate: 中英文词条齐备, 页面不留裸�
   // 「可编辑」= key 出现在终端设置组 rows 里，且 terminalSettingToggles 声明了它
   // （page-settings 只对声明过的 key 生成 bool 字段，否则渲染器不认）。
   const settingOptionsJs = read('client/common/setting-options.js')
+  const terminalToggleBlock = settingOptionsJs.match(/terminalSettingToggles = \[([\s\S]*?)\]/)
+  assert.ok(terminalToggleBlock, 'terminalSettingToggles 必须存在')
   for (const key of ['recordInput', 'recordStripOsc', 'recordAvoidPassword']) {
     assert.match(settingTerminalJsx, new RegExp(`'${key}'`), `设置页终端区缺少 ${key}`)
-    assert.match(settingOptionsJs, new RegExp(`'${key}'`), `terminalSettingToggles 未声明 ${key}`)
+    assert.match(terminalToggleBlock[1], new RegExp(`'${key}'`), `terminalSettingToggles 未声明 ${key}`)
+  }
+  // 本地 fork 新增的通用开关同理：rows 引用了就必须在 commonSettingToggles 里。
+  // 2026-12-04 实测：restoreLastSession/autoCloseEmptyPane 只写进 rows 没写进 catalog，
+  // settings-page 的 resolveField(undefined) 抛错 -> LazyBoundary 兜底 -> 整页空白。
+  const commonToggleBlock = settingOptionsJs.match(/commonSettingToggles = \[([\s\S]*?)\]/)
+  assert.ok(commonToggleBlock, 'commonSettingToggles 必须存在')
+  const settingCommonJsx = read('client/components/setting-panel/setting-common.jsx')
+  for (const key of ['restoreLastSession', 'autoCloseEmptyPane']) {
+    assert.match(settingCommonJsx, new RegExp(`'${key}'`), `设置页通用区缺少 ${key}`)
+    assert.match(commonToggleBlock[1], new RegExp(`'${key}'`), `commonSettingToggles 未声明 ${key}`)
   }
 })
 
