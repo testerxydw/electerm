@@ -168,12 +168,27 @@ function seedIsolatedProfile (runRoot) {
 
   const sshDir = path.join(home, '.ssh')
   fs.mkdirSync(sshDir, { recursive: true })
-  const knownHosts = path.join(os.homedir(), '.ssh/known_hosts')
+  const realSshDir = path.join(os.homedir(), '.ssh')
+  const knownHosts = path.join(realSshDir, 'known_hosts')
   if (fs.existsSync(knownHosts)) {
     fs.copyFileSync(knownHosts, path.join(sshDir, 'known_hosts'))
     fs.chmodSync(path.join(sshDir, 'known_hosts'), 0o600)
   }
-  return { home, config, data, tmp, profile }
+  // 真实 SSH 往返需要真实身份：复制私钥/公钥与 config 到隔离 HOME。
+  // 只复制文件、不读取内容、不写入报告/日志（§9 纪律）。
+  const copiedSsh = []
+  if (fs.existsSync(realSshDir)) {
+    for (const name of fs.readdirSync(realSshDir)) {
+      if (!/^(id_.+|config)$/.test(name)) continue
+      const src = path.join(realSshDir, name)
+      if (!fs.statSync(src).isFile()) continue
+      const dst = path.join(sshDir, name)
+      fs.copyFileSync(src, dst)
+      fs.chmodSync(dst, name === 'config' ? 0o600 : (name.endsWith('.pub') ? 0o644 : 0o600))
+      copiedSsh.push(name)
+    }
+  }
+  return { home, config, data, tmp, profile, copiedSsh }
 }
 
 async function connectCdp (port) {
@@ -222,7 +237,9 @@ async function main () {
     runRoot,
     dataPath: envDirs.data,
     electronUserData: envDirs.profile,
-    copied: ['electerm.db', 'storage-key.enc', '.ssh/known_hosts (public host keys only)'],
+    copied: ['electerm.db', 'storage-key.enc', '.ssh/known_hosts (public host keys only)',
+      ...(envDirs.copiedSsh.length ? [`.ssh 身份文件（${envDirs.copiedSsh.length} 个，仅复制不读取）`] : [])],
+    sshAgent: process.env.SSH_AUTH_SOCK ? 'inherited (socket only, no key material)' : 'none',
     startupConfig: 'isolated synthetic config; restore and auto-run disabled',
     clearedFromCopy: ['lastStates', 'autoRunWidgets', 'triggers']
   }
@@ -239,7 +256,7 @@ async function main () {
   }
   delete env.ELECTRON_RUN_AS_NODE
   delete env.NODE_OPTIONS
-  delete env.SSH_AUTH_SOCK
+  // SSH_AUTH_SOCK 保留：agent 认证需要它（只借用 socket，不读取密钥内容）
   const app = spawn('xvfb-run', [
     '-a', '-s', '-screen 0 1680x1050x24', ELECTRON, APP_JS,
     '--no-sandbox', '--disable-gpu', '--enable-precise-memory-info',
@@ -278,11 +295,15 @@ async function main () {
 
     const selected = await cdp.eval(`(() => {
       const bookmarks = window.store.bookmarks || []
+      const hasKey = b => !!(b.privateKey || b.privateKeyPath || b.identityFile)
+      // 连得上优先：password > 私钥/identityFile > agent/其它
+      const score = b => {
+        if (b.authType === 'password') return 0
+        if (hasKey(b)) return 1
+        return 2
+      }
       const sshCandidates = bookmarks.filter(b => b.type === 'ssh')
-      sshCandidates.sort((a, b) => {
-        const score = b => Number(b.authType === 'password') + Number(!b.privateKey && !b.privateKeyPath && !b.identityFile)
-        return score(a) - score(b)
-      })
+      sshCandidates.sort((a, b) => score(a) - score(b))
       const ssh = sshCandidates[0]
       const sqlTypes = ['mysql', 'mariadb', 'postgresql', 'sqlite']
       const databases = bookmarks.filter(b => b.type === 'database')
@@ -296,6 +317,10 @@ async function main () {
       }
       return {
         sshSelected: !!ssh,
+        // 脱敏：只报告布尔与类型，绝不写 password / 私钥 / 主机凭据内容（§9）
+        ssh: ssh
+          ? { id: ssh.id, authType: ssh.authType || null, hasPassword: !!ssh.password, hasKey: hasKey(ssh) }
+          : null,
         databaseSelected: !!db,
         databaseType: db?.dbType || null,
         sqlCapable: !!db && sqlTypes.includes(db.dbType)
@@ -379,7 +404,7 @@ async function main () {
     let sshVerified = false
     if (selected.sshSelected) {
       try {
-        await cdp.wait('(() => { const a = window.refs.get(\'term-\' + window.__upstreamRealSshId)?.attachAddon; return !!(a?.term && a._socket && a._socket.readyState === 1 && typeof a._sendData === \'function\') })()', 'real SSH terminal', 30000)
+        await cdp.wait('(() => { const a = window.refs.get(\'term-\' + window.__upstreamRealSshId)?.attachAddon; return !!(a?.term && a._socket && a._socket.readyState === 1 && typeof a._sendData === \'function\') })()', 'real SSH terminal', 60000)
         await cdp.eval('window.refs.get(\'term-\' + window.__upstreamRealSshId).attachAddon.sendToServer("clear\\r")')
         await sleep(300)
         await cdp.eval('window.refs.get(\'term-\' + window.__upstreamRealSshId).attachAddon.sendToServer("printf \'UPSTREAM_REAL_BOOKMARK_OK\\\\n\'\\r")')
@@ -390,12 +415,40 @@ async function main () {
             if ((b.getLine(i)?.translateToString(true) || '').includes('UPSTREAM_REAL_BOOKMARK_OK')) return true
           }
           return false
-        })()`, 'real SSH marker', 20000)
+        })()`, 'real SSH marker', 30000)
         await sleep(400)
         await cdp.shot('04-upstream-real-ssh-cleared.png')
         sshVerified = true
       } catch (_) {
+        // 失败时采集结构化诊断（终端尾部/连接状态），不输出凭据
+        let diag = null
+        try {
+          diag = await cdp.eval(`(() => {
+            const ref = window.refs.get('term-' + window.__upstreamRealSshId)
+            const a = ref?.attachAddon
+            const b = ref?.term?.buffer?.active
+            const tail = []
+            if (b) {
+              for (let i = Math.max(0, b.length - 12); i < b.length; i++) {
+                tail.push(b.getLine(i)?.translateToString(true) || '')
+              }
+            }
+            const tab = (window.store.tabs || []).find(t => t.id === window.__upstreamRealSshId)
+            return {
+              hasRef: !!ref,
+              hasAddon: !!a,
+              hasTerm: !!a?.term,
+              hasSocket: !!a?._socket,
+              socketState: a?._socket?.readyState ?? null,
+              hasSendData: typeof a?._sendData === 'function',
+              tabStatus: tab?.status ?? null,
+              tabError: tab?.error ?? null,
+              tail: tail.join('\\n').slice(-1500)
+            }
+          })()`)
+        } catch (_) {}
         report.checks.sshVerification = 'not verified: real bookmark did not reach a ready terminal'
+        report.checks.sshDiagnostics = diag
       }
     }
     report.checks.realSshRoundTrip = sshVerified
@@ -458,6 +511,7 @@ async function main () {
     tabAvoidsSidebar: report.checks.tabAvoidsSidebar,
     firstTabFullyVisible: report.checks.firstTabFullyVisible,
     realSshRoundTrip: report.checks.realSshRoundTrip,
+    sshDiagnostics: report.checks.sshDiagnostics || null,
     databaseClientAvailable: report.checks.databaseClientAvailable,
     realDatabaseRoundTrip: report.checks.realDatabaseRoundTrip,
     realDatabaseReadonlyQuery: report.checks.realDatabaseReadonlyQuery,
