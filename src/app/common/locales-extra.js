@@ -1505,6 +1505,8 @@ const en = {
   // upstream v5.10.1 watcher UI: generic keys not yet in the upstream locale package
   delete: 'Delete',
   interval: 'Interval',
+  // upstream ee8f16af 设置面板：快捷命令/自动化步骤的禁用动作
+  disable: 'Disable',
   // 完整输出归档（lossless_output）：顶栏菜单 + 设置页清理项
   losslessArchive: 'Full output archive',
   losslessArchiveUsage: '{count} files · {size}',
@@ -3055,6 +3057,8 @@ const zhCn = {
   // 上游 v5.10.1 watcher UI 用到的通用词条（语言包尚未收录）
   delete: '删除',
   interval: '间隔',
+  // 上游 ee8f16af 设置面板：快捷命令/自动化步骤的禁用动作
+  disable: '禁用',
   // 完整输出归档（lossless_output）：顶栏菜单 + 设置页清理项
   losslessArchive: '完整输出归档',
   losslessArchiveUsage: '{count} 个文件 · {size}',

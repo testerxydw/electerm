@@ -27,7 +27,7 @@
       font-weight 600
   .preferences-card
     border 1px solid var(--main-light)
-    border-radius 9px
+    border-radius var(--radius)
     overflow hidden
   .preferences-row
     display flex
@@ -134,12 +134,12 @@
     color var(--text)
     background transparent
     border 0
-    border-radius 7px
+    border-radius var(--radius-sm)
     &:hover
       background var(--main-light)
     &[aria-current=page]
       background var(--main-light)
-      box-shadow inset 3px 0 var(--primary)
+      box-shadow inset 3px 0 0 0 var(--primary)
       font-weight 600
 @media (min-width: 801px)
   .setting-tabs-setting

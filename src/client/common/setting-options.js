@@ -33,7 +33,11 @@ export const terminalSettingToggles = [
   'sshSftpSplitView',
   'showCmdSuggestions',
   'autoReconnectTerminal',
-  'restoreTerminalSessionOnReload'
+  'restoreTerminalSessionOnReload',
+  // 本地 fork 会话录制三键（default-setting 双处已定义，这里声明成可编辑 toggle）
+  'recordInput',
+  'recordStripOsc',
+  'recordAvoidPassword'
 ]
 
 export function isSettingAvailable (name) {

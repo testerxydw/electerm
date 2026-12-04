@@ -5,7 +5,6 @@ import { Button, Empty, Input, Modal, Pagination, Space, Tooltip } from 'antd'
 import message from '../common/message'
 import createTitle from '../../common/create-title'
 import { copy as copyToClipboard } from '../../common/clipboard'
-import { settingMap } from '../../common/constants'
 import { SettingsHeader, SettingsSection } from './settings-layout'
 import { useSettingsLocale } from './settings-antd-locale'
 
@@ -31,7 +30,7 @@ function warnGroupChanged () {
   message.warning(e('bookmarks') + ' · ' + e('updated'))
 }
 
-export default auto(function SettingPasswords ({ bookmarks, editItem }) {
+export default auto(function SettingPasswords ({ bookmarks, editBookmark }) {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -72,7 +71,9 @@ export default auto(function SettingPasswords ({ bookmarks, editItem }) {
       closeEditor()
       return warnGroupChanged()
     }
-    for (const { id } of editing.entries) editItem(id, { password: draft }, settingMap.bookmarks)
+    // 本地卡点：书签写入一律走 editBookmark（判重 + 身份变更短路），
+    // 不再直接裸写 editItem，否则批量改密码会绕开重复检测。
+    for (const { id } of editing.entries) editBookmark(id, { password: draft })
     closeEditor()
   }
 
