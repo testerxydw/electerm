@@ -18,6 +18,10 @@ export const commonSettingToggles = [
   'onlyShowTitleInTab',
   'disableShortcutBar',
   'autoDistributeTabsWhenLayoutChange',
+  // 本地 fork 新增（设置页 rows 引用这两个 key，必须在 catalog 里有定义，
+  // 否则 settings-page 的 resolveField(undefined) 会抛错并让整页渲染为空）
+  'restoreLastSession',
+  'autoCloseEmptyPane',
   'debug'
 ]
 
