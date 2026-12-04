@@ -65,7 +65,7 @@ export default auto(function TabSettings (props) {
   } else if (sid === settingShortcutsId) {
     elem = <Shortcuts shortcuts={store.config.shortcuts} />
   } else if (sid === settingPasswordsId) {
-    elem = <SettingPasswords bookmarks={store.bookmarks} editItem={store.editItem} />
+    elem = <SettingPasswords bookmarks={store.bookmarks} editBookmark={store.editBookmark} />
   } else if (sid === settingSshKeyId) {
     const sshKeyProps = {
       bookmarks: store.bookmarks,
