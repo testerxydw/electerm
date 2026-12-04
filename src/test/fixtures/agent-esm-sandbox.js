@@ -126,7 +126,8 @@ function rewriteSpecifiers (source) {
     if (ASSET_EXT_RE.test(spec)) {
       return head + ASSET_STUB_SPECIFIER + tail
     }
-    if (spec.startsWith('.') && !spec.endsWith('.js')) {
+    // 只补 .js：已带 .js/.jsx/.mjs/.cjs/.json 的不重复补
+    if (spec.startsWith('.') && !/\.(js|jsx|mjs|cjs|json)$/.test(spec)) {
       return head + spec + '.js' + tail
     }
     return whole
@@ -246,6 +247,30 @@ const UI_STUBS = [
   [
     'client/components/setting-panel/save-language.js',
     'export function saveLanguage () {}\n'
+  ],
+  // upstream agent-bookmarks.js 新增依赖 (2026-12-04 合并 ee8f16af)
+  ['client/common/telnet-prompt.mjs', 'export function parseTelnetPrompt () { return null }\n'],
+  ['client/common/constants.js', 'export const settingMap = {}; export const isMacJs = false; export const isWin = false; export const webAppHiddenSettings = []; export const noTerminalBgValue = ""; export const textTerminalBgValue = ""\n'],
+  ['client/common/bookmark-schemas.js', 'export const bookmarkSchemas = {}\n'],
+  ['client/common/web-bookmark-url.js', 'export function parseWebBookmarkUrl () { return null }\nexport const webBookmarkUrlPattern = /^/\n'],
+  ['client/components/ai/agent-redaction.js', 'export function credentialMask (s) { return s }\n'],
+  ['client/components/ai/agent-creators.js', 'export const stepProperties = {}\nexport function generateStepId () { return "stub" }\n'],
+  ['client/components/terminal/automation/key-sequences.js', 'export const keyOptions = {}; export const keySequence = () => ""\n'],
+  ['client/components/shortcuts/shortcut-utils.js', 'export function isShortcutTaken () { return false }\nexport function flattenShortcut () { return "" }\n'],
+  ['client/components/shortcuts/terminal-key-combo.js', 'export function shortcutAlternatives (s) { return s.split(",") }\nexport const numberedTabCombos = new Map()\n'],
+  ['client/components/shortcuts/get-key-char.js', 'export function getKeyCharacter () { return "" }\nexport function normalizeShortcut (s) { return s }\n'],
+  ['client/components/shortcuts/native-hotkey.js', 'export function readNativeKeyLayout () { return { altChar: "", ctrlChar: "" } }\nexport function findShortcutOnSystem () { return null }\n'],
+  // upstream agent-settings.js 改用 page-settings.js, 后者 import antd locale (v6 ESM 不含扩展名,
+  // node loader 不认) → 直接 stub page-settings.js, 不走 antd
+  ['client/components/setting-panel/page-settings.js',
+    'export function bool () { return {} }\nexport function string () { return {} }\nexport function strings () { return {} }\n' +
+    'export function select () { return {} }\nexport function namedOptions () { return {} }\nexport function pageSettings () { return {} }\n' +
+    'export function resolveField () { return {} }\nexport function validateValue () { return true }\n' +
+    'export const defaultValidationMessages = {}\nexport const validationError = {}\n'
+  ],
+  // settings-patch.js 被 upstream agent-settings.js 间接引用, 也 stub 掉
+  ['client/components/setting-panel/settings-patch.js',
+    'export function applySettingsPatch () {}\nexport const fieldKey = ""\nexport const validationError = {}\n'
   ]
 ]
 

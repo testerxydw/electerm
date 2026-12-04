@@ -12,8 +12,12 @@ const read = p => fs.readFileSync(path.join(srcRoot, p), 'utf8')
 const defaultsJs = read('client/components/shortcuts/shortcuts-defaults.js')
 const m = defaultsJs.match(/return (\[[\s\S]*\n {2}\])/)
 assert.ok(m, 'shortcuts-defaults.js 必须返回数组字面量')
+// upstream 加了 numberedTabCombos import, 在数组里引用它 —— 提取它的定义并注入
+const keyComboJs = read('client/components/shortcuts/terminal-key-combo.js')
+const ntcMatch = keyComboJs.match(/export const numberedTabCombos = (\[[\s\S]*?\n\)\n)/)
+const numberedTabCombosDef = ntcMatch ? `numberedTabCombos = new Map(${ntcMatch[1]})` : 'numberedTabCombos = new Map()'
 // eslint-disable-next-line no-new-func
-const defs = new Function('return ' + m[1])()
+const defs = new Function('numberedTabCombos', numberedTabCombosDef + '\nreturn ' + m[1])(null)
 const def = defs.find(d => d.name === 'terminal_toggleSessionRecord')
 assert.ok(def, '缺少 terminal_toggleSessionRecord 定义')
 
