@@ -15,7 +15,7 @@ import {
 // 而不是 antd 的静态实例——静态实例不读主题，同一屏里会出现两种浮层
 import message from '../common/message'
 import getBrand from './get-brand'
-import { findAIPreset, getAIPresets } from './ai-presets'
+import { findAIPreset, formatAIPresetLinkLabel, getAIPresets } from './ai-presets'
 import CopyIcon from './copy-icon'
 // AI 第一批：SQL 代码块能落回数据库会话页的编辑器。
 // 目标按活动 tab 从登记表取（点击时解析，不在渲染期解析——历史条目是 memo 的，
@@ -180,7 +180,10 @@ export default function AIOutput ({ item, response }) {
       return null
     }
     const nameLabel = nameAI || modelAI
-    const label = nameLabel ? `${providerName} · ${nameLabel}` : providerName
+    const label = formatAIPresetLinkLabel(
+      nameLabel ? `${providerName} · ${nameLabel}` : providerName,
+      preset
+    )
     return (
       <Link className='ai-answer-provider' to={providerUrl}>{label}</Link>
     )

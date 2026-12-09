@@ -118,7 +118,7 @@ describe('MiniMax presets and model suggestions', () => {
       assert.equal(preset.apiPathAI, '/chat/completions')
       assert.equal(preset.authHeaderNameAI, 'Authorization: Bearer')
       assert.deepEqual(preset.modelAIs, [
-        { value: 'MiniMax-M3.1-Flash' }, { value: 'MiniMax-M3' }
+        { value: 'MiniMax-M3.1-Flash' }, { value: 'MiniMax-M3' }, { value: 'MiniMax-M4' }
       ])
       // Every preset needs a key page, or the API key label loses its link.
       assert.match(preset.siteUrl, /^https:\/\/platform\.minimaxi?\.(io|com)\/user-center\/basic-information\/interface-key/)
@@ -127,13 +127,13 @@ describe('MiniMax presets and model suggestions', () => {
 
   it('keeps stale API/cache entries out of direct text suggestions without mutating them', async () => {
     const { getAIModelOptions } = await presetsModule
-    const cached = ['MiniMax-M2.7', 'MiniMax-M3', 'MiniMax-M3.1-Flash']
+    const cached = ['MiniMax-M2.7', 'MiniMax-M3', 'MiniMax-M3.1-Flash', 'MiniMax-M4']
     for (const url of ['https://api.minimax.io/v1', 'https://api.minimax.cn/v1/', 'https://api.minimaxi.com/v1/']) {
       assert.deepEqual(getAIModelOptions(url, null, cached), [
-        { value: 'MiniMax-M3.1-Flash' }, { value: 'MiniMax-M3' }
+        { value: 'MiniMax-M3.1-Flash' }, { value: 'MiniMax-M3' }, { value: 'MiniMax-M4' }
       ])
     }
-    assert.deepEqual(cached, ['MiniMax-M2.7', 'MiniMax-M3', 'MiniMax-M3.1-Flash'])
+    assert.deepEqual(cached, ['MiniMax-M2.7', 'MiniMax-M3', 'MiniMax-M3.1-Flash', 'MiniMax-M4'])
   })
 
   it('merges a freshly fetched list so the refresh button is not a no-op', async () => {
@@ -141,8 +141,8 @@ describe('MiniMax presets and model suggestions', () => {
     // An explicit fetch is the user asking for the real list: it wins over the
     // curated suggestions, and it is not treated as a stale cache.
     for (const url of ['https://api.minimax.io/v1', 'https://api.minimax.cn/v1', 'https://api.minimaxi.com/v1']) {
-      assert.deepEqual(getAIModelOptions(url, null, ['MiniMax-M4', 'MiniMax-M3'], true), [
-        { value: 'MiniMax-M3.1-Flash' }, { value: 'MiniMax-M3' }, { value: 'MiniMax-M4' }
+      assert.deepEqual(getAIModelOptions(url, null, ['MiniMax-M4', 'MiniMax-M3', 'newly-listed-model'], true), [
+        { value: 'MiniMax-M3.1-Flash' }, { value: 'MiniMax-M3' }, { value: 'MiniMax-M4' }, { value: 'newly-listed-model' }
       ])
     }
   })
@@ -170,5 +170,31 @@ describe('Retired model ids in default presets', () => {
         assert.ok(!retired.includes(id), `${preset.id} still offers retired model ${id}`)
       }
     }
+  })
+})
+
+describe('AI preset referral link labels', () => {
+  it('discloses the flagged links without changing their destinations', async () => {
+    const { findAIPreset, formatAIPresetLinkLabel } = await presetsModule
+    for (const [base, name, url] of [
+      ['https://inference.trymorse.ai/v1', 'Morse', 'https://trymorse.ai/inference?src=aff-electerm'],
+      ['https://infistar.cc/v1', 'Infistar', 'https://www.infistar.cc/register?aff=4R4JT29X&ref_source=link'],
+      ['https://infistar.ai/v1/', 'Infistar', 'https://www.infistar.cc/register?aff=4R4JT29X&ref_source=link'],
+      ['https://cf.api.fan/v1', 'PackyCode', 'https://www.packyapi.ai/register?aff=DOZI']
+    ]) {
+      const preset = findAIPreset(base)
+      assert.equal(preset.siteUrl, url)
+      assert.equal(formatAIPresetLinkLabel(`get API key from ${name}`, preset), `get API key from ${name} (referral link)`)
+      assert.equal(formatAIPresetLinkLabel(`${name} · model`, preset), `${name} · model (referral link)`)
+    }
+  })
+
+  it('leaves ordinary and custom provider labels unchanged', async () => {
+    const { findAIPreset, formatAIPresetLinkLabel } = await presetsModule
+    const ordinary = findAIPreset('https://api.openai.com/v1')
+    const custom = { siteUrl: 'https://example.org/keys', baseURLAI: 'https://example.org/v1' }
+    assert.equal(formatAIPresetLinkLabel('OpenAI', ordinary), 'OpenAI')
+    assert.equal(formatAIPresetLinkLabel('Custom', findAIPreset(custom.baseURLAI, [custom])), 'Custom')
+    assert.equal(formatAIPresetLinkLabel('Custom', undefined), 'Custom')
   })
 })

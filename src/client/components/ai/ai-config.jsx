@@ -19,7 +19,7 @@ import {
 import Password from '../common/password'
 import message from '../common/message'
 import { showErrorModal } from '../common/error-modal'
-import { getAIPresets, getAIModelOptions, findAIPreset, getPresetBaseURLs, normalizeAIBaseURL, requiresAIKey } from './ai-presets'
+import { formatAIPresetLinkLabel, getAIPresets, getAIModelOptions, findAIPreset, getPresetBaseURLs, normalizeAIBaseURL, requiresAIKey } from './ai-presets'
 import { appendMandatoryGuardrails } from './ai-guardrails'
 import { isAICredentialMissing, isLoopbackAIBaseURL, preserveAIKey } from '../../common/ai-credential'
 import McpServersSection from './mcp-server-config'
@@ -280,7 +280,8 @@ export default function AIConfigForm ({ initialValues, onSubmit, onApply, applie
     const siteUrl = currentPreset?.siteUrl
     if (siteUrl) {
       const name = currentPreset?.nameAI || baseURLAI
-      return <span className='bold'>API Key (<Link to={siteUrl}>get API key from {name}</Link>)</span>
+      const label = formatAIPresetLinkLabel(`get API key from ${name}`, currentPreset)
+      return <span className='bold'>API Key (<Link to={siteUrl}>{label}</Link>)</span>
     }
     return 'API Key'
   }

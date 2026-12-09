@@ -360,6 +360,9 @@ const OVERFLOW_ALLOWLIST = [
   'src/client/components/setting-panel/setting-wrap.styl|.setting-row|overflow-y scroll',
   // 暂停查看层用 position absolute + inset 0 撑满已定高的终端容器
   'src/client/components/terminal/terminal.styl|.terminal-paused-view|overflow auto',
+  // 上游 03de9d86a 的文本编辑器：父 .custom-modal-content{height 80vh;
+  // display flex; flex-direction column} + body 自身 flex/min-height 0 定高
+  'src/client/components/text-editor/simple-editor.styl|.custom-modal-body|overflow auto',
   // 父 .audit-center{height 62vh;display flex} + .audit-col{min-height 0;flex column}
   'src/client/components/terminal/audit-center.styl|.audit-col-filters|overflow-y auto',
   'src/client/components/terminal/audit-center.styl|.audit-col-detail|overflow-y auto',

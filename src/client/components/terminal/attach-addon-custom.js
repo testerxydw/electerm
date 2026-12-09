@@ -1,4 +1,5 @@
 import { loadAttachAddon } from './xterm-loader.js'
+import { stripAnsi } from './automation/strip-ansi.js'
 
 // Cursor-positioning sequences stripped from the head of surviving output
 // after a drop. These are either relative (ESC[nA rewinds n rows) or restore
@@ -15,6 +16,9 @@ const CURSOR_ESC_FINALS = new Set(['7', '8', 'D', 'E', 'M'])
 // units). Past this the rest of the hidden output is dropped instead of
 // growing the buffer without limit.
 const MAX_SUPPRESSED_CHARS = 200000
+// A 1024-character Expect prompt can also contain terminal styling.
+const MAX_RAW_PROMPT_CHARS = 4096
+const partialColor = /\x1b(?:\[[\d;:]*)?$/ // eslint-disable-line no-control-regex
 
 // OSC 633 frames are recognised as a stream, not per chunk: the pty splits
 // output at arbitrary byte boundaries, so the prefix, the payload and the
@@ -196,6 +200,7 @@ export default class AttachAddonCustom {
     // from keystrokes.
     this._lineBaseline = null
     this._lastOutputLine = ''
+    this._outputLineTruncated = false
     this._passwordPromptDetected = false
     this._pendingEchoCheck = null
     this._echoCheckTimer = null
@@ -250,8 +255,13 @@ export default class AttachAddonCustom {
   _initBase = async () => {
     const AttachAddon = await loadAttachAddon()
     const base = new AttachAddon(this._socket, { bidirectional: this._bidirectional })
-    this._sendData = (data) => {
-      base._sendData(data)
+    this._sendData = (data, startupWrite = false) => {
+      if (!startupWrite) {
+        if (typeof data === 'string' && data) {
+          this.term?.parent?.startupQueue?.cancelExpect?.(this)
+        }
+        base._sendData(data)
+      }
       if (submitsInput(data)) {
         // Keyboard, saved passwords and automation triggers share this write.
         // A response with its own Enter submits the same line as a typed Enter.
@@ -263,10 +273,13 @@ export default class AttachAddonCustom {
           this.term?.parent?.onPasswordPromptCancelled?.()
         }
         this._lastOutputLine = ''
+        this._outputLineTruncated = false
         this._pendingEchoCheck = null
         clearTimeout(this._echoCheckTimer)
         this._echoCheckTimer = null
       }
+      // Reset the line before an Expect write so a prompt can arrive immediately.
+      if (startupWrite) base._sendData(data)
     }
   }
 
@@ -435,7 +448,9 @@ export default class AttachAddonCustom {
     lines[0] = this._lastOutputLine + lines[0]
     // The pty can split even the word "Password" between two messages.
     // Keep a bounded tail of the unfinished line, including its whitespace.
-    this._lastOutputLine = lines[lines.length - 1].slice(-1024)
+    const tail = lines[lines.length - 1]
+    this._outputLineTruncated = tail.length > MAX_RAW_PROMPT_CHARS || (lines.length === 1 && this._outputLineTruncated)
+    this._lastOutputLine = tail.slice(-MAX_RAW_PROMPT_CHARS)
     for (let i = lines.length - 1; i >= 0; i--) {
       const line = lines[i].trim()
       if (line) {
@@ -443,6 +458,22 @@ export default class AttachAddonCustom {
       }
     }
     return ''
+  }
+
+  matchesExpectPrompt = (prompt, receivedChars) => {
+    if (this.disposed || this.outputSuppressed || this.socket.readyState !== 1 ||
+        this._pendingInputLength || this._pendingInputUnknown || this._outputLineTruncated || !receivedChars) return false
+    const raw = this._lastOutputLine
+    const partial = partialColor.exec(raw)
+    const line = stripAnsi(partial ? raw.slice(0, partial.index) : raw, { colorsOnly: true })
+    if (/\p{Cc}/u.test(line.replaceAll('\t', ''))) return false
+    // Count only text received while this step was listening, even if a
+    // styling sequence straddled that boundary.
+    const old = raw.slice(0, Math.max(0, raw.length - receivedChars))
+    const oldText = stripAnsi(old.replace(partialColor, ''), { colorsOnly: true })
+    if (!line.slice(oldText.length).includes(prompt)) return false
+    // The final byte decides whether this sets a color or changes the screen.
+    return partial ? null : true
   }
 
   _onEchoCheckTimeout = () => {
@@ -456,6 +487,7 @@ export default class AttachAddonCustom {
       if (str.includes(this._pendingEchoCheck.char)) {
         this._passwordPromptDetected = false
         this._lastOutputLine = ''
+        this._outputLineTruncated = false
         clearTimeout(this._echoCheckTimer)
         this._pendingEchoCheck = null
         this._echoCheckTimer = null
@@ -622,6 +654,7 @@ export default class AttachAddonCustom {
     // Automation taps run here on the decoded string, before coalescing
     // (and after the suppression early-return above, so suppressed
     // keepalive/shell-integration echo never triggers automations).
+    term.parent?.startupQueue?.onExpectOutput?.(this, str.length)
     if (this._dataTaps.size) {
       for (const fn of this._dataTaps) {
         try {
@@ -801,7 +834,7 @@ export default class AttachAddonCustom {
     const info = this._readInputLine()
     this._lineBaseline = info ? { row: info.row, length: info.text.length } : null
     const queue = this.term?.parent?.startupQueue
-    if (queue?.pausedForPassword === this) queue.onOutputParsed(this)
+    if (queue?.pausedForPassword === this || queue?.expect?.addon === this) queue.onOutputParsed(this)
   }
 
   // Would writing \n to the PTY submit something the user did not submit?
@@ -835,7 +868,7 @@ export default class AttachAddonCustom {
   }
 
   _checkKeepalive = () => {
-    if (this.suppressTimeout || this.outputSuppressed) {
+    if (this.suppressTimeout || this.outputSuppressed || this.term?.parent?.startupQueue?.expect?.addon === this) {
       return
     }
     // The keepalive makes the server write a newline to the PTY, which would
@@ -884,6 +917,7 @@ export default class AttachAddonCustom {
       return
     }
     this.disposed = true
+    this.term?.parent?.startupQueue?.cancelExpect?.(this)
     this._stopKeepalive()
     clearTimeout(this._echoCheckTimer)
     this._echoCheckTimer = null

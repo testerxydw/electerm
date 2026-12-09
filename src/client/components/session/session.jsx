@@ -4,6 +4,8 @@
 import { createRef, lazy, Suspense } from 'react'
 import { Component } from 'manate/react/class-components'
 import Term from '../terminal/terminal.jsx'
+// 查找条由 SessionControl 内联挂载 term-search-local.jsx（本地 L3 fork），
+// 上游 term-search.jsx 保持上游基线原文，不在此重复实例化。
 import Sftp from '../sftp/sftp-entry'
 import {
   FullscreenOutlined
@@ -598,6 +600,8 @@ export default class SessionWrapper extends Component {
 
   render () {
     const { pane } = this.props.tab
+    const { activeTabId } = this.props
+    const isActive = this.props.tab.id === activeTabId
     // T5-4c: 录制中浮层。render 里读 recState 让 manate 追踪 (开/停录触发重渲染),
     // 仅终端类 tab 显示 (数据库/桌面/网页页无会话录制)
     const rec = window.store.recState[this.props.tab.id]
@@ -616,6 +620,8 @@ export default class SessionWrapper extends Component {
           tabId={this.props.tab.id}
         />
         )
+    // 上游 TermSearch 改由每个会话自己挂载；本仓已把查找条内联进 SessionControl
+    // （见 term-search-local.jsx），这里不重复挂载第二个 refsStatic['term-search']。
     const cls = classnames(
       'term-sftp-box',
       pane,
@@ -641,7 +647,7 @@ export default class SessionWrapper extends Component {
       >
         <SessionControl
           tab={this.props.tab}
-          isActive={this.props.tab.id === this.props.activeTabId}
+          isActive={isActive}
           isMobile={window.store.isMobile}
           isTouchDevice={window.store.isTouchDevice}
           isDisabled={this.isDisabled()}

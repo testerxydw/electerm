@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "sourceFile": "src/client/store/init-state.js",
-  "generatedFromCommit": "8697aea6b504ca7b5561aa96d7a951db6740f3e9",
-  "sourceSha256": "4b7c30265a874459e10473524c85020fc68d851def17474e641dcb522072edff",
+  "generatedFromCommit": "03de9d86a3acb5da580621783684607989c0d955",
+  "sourceSha256": "0cef707eb8cfbadcde7289596bba86e37706228bf5552f4905002eb5dd0c6ca7",
   "note": "init-state 外提前的基线：返回对象全部键（有序）+ 每键初始化表达式文本（注释行已剥除）。localKeys 是外提到 init-state-local.js 的 A 类纯追加键。重构后契约 spec 只比键集合（顺序可变），A 类表达式与 init-state-local.js 逐字比对。",
-  "keyCount": 149,
+  "keyCount": 150,
   "localKeyCount": 20,
   "localKeys": [
     "closedTabs",
@@ -117,6 +117,7 @@
     "syncType",
     "syncServerStatus",
     "termSearchOpen",
+    "termSearchFocusPending",
     "termSearch",
     "termSearchMatchCount",
     "termSearchMatchIndex",
@@ -530,6 +531,10 @@
     },
     {
       "key": "termSearchOpen",
+      "value": "false"
+    },
+    {
+      "key": "termSearchFocusPending",
       "value": "false"
     },
     {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "upstreamBase": "ee8f16af8a96f09792ddb1846fc5c36b41303e7c",
-  "note": "整文件 fork 后回归上游基线的宿主文件清单。每个 path 都是「本地实现已经搬走、这里只剩上游原文」的宿主：它的 sha256 必须同时等于 (1) 工作区实际内容 和 (2) 上游基线 ee8f16af 的同名文件。改了宿主就必须从本清单移除并重新分类，而不是把 sha256 改成新值继续留在这里 —— 后者会让 ForkedUpstream 的排除理由变成一句空话。本地实现在同目录的 localFile 里，不在本清单（它不是「必须等于上游」的那一类）。只应用字段：path / localFile / sha256 / forkedBy；不存 bytes / lines 之类派生值 —— 派生值一旦没人断言就会悄悄漂，这正是本清单要消灭的那类问题。forkedBy 写「引入这个 -local 的 commit」；当这一步和登记发生在同一个 commit 里时（提交无法引用自己的 hash），写字面量 <本 commit>，取真 hash 用 git log --diff-filter=A -1 -- <localFile>。（2026-12-04 上游合并 ee8f16af 后基线刷新：agent.js 和 keywords-form.jsx 被 upstream 重写，sha256 更新为新上游原文）",
+  "upstreamBase": "03de9d86a3acb5da580621783684607989c0d955",
+  "note": "整文件 fork 后回归上游基线的宿主文件清单。每个 path 都是「本地实现已经搬走、这里只剩上游原文」的宿主：它的 sha256 必须同时等于 (1) 工作区实际内容 和 (2) 上游基线 03de9d86a 的同名文件。改了宿主就必须从本清单移除并重新分类，而不是把 sha256 改成新值继续留在这里 —— 后者会让 ForkedUpstream 的排除理由变成一句空话。本地实现在同目录的 localFile 里，不在本清单（它不是「必须等于上游」的那一类）。只应用字段：path / localFile / sha256 / forkedBy；不存 bytes / lines 之类派生值 —— 派生值一旦没人断言就会悄悄漂，这正是本清单要消灭的那类问题。forkedBy 写「引入这个 -local 的 commit」；当这一步和登记发生在同一个 commit 里时（提交无法引用自己的 hash），写字面量 <本 commit>，取真 hash 用 git log --diff-filter=A -1 -- <localFile>。（2026-12-04 上游合并 ee8f16af 后基线刷新：agent.js 和 keywords-form.jsx 被 upstream 重写，sha256 更新为新上游原文；2026-12-09 上游合并 03de9d86a 后再次刷新：layout.jsx / attach-addon-custom.js / term-search.jsx 被 upstream 重写，sha256 同步为新上游原文，本地实现仍留在各自的 -local 文件）",
   "files": [
     {
       "path": "src/client/common/keyword-presets.js",
@@ -31,8 +31,9 @@
     {
       "path": "src/client/components/layout/layout.jsx",
       "localFile": "src/client/components/layout/layout-local.jsx",
-      "sha256": "107e322aa284c9d24538387b3280970f4dcc1a76493eb6de20a4e00fe9f5faca",
-      "forkedBy": "c219d10b2"
+      "sha256": "8ab64f448d68645d9f60589e57d42bf69bd50632cde22259364f12c0862b87cf",
+      "forkedBy": "c219d10b2",
+      "refreshedBy": "03de9d86a-merge"
     },
     {
       "path": "src/client/components/rdp/rdp-session.jsx",
@@ -57,9 +58,9 @@
     {
       "path": "src/client/components/terminal/attach-addon-custom.js",
       "localFile": "src/client/components/terminal/attach-addon-local.js",
-      "sha256": "41ced71561c6e7be9dae106857beb3d2685b1bbe432b21eb80a1d1290a8be004",
+      "sha256": "ff9a9038887cb0dcfba641338475c0d3cd9a4d0e16f0d6a2f295d062f559c3a8",
       "forkedBy": "633b7050e",
-      "refreshedBy": "7b64bbf3-merge"
+      "refreshedBy": "03de9d86a-merge"
     },
     {
       "path": "src/client/components/terminal/highlight-addon.js",
@@ -70,8 +71,9 @@
     {
       "path": "src/client/components/terminal/term-search.jsx",
       "localFile": "src/client/components/terminal/term-search-local.jsx",
-      "sha256": "80a2546effd78d28d73ab3357e1b6e9a2fd167348008a55ee7fe2d246b319592",
-      "forkedBy": "<本 commit>"
+      "sha256": "dc990de3b34be65b9ba4073cd1753239ac7d37254807be9522e2a1591993a360",
+      "forkedBy": "<本 commit>",
+      "refreshedBy": "03de9d86a-merge"
     },
     {
       "path": "src/client/components/vnc/vnc-session.jsx",

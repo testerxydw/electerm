@@ -20,3 +20,7 @@
   align-items center
   min-width 0
   margin-right 4px
+  // 上游窄窗口修复：查找条不溢出工具栏，后缀按钮可换行
+  max-width calc(100% - 10px)
+  .ant-input-suffix
+    flex-wrap wrap

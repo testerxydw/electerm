@@ -585,6 +585,73 @@ describe('session-ssh auth flows', () => {
     }
   })
 
+  // 上游新增：SFTP 协商失败不能拖垮已经可用的 SSH shell
+  test('a file panel handshake failure leaves the original SSH shell usable', { timeout: 12000 }, async () => {
+    const { Sftp } = require('../../app/server/session-sftp')
+    let mode = 'banner'
+    const server = await startServer(ctx => ctx.accept(), undefined, channel => {
+      channel.on('pty', accept => accept())
+      channel.on('shell', accept => {
+        const stream = accept()
+        stream.on('data', data => stream.write(data))
+      })
+      channel.on('exec', (accept, reject, { command }) => {
+        const stream = accept()
+        if (mode === 'banner' || mode === 'malformed' || mode === 'silent-noisy') stream.write('starting shell\n')
+        if (command.startsWith('echo ')) stream.write(command.slice(5) + '\n')
+        else if (command === 'readlink -f "."') stream.write('/home/tester\n')
+        stream.exit(0)
+        stream.end()
+      })
+      channel.on('sftp', (accept, reject) => {
+        if (mode.startsWith('silent')) return
+        if (mode === 'refused') return reject()
+        const subsystem = accept()
+        if (mode === 'native') return attachSftp(subsystem, tmpDir)
+        if (mode === 'malformed') {
+          // VERSION 3 followed by an incomplete extension.
+          subsystem._protocol.channelData(subsystem.outgoing.id, Buffer.from([0, 0, 0, 6, 2, 0, 0, 0, 3, 0]))
+          return
+        }
+        // An external subsystem wrapper prints to stdout before sftp-server.
+        for (const text of ['s', 'tar', 'ting sftp\n']) {
+          subsystem._protocol.channelData(subsystem.outgoing.id, Buffer.from(text))
+        }
+      })
+    })
+    let term
+    try {
+      term = await session({
+        ...passwordSessionOptions(server.port), username: 'root', password: '', enableSsh: true
+      }, createPromptWs(() => []))
+      for (mode of ['banner', 'subsystem-banner', 'malformed', 'silent', 'silent-noisy', 'native', 'refused']) {
+        const files = new Sftp({})
+        try {
+          const opening = files.connect({ terminalId: term.pid, readyTimeout: mode.startsWith('silent') ? 250 : 3000 })
+          // 只锁「握手拿到非 SFTP 字节 → 明确报错」；具体长度取决于 banner 与
+          // VERSION 包谁先到，上游 1937006962 / 本仓 328192 都是同一失败形态。
+          if (mode === 'banner') await assert.rejects(opening, /Invalid SFTP handshake.*Packet length \d+ exceeds max length/)
+          else if (mode === 'malformed') await assert.rejects(opening, /Malformed VERSION packet/)
+          else if (mode === 'silent-noisy') await assert.rejects(opening, /SFTP handshake timed out/)
+          else {
+            await opening
+            assert.equal(!!files.isSshFsFallback, mode !== 'native')
+            if (mode === 'native') assert.ok(Array.isArray(await files.list('/')))
+            else assert.equal(await files.getHomeDir(), '/home/tester')
+          }
+        } finally {
+          files.kill()
+        }
+        const echo = once(term.channel, 'data')
+        term.write('still connected')
+        assert.equal((await echo)[0].toString(), 'still connected')
+      }
+    } finally {
+      term?.kill()
+      await server.close()
+    }
+  })
+
   test('local key discovery skips an OpenSSH certificate alongside its identity', async t => {
     const key = utils.generateKeyPairSync('ed25519')
     const keyPath = path.join(process.env.sshKeysPath, 'id_ed25519')
@@ -1088,7 +1155,83 @@ describe('session-ssh auth flows', () => {
     }
   })
 
-  test('tries the next jump-host key on a fresh destination transport', async () => {
+  test('a saved second-factor password still permits local and jump-host key discovery', async t => {
+    const { savedSshAuthFields } = await import('../../client/common/ssh-auth-fields.js')
+    let accountPassword = PASSWORD
+    const key = utils.generateKeyPairSync('ed25519')
+    const file = path.join(process.env.sshKeysPath, 'id_ed25519')
+    fs.writeFileSync(file, key.private)
+    fs.writeFileSync(file + '.pub', key.public)
+    let eitherOrder = false
+    let signed = false
+    let passwordAccepted = false
+    let connections = 0
+    let offers = 0
+    let keyboardAttempts = 0
+    const target = await startServer(ctx => {
+      if (ctx.method === 'none') {
+        signed = false
+        passwordAccepted = false
+        connections++
+      }
+      if (ctx.method === 'keyboard-interactive') keyboardAttempts++
+      if (ctx.method === 'publickey') offers++
+      if (ctx.method === 'publickey' && matchesPublicKey(ctx, key.public)) {
+        if (!ctx.signature || passwordAccepted) return ctx.accept()
+        signed = true
+        return ctx.reject(['password'], true)
+      }
+      if (ctx.method === 'password' && ctx.password === accountPassword) {
+        if (signed) return ctx.accept()
+        if (eitherOrder) {
+          passwordAccepted = true
+          return ctx.reject(['publickey', 'keyboard-interactive'], true)
+        }
+      }
+      return ctx.reject(eitherOrder ? ['publickey', 'password', 'keyboard-interactive'] : ['publickey', 'keyboard-interactive'])
+    })
+    t.after(() => target.close())
+    const hop = await startServer(passwordOnlyAuth(), target.port, sshSession => {
+      sshSession.on('exec', (accept, reject, { command }) => {
+        accept().end(command.startsWith('cat ') ? key.private : 'id_ed25519.pub\0')
+      })
+    })
+    t.after(() => hop.close())
+    const jump = { host: '127.0.0.1', port: hop.port, username: USERNAME, password: PASSWORD }
+    for (const route of [
+      { connectionHoppings: [] },
+      { connectionHoppings: [jump] },
+      { connectionHoppings: [jump], useSshAgent: true, sshAgent: path.join(tmpDir, 'unavailable-agent.sock') }
+    ]) {
+      const options = { ...passwordSessionOptions(target.port), hasHopping: true, ...route }
+      const previousOffers = offers
+      await assert.rejects(session(options, createPromptWs(() => [])), /authentication methods failed|User cancel/i)
+      assert.equal(offers, previousOffers, 'an ordinary saved password does not enable discovery')
+      const ws = createPromptWs(() => [PASSWORD])
+      const first = await session({ ...options, password: '', bookmarkPasswordRequest: 'request' }, ws)
+      try {
+        const accepted = sentOf(ws, 'session-interactive').find(p => p.id === first.acceptedPasswordPrompt)
+        assert.equal(accepted.options.discoverSshKeysWithPassword, true)
+        options.discoverSshKeysWithPassword = accepted.options.discoverSshKeysWithPassword
+      } finally {
+        first.kill()
+      }
+      accountPassword = PASSWORD + '-rotated'
+      const rotated = savedSshAuthFields(options, { password: accountPassword })
+      for (eitherOrder of [false, true]) {
+        const before = connections
+        const keyboardBefore = keyboardAttempts
+        const reopened = await session(rotated, createPromptWs(() => assert.fail('saved login should provide both factors')))
+        reopened.kill()
+        assert.equal(connections, before + 1, 'both factors belong to one login')
+        assert.equal(keyboardAttempts, keyboardBefore, 'reuse the signing key before asking for an alternate factor')
+      }
+      eitherOrder = false
+      accountPassword = PASSWORD
+    }
+  })
+
+  async function checkJumpKeyTransports (password) {
     const wrong = utils.generateKeyPairSync('ed25519')
     const right = utils.generateKeyPairSync('ed25519')
     const authenticate = publicKeyOnlyAuth(right.public)
@@ -1100,6 +1243,7 @@ describe('session-ssh auth flows', () => {
     })
     const hopAuth = passwordOnlyAuth()
     const reads = []
+    const loginsBeforeRead = []
     const hop = await startServer(ctx => {
       if (ctx.method === 'none') hopLogins++
       hopAuth(ctx)
@@ -1107,6 +1251,7 @@ describe('session-ssh auth flows', () => {
       sshSession.on('exec', (accept, reject, { command }) => {
         const stream = accept()
         if (command.startsWith('cat ')) {
+          loginsBeforeRead.push(targetLogins)
           reads.push(command)
           stream.end(reads.length === 1 ? wrong.private : right.private)
         } else {
@@ -1119,11 +1264,13 @@ describe('session-ssh auth flows', () => {
     try {
       term = await session({
         ...passwordSessionOptions(target.port),
-        password: undefined,
+        password,
+        discoverSshKeysWithPassword: !!password,
         hasHopping: true,
         connectionHoppings: [{ host: '127.0.0.1', port: hop.port, username: USERNAME, password: PASSWORD }]
       }, ws)
       assert.equal(hopLogins, 1)
+      assert.deepEqual(loginsBeforeRead, [0, 1])
       assert.equal(targetLogins, 2)
       assert.deepEqual(reads, [
         'cat "$HOME"/.ssh/\'old key\'',
@@ -1135,7 +1282,10 @@ describe('session-ssh auth flows', () => {
       await hop.close()
       await target.close()
     }
-  })
+  }
+
+  test('tries the next jump-host key on a fresh destination transport', () => checkJumpKeyTransports())
+  test('a saved password reads each jump-host key before starting its destination handshake', () => checkJumpKeyTransports(PASSWORD))
 
   test('a rejected jump-host identity keeps its auth error beside a certificate and an orphan', async () => {
     const identity = utils.generateKeyPairSync('ed25519')
@@ -1181,7 +1331,7 @@ describe('session-ssh auth flows', () => {
     }
   })
 
-  async function checkSftpKeyFallback (handleExec) {
+  async function checkSftpKeyFallback (handleExec, savedLogin = {}) {
     const key = utils.generateKeyPairSync('ed25519')
     const directory = path.join(tmpDir, '.ssh')
     fs.mkdirSync(directory)
@@ -1205,6 +1355,7 @@ describe('session-ssh auth flows', () => {
       term = await session({
         ...passwordSessionOptions(target.port),
         password: undefined,
+        ...savedLogin,
         hasHopping: true,
         connectionHoppings: [{ host: '127.0.0.1', port: hop.port, username: USERNAME, password: PASSWORD }]
       }, ws)
@@ -1227,6 +1378,12 @@ describe('session-ssh auth flows', () => {
         stream.end()
       }))
   }
+
+  test('a saved login closes jump-host SFTP after discovering its signing key', () =>
+    checkSftpKeyFallback(stream => {
+      stream.exit(127)
+      stream.end()
+    }, { password: PASSWORD, discoverSshKeysWithPassword: true }))
 
   test('SFTP recovers a jump-host key when the shell lists it but cannot read it', () =>
     checkSftpKeyFallback((stream, command) => {
@@ -1380,6 +1537,41 @@ describe('session-ssh auth flows', () => {
       term.write('café')
       assert.deepEqual((await input)[0], Buffer.from('café', 'latin1'))
       assert.deepEqual([resized?.rows, resized?.cols], [42, 112])
+    } finally {
+      term?.kill()
+      await server.close()
+    }
+  })
+
+  test('a cleared bookmark locale inherits the server locale on SSH requests', async () => {
+    const requests = []
+    const server = await startServer(passwordOnlyAuth(), undefined, sshSession => {
+      const env = {}
+      sshSession.on('env', (accept, reject, { key, val }) => { env[key] = val })
+      sshSession.on('pty', accept => accept())
+      sshSession.on('shell', accept => {
+        requests.push(env)
+        accept()
+      })
+      sshSession.on('exec', accept => {
+        requests.push(env)
+        const channel = accept()
+        channel.exit(0)
+        channel.end()
+      })
+    })
+    let term
+    try {
+      term = await session({
+        ...passwordSessionOptions(server.port),
+        enableSsh: true,
+        envLang: '',
+        setEnv: 'EDITOR=vi'
+      }, createPromptWs(() => []))
+      await term.execCommand('true')
+      assert.deepEqual(requests, [{ EDITOR: 'vi' }, { EDITOR: 'vi' }])
+      assert.deepEqual(term.getEnv({}), { LANG: 'en_US.UTF-8' })
+      assert.deepEqual(term.getEnv({ envLang: '', setEnv: 'LANG=C.UTF-8' }), { LANG: 'C.UTF-8' })
     } finally {
       term?.kill()
       await server.close()
@@ -1608,6 +1800,38 @@ describe('session-ssh auth flows', () => {
     assert.equal(ws.prompts.length, 1,
       'a cancelled prompt must not be asked a second time')
   })
+
+  for (const partialSuccess of [false, true]) {
+    test(`a prompted password followed by OTP is saveable only if accepted (partial success: ${partialSuccess})`, async () => {
+      const server = await startServer(ctx => {
+        if (ctx.method === 'password') return ctx.reject(['keyboard-interactive'], partialSuccess)
+        if (ctx.method === 'keyboard-interactive') {
+          return ctx.prompt([{ prompt: 'OTP:', echo: false }], ([code]) => {
+            if (code === OTP) ctx.accept()
+            else ctx.reject()
+          })
+        }
+        ctx.reject(['password'])
+      })
+      const ws = createPromptWs(options => [options.prompts[0].prompt === 'password' ? PASSWORD : OTP])
+      let term
+      try {
+        term = await session({
+          ...passwordSessionOptions(server.port), password: '', bookmarkPasswordRequest: 'request'
+        }, ws)
+        const prompts = sentOf(ws, 'session-interactive')
+        const password = prompts.find(p => p.options.bookmarkPasswordRequest === 'request')
+        assert.equal(password?.options.prompts[0].prompt, 'password')
+        const otp = prompts.find(p => p.options.prompts?.[0]?.prompt === 'OTP:')
+        assert.ok(otp)
+        assert.equal(otp.options.bookmarkPasswordRequest, undefined)
+        assert.equal(term.acceptedPasswordPrompt, partialSuccess ? password.id : undefined)
+      } finally {
+        term?.kill()
+        await server.close()
+      }
+    })
+  }
 
   test('a password prompt survives the close of the attempt that asked for it', async () => {
     // #4646: the first attempt has no password and is rejected, which puts the

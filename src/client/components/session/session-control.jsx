@@ -107,7 +107,12 @@ export default auto(function SessionControl (props) {
     toggleSessionRecord,
     toggleSessionRecordPause,
     toggleWrap,
-    onOpenSearch,
+    // 上游 9e0510a7b：点查找先收起「更多」菜单，免得面板盖住查找条；
+    // 在共享动作组件的入口处做，三页仍共用同一个 SessionBarActions。
+    onOpenSearch: () => {
+      setMenuOpen(false)
+      onOpenSearch()
+    },
     onFullscreen
   }
 
@@ -291,6 +296,8 @@ export default auto(function SessionControl (props) {
     return <SerialControl tabId={tab.id} compact={isMobile} />
   }
 
+// 上游把查找/全屏图标另写了一份；本仓已统一走 SessionBarActions（SSOT），
+// 这里只吸收上游「点查找时先收起移动端菜单」的行为，不重复造图标实现。
   function renderFontSizeIcons () {
     // touch screens have no ctrl +/- shortcut to resize the terminal font,
     // so the icons only show there — driven by store.isTouchDevice, which

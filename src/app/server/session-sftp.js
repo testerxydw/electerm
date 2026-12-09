@@ -19,6 +19,7 @@ const {
   getSizeCountWin
 } = require('../common/get-folder-size-and-file-count.js')
 const globalState = require('./global-state')
+const { openFileSubsystem, checkFileExec, SftpHandshakeError } = require('./session-ssh/file-subsystem')
 
 const modeDirectoryMask = 0o170000
 const modeDirectoryValue = 0o040000
@@ -66,15 +67,10 @@ class Sftp extends TerminalBase {
     const conn = terminalInst.sessionChannels?.client || terminalInst.conn
     this.client = conn
     this.enableSsh = initOptions.enableSsh
+    this.opening = new AbortController()
+    const timeout = Number(initOptions.readyTimeout) > 0 ? Number(initOptions.readyTimeout) : 15000
     try {
-      const sftp = await new Promise((resolve, reject) => {
-        conn.sftp((err, sftp) => {
-          if (err) {
-            return reject(err)
-          }
-          resolve(sftp)
-        })
-      })
+      const sftp = await openFileSubsystem(conn, timeout, this.opening.signal)
       if (this.closed) {
         sftp.end()
         throw new Error('SFTP session closed')
@@ -82,7 +78,17 @@ class Sftp extends TerminalBase {
       this.sftp = sftp
     } catch (err) {
       if (this.closed) throw err
+      if (err instanceof SftpHandshakeError) {
+        try {
+          await checkFileExec(conn, timeout, this.opening.signal)
+        } catch {
+          throw err
+        }
+        if (this.closed) throw err
+      }
       this.initSshFsFallback(conn)
+    } finally {
+      this.opening = null
     }
 
     globalState.setSession(this.pid, this)
@@ -92,6 +98,7 @@ class Sftp extends TerminalBase {
   kill () {
     if (this.closed) return
     this.closed = true
+    this.opening?.abort()
     const keys = Object.keys(this.transfers || {})
     for (const k of keys) {
       const jj = this.transfers[k]

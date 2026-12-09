@@ -177,27 +177,27 @@ export default class TransportAction extends Component {
     }
     const { transfer } = this.props
     const fromFile = transfer.fromFile || this.fromFile || {}
-    const transferredValue = typeof transferred === 'object' && transferred !== null
-      ? transferred.transferred
-      : transferred
-    const total = typeof transferred === 'object' && transferred !== null
-      ? (transferred.total || fromFile.size || 0)
-      : (fromFile.size || 0)
-    const up = {}
-    let percent = total === 0
-      ? 100
-      : Math.floor(100 * transferredValue / total)
-    percent = percent >= 100 ? 100 : percent
+    const folderProgress = typeof transferred === 'object' && transferred !== null
+    const transferredValue = folderProgress ? transferred.transferred : transferred
+    const total = folderProgress && transferred.total === null
+      ? null
+      : (folderProgress && transferred.total) || fromFile.size || 0
     this.total = total
-    up.percent = percent
-    up.status = 'active'
-    up.transferred = transferredValue
-    up.startTime = this.startTime
-    up.speed = format(transferredValue, up.startTime)
-    assign(
-      up,
-      computeLeftTime(transferredValue, total, up.startTime)
-    )
+    const up = {
+      status: 'active',
+      transferred: transferredValue,
+      totalBytes: total,
+      startTime: this.startTime,
+      speed: format(transferredValue, this.startTime)
+    }
+    if (total === null) {
+      up.percent = null
+      up.leftTime = null
+      up.leftTimeInt = null
+    } else {
+      up.percent = total === 0 ? 100 : Math.min(100, Math.floor(100 * transferredValue / total))
+      assign(up, computeLeftTime(transferredValue, total, this.startTime))
+    }
     up.passedTime = computePassedTime(up.startTime)
     this.update(up)
   }
@@ -220,10 +220,12 @@ export default class TransportAction extends Component {
   }
 
   pause = () => {
+    this.paused = true
     this.transport?.pause()
   }
 
   resume = () => {
+    this.paused = false
     this.transport?.resume()
   }
 
@@ -296,7 +298,10 @@ export default class TransportAction extends Component {
       onEnd
     })
     if (this.onCancel) transport.destroy()
-    else this.transport = transport
+    else {
+      this.transport = transport
+      if (this.paused ?? this.props.pausing) transport.pause()
+    }
   }
 
   isTransferAction = (action) => {
@@ -492,7 +497,6 @@ export default class TransportAction extends Component {
     const remotePath = isDown ? fromPath : toPath
     const mode = toFile.mode || fromMode
     const sftp = refs.get('sftp-' + this.tabId).sftp
-
     return new Promise((resolve, reject) => {
       let transport
 

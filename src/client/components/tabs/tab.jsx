@@ -69,6 +69,7 @@ class Tab extends Component {
 
   componentWillUnmount () {
     refsTabs.remove(this.id)
+    this.handlePressEnd()
     clearTimeout(this.timer)
     this.timer = null
   }
@@ -142,6 +143,58 @@ class Tab extends Component {
 
   handleClick = (e) => {
     window.store.clickTab(this.props.tab.id, this.props.batch)
+  }
+
+  handlePressEnd = () => {
+    clearTimeout(this.pressTimer)
+    this.pressStart = null
+  }
+
+  handleTouchStart = e => {
+    this.handlePressEnd()
+    if (e.touches.length !== 1) return
+    const { clientX, clientY } = e.touches[0]
+    const title = e.currentTarget
+    this.pressStart = { clientX, clientY }
+    this.pressTimer = setTimeout(() => {
+      title.dispatchEvent(new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX,
+        clientY
+      }))
+    }, 450)
+  }
+
+  handleTouchMove = e => {
+    if (!this.pressStart) return
+    const { clientX, clientY } = e.touches[0]
+    if (Math.hypot(clientX - this.pressStart.clientX, clientY - this.pressStart.clientY) > 12) {
+      this.handlePressEnd()
+    }
+  }
+
+  handleContextMenuCapture = e => {
+    if (!this.pressStart) return
+    clearTimeout(this.pressTimer)
+    // WebKit's host can also synthesize contextmenu when the finger lifts.
+    if (this.pressOpenedMenu) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    this.pressOpenedMenu = true
+  }
+
+  handlePointerDown = () => {
+    this.pressOpenedMenu = false
+  }
+
+  handleClickCapture = e => {
+    if (this.pressOpenedMenu && e.detail) {
+      e.stopPropagation()
+      e.preventDefault()
+      this.pressOpenedMenu = false
+    }
   }
 
   onMouseEnter = () => {
@@ -565,6 +618,7 @@ class Tab extends Component {
 
   render () {
     const {
+      isMobile,
       isLast,
       tab,
       currentBatchTabId,
@@ -580,6 +634,7 @@ class Tab extends Component {
     const {
       terminalOnData
     } = this.state
+    const dragEnabled = !isMobile && !window.store.isTouchDevice
     const active = id === currentBatchTabId
     const activeAll = id === window.store.activeTabId
     const cls = classnames(
@@ -624,12 +679,12 @@ class Tab extends Component {
       >
         <div
           className={cls}
-          draggable
+          draggable={dragEnabled}
           ref={this.tabRef}
           data-id={id}
-          {...pick(this, [
+          onMouseEnter={config?.switchTabOnHover ? this.onMouseEnter : undefined}
+          {...dragEnabled && pick(this, [
             'onDrag',
-            ...(config && config.switchTabOnHover ? ['onMouseEnter'] : []),
             'onDragEnter',
             'onDragExit',
             'onDragLeave',
@@ -644,6 +699,13 @@ class Tab extends Component {
           <Dropdown {...dropdownProps}>
             <div
               className='tab-title elli'
+              onPointerDownCapture={this.handlePointerDown}
+              onTouchStart={this.handleTouchStart}
+              onTouchMove={this.handleTouchMove}
+              onTouchCancel={this.handlePressEnd}
+              onTouchEnd={this.handlePressEnd}
+              onContextMenuCapture={this.handleContextMenuCapture}
+              onClickCapture={this.handleClickCapture}
               onClick={this.handleClick}
               onDoubleClick={this.handleDup}
             >

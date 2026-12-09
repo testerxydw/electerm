@@ -33,6 +33,7 @@ import {
   clearNeedsInteractiveInput
 } from '../interactive-prompt-state.js'
 import { decideSessionEnd } from '../session-end.js'
+import { openBookmarkSession } from '../../../common/bookmark-password.js'
 import getSourceBookmark from '../../../common/get-source-bookmark.js'
 
 // Expands \n \t \r \\ and \xHH hex byte escapes, used to let users type
@@ -108,7 +109,6 @@ export const socketMixin = {
       displayRaw,
       id
     } = tab
-    const { savePassword } = this.state
     const termType = type
     const extra = this.props.sessionOptions
     // A fresh attempt: any "needs input" mark belongs to the previous one.
@@ -174,6 +174,7 @@ export const socketMixin = {
     // Renderer-only state can contain a large serialized screen and must not
     // cross the process boundary as part of the SSH connection options.
     delete opts._reloadState
+    delete opts.runScripts
     if (isLocalType) {
       // The local pty is spawned in this directory (server/session-local.js),
       // so the bookmark value - and, when the bookmark has none, the global
@@ -205,7 +206,7 @@ export const socketMixin = {
     if (!isCurrent()) return
     const openSocket = session => openTerminalSocket(session, window.et, port => this.buildWsUrl(port))
     if (desktop && opts.enableSsh === false) this.fileSessionLifetime = new AbortController()
-    const r = await createTerm(opts, this.fileSessionLifetime?.signal)
+    const r = await openBookmarkSession(opts, window.store, () => createTerm(opts, this.fileSessionLifetime?.signal))
       .catch(err => {
         // HEAD: isCurrent 守卫防止过期连接错误覆盖新连接；upstream: sharedOpenFailed 标记供共享连接场景使用
         if (!isAutoReconnect) {
@@ -231,9 +232,6 @@ export const socketMixin = {
     }
     if (typeof r === 'string' && r.includes('fail')) {
       return this.promote()
-    }
-    if (savePassword) {
-      window.store.editItem(srcId, extra, from)
     }
     if (!r) {
       this.setState({ loading: false })

@@ -20,7 +20,6 @@ import { terminalDatabaseType } from '../../common/db-constants'
 // <<< local:mount form-renderer-db-type
 import copy from 'json-deep-copy'
 import generate from '../../common/uid'
-import runIdle from '../../common/run-idle'
 import getInitItem from '../../common/init-setting-item'
 import testCon from '../../common/test-connection'
 import getProxy from '../../common/get-proxy'
@@ -237,6 +236,7 @@ export default function FormRenderer ({ config, props, onForm }) {
       return
     }
     options = window.store.applyProfileToTabs(options)
+    delete options.runScripts
     if (config.key === 'ftp') {
       options.proxy = getProxy(options, window.store.config)
       options.readyTimeout = window.store.config.sshReadyTimeout
@@ -290,6 +290,7 @@ export default function FormRenderer ({ config, props, onForm }) {
         // remember which bookmark this session came from: the tab is a copy of
         // it, so anything bookmark-owned (watchers, credentials) has to be able
         // to write back to the original
+        ...(obj.id && !obj.id.startsWith(newBookmarkIdPrefix) && { from: settingMap.bookmarks }),
         srcId: obj.id,
         ...newTerm(true, true),
         batch: window.openTabBatch ?? window.store.currentLayoutBatch
@@ -400,6 +401,7 @@ export default function FormRenderer ({ config, props, onForm }) {
 
   const ctxProps = {
     ...props,
+    bookmarkType: config.key,
     form,
     authType,
     ips,

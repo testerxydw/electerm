@@ -14,6 +14,130 @@ const loadModule = () => import('../../client/components/terminal/attach-addon-l
 // A terminal whose write contract mirrors xterm's: the callback fires once the
 // data has been "parsed". The lossless FIFO advances and ACKs only from this
 // callback, so the mock must invoke it (synchronously, like xterm in practice).
+// 上游 Expect/截断用例针对宿主 attach-addon-custom.js；本地零丢弃用例针对 L3 fork
+// attach-addon-local.js。两边各自测各自的实现，不互相顶掉。
+const loadUpstreamModule = () => import('../../client/components/terminal/attach-addon-custom.js')
+
+async function expectTerminal (t) {
+  const { default: AttachAddon } = await loadUpstreamModule()
+  const { StartupQueue } = await import('../../client/components/terminal/startup-queue.js')
+  const sent = []
+  const term = { write () {} }
+  const addon = new AttachAddon(term, { readyState: 1, send: data => sent.push(data) })
+  const queue = new StartupQueue({ attachAddon: addon })
+  term.parent = { startupQueue: queue, notifyOnData () {} }
+  await addon._initBase()
+  t.after(() => { queue.dispose(); addon.dispose() })
+  return { queue, addon, sent }
+}
+
+test('Expect finds literal text anywhere in a split, colored prompt', async t => {
+  const { queue, addon, sent } = await expectTerminal(t)
+  const result = queue.runExpectSteps({ prompt: '[Continue?]', response: 'yes' }, addon, () => {
+    addon.writeToTerminal('\x1b[3')
+    addon.writeToTerminal('6mDevice\t[Con')
+    addon.writeToTerminal('tinue?]\t(yes/no):\x1b[0m ')
+  }, 0)
+  assert.equal(await result, true)
+  assert.deepEqual(sent, ['yes\r'])
+})
+
+test('Expect ignores old text and case mismatches and stops when the user types', async t => {
+  const { queue, addon, sent } = await expectTerminal(t)
+  addon.writeToTerminal('Ready?')
+  const result = queue.runExpectSteps({ prompt: 'Ready?', response: 'yes' }, addon, null, 0)
+  addon.writeToTerminal('\x1b[0m')
+  await Promise.resolve()
+  addon.writeToTerminal('\r\nready?')
+  await Promise.resolve()
+  addon.writeToTerminal('\r\nReady?\x1b[2K')
+  await Promise.resolve()
+  assert.deepEqual(sent, [])
+  addon.sendToServer('x')
+  assert.equal(await result, false)
+  assert.deepEqual(sent, ['x'])
+})
+
+test('Expect waits for the end of a split control when the response delay expires', async t => {
+  const { queue, addon, sent } = await expectTerminal(t)
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'] })
+  const step = { prompt: 'Continue?', response: 'yes' }
+  for (const [ending, expected] of [['2K', false], ['0m ', true]]) {
+    const result = queue.runExpectSteps(step, addon, () => addon.writeToTerminal('\r\n\x1b[32mContinue?'), 500)
+    addon.writeToTerminal('\x1b[')
+    t.mock.timers.tick(500)
+    assert.deepEqual(sent, [])
+    addon.writeToTerminal(ending)
+    assert.equal(await result, expected)
+  }
+  assert.deepEqual(sent, ['yes\r'])
+})
+
+describe('terminal output truncation', () => {
+  test('removes cursor operations after safe leading ANSI sequences', async () => {
+    const { stripLeadingCursorOps } = await loadUpstreamModule()
+    const esc = String.fromCharCode(27)
+    const safePrefix = `${esc}[?25l${esc}[31m${esc}[2J`
+    const input = `${safePrefix}${esc}[50A${esc}8${esc}[uhello`
+
+    assert.equal(stripLeadingCursorOps(input), `${safePrefix}hello`)
+  })
+
+  test('keeps a single oversized chunk within the character cap', async () => {
+    const { truncateTerminalOutput } = await loadUpstreamModule()
+    const maxChars = 96
+    const input = `old line\n${'x'.repeat(300)}`
+    const result = truncateTerminalOutput(input, maxChars)
+
+    assert.ok(result.output.length <= maxChars)
+    assert.match(result.output, /output truncated/)
+    assert.ok(result.output.endsWith('x'.repeat(20)))
+    assert.ok(result.dropped > 0)
+  })
+
+  test('does not retain a partial multi-byte ESC sequence', async () => {
+    const { truncateTerminalOutput } = await loadUpstreamModule()
+    const esc = String.fromCharCode(27)
+    const maxChars = 80
+    const input = `${'x'.repeat(200)}${esc}${'('.repeat(100)}Btail`
+    const result = truncateTerminalOutput(input, maxChars)
+
+    assert.ok(result.output.length <= maxChars)
+    assert.match(result.output, /output truncated/)
+    assert.ok(result.output.endsWith('tail'))
+    assert.ok(!result.output.includes('(B'))
+  })
+
+  test('does not retain a partial ANSI string control sequence', async () => {
+    const { truncateTerminalOutput } = await loadUpstreamModule()
+    const esc = String.fromCharCode(27)
+    const bel = String.fromCharCode(7)
+    const maxChars = 80
+    const input = `${'x'.repeat(200)}${esc}]0;${'y'.repeat(100)}${bel}tail`
+    const result = truncateTerminalOutput(input, maxChars)
+
+    assert.ok(result.output.length <= maxChars)
+    assert.match(result.output, /output truncated/)
+    assert.ok(result.output.endsWith('tail'))
+    assert.ok(!result.output.includes('y'))
+  })
+
+  test('updates the addon buffer to the capped output', async () => {
+    const { default: AttachAddonCustom } = await loadUpstreamModule()
+    const addon = new AttachAddonCustom({}, {})
+    addon._maxBufferChars = 96
+    addon._writeBuffer = [`old line\n${'z'.repeat(300)}`]
+    addon._bufferChars = addon._writeBuffer[0].length
+
+    addon._dropOldestUntil()
+
+    assert.equal(addon._writeBuffer.length, 1)
+    assert.equal(addon._bufferChars, addon._writeBuffer[0].length)
+    assert.ok(addon._bufferChars <= addon._maxBufferChars)
+    assert.match(addon._writeBuffer[0], /output truncated/)
+  })
+})
+
 const makeXtermLikeTerm = () => {
   const written = []
   let cbCount = 0
