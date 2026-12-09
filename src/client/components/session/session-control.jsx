@@ -296,8 +296,8 @@ export default auto(function SessionControl (props) {
     return <SerialControl tabId={tab.id} compact={isMobile} />
   }
 
-// 上游把查找/全屏图标另写了一份；本仓已统一走 SessionBarActions（SSOT），
-// 这里只吸收上游「点查找时先收起移动端菜单」的行为，不重复造图标实现。
+  // 上游把查找/全屏图标另写了一份；本仓已统一走 SessionBarActions（SSOT），
+  // 这里只吸收上游「点查找时先收起移动端菜单」的行为，不重复造图标实现。
   function renderFontSizeIcons () {
     // touch screens have no ctrl +/- shortcut to resize the terminal font,
     // so the icons only show there — driven by store.isTouchDevice, which

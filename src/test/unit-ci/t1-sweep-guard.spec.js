@@ -248,7 +248,7 @@ describe('T1 sweep: shortcut document listeners cleanup', () => {
     }
     // keydown 挂载带 capture=true，移除必须同参（反向：无参 remove 会漏移除）
     assert.ok(
-      adds.some(a => a.startsWith("keydown|") && a.endsWith('|true')),
+      adds.some(a => a.startsWith('keydown|') && a.endsWith('|true')),
       'keydown capture=true'
     )
   })

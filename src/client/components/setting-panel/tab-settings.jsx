@@ -7,7 +7,6 @@ import Shortcuts from '../shortcuts/shortcuts'
 import SettingPasswords from './setting-passwords'
 import SettingSshKey from './setting-ssh-key'
 import SettingVault from './setting-vault'
-import List from './list'
 import {
   CodeOutlined, ControlOutlined, KeyOutlined, RobotOutlined,
   SwapOutlined, ThunderboltOutlined

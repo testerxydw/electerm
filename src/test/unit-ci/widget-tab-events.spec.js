@@ -9,7 +9,7 @@ const { registerHooks } = require('node:module')
 //   - .png / .styl 静态资源 (node loader 不认)
 // 注册一个通用 hook 把所有这些 stub 掉, 让动态 import 能走通.
 // 注意: 特定模块 stub 必须放在 ../common/ 扩展名补齐之前, 否则会被抢先匹配.
-const STUB_BOOKMARK_HOOK = registerHooks({
+registerHooks({
   resolve (specifier, context, nextResolve) {
     // constants.js 有 PNG import + window 引用 → 直接 stub 整个模块
     if (specifier === '../common/constants' || specifier === '../common/constants.js') {
