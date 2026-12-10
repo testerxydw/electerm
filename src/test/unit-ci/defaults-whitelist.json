@@ -303,7 +303,6 @@
     "src/client/components/database/db-split-pane.jsx:12",
     "src/client/components/database/db-sql-editor.jsx:64",
     "src/client/components/database/use-db-redis-console.js:31",
-    "src/client/components/layout/split-ratios.js:11",
     "src/client/components/remote-monitor/custom-watcher-pool.js:18",
     "src/client/components/remote-monitor/monitor-details.jsx:126",
     "src/client/components/remote-monitor/monitor-model.js:20",

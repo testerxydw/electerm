@@ -48,7 +48,8 @@ const whitelist = new Set([
   'sidebar-inset', // layout-local.jsx（L3 fork）：左侧栏相对会话区的运行时避让距离
   'session-inset', // layout-local.jsx（L3 fork）：左侧 split pane 的运行时宽度
   'session-right-inset', // layout-local.jsx（L3 fork）：右侧 split pane 的运行时宽度
-  'tab-curve' // tabs.styl：活动页签向外曲率，局部半径 token
+  'tab-curve', // tabs.styl：活动页签向外曲率，局部半径 token
+  'bf-columns' // bookmark-form.styl：表单卡片局部网格列定义（.bf-card 内定义，上游 60e764943）
 ])
 
 // 收集全部 var(--x) 引用（含 var(--x, fallback) 形式，取逗号前的变量名）

@@ -68,8 +68,8 @@ describe('P1-7 契约①：键集合与外提前快照相等（顺序可变，�
   test('快照基线完整（schemaVersion / 键数 / A 类清单）', () => {
     assert.equal(SNAPSHOT.schemaVersion, 1, '快照 schemaVersion 不是 1')
     assert.equal(SNAPSHOT.keys.length, SNAPSHOT.keyCount, '快照键数与 keyCount 不一致')
-    assert.equal(SNAPSHOT.keys.length, 150, '外提前基线应为 150 键（上游 03de9d86a 新增 termSearchFocusPending）')
-    assert.equal(LOCAL_KEYS.length, 20, 'A 类纯追加键应为 20 个')
+    assert.equal(SNAPSHOT.keys.length, 150, '外提前基线应为 150 键（上游 afe2db62b 新增 layoutSplits、本地 splitRatios 删除，一增一减）')
+    assert.equal(LOCAL_KEYS.length, 19, 'A 类纯追加键应为 19 个')
     for (const k of LOCAL_KEYS) {
       assert.ok(SNAPSHOT.keys.includes(k), `A 类键 ${k} 不在快照基线里`)
     }
@@ -101,7 +101,7 @@ describe('P1-7 契约②：A 类键与表达式逐字在 init-state-local.js', (
     return entry.value
   }
 
-  test('20 个 A 类键全部只在 local，init-state.js 里不再有任何 A 类键字面量', () => {
+  test('19 个 A 类键全部只在 local，init-state.js 里不再有任何 A 类键字面量', () => {
     for (const key of LOCAL_KEYS) {
       assert.match(LOCAL, new RegExp(`^\\s*${key}\\s*[,:]`, 'm'), `local 里没有 ${key}`)
       assert.doesNotMatch(STATE, new RegExp(`^\\s*${key}\\s*[,:]`, 'm'), `init-state.js 还残留 ${key}`)
@@ -116,9 +116,7 @@ describe('P1-7 契约②：A 类键与表达式逐字在 init-state-local.js', (
     }
   })
 
-  test('splitRatios 的顶层 const 定义与注释一起搬了', () => {
-    assert.match(LOCAL, /const splitRatios = ls\.getItemJSON\('splitRatios', \{\}\)/, 'const splitRatios 定义不在 local')
-    assert.match(LOCAL, /分屏分界线比例 \(S2-4 \/ #4549\)/, 'splitRatios 的中文注释丢了')
+  test('local 保持 getLocalInitState(ls) 签名且零 import', () => {
     assert.match(LOCAL, /export default \(ls\) => \{/, 'local 不是 getLocalInitState(ls) 签名')
     assert.doesNotMatch(LOCAL, /^import\s/m, 'local 应零 import（ls 走参数注入，不引第二份 safe-local-storage）')
   })
@@ -230,8 +228,8 @@ describe('P1-7 契约④：接线与真实执行（ESM 沙箱，代码逐字节�
       assert.deepEqual(state.sessionInfoMap, {})
       assert.deepEqual(state.recState, {})
       assert.equal(state._configVersion, 0)
-      assert.equal(typeof state.splitRatios, 'object')
-      assert.ok(!Array.isArray(state.splitRatios), 'splitRatios 应是普通对象')
+      assert.equal(typeof state.layoutSplits, 'object')
+      assert.ok(!Array.isArray(state.layoutSplits), 'layoutSplits 应是普通对象')
       // B 类篡改在执行结果里仍然生效
       assert.equal(state.rightPanelTab, 'ai')
       // 注意：safe-local-storage 的 getItem 是 `window.localStorage.getItem(id) || ''`，

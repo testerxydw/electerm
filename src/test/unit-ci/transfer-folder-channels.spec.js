@@ -72,28 +72,37 @@ test('a folder transfer closes the channels a refused exec left open', async t =
   assert.ok(conn.channels.every(c => c.destroyed))
 })
 
-test('a refused exec followed by a channel limit retries over the open SFTP subsystem', async t => {
+test('a refused exec retries over SFTP and reports skipped links with the completed transfer', async t => {
   const Transfer = loadTransfer(t)
   const conn = makeConn((cmd, channel, cb) => {
     const channelLimit = Object.assign(new Error('(SSH) Channel open failure: open failed'), { reason: 2 })
     cb(conn.commands.length === 1 ? new Error('Unable to exec') : channelLimit)
   })
   const root = tempDir(t)
+  let sentEntries = false
   const sftp = Object.assign(new EventEmitter(), {
     readable: true,
     outgoing: { state: 'open' },
     lstat (path, cb) { cb(null, fs.statSync(root)) },
+    realpath (path, cb) { cb(new Error('No such file')) },
     opendir (path, cb) {
       assert.ok(conn.channels.every(c => c.destroyed))
       assert.equal(path, '/r')
       cb(null, Buffer.from(path))
     },
-    readdir (handle, cb) { cb(Object.assign(new Error('EOF'), { code: 1 })) },
+    readdir (handle, cb) {
+      if (sentEntries) return cb(Object.assign(new Error('EOF'), { code: 1 }))
+      sentEntries = true
+      cb(null, [{ filename: 'broken', attrs: { mode: 0o120777 } }])
+    },
     close (handle, cb) { cb(null) }
   })
   const localPath = path.join(root, 'download')
   const msg = await download(Transfer, conn, localPath, sftp)
-  assert.deepEqual(msg, { id: 'transfer:end:t1', data: { transferred: 0, size: 0 } })
+  assert.deepEqual(msg, {
+    id: 'transfer:end:t1',
+    data: { transferred: 0, size: 0, warnings: ['/r/broken: No such file'] }
+  })
   assert.ok(fs.statSync(localPath).isDirectory())
 })
 
@@ -177,21 +186,28 @@ test('a pause survives the switch to SFTP, and cancelling a paused retry release
   }
 })
 
-test('a folder download from a server that allows exec still uses tar', async t => {
-  const Transfer = loadTransfer(t)
-  const tar = require('tar')
-  const root = tempDir(t)
-  const source = path.join(root, 'source')
-  fs.mkdirSync(path.join(source, 'sub'), { recursive: true })
-  fs.writeFileSync(path.join(source, 'sub', 'a.txt'), 'hello')
-  const conn = makeConn((cmd, channel, cb) => {
-    cb(undefined, channel)
-    if (cmd.startsWith('tar ')) return tar.c({ cwd: source }, ['.']).pipe(channel)
-    channel.end(cmd === 'uname -s' ? 'Linux\n' : '5\n')
-  })
+for (const [platform, archiveCommand] of [
+  ['Linux', 'tar -chf - -C "/r" .'],
+  ['Windows_NT', 'powershell -NoProfile -Command "& { tar -chf - -C \'/r\' . }"']
+]) {
+  test('a folder download follows symlinks when creating the tar stream on ' + platform, async t => {
+    const Transfer = loadTransfer(t)
+    const tar = require('tar')
+    const root = tempDir(t)
+    const source = path.join(root, 'source')
+    fs.mkdirSync(path.join(source, 'sub'), { recursive: true })
+    fs.writeFileSync(path.join(source, 'sub', 'a.txt'), 'hello')
+    const conn = makeConn((cmd, channel, cb) => {
+      cb(undefined, channel)
+      if (cmd === archiveCommand) return tar.c({ cwd: source }, ['.']).pipe(channel)
+      channel.end(cmd === 'uname -s' ? platform + '\n' : '5\n')
+    })
 
-  const msg = await download(Transfer, conn, path.join(root, 'r'))
-  assert.equal(msg.id, 'transfer:end:t1')
-  assert.equal(fs.readFileSync(path.join(root, 'r', 'sub', 'a.txt'), 'utf8'), 'hello')
-  assert.equal(conn.commands.length, 3)
-})
+    const msg = await download(Transfer, conn, path.join(root, 'r'))
+    assert.equal(conn.commands[0], 'uname -s')
+    assert.equal(conn.commands[2], archiveCommand)
+    assert.equal(conn.commands.length, 3)
+    assert.equal(msg.id, 'transfer:end:t1')
+    assert.equal(fs.readFileSync(path.join(root, 'r', 'sub', 'a.txt'), 'utf8'), 'hello')
+  })
+}

@@ -29,6 +29,7 @@ export class CommandTrackerAddon {
     this.executedCommand = '' // Last executed command
     this.lastExitCode = null
     this.cwd = ''
+    this.powerShellVersion = null
     this.shellIntegrationActive = false
     // 是否收到过真实的 OSC 633;E 命令上报。633;A 激活信号可能假阳性
     // （注入回显字面序列等），历史记录的 manual 兜底只有在确认
@@ -231,7 +232,9 @@ export class CommandTrackerAddon {
         }
         break
       }
-      // Add more properties as needed
+      case 'PowerShellVersion':
+        this.powerShellVersion = /^\d{1,5}(?:\.\d{1,10}){1,3}$/.test(value) ? value : null
+        break
     }
   }
 

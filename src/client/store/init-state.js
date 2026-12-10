@@ -36,6 +36,7 @@ import * as ls from '../common/safe-local-storage'
 import { exclude } from 'manate'
 import initSettingItem from '../common/init-setting-item'
 import getLocalInitState from './init-state-local'
+import { loadLayoutSplits } from './layout'
 
 const e = window.translate
 
@@ -131,6 +132,7 @@ export default () => {
       }
     }),
     layout,
+    layoutSplits: loadLayoutSplits(),
     prevLayout: layout,
     currentLayoutBatch: 0,
     activeTabId0: '',

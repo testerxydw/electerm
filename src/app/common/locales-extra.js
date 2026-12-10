@@ -1568,7 +1568,9 @@ const en = {
   'bad-json': 'Credential payload is not valid JSON',
   'decrypt-failed': 'Decryption failed (check the master password)',
   'missing-field': 'Required credential field is missing',
-  'unsupported-oneKeyType': 'Unsupported WindTerm credential type; fill in manually'
+  'unsupported-oneKeyType': 'Unsupported WindTerm credential type; fill in manually',
+  // 分屏分隔条的 title / aria-label（上游 layout-splits 引入，语言包尚未收录）
+  resize: 'Drag to resize'
 }
 
 // 简体中文
@@ -3120,7 +3122,8 @@ const zhCn = {
   'bad-json': '凭据内容不是合法 JSON',
   'decrypt-failed': '解密失败（请检查主密码）',
   'missing-field': '凭据缺少必要字段',
-  'unsupported-oneKeyType': '不支持的 WindTerm 凭据类型，需手工补填'
+  'unsupported-oneKeyType': '不支持的 WindTerm 凭据类型，需手工补填',
+  resize: '拖动调整大小'
 }
 
 module.exports = {

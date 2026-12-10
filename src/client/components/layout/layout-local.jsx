@@ -10,8 +10,7 @@ import {
 } from '../../common/constants'
 import layoutAlg from './layout-alg'
 import calcSessionSize from './session-size-alg'
-import { handleAxis, dragRatio, normalizeRatios } from './split-ratios'
-import * as ls from '../../common/safe-local-storage'
+import useLayoutResize from './use-layout-resize'
 import Footer from '../footer/footer-entry-local'
 import RemoteMonitorBar from '../remote-monitor/remote-monitor-bar-entry'
 import { isRemoteMonitorBarVisible } from '../remote-monitor/visibility'
@@ -28,49 +27,13 @@ export default auto(function Layout (props) {
     layout
   } = store
   const conf = splitConfig[layout]
-  // 分界线按比例存（S2-4 / #4549）：拖动只改比例，窗口缩放/侧栏开合后仍成立
-  const ratios = normalizeRatios(layout, (store.splitRatios || {})[layout])
-
-  const handleMousedown = (e, index) => {
-    const axis = handleAxis(layout, index)
-    if (!axis) {
-      return
-    }
-    e.preventDefault()
-    e.stopPropagation()
-    // 按下时的那份比例是拖动的基准：每次都从它算总位移，不做逐帧累加，
-    // 免得拖回原处对不准
-    const baseRatios = ratios.slice()
-    const start = axis === 'x' ? e.clientX : e.clientY
-    const handleEl = e.currentTarget
-    handleEl.classList.add('dragging')
-    const onMove = ev => {
-      const pos = axis === 'x' ? ev.clientX : ev.clientY
-      const next = dragRatio(layout, index, baseRatios, pos - start, {
-        width: termWidth,
-        height
-      })
-      store.splitRatios = {
-        ...(store.splitRatios || {}),
-        [layout]: next
-      }
-    }
-    const onUp = () => {
-      document.removeEventListener('mousemove', onMove)
-      document.removeEventListener('mouseup', onUp)
-      document.body.classList.remove('split-dragging')
-      document.body.classList.remove('split-dragging-x')
-      document.body.classList.remove('split-dragging-y')
-      handleEl.classList.remove('dragging')
-      // 只在松手时写一次 localStorage，拖动过程不进磁盘
-      ls.setItemJSON('splitRatios', store.splitRatios || {})
-    }
-    // 拖动期间给 body 加类：终端里选中的文本不该被拖动"顺手"选中
-    document.body.classList.add('split-dragging')
-    document.body.classList.add(axis === 'x' ? 'split-dragging-x' : 'split-dragging-y')
-    document.addEventListener('mousemove', onMove)
-    document.addEventListener('mouseup', onUp)
-  }
+  // 分屏分界线比例由上游 store/layout.js 统一管理（layoutSplits，按布局各存一份）
+  const splits = store.layoutSplits[layout]
+  const {
+    onHandlePointerDown,
+    onHandleKeyDown,
+    onHandleDoubleClick
+  } = useLayoutResize()
 
   const calcLayoutStyle = () => {
     const {
@@ -132,19 +95,20 @@ export default auto(function Layout (props) {
     termRight,
     termWidth
   } = layoutSize
-  // 标签栏层容器恒全宽（仅让位常驻图标栏）—— 标题栏永不随面板收缩。
-  // 格子定位分两种:
-  //  - 单格: 全宽格子, 标签栏横贯(含右侧面板上方, 面板 top = --tabs-bar-h 不重叠)
-  //  - 多格: 格子取终端列网格(termStyles)并平移到容器坐标系, 保证每个
-  //    格子的标签栏贴在其终端正上方; 面板上方空隙由 .layout-wrap::before
-  //    顶部装饰带补齐(layout.styl), 视觉上标题栏仍横贯
+  // 格子容器（.layout-wrap）两种定位:
+  //  - 单格: 恒全宽（仅让位常驻图标栏），标签栏横贯、标题栏不随面板收缩
+  //  - 多格: 容器就是终端列本身，分界线/拖动宽度都以它为准，每格标签栏贴
+  //    在自己终端正上方；面板上方的空隙由 .layout-wrap::before 顶部装饰带
+  //    补齐(layout.styl)，视觉上标题栏仍横贯
   const paneCount = (splitConfig[layout] && splitConfig[layout].children) || 1
   const isSinglePane = paneCount === 1
+  const wrapLeft = isSinglePane ? layoutSize.left : termLeft
+  const wrapWidth = isSinglePane ? layoutSize.width : termWidth
   const pixedLayoutStyle = pixed({
     height: layoutSize.height,
     top: layoutSize.top,
-    left: layoutSize.left,
-    width: layoutSize.width
+    left: wrapLeft,
+    width: wrapWidth
   })
   const pixedTermStyle = pixed({
     height: layoutSize.height,
@@ -152,36 +116,23 @@ export default auto(function Layout (props) {
     left: termLeft,
     width: termWidth
   })
-  const styles = layoutAlg(layout, layoutSize.width, height, ratios)
-  const termStyles = layoutAlg(layout, termWidth, height, ratios)
-  const shift = termLeft - layoutSize.left
-  const paneGap = layoutSize.width - termWidth
-  const shiftNum = (v, delta) => (typeof v === 'number' ? v + delta : `calc(${v} + ${delta}px)`)
-  // 终端列在容器坐标系中占据 [shift, shift+termWidth]，右缘距容器右缘
-  // = paneGap - shift（即纯右面板宽）。right 多加左面板宽会把每格
-  // 压缩一个 leftSidePanelWidth（左面板打开+多格分屏时标签条/空窗格变半宽）
-  const paneWrapStyles = termStyles.wrapStyles.map(s => ({
-    ...s,
-    left: typeof s.left !== 'undefined' ? shiftNum(s.left, shift) : s.left,
-    right: typeof s.right !== 'undefined' ? shiftNum(s.right, paneGap - shift) : s.right
-  }))
-  const paneHandleStyles = termStyles.handleStyles.map(h => ({
-    ...h,
-    left: typeof h.left !== 'undefined' ? shiftNum(h.left, shift) : h.left
-  }))
+  const styles = layoutAlg(layout, wrapWidth, height, splits)
   const layoutProps = {
     layout,
-    wrapStyles: isSinglePane ? styles.wrapStyles : paneWrapStyles,
-    handleStyles: isSinglePane ? styles.handleStyles : paneHandleStyles,
+    wrapStyles: styles.wrapStyles,
+    handleStyles: styles.handleStyles,
     layoutStyle: {
       ...pixedLayoutStyle,
       '--sidebar-inset': pixedLayoutStyle.left,
       '--session-inset': `${termLeft}px`,
-      '--session-right-inset': `${termRight}px`
+      '--session-right-inset': `${isSinglePane ? 0 : termRight}px`
     },
-    handleMousedown
+    splits,
+    onHandlePointerDown,
+    onHandleKeyDown,
+    onHandleDoubleClick
   }
-  const sizes = calcSessionSize(layout, termWidth, height, ratios)
+  const sizes = calcSessionSize(layout, termWidth, height, splits)
 
   function renderSessions (conf, layout) {
     const {
@@ -239,7 +190,7 @@ export default auto(function Layout (props) {
     store
   }
   const sessionsProps = {
-    styles: isSinglePane ? styles.wrapStyles : termStyles.wrapStyles,
+    styles: styles.wrapStyles,
     sizes,
     width: termWidth,
     height,

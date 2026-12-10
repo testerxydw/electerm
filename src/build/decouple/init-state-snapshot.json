@@ -3,13 +3,12 @@
   "sourceFile": "src/client/store/init-state.js",
   "generatedFromCommit": "03de9d86a3acb5da580621783684607989c0d955",
   "sourceSha256": "0cef707eb8cfbadcde7289596bba86e37706228bf5552f4905002eb5dd0c6ca7",
-  "note": "init-state 外提前的基线：返回对象全部键（有序）+ 每键初始化表达式文本（注释行已剥除）。localKeys 是外提到 init-state-local.js 的 A 类纯追加键。重构后契约 spec 只比键集合（顺序可变），A 类表达式与 init-state-local.js 逐字比对。",
+  "note": "init-state 外提前的基线：返回对象全部键（有序）+ 每键初始化表达式文本（注释行已剥除）。localKeys 是外提到 init-state-local.js 的 A 类纯追加键。重构后契约 spec 只比键集合（顺序可变），A 类表达式与 init-state-local.js 逐字比对。 2026-12-10：上游 afe2db62b 合并后 layoutSplits 进 init-state.js（上游键，+1）；本地 splitRatios 删除，改由上游 layoutSplits 承载分屏比例（-1 A 类键）。",
   "keyCount": 150,
-  "localKeyCount": 20,
+  "localKeyCount": 19,
   "localKeys": [
     "closedTabs",
     "_configVersion",
-    "splitRatios",
     "sessionInfoMap",
     "recState",
     "broadcast",
@@ -49,7 +48,6 @@
     "terminalThemes",
     "itermThemes",
     "currentBookmarkGroupId",
-    "splitRatios",
     "expandedKeys",
     "bookmarkSelectMode",
     "checkedKeys",
@@ -91,6 +89,7 @@
     "transferToConfirm",
     "sftpSortSetting",
     "layout",
+    "layoutSplits",
     "prevLayout",
     "currentLayoutBatch",
     "activeTabId0",
@@ -262,10 +261,6 @@
       "value": "defaultBookmarkGroupId"
     },
     {
-      "key": "splitRatios",
-      "value": "splitRatios"
-    },
-    {
       "key": "expandedKeys",
       "value": "ls.getItemJSON(expandedKeysLsKey, [\n      defaultBookmarkGroupId\n    ])"
     },
@@ -428,6 +423,10 @@
     {
       "key": "layout",
       "value": "layout"
+    },
+    {
+      "key": "layoutSplits",
+      "value": "loadLayoutSplits()"
     },
     {
       "key": "prevLayout",

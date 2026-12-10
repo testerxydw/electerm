@@ -105,7 +105,7 @@ fanIn = 有多少个本地新增文件会被该上游文件的改动波及。
 | 8 | `common/ai-role.js` | AI 角色 |
 | 6 | `components/ai/ai-image-cache.js` | AI 图片缓存 |
 | 5 | `common/keyword-groups.js` | 关键字分组 |
-| 4 | `common/bookmark-dedup.js` / `components/layout/split-ratios.js` | 书签去重 / 分栏比例 |
+| 4 | `common/bookmark-dedup.js` | 书签去重 |
 | **3** | **`common/db-file.js`** | **DB 本地文件引擎判定** |
 | 3 | `common/remote-adapt.js` / `remote-suspend.js` / `remote-suspend-select.jsx` | RDP/VNC/SPICE |
 | 3 | `common/keyword-compile.js` / `ssh-config-import.js` | 关键字编译 / SSH 配置导入 |

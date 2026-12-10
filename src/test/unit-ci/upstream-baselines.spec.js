@@ -285,7 +285,7 @@ describe('整文件 fork 宿主：工作区内容必须逐字节等于清单登�
       assert.equal(
         actual,
         e.sha256,
-        `${e.path} 已经不是上游基线 6f0ec43c 的原文了。\n` +
+        `${e.path} 已经不是上游基线 ${MANIFEST.upstreamBase.slice(0, 8)} 的原文了。\n` +
         `  期望（清单）：${e.sha256}\n  实际（工作区）：${actual}\n` +
         '这个文件是整文件 fork 的**宿主**：本地实现在 ' + e.localFile + '，' +
         '宿主只应该是上游原文。\n' +

@@ -58,13 +58,15 @@ function componentFiles () {
   return out
 }
 
-// 审计基线 209：DB 常量（dbTypeMap / dbDefaultPortMap / dbTypeLabelMap / dbFileTypes /
+// 审计基线 211：DB 常量（dbTypeMap / dbDefaultPortMap / dbTypeLabelMap / dbFileTypes /
 // terminalDatabaseType）已从 constants.js 平移到 common/db-constants.js
 // （docs/fork-upstream-isolation-design.md §4）。db-constants.js 已登记为第 8 个域文件，
-// 5 个导出只是换了个文件，**总数不变**，所以基线仍是 209。
+// 5 个导出只是换了个文件，**总数不变**。
+// 2026-12-10 上游 afe2db62b 合并：constants.js 新增 layoutSplitsLsKey（分屏比例存储键）
+// 与 serialControlWikiLink（串口控制面板 wiki 帮助链接），209 → 211。
 // 这个数一旦变化只有两种解释：新增/删除了域导出（要有意识地改），或某个域文件
 // 的导出解析被破坏（解析器漏掉 `export {}` 块会静默少算）。
-const DOMAIN_EXPORT_TOTAL = 209
+const DOMAIN_EXPORT_TOTAL = 211
 
 describe('defaults domain registry: L2 域导出名登记护栏', () => {
   const whitelist = JSON.parse(read(WHITELIST))

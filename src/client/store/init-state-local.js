@@ -27,15 +27,12 @@
  * @returns {object} A 类键 → 初始值
  */
 export default (ls) => {
-  // 分屏分界线比例 (S2-4 / #4549)：按布局各存一份，切换布局后各自的拖拽结果还在
-  const splitRatios = ls.getItemJSON('splitRatios', {})
   return {
     // 关掉的 tab 快照栈（右键"重新打开已关闭的页签"弹栈重开）。只存可重建的
     // 连接字段，运行时字段在关那一刻就被剪掉；栈顶封顶，防止连关/批量关膨胀。
     closedTabs: [],
     // config 快照缓存版本：任何配置写入都必须 +1（setConfig / initApp）
     _configVersion: 0,
-    splitRatios,
     // 会话顶栏数据 (key=tabId): ssh2 算法 / shell 信息 / 流量等, 见 common/session-bar-data.js
     sessionInfoMap: {},
 

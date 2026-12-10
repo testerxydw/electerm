@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "upstreamBase": "03de9d86a3acb5da580621783684607989c0d955",
-  "note": "整文件 fork 后回归上游基线的宿主文件清单。每个 path 都是「本地实现已经搬走、这里只剩上游原文」的宿主：它的 sha256 必须同时等于 (1) 工作区实际内容 和 (2) 上游基线 03de9d86a 的同名文件。改了宿主就必须从本清单移除并重新分类，而不是把 sha256 改成新值继续留在这里 —— 后者会让 ForkedUpstream 的排除理由变成一句空话。本地实现在同目录的 localFile 里，不在本清单（它不是「必须等于上游」的那一类）。只应用字段：path / localFile / sha256 / forkedBy；不存 bytes / lines 之类派生值 —— 派生值一旦没人断言就会悄悄漂，这正是本清单要消灭的那类问题。forkedBy 写「引入这个 -local 的 commit」；当这一步和登记发生在同一个 commit 里时（提交无法引用自己的 hash），写字面量 <本 commit>，取真 hash 用 git log --diff-filter=A -1 -- <localFile>。（2026-12-04 上游合并 ee8f16af 后基线刷新：agent.js 和 keywords-form.jsx 被 upstream 重写，sha256 更新为新上游原文；2026-12-09 上游合并 03de9d86a 后再次刷新：layout.jsx / attach-addon-custom.js / term-search.jsx 被 upstream 重写，sha256 同步为新上游原文，本地实现仍留在各自的 -local 文件）",
+  "upstreamBase": "afe2db62b116671bc3c79373d3868ac5c2233d4c",
+  "note": "整文件 fork 后回归上游基线的宿主文件清单。每个 path 都是「本地实现已经搬走、这里只剩上游原文」的宿主：它的 sha256 必须同时等于 (1) 工作区实际内容 和 (2) 上游基线 afe2db62b 的同名文件。改了宿主就必须从本清单移除并重新分类，而不是把 sha256 改成新值继续留在这里 —— 后者会让 ForkedUpstream 的排除理由变成一句空话。本地实现在同目录的 localFile 里，不在本清单（它不是「必须等于上游」的那一类）。只应用字段：path / localFile / sha256 / forkedBy；不存 bytes / lines 之类派生值 —— 派生值一旦没人断言就会悄悄漂，这正是本清单要消灭的那类问题。forkedBy 写「引入这个 -local 的 commit」；当这一步和登记发生在同一个 commit 里时（提交无法引用自己的 hash），写字面量 <本 commit>，取真 hash 用 git log --diff-filter=A -1 -- <localFile>。（2026-12-04 上游合并 ee8f16af 后基线刷新：agent.js 和 keywords-form.jsx 被 upstream 重写，sha256 更新为新上游原文；2026-12-09 上游合并 03de9d86a 后再次刷新：layout.jsx / attach-addon-custom.js / term-search.jsx 被 upstream 重写，sha256 同步为新上游原文，本地实现仍留在各自的 -local 文件；2026-12-10 上游合并 afe2db62b 后再次刷新：layout.jsx 被 upstream 重写成分屏网格薄包装，sha256 同步为新上游原文，本地实现仍在 layout-local.jsx）",
   "files": [
     {
       "path": "src/client/common/keyword-presets.js",
@@ -31,9 +31,9 @@
     {
       "path": "src/client/components/layout/layout.jsx",
       "localFile": "src/client/components/layout/layout-local.jsx",
-      "sha256": "8ab64f448d68645d9f60589e57d42bf69bd50632cde22259364f12c0862b87cf",
+      "sha256": "f757f52116dede6a6312e168e38d31557e3fca4c73f4597ceba2072f60c4f555",
       "forkedBy": "c219d10b2",
-      "refreshedBy": "03de9d86a-merge"
+      "refreshedBy": "afe2db62b-merge"
     },
     {
       "path": "src/client/components/rdp/rdp-session.jsx",

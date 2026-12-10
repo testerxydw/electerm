@@ -185,6 +185,7 @@ export const quickCommandsInRightPanelKey = 'quick-commands-in-right-panel'
 // 底栏快速命令带：当前选中分组标签 (空串=显示全部)
 export const quickCmdBarTagKey = 'quick-cmd-bar-tag'
 export const addPanelWidthLsKey = 'addPanelWidth'
+export const layoutSplitsLsKey = 'layout-splits'
 export const sftpDefaultSortSettingKey = 'sftp-default-sort'
 export const qmSortByFrequencyKey = 'qm-sort-by-frequency'
 export const qmGroupByLabelKey = 'qm-group-by-label'
@@ -357,6 +358,7 @@ export const connectionHoppingWikiLink = 'https://github.com/electerm/electerm/w
 export const aiConfigWikiLink = 'https://github.com/electerm/electerm/wiki/AI-model-config-guide'
 export const installCommandHelpLink = 'https://github.com/electerm/electerm/wiki/Install-electerm-command'
 export const sshKeyContentOrPathHelpLink = 'https://github.com/electerm/electerm/wiki/SSH-Key-Content-vs-Key-Path'
+export const serialControlWikiLink = 'https://github.com/electerm/electerm/wiki/Serial-port-control-panel'
 
 export const terminalSettingWikiLinks = {
   disableWrap: 'https://github.com/electerm/electerm/wiki/Disable-terminal-wrapping',

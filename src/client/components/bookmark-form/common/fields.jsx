@@ -57,6 +57,24 @@ const commonRenderTypes = new Set([
   'dbTypeSelect'
 ])
 
+// Editors and notices get a full-width block in the card.
+const wideFieldTypes = new Set([
+  'sshAuthTypeSelector',
+  'runScripts',
+  'terminalBackground',
+  'execSettings',
+  'sshAlgorithms',
+  'sshTunnels',
+  'connectionHopping',
+  'quickCommands',
+  'triggers',
+  'watchers',
+  'wiki',
+  'alert',
+  'info',
+  'warning'
+])
+
 /**
  * Render a single form item based on config
  * @param {Object} item - Field configuration with type, name, label, rules, etc.
@@ -160,7 +178,7 @@ export function renderFormItem (item, formItemLayout, form, ctxProps, index) {
         )
         break
       case 'colorTitle':
-        control = <InputAutoFocus prefix={<ColorPickerItem />} {...item.props} />
+        control = <InputAutoFocus skipOnMobile prefix={<ColorPickerItem />} {...item.props} />
         break
       case 'password':
         control = <Password {...item.props} />
@@ -190,6 +208,18 @@ export function renderFormItem (item, formItemLayout, form, ctxProps, index) {
   }
 
   // Render complex/custom components directly (no extra wrapper component)
+  const node = renderCustomItem(item, form, ctxProps)
+  if (!node) {
+    return null
+  }
+  if (wideFieldTypes.has(type)) {
+    return <div key={name} className='bf-wide'>{node}</div>
+  }
+  return node
+}
+
+function renderCustomItem (item, form, ctxProps) {
+  const { type, name } = item
   switch (type) {
     case 'wiki':
       return (
