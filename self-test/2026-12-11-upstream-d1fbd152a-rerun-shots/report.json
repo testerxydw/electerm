@@ -1,0 +1,4732 @@
+{
+  "label": "upstream-d1fbd152a-rerun",
+  "root": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm",
+  "commit": "a1c72359e79c42e56ebfeeda7b9e6cd3439796c2",
+  "metrics": {
+    "startupMs": 6483,
+    "startup": {
+      "from": "start",
+      "to": "boot-ready",
+      "ok": true,
+      "durS": 5.56,
+      "samples": 6,
+      "cpuSeconds": {
+        "byType": {
+          "browser": 2.54,
+          "gpu-process": 0.26,
+          "renderer": 2.2,
+          "utility": 0.6,
+          "zygote": 0.1,
+          "app-node": 0.81,
+          "other": 0.06
+        },
+        "electron": 6.51,
+        "total": 6.57
+      },
+      "rssPeakMB": {
+        "browser": 306.3,
+        "gpu-process": 116.9,
+        "renderer": 182,
+        "utility": 82.9,
+        "zygote": 111.1,
+        "app-node": 124.9,
+        "other": 5
+      },
+      "rssPeakTotalMB": 929.1,
+      "hwmMaxMB": {
+        "browser": 306.3,
+        "gpu-process": 116.9,
+        "renderer": 182,
+        "utility": 82.9,
+        "zygote": 55.7,
+        "app-node": 124.9,
+        "other": 5
+      },
+      "hwmSumMB": 873.8,
+      "pids": {
+        "18": "browser",
+        "20": "zygote",
+        "21": "zygote",
+        "52": "gpu",
+        "53": "utility",
+        "57": "renderer",
+        "82": "app-node",
+        "118": "other",
+        "119": "other"
+      },
+      "foreignMax": 0,
+      "foreignPorts": [],
+      "na": [],
+      "types": [
+        "browser",
+        "zygote",
+        "gpu-process",
+        "utility",
+        "renderer",
+        "app-node",
+        "other"
+      ]
+    },
+    "layoutMatrixMs": 1503,
+    "sftpDownloadMs": 908,
+    "sqliteQueryMs": 179,
+    "functional": {
+      "from": "functional-before-probes",
+      "to": "functional-end",
+      "ok": true,
+      "durS": 8.59,
+      "samples": 10,
+      "cpuSeconds": {
+        "byType": {
+          "browser": 1.06,
+          "gpu-process": 0.79,
+          "renderer": 3.96,
+          "utility": 1.68,
+          "zygote": 0,
+          "app-node": 0.27,
+          "pty-shell": 0,
+          "other": 0.27
+        },
+        "electron": 7.76,
+        "total": 8.03
+      },
+      "rssPeakMB": {
+        "browser": 383.1,
+        "gpu-process": 132.8,
+        "renderer": 320.4,
+        "utility": 338,
+        "zygote": 111.1,
+        "app-node": 130.8,
+        "pty-shell": 6.8,
+        "other": 7.3
+      },
+      "rssPeakTotalMB": 1430.2,
+      "hwmMaxMB": {
+        "browser": 389.8,
+        "gpu-process": 139.4,
+        "renderer": 320.4,
+        "utility": 130.7,
+        "zygote": 55.7,
+        "app-node": 130.8,
+        "pty-shell": 3.4,
+        "other": 7.3
+      },
+      "hwmSumMB": 1177.4,
+      "pids": {
+        "18": "browser",
+        "20": "zygote",
+        "21": "zygote",
+        "52": "gpu",
+        "53": "utility",
+        "57": "renderer",
+        "82": "app-node",
+        "118": "other",
+        "126": "utility",
+        "149": "utility",
+        "171": "pty-shell",
+        "173": "pty-shell"
+      },
+      "foreignMax": 0,
+      "foreignPorts": [],
+      "na": [],
+      "types": [
+        "browser",
+        "zygote",
+        "gpu-process",
+        "utility",
+        "renderer",
+        "app-node",
+        "other",
+        "pty-shell"
+      ]
+    },
+    "afterTabsClosed": {
+      "pids": {
+        "18": {
+          "type": "browser",
+          "state": "S",
+          "cpuSec": 4.61,
+          "rssMB": 383.1484375,
+          "hwmMB": 389.75390625
+        },
+        "20": {
+          "type": "zygote",
+          "state": "S",
+          "cpuSec": 0.05,
+          "rssMB": 55.33984375,
+          "hwmMB": 55.33984375
+        },
+        "21": {
+          "type": "zygote",
+          "state": "S",
+          "cpuSec": 0.05,
+          "rssMB": 55.73046875,
+          "hwmMB": 55.73046875
+        },
+        "52": {
+          "type": "gpu",
+          "state": "S",
+          "cpuSec": 1.8,
+          "rssMB": 117.66796875,
+          "hwmMB": 139.4140625
+        },
+        "53": {
+          "type": "utility",
+          "state": "S",
+          "cpuSec": 0.79,
+          "rssMB": 80.546875,
+          "hwmMB": 82.05078125
+        },
+        "57": {
+          "type": "renderer",
+          "state": "S",
+          "cpuSec": 10.25,
+          "rssMB": 320.4140625,
+          "hwmMB": 320.4140625
+        },
+        "82": {
+          "type": "app-node",
+          "state": "S",
+          "cpuSec": 1.14,
+          "rssMB": 130.75390625,
+          "hwmMB": 130.75390625
+        },
+        "126": {
+          "type": "utility",
+          "state": "S",
+          "cpuSec": 0.97,
+          "rssMB": 130.6640625,
+          "hwmMB": 130.6640625
+        },
+        "171": {
+          "type": "pty-shell",
+          "state": "S",
+          "cpuSec": 0,
+          "rssMB": 3.375,
+          "hwmMB": 3.375
+        },
+        "173": {
+          "type": "pty-shell",
+          "state": "S",
+          "cpuSec": 0,
+          "rssMB": 3.41015625,
+          "hwmMB": 3.41015625
+        }
+      },
+      "na": [],
+      "foreign": []
+    },
+    "sessionCleanupMs": 10079,
+    "sessionProcessesRemaining": 2,
+    "afterSessionCleanup": {
+      "pids": {
+        "18": {
+          "type": "browser",
+          "state": "S",
+          "cpuSec": 4.72,
+          "rssMB": 364.328125,
+          "hwmMB": 389.75390625
+        },
+        "20": {
+          "type": "zygote",
+          "state": "S",
+          "cpuSec": 0.05,
+          "rssMB": 55.33984375,
+          "hwmMB": 55.33984375
+        },
+        "21": {
+          "type": "zygote",
+          "state": "S",
+          "cpuSec": 0.05,
+          "rssMB": 55.73046875,
+          "hwmMB": 55.73046875
+        },
+        "52": {
+          "type": "gpu",
+          "state": "S",
+          "cpuSec": 1.81,
+          "rssMB": 101.74609375,
+          "hwmMB": 139.4140625
+        },
+        "53": {
+          "type": "utility",
+          "state": "S",
+          "cpuSec": 0.79,
+          "rssMB": 80.54296875,
+          "hwmMB": 82.05078125
+        },
+        "57": {
+          "type": "renderer",
+          "state": "S",
+          "cpuSec": 10.26,
+          "rssMB": 304.40625,
+          "hwmMB": 318.58203125
+        },
+        "82": {
+          "type": "app-node",
+          "state": "S",
+          "cpuSec": 1.14,
+          "rssMB": 130.7578125,
+          "hwmMB": 130.7578125
+        },
+        "171": {
+          "type": "pty-shell",
+          "state": "S",
+          "cpuSec": 0,
+          "rssMB": 3.375,
+          "hwmMB": 3.375
+        },
+        "173": {
+          "type": "pty-shell",
+          "state": "S",
+          "cpuSec": 0,
+          "rssMB": 3.41015625,
+          "hwmMB": 3.41015625
+        }
+      },
+      "na": [],
+      "foreign": []
+    },
+    "shutdownMs": 10548,
+    "gracefulExitMs": null,
+    "forcedKill": true,
+    "remainingProcesses": 0,
+    "processTree": {
+      "enabled": true,
+      "pgid": 18,
+      "intervalMs": 1000,
+      "clkTck": 100,
+      "msPerTick": 10,
+      "samples": 47,
+      "scanMs": {
+        "median": 14.67,
+        "max": 58.43
+      },
+      "durationS": 41.9,
+      "marks": [
+        {
+          "name": "start",
+          "rel": 22
+        },
+        {
+          "name": "boot-ready",
+          "rel": 5579
+        },
+        {
+          "name": "functional-before-probes",
+          "rel": 12673
+        },
+        {
+          "name": "functional-end",
+          "rel": 21266
+        }
+      ],
+      "notes": [],
+      "na": [],
+      "series": [
+        {
+          "rel": 12,
+          "tag": "start",
+          "n": 1,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 0.77734375,
+              "hwmMB": 0.77734375
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 22,
+          "tag": null,
+          "n": 1,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 1.25390625,
+              "hwmMB": 1.25390625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 1036,
+          "tag": null,
+          "n": 3,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "R",
+              "cpuSec": 0.45,
+              "rssMB": 123.296875,
+              "hwmMB": 123.296875
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.53515625,
+              "hwmMB": 55.53515625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.45
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0.05
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0.05
+            }
+          }
+        },
+        {
+          "rel": 2037,
+          "tag": null,
+          "n": 7,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "R",
+              "cpuSec": 1.17,
+              "rssMB": 178.1953125,
+              "hwmMB": 178.1953125
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.11,
+              "rssMB": 72.85546875,
+              "hwmMB": 72.85546875
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.09,
+              "rssMB": 73.890625,
+              "hwmMB": 73.890625
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 56.98046875,
+              "hwmMB": 56.98046875
+            },
+            "82": {
+              "type": "app-node",
+              "state": "R",
+              "cpuSec": 0.18,
+              "rssMB": 98.65234375,
+              "hwmMB": 98.65234375
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.72
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.11
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0.09
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.05
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.18
+            }
+          }
+        },
+        {
+          "rel": 3026,
+          "tag": null,
+          "n": 7,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 1.43,
+              "rssMB": 191.6171875,
+              "hwmMB": 191.6171875
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.16,
+              "rssMB": 104.27734375,
+              "hwmMB": 104.27734375
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.32,
+              "rssMB": 82.91796875,
+              "hwmMB": 82.91796875
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 0.52,
+              "rssMB": 99.515625,
+              "hwmMB": 103.125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.66,
+              "rssMB": 124.19140625,
+              "hwmMB": 124.19140625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.26
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.05
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0.23
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.47000000000000003
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.48000000000000004
+            }
+          }
+        },
+        {
+          "rel": 4022,
+          "tag": null,
+          "n": 7,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 1.59,
+              "rssMB": 193.69140625,
+              "hwmMB": 193.69140625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.18,
+              "rssMB": 105.1171875,
+              "hwmMB": 105.1171875
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.58,
+              "rssMB": 80.26953125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 1.31,
+              "rssMB": 144.37890625,
+              "hwmMB": 144.37890625
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.8,
+              "rssMB": 124.84375,
+              "hwmMB": 124.84375
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.16000000000000014
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.01999999999999999
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0.25999999999999995
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.79
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.14
+            }
+          }
+        },
+        {
+          "rel": 5061,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 2.19,
+              "rssMB": 298.3515625,
+              "hwmMB": 298.3515625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.25,
+              "rssMB": 116.87109375,
+              "hwmMB": 116.87109375
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.6,
+              "rssMB": 80.26953125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 2.19,
+              "rssMB": 181.890625,
+              "hwmMB": 181.890625
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.81,
+              "rssMB": 124.93359375,
+              "hwmMB": 124.93359375
+            },
+            "118": {
+              "type": "other",
+              "state": "R",
+              "cpuSec": 0.02,
+              "rssMB": 4.96875,
+              "hwmMB": 4.96875
+            },
+            "119": {
+              "type": "other",
+              "state": "Z",
+              "cpuSec": 0,
+              "rssMB": null,
+              "hwmMB": null
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.5999999999999999
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.07
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0.020000000000000018
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.8799999999999999
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.010000000000000009
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.02
+            },
+            "119": {
+              "type": "other",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 5579,
+          "tag": null,
+          "n": 8,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 2.54,
+              "rssMB": 306.27734375,
+              "hwmMB": 306.27734375
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.26,
+              "rssMB": 116.87109375,
+              "hwmMB": 116.87109375
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.6,
+              "rssMB": 80.26953125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 2.2,
+              "rssMB": 182,
+              "hwmMB": 182
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.81,
+              "rssMB": 124.93359375,
+              "hwmMB": 124.93359375
+            },
+            "118": {
+              "type": "other",
+              "state": "S",
+              "cpuSec": 0.06,
+              "rssMB": 5.0390625,
+              "hwmMB": 5.0390625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.3500000000000001
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.010000000000000009
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.010000000000000231
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.039999999999999994
+            }
+          }
+        },
+        {
+          "rel": 6033,
+          "tag": null,
+          "n": 8,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 2.57,
+              "rssMB": 306.2421875,
+              "hwmMB": 306.2421875
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.26,
+              "rssMB": 116.87109375,
+              "hwmMB": 116.87109375
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.6,
+              "rssMB": 80.26953125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 2.22,
+              "rssMB": 183.1953125,
+              "hwmMB": 183.1953125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.81,
+              "rssMB": 124.93359375,
+              "hwmMB": 124.93359375
+            },
+            "118": {
+              "type": "other",
+              "state": "R",
+              "cpuSec": 0.09,
+              "rssMB": 5.1015625,
+              "hwmMB": 5.1015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.029999999999999805
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.020000000000000018
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.03
+            }
+          }
+        },
+        {
+          "rel": 7036,
+          "tag": null,
+          "n": 8,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 2.67,
+              "rssMB": 307.7421875,
+              "hwmMB": 312.77734375
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.32,
+              "rssMB": 125.09765625,
+              "hwmMB": 136.28125
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.6,
+              "rssMB": 80.328125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 2.24,
+              "rssMB": 183.6015625,
+              "hwmMB": 183.6015625
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.81,
+              "rssMB": 124.93359375,
+              "hwmMB": 124.93359375
+            },
+            "118": {
+              "type": "other",
+              "state": "S",
+              "cpuSec": 0.18,
+              "rssMB": 5.32421875,
+              "hwmMB": 5.32421875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.10000000000000009
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.06
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.020000000000000018
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.09
+            }
+          }
+        },
+        {
+          "rel": 8030,
+          "tag": null,
+          "n": 8,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 2.69,
+              "rssMB": 300.51171875,
+              "hwmMB": 312.77734375
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.38,
+              "rssMB": 121.265625,
+              "hwmMB": 136.28125
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.6,
+              "rssMB": 80.328125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 3.22,
+              "rssMB": 196.8359375,
+              "hwmMB": 198.8515625
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.81,
+              "rssMB": 124.93359375,
+              "hwmMB": 124.93359375
+            },
+            "118": {
+              "type": "other",
+              "state": "S",
+              "cpuSec": 0.28,
+              "rssMB": 5.64453125,
+              "hwmMB": 5.64453125
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.020000000000000018
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.06
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.98
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.10000000000000003
+            }
+          }
+        },
+        {
+          "rel": 9025,
+          "tag": null,
+          "n": 8,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "R",
+              "cpuSec": 2.78,
+              "rssMB": 307.4375,
+              "hwmMB": 312.77734375
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.46,
+              "rssMB": 120.9140625,
+              "hwmMB": 136.28125
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.6,
+              "rssMB": 80.328125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 3.86,
+              "rssMB": 201.41796875,
+              "hwmMB": 202.40625
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.81,
+              "rssMB": 124.93359375,
+              "hwmMB": 124.93359375
+            },
+            "118": {
+              "type": "other",
+              "state": "R",
+              "cpuSec": 0.37,
+              "rssMB": 5.85546875,
+              "hwmMB": 5.85546875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.08999999999999986
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.08000000000000002
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.6399999999999997
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.08999999999999997
+            }
+          }
+        },
+        {
+          "rel": 10025,
+          "tag": null,
+          "n": 8,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 3.12,
+              "rssMB": 295.796875,
+              "hwmMB": 312.77734375
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.75,
+              "rssMB": 123.87890625,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.7,
+              "rssMB": 80.34765625,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 5.55,
+              "rssMB": 252.95703125,
+              "hwmMB": 289.203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.86,
+              "rssMB": 125.46875,
+              "hwmMB": 125.46875
+            },
+            "118": {
+              "type": "other",
+              "state": "S",
+              "cpuSec": 0.46,
+              "rssMB": 6.02734375,
+              "hwmMB": 6.02734375
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.3400000000000003
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.29
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0.09999999999999998
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 1.69
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.04999999999999993
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.09000000000000002
+            }
+          }
+        },
+        {
+          "rel": 11030,
+          "tag": null,
+          "n": 8,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 3.27,
+              "rssMB": 340.06640625,
+              "hwmMB": 340.06640625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.86,
+              "rssMB": 117.5859375,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.71,
+              "rssMB": 80.35546875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "R",
+              "cpuSec": 6.1,
+              "rssMB": 267.6015625,
+              "hwmMB": 289.203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.87,
+              "rssMB": 125.48828125,
+              "hwmMB": 125.48828125
+            },
+            "118": {
+              "type": "other",
+              "state": "S",
+              "cpuSec": 0.57,
+              "rssMB": 6.1796875,
+              "hwmMB": 6.1796875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.1499999999999999
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.10999999999999999
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0.010000000000000009
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.5499999999999998
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.010000000000000009
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.10999999999999993
+            }
+          }
+        },
+        {
+          "rel": 12028,
+          "tag": null,
+          "n": 8,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 3.28,
+              "rssMB": 340.1875,
+              "hwmMB": 340.1875
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.93,
+              "rssMB": 129.60546875,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.71,
+              "rssMB": 80.36328125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 6.21,
+              "rssMB": 265.3515625,
+              "hwmMB": 289.203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.87,
+              "rssMB": 125.48828125,
+              "hwmMB": 125.48828125
+            },
+            "118": {
+              "type": "other",
+              "state": "S",
+              "cpuSec": 0.65,
+              "rssMB": 6.375,
+              "hwmMB": 6.375
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.009999999999999787
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.07000000000000006
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.11000000000000032
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.08000000000000007
+            }
+          }
+        },
+        {
+          "rel": 12673,
+          "tag": null,
+          "n": 8,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 3.55,
+              "rssMB": 340.421875,
+              "hwmMB": 347.4296875
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.01,
+              "rssMB": 125.8828125,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.71,
+              "rssMB": 80.36328125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 6.29,
+              "rssMB": 265.23046875,
+              "hwmMB": 289.203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.87,
+              "rssMB": 125.48828125,
+              "hwmMB": 125.48828125
+            },
+            "118": {
+              "type": "other",
+              "state": "S",
+              "cpuSec": 0.72,
+              "rssMB": 6.5,
+              "hwmMB": 6.5
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.27
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.07999999999999996
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.08000000000000007
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.06999999999999995
+            }
+          }
+        },
+        {
+          "rel": 13033,
+          "tag": null,
+          "n": 8,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 3.67,
+              "rssMB": 379.8828125,
+              "hwmMB": 379.8828125
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.03,
+              "rssMB": 119.203125,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.71,
+              "rssMB": 80.3671875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "R",
+              "cpuSec": 6.79,
+              "rssMB": 253.03515625,
+              "hwmMB": 289.203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.87,
+              "rssMB": 125.81640625,
+              "hwmMB": 125.81640625
+            },
+            "118": {
+              "type": "other",
+              "state": "R",
+              "cpuSec": 0.75,
+              "rssMB": 6.546875,
+              "hwmMB": 6.546875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.1200000000000001
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.020000000000000018
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.5
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.030000000000000027
+            }
+          }
+        },
+        {
+          "rel": 14047,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 3.73,
+              "rssMB": 380.1328125,
+              "hwmMB": 380.1328125
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.11,
+              "rssMB": 119.2421875,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.75,
+              "rssMB": 80.48828125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 7.15,
+              "rssMB": 255.55859375,
+              "hwmMB": 289.203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.9,
+              "rssMB": 124.84375,
+              "hwmMB": 124.84375
+            },
+            "118": {
+              "type": "other",
+              "state": "S",
+              "cpuSec": 0.82,
+              "rssMB": 6.625,
+              "hwmMB": 6.625
+            },
+            "126": {
+              "type": "utility",
+              "state": "R",
+              "cpuSec": 0.59,
+              "rssMB": 123.12890625,
+              "hwmMB": 123.12890625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.06000000000000005
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.08000000000000007
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0.040000000000000036
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.3600000000000003
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.030000000000000027
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.06999999999999995
+            },
+            "126": {
+              "type": "utility",
+              "cpu": 0.59
+            }
+          }
+        },
+        {
+          "rel": 15047,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 3.83,
+              "rssMB": 379.68359375,
+              "hwmMB": 379.68359375
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.23,
+              "rssMB": 132.82421875,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.76,
+              "rssMB": 80.48828125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 7.48,
+              "rssMB": 252.984375,
+              "hwmMB": 289.203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.91,
+              "rssMB": 124.86328125,
+              "hwmMB": 124.86328125
+            },
+            "118": {
+              "type": "other",
+              "state": "S",
+              "cpuSec": 0.91,
+              "rssMB": 6.7890625,
+              "hwmMB": 6.7890625
+            },
+            "126": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.71,
+              "rssMB": 125.8046875,
+              "hwmMB": 125.8046875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.10000000000000009
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.11999999999999988
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0.010000000000000009
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.33000000000000007
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.010000000000000009
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.09000000000000008
+            },
+            "126": {
+              "type": "utility",
+              "cpu": 0.12
+            }
+          }
+        },
+        {
+          "rel": 16074,
+          "tag": null,
+          "n": 10,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.13,
+              "rssMB": 382.0546875,
+              "hwmMB": 387.171875
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.31,
+              "rssMB": 112.875,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.77,
+              "rssMB": 80.4921875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 7.99,
+              "rssMB": 255.4140625,
+              "hwmMB": 289.203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 0.91,
+              "rssMB": 124.8671875,
+              "hwmMB": 124.8671875
+            },
+            "118": {
+              "type": "other",
+              "state": "S",
+              "cpuSec": 0.99,
+              "rssMB": 7.26171875,
+              "hwmMB": 7.26171875
+            },
+            "126": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.71,
+              "rssMB": 125.81640625,
+              "hwmMB": 125.81640625
+            },
+            "149": {
+              "type": "utility",
+              "state": "R",
+              "cpuSec": 0.41,
+              "rssMB": 120.625,
+              "hwmMB": 120.625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.2999999999999998
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.08000000000000007
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0.010000000000000009
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.5099999999999998
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "118": {
+              "type": "other",
+              "cpu": 0.07999999999999996
+            },
+            "126": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "149": {
+              "type": "utility",
+              "cpu": 0.41
+            }
+          }
+        },
+        {
+          "rel": 17038,
+          "tag": null,
+          "n": 11,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.18,
+              "rssMB": 382.2109375,
+              "hwmMB": 387.171875
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.45,
+              "rssMB": 117.10546875,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.77,
+              "rssMB": 80.4921875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 8.57,
+              "rssMB": 267.79296875,
+              "hwmMB": 289.203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1,
+              "rssMB": 119.4765625,
+              "hwmMB": 124.8359375
+            },
+            "126": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.95,
+              "rssMB": 130.59765625,
+              "hwmMB": 130.59765625
+            },
+            "149": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.59,
+              "rssMB": 126.38671875,
+              "hwmMB": 126.38671875
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.04999999999999982
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.1399999999999999
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.5800000000000001
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.08999999999999997
+            },
+            "126": {
+              "type": "utility",
+              "cpu": 0.24
+            },
+            "149": {
+              "type": "utility",
+              "cpu": 0.18
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 18032,
+          "tag": null,
+          "n": 11,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.2,
+              "rssMB": 382.16796875,
+              "hwmMB": 387.171875
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.6,
+              "rssMB": 116.5078125,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.77,
+              "rssMB": 80.4921875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 9.04,
+              "rssMB": 280.5078125,
+              "hwmMB": 289.203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.01,
+              "rssMB": 119.52734375,
+              "hwmMB": 124.8359375
+            },
+            "126": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.95,
+              "rssMB": 130.59765625,
+              "hwmMB": 130.59765625
+            },
+            "149": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.62,
+              "rssMB": 126.54296875,
+              "hwmMB": 126.54296875
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.020000000000000462
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.15000000000000013
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.46999999999999886
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.010000000000000009
+            },
+            "126": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "149": {
+              "type": "utility",
+              "cpu": 0.030000000000000027
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 19025,
+          "tag": null,
+          "n": 11,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.36,
+              "rssMB": 382.91796875,
+              "hwmMB": 389.4375
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.71,
+              "rssMB": 117.13671875,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.55078125,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "R",
+              "cpuSec": 9.71,
+              "rssMB": 309.23828125,
+              "hwmMB": 309.23828125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.765625,
+              "hwmMB": 130.765625
+            },
+            "126": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.96,
+              "rssMB": 130.59765625,
+              "hwmMB": 130.59765625
+            },
+            "149": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.63,
+              "rssMB": 126.8203125,
+              "hwmMB": 126.8203125
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.16000000000000014
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.10999999999999988
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0.020000000000000018
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.6700000000000017
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0.1299999999999999
+            },
+            "126": {
+              "type": "utility",
+              "cpu": 0.010000000000000009
+            },
+            "149": {
+              "type": "utility",
+              "cpu": 0.010000000000000009
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 20037,
+          "tag": null,
+          "n": 10,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.1484375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.8,
+              "rssMB": 117.66796875,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.546875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.25,
+              "rssMB": 320.4140625,
+              "hwmMB": 320.4140625
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.75390625,
+              "hwmMB": 130.75390625
+            },
+            "126": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.97,
+              "rssMB": 130.6640625,
+              "hwmMB": 130.6640625
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.25
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.09000000000000008
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.5399999999999991
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "126": {
+              "type": "utility",
+              "cpu": 0.010000000000000009
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 21032,
+          "tag": null,
+          "n": 10,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.1484375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.8,
+              "rssMB": 117.66796875,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.546875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.25,
+              "rssMB": 320.4140625,
+              "hwmMB": 320.4140625
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.75390625,
+              "hwmMB": 130.75390625
+            },
+            "126": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.97,
+              "rssMB": 130.6640625,
+              "hwmMB": 130.6640625
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "126": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 21266,
+          "tag": null,
+          "n": 10,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.1484375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.8,
+              "rssMB": 117.66796875,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.546875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.25,
+              "rssMB": 320.4140625,
+              "hwmMB": 320.4140625
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.75390625,
+              "hwmMB": 130.75390625
+            },
+            "126": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.97,
+              "rssMB": 130.6640625,
+              "hwmMB": 130.6640625
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "126": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 22036,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.0234375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.8,
+              "rssMB": 117.66796875,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.54296875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.25,
+              "rssMB": 317.0625,
+              "hwmMB": 318.58203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.75390625,
+              "hwmMB": 130.75390625
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 23035,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.0234375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.8,
+              "rssMB": 111.80859375,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.54296875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.25,
+              "rssMB": 314.37890625,
+              "hwmMB": 318.58203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.75390625,
+              "hwmMB": 130.75390625
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 24032,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.0234375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.8,
+              "rssMB": 111.80859375,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.54296875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.25,
+              "rssMB": 314.37890625,
+              "hwmMB": 318.58203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.75390625,
+              "hwmMB": 130.75390625
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 25031,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.0234375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.8,
+              "rssMB": 111.80859375,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.54296875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.26,
+              "rssMB": 304.390625,
+              "hwmMB": 318.58203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.7578125,
+              "hwmMB": 130.7578125
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0.009999999999999787
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 26041,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.0234375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.81,
+              "rssMB": 101.74609375,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.54296875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.26,
+              "rssMB": 304.39453125,
+              "hwmMB": 318.58203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.7578125,
+              "hwmMB": 130.7578125
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0.010000000000000009
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 27043,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.0234375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.81,
+              "rssMB": 101.74609375,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.54296875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.26,
+              "rssMB": 304.39453125,
+              "hwmMB": 318.58203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.7578125,
+              "hwmMB": 130.7578125
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 28041,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.0234375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.81,
+              "rssMB": 101.74609375,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.54296875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.26,
+              "rssMB": 304.40625,
+              "hwmMB": 318.58203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.7578125,
+              "hwmMB": 130.7578125
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 29036,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.0234375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.81,
+              "rssMB": 101.74609375,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.54296875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.26,
+              "rssMB": 304.40625,
+              "hwmMB": 318.58203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.7578125,
+              "hwmMB": 130.7578125
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 30058,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 383.0234375,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.81,
+              "rssMB": 101.74609375,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.54296875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.26,
+              "rssMB": 304.40625,
+              "hwmMB": 318.58203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.7578125,
+              "hwmMB": 130.7578125
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 31060,
+          "tag": null,
+          "n": 9,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.61,
+              "rssMB": 382.8515625,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.33984375,
+              "hwmMB": 55.33984375
+            },
+            "21": {
+              "type": "zygote",
+              "state": "S",
+              "cpuSec": 0.05,
+              "rssMB": 55.73046875,
+              "hwmMB": 55.73046875
+            },
+            "52": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 1.81,
+              "rssMB": 101.74609375,
+              "hwmMB": 139.4140625
+            },
+            "53": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.79,
+              "rssMB": 80.54296875,
+              "hwmMB": 82.05078125
+            },
+            "57": {
+              "type": "renderer",
+              "state": "S",
+              "cpuSec": 10.26,
+              "rssMB": 304.40625,
+              "hwmMB": 318.58203125
+            },
+            "82": {
+              "type": "app-node",
+              "state": "S",
+              "cpuSec": 1.14,
+              "rssMB": 130.7578125,
+              "hwmMB": 130.7578125
+            },
+            "171": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.375,
+              "hwmMB": 3.375
+            },
+            "173": {
+              "type": "pty-shell",
+              "state": "S",
+              "cpuSec": 0,
+              "rssMB": 3.41015625,
+              "hwmMB": 3.41015625
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "52": {
+              "type": "gpu",
+              "cpu": 0
+            },
+            "53": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "57": {
+              "type": "renderer",
+              "cpu": 0
+            },
+            "82": {
+              "type": "app-node",
+              "cpu": 0
+            },
+            "171": {
+              "type": "pty-shell",
+              "cpu": 0
+            },
+            "173": {
+              "type": "pty-shell",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 32056,
+          "tag": null,
+          "n": 5,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.86,
+              "rssMB": 371.19921875,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.06,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "21": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.05,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "194": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.1,
+              "rssMB": 73.3203125,
+              "hwmMB": 73.3203125
+            },
+            "195": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.14,
+              "rssMB": 89.51171875,
+              "hwmMB": 89.51171875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.25
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0.009999999999999995
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "194": {
+              "type": "utility",
+              "cpu": 0.1
+            },
+            "195": {
+              "type": "gpu",
+              "cpu": 0.14
+            }
+          }
+        },
+        {
+          "rel": 33059,
+          "tag": null,
+          "n": 5,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.86,
+              "rssMB": 371.19921875,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.06,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "21": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.05,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "194": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.1,
+              "rssMB": 73.3203125,
+              "hwmMB": 73.3203125
+            },
+            "195": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.14,
+              "rssMB": 89.51171875,
+              "hwmMB": 89.51171875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "194": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "195": {
+              "type": "gpu",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 34056,
+          "tag": null,
+          "n": 5,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.86,
+              "rssMB": 371.19921875,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.06,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "21": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.05,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "194": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.1,
+              "rssMB": 73.3203125,
+              "hwmMB": 73.3203125
+            },
+            "195": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.14,
+              "rssMB": 89.51171875,
+              "hwmMB": 89.51171875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "194": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "195": {
+              "type": "gpu",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 35056,
+          "tag": null,
+          "n": 5,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.86,
+              "rssMB": 371.19921875,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.06,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "21": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.05,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "194": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.1,
+              "rssMB": 73.3203125,
+              "hwmMB": 73.3203125
+            },
+            "195": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.14,
+              "rssMB": 89.51171875,
+              "hwmMB": 89.51171875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "194": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "195": {
+              "type": "gpu",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 36056,
+          "tag": null,
+          "n": 5,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.86,
+              "rssMB": 371.19921875,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.06,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "21": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.05,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "194": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.1,
+              "rssMB": 73.3203125,
+              "hwmMB": 73.3203125
+            },
+            "195": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.14,
+              "rssMB": 89.51171875,
+              "hwmMB": 89.51171875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "194": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "195": {
+              "type": "gpu",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 37056,
+          "tag": null,
+          "n": 5,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.86,
+              "rssMB": 371.19921875,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.06,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "21": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.05,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "194": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.1,
+              "rssMB": 73.32421875,
+              "hwmMB": 73.32421875
+            },
+            "195": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.14,
+              "rssMB": 89.51171875,
+              "hwmMB": 89.51171875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "194": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "195": {
+              "type": "gpu",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 38058,
+          "tag": null,
+          "n": 5,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.86,
+              "rssMB": 371.19921875,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.06,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "21": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.05,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "194": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.1,
+              "rssMB": 73.32421875,
+              "hwmMB": 73.32421875
+            },
+            "195": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.14,
+              "rssMB": 89.51171875,
+              "hwmMB": 89.51171875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "194": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "195": {
+              "type": "gpu",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 39058,
+          "tag": null,
+          "n": 5,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.86,
+              "rssMB": 371.19921875,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.06,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "21": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.05,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "194": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.1,
+              "rssMB": 73.32421875,
+              "hwmMB": 73.32421875
+            },
+            "195": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.14,
+              "rssMB": 89.51171875,
+              "hwmMB": 89.51171875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "194": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "195": {
+              "type": "gpu",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 40056,
+          "tag": null,
+          "n": 5,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.86,
+              "rssMB": 371.19921875,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.06,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "21": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.05,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "194": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.1,
+              "rssMB": 73.32421875,
+              "hwmMB": 73.32421875
+            },
+            "195": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.14,
+              "rssMB": 89.51171875,
+              "hwmMB": 89.51171875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "194": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "195": {
+              "type": "gpu",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 41053,
+          "tag": null,
+          "n": 5,
+          "pids": {
+            "18": {
+              "type": "browser",
+              "state": "S",
+              "cpuSec": 4.97,
+              "rssMB": 369.5625,
+              "hwmMB": 389.75390625
+            },
+            "20": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.06,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "21": {
+              "type": "zygote",
+              "state": "Z",
+              "cpuSec": 0.05,
+              "rssMB": null,
+              "hwmMB": null
+            },
+            "194": {
+              "type": "utility",
+              "state": "S",
+              "cpuSec": 0.1,
+              "rssMB": 73.32421875,
+              "hwmMB": 73.32421875
+            },
+            "195": {
+              "type": "gpu",
+              "state": "S",
+              "cpuSec": 0.14,
+              "rssMB": 89.51171875,
+              "hwmMB": 89.51171875
+            }
+          },
+          "deltas": {
+            "18": {
+              "type": "browser",
+              "cpu": 0.10999999999999943
+            },
+            "20": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "21": {
+              "type": "zygote",
+              "cpu": 0
+            },
+            "194": {
+              "type": "utility",
+              "cpu": 0
+            },
+            "195": {
+              "type": "gpu",
+              "cpu": 0
+            }
+          }
+        },
+        {
+          "rel": 41924,
+          "tag": "stop",
+          "n": 0,
+          "pids": {},
+          "deltas": {}
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "name": "cold start reaches ready state",
+      "ok": true,
+      "detail": {
+        "startupMs": 6483
+      }
+    },
+    {
+      "name": "sanitized local-scale fixture loaded",
+      "ok": true,
+      "detail": {
+        "bookmarks": 89,
+        "groups": 18,
+        "quickCommands": 73,
+        "history": 88,
+        "themes": 4
+      }
+    },
+    {
+      "name": "layout c1",
+      "ok": true,
+      "detail": {
+        "expected": 1,
+        "actual": 1
+      }
+    },
+    {
+      "name": "layout c2",
+      "ok": true,
+      "detail": {
+        "expected": 2,
+        "actual": 2
+      }
+    },
+    {
+      "name": "layout c3",
+      "ok": true,
+      "detail": {
+        "expected": 3,
+        "actual": 3
+      }
+    },
+    {
+      "name": "layout r2",
+      "ok": true,
+      "detail": {
+        "expected": 2,
+        "actual": 2
+      }
+    },
+    {
+      "name": "layout r3",
+      "ok": true,
+      "detail": {
+        "expected": 3,
+        "actual": 3
+      }
+    },
+    {
+      "name": "layout c2x2",
+      "ok": true,
+      "detail": {
+        "expected": 4,
+        "actual": 4
+      }
+    },
+    {
+      "name": "layout c1r2",
+      "ok": true,
+      "detail": {
+        "expected": 3,
+        "actual": 3
+      }
+    },
+    {
+      "name": "layout r1c2",
+      "ok": true,
+      "detail": {
+        "expected": 3,
+        "actual": 3
+      }
+    },
+    {
+      "name": "system menu action opens settings and dismisses menu",
+      "ok": true
+    },
+    {
+      "name": "modal real wheel scrolls content",
+      "ok": true,
+      "detail": {
+        "before": 0,
+        "after": 600
+      }
+    },
+    {
+      "name": "modal Escape closes on first real key",
+      "ok": true
+    },
+    {
+      "name": "local terminal command round trip",
+      "ok": true,
+      "detail": {
+        "skipped": "no /dev/ptmx or /dev/pts: PTY unavailable in this environment"
+      }
+    },
+    {
+      "name": "terminal zero-loss CDP probe",
+      "ok": true,
+      "detail": {
+        "skipped": "PTY unavailable"
+      }
+    },
+    {
+      "name": "highlight renderer CDP probe",
+      "ok": true,
+      "detail": {
+        "skipped": "PTY unavailable"
+      }
+    },
+    {
+      "name": "SSH terminal through desktop session transport",
+      "ok": true,
+      "detail": {
+        "tabId": "TQj4iUU_2026-12-11-15-17-22",
+        "clients": 1
+      }
+    },
+    {
+      "name": "SFTP download bytes match",
+      "ok": true,
+      "detail": {
+        "ms": 908,
+        "bytes": 8,
+        "actualBytes": 8,
+        "actualSha": "3f886486773a20c636a15b3e7f7e57a41c2134e6655cbfc01d6ff2d92cdd7641"
+      }
+    },
+    {
+      "name": "SQLite common-channel RPC returns 10000 rows aggregate",
+      "ok": true,
+      "detail": {
+        "count": 10000,
+        "ms": 179,
+        "tabId": "merge-sqlite"
+      }
+    },
+    {
+      "name": "closing tabs releases session processes",
+      "ok": false,
+      "detail": {
+        "remaining": 2,
+        "ms": 10079
+      }
+    },
+    {
+      "name": "no uncaught renderer exceptions",
+      "ok": true,
+      "detail": {
+        "count": 0,
+        "sample": []
+      }
+    },
+    {
+      "name": "isolated process tree exits cleanly",
+      "ok": true,
+      "detail": {
+        "remaining": 0,
+        "shutdownMs": 10548,
+        "gracefulExitMs": null,
+        "forcedKill": true
+      }
+    }
+  ],
+  "pageErrors": []
+}
