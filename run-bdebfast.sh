@@ -35,8 +35,16 @@
 
 set -euo pipefail
 
-# Node 22 显式注入 PATH: nvm 实际安装在 $HOME/.nvm (旧路径 $HOME/.config/nvm 已不存在,
-# 硬编码版本号也易失效) → 优先 source nvm.sh, 再兜底扫最新 v22.x bin 目录
+# Node 22 显式注入 PATH: nvm 可能在 $HOME/.config/nvm 或 $HOME/.nvm (两种布局都见过,
+# 硬编码版本号也易失效) → 两个目录都探测, 优先 source nvm.sh, 再兜底扫最新 v22.x bin
+if [ -z "${NVM_DIR:-}" ]; then
+  for d in "$HOME/.config/nvm" "$HOME/.nvm"; do
+    if [ -d "$d/versions/node" ]; then
+      export NVM_DIR="$d"
+      break
+    fi
+  done
+fi
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 if [ -s "$NVM_DIR/nvm.sh" ]; then
   # nvm.sh 与 set -u 不兼容, source 期间临时关闭

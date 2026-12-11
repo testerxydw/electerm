@@ -39,11 +39,6 @@
       "reason": "churn 8，del 40.4%，样式文件无独立测试面；S 型外置留 P3 评估"
     },
     {
-      "path": "src/client/components/layout/layout-alg.js",
-      "churn": 0,
-      "reason": "churn 0，上游从不碰；266/235 的体量全是本地布局算法定制"
-    },
-    {
       "path": "src/client/components/setting-panel/keywords-transport.jsx",
       "churn": 7,
       "reason": "churn 7，del 50.0%，消费者是上游 setting-panel 骨架，fork 不出 M 面"

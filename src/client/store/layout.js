@@ -49,6 +49,8 @@ export default Store => {
   // pointer move would hammer localStorage for the whole gesture.
   Store.prototype.saveLayoutSplits = function () {
     ls.setItemJSON(layoutSplitsLsKey, window.store.layoutSplits)
-    window.store.triggerResize()
+    // 上游 layout.js 在此调用 triggerResize()；本地 T4 已退役该机制（终端内容区
+    // flex 铺满 + 字号缩放直接 fit，见 terminal-flex.spec T4-b/c），删掉以保持
+    // 全仓零 triggerResize 的契约。
   }
 }

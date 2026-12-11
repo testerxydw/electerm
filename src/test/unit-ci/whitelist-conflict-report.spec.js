@@ -184,7 +184,7 @@ describe('whitelist-conflict-report：P4 白名单记账', () => {
       let code = 0
       let out = ''
       try {
-        out = runScript(['--json', '--base', replayBase, '--upstream', BASELINE.base])
+        out = runScript(['--json', '--base', replayBase, '--upstream', '6f0ec43c'])
       } catch (err) {
         code = err.status
         out = err.stdout || ''

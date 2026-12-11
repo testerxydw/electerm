@@ -103,7 +103,8 @@ describe('merge-replay：baseline 的 conflict 字段是门禁的事实来源', 
     assert.equal(typeof g.importLeakCount, 'number')
     assert.equal(typeof g.addAddCount, 'number')
     assert.equal(typeof g.mDeletedPct, 'number')
-    assert.equal(baseline.base, '6f0ec43c26c26b7424daa84ead019dba9dbb453b')
+    assert.equal(baseline.base, 'afe2db62b116671bc3c79373d3868ac5c2233d4c')
+    // base 随上游合并前移（6f0ec43c→afe2db62），conflict 仍锁 §12 窗口（126cc1b6→6f0ec43c）
   })
 })
 

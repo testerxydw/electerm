@@ -208,7 +208,7 @@ export function renderFormItem (item, formItemLayout, form, ctxProps, index) {
   }
 
   // Render complex/custom components directly (no extra wrapper component)
-  const node = renderCustomItem(item, form, ctxProps)
+  const node = renderCustomItem(item, form, ctxProps, { formItemLayout, label, rules })
   if (!node) {
     return null
   }
@@ -218,7 +218,7 @@ export function renderFormItem (item, formItemLayout, form, ctxProps, index) {
   return node
 }
 
-function renderCustomItem (item, form, ctxProps) {
+function renderCustomItem (item, form, ctxProps, { formItemLayout, label, rules }) {
   const { type, name } = item
   switch (type) {
     case 'wiki':
