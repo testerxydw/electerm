@@ -7,6 +7,7 @@ import {
   loadUnicode11Addon,
   loadImageAddon
 } from '../xterm-loader.js'
+import { throttle } from 'lodash-es'
 import { CommandTrackerAddon } from '../command-tracker-addon.js'
 import { Osc52Addon } from '../osc52-addon.js'
 import { rendererTypes } from '../../../common/constants.js'
@@ -127,6 +128,16 @@ export const initMixin = {
     // 单元格尺寸变化不改容器尺寸（字体/连字加载、字号缩放），只有
     // onDimensionsChange 能捕获；补一次 fit 才不会留下少几列的空带
     this.termDimensionsDisposable = term.onDimensionsChange(this.fitToContainer)
+    // OSC 0/2: a program (shell, agent) reports its status in the window title.
+    // Mirror it onto the tab, throttled so a spinner does not redraw the tab
+    // bar on every frame (#4731).
+    this.onOscTitleChange = throttle(title => {
+      const { tab } = this.props
+      if (!this.onClose && !this.oscTitleStopped && tab.oscTitle !== title) {
+        window.store.updateTab(tab.id, { oscTitle: title })
+      }
+    }, 300)
+    term.onTitleChange(this.onOscTitleChange)
     term.options.mouseEventsRequireAlt = !!this.props.config.mouseEventsRequireAlt
     // upstream 新增：xterm 滚动行为配置
     term.options.scrollOnEraseInDisplay = !!this.props.config.scrollOnEraseInDisplay

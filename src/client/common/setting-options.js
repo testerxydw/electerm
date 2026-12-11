@@ -41,7 +41,8 @@ export const terminalSettingToggles = [
   // 本地 fork 会话录制三键（default-setting 双处已定义，这里声明成可编辑 toggle）
   'recordInput',
   'recordStripOsc',
-  'recordAvoidPassword'
+  'recordAvoidPassword',
+  'useTerminalControlledTitle'
 ]
 
 export function isSettingAvailable (name) {

@@ -103,6 +103,7 @@ export default {
   switchTabOnHover: false,
   disableTabIndex: false,
   onlyShowTitleInTab: false,
+  useTerminalControlledTitle: false,
   disableShortcutBar: false,
   autoDistributeTabsWhenLayoutChange: false,
   // 关掉某窗格最后一个 tab 后自动收起该空窗格（布局降级 + 窗格重排）

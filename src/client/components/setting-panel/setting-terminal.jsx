@@ -84,8 +84,10 @@ export default function terminalGroups ({ config, store, save }) {
         },
         { key: 'startDirectoryLocal', label: `${e('startDirectory')} (${e('local')})` },
         'showCmdSuggestions', 'sftpPathFollowSsh', 'sshSftpSplitView', 'autoReconnectTerminal',
-        'restoreTerminalSessionOnReload', { key: 'remoteMonitorBarEnabled', label: e('monitorBar') },
-        'scrollback', 'scrollOnEraseInDisplay', 'rendererType'
+        'restoreTerminalSessionOnReload', 'useTerminalControlledTitle',
+        { key: 'remoteMonitorBarEnabled', label: e('monitorBar') },
+        { key: 'scrollback', label: e('scrollBackDesc'), step: 200 },
+        'scrollOnEraseInDisplay', 'rendererType'
       ]
     },
     {

@@ -93,6 +93,7 @@ export const socketMixin = {
     this.remoteInitAttempt = (this.remoteInitAttempt || 0) + 1
     const attempt = this.remoteInitAttempt
     const isCurrent = () => !this.onClose && this.remoteInitAttempt === attempt
+    this.oscTitleStopped = false
     this.setState({
       loading: true,
       terminalError: null,
@@ -456,6 +457,10 @@ export const socketMixin = {
     if (this.onClose || this.props.tab.enableSsh === false) {
       return
     }
+    // The stopped pane may stay open, but its process status is no longer live.
+    this.oscTitleStopped = true
+    this.onOscTitleChange?.cancel()
+    window.store.updateTab(this.props.tab.id, { oscTitle: undefined })
     this.setStatus(
       statusMap.error
     )

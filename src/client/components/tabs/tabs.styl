@@ -347,11 +347,21 @@
     > *
       flex none
     > .tab-title
-    > .tab-title-text
+    > .tab-title-labels
       flex 0 1 auto
       min-width 0
       overflow hidden
+    // The whole title (OSC status + session name) truncates as one unit; the
+    // leading status stays visible and the full text remains in the tooltip.
+    .tab-title-labels
       text-overflow ellipsis
+      white-space nowrap
+    .tab-osc-sep
+      margin 0 4px
+
+.tab-osc-tooltip
+  overflow-wrap anywhere
+
   // database tab 引擎标识：仅圆柱随标题前（徽标在 tab 窄空间会缩略失义，已去除，
   // 仅书签树行尾保留；色由 db-engine-mark.jsx 注入 --db-engine-* token）
   .db-engine-mark
