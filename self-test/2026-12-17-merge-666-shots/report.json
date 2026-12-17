@@ -1,0 +1,121 @@
+{
+  "label": "merge-666-cdp-probe",
+  "commit": "610b08236aaccca6276d36f63abd6ebcaee2023e",
+  "isolation": {
+    "runRootPattern": "os.tmpdir()/electerm-merge666-*",
+    "syntheticConfig": true,
+    "noRealCredentials": true
+  },
+  "results": [
+    {
+      "name": "⑥ store.themePreview 存在（上游 5911c3502）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "⑥ store.splitPaneFocus 存在（上游 0f1761df9）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "⑥ store.widgetTheme 存在（上游 547e7151f）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "⑥ pauseAllTransfer 已删除",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "⑥ 运行版本 6.6.6",
+      "ok": true,
+      "detail": "6.6.6"
+    },
+    {
+      "name": "② getUiThemeConfig 返回对象",
+      "ok": true,
+      "detail": "main-dark,main-light,text,text-light,text-dark,text-disabled"
+    },
+    {
+      "name": "① 设置弹层打开且 terminalThemes tab 激活",
+      "ok": true,
+      "detail": "showModal=1 dom=true"
+    },
+    {
+      "name": "① 主题列表/页签已渲染（TabThemes 挂载）",
+      "ok": true,
+      "detail": "items=0"
+    },
+    {
+      "name": "① themePreview 置入时 getUiThemeConfig 变化",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "① themePreview 清除后还原",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "④ 快捷命令 tab 激活",
+      "ok": true,
+      "detail": "quickCommands"
+    },
+    {
+      "name": "④ 快捷命令页 .item-list 存在",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "④ .item-list computed overflowY=auto（上游 253d0881c）",
+      "ok": true,
+      "detail": "auto"
+    },
+    {
+      "name": "④ .item-list clientHeight>0（父链收高生效）",
+      "ok": true,
+      "detail": "h=629"
+    },
+    {
+      "name": "④ 祖先定高链（.setting-row-right 不在 DOM 时以 clientHeight>0 为准）",
+      "ok": true,
+      "detail": "no .setting-row-right ancestor"
+    },
+    {
+      "name": "⑤ store.addTab 可用",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "⑤ 本地 tab .term-wrap 渲染",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "⑤ prps1 内联底色与可见底色同源（#4539）",
+      "ok": true,
+      "detail": "inline=rgb(18, 18, 20) visible=#121214"
+    },
+    {
+      "name": "③ 全屏切换驱动 .fullscreen 类",
+      "ok": true,
+      "detail": "fullscreen"
+    },
+    {
+      "name": "③ 全屏 wrap 带 fs-with-footer（本地终端保留底栏口径）",
+      "ok": true,
+      "detail": "fsf=true"
+    },
+    {
+      "name": "③ 退出全屏还原",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "⑥ 探针期间无页面级异常计数上升",
+      "ok": true,
+      "detail": "errors=0"
+    }
+  ]
+}
