@@ -64,9 +64,11 @@ function componentFiles () {
 // 5 个导出只是换了个文件，**总数不变**。
 // 2026-12-10 上游 afe2db62b 合并：constants.js 新增 layoutSplitsLsKey（分屏比例存储键）
 // 与 serialControlWikiLink（串口控制面板 wiki 帮助链接），209 → 211。
+// 2026-12-16 上游 9fdfa9c51（v6.6.6）合并：sync-payload-limit.js 新增
+// storageLimitMessage（cloud sync 存储上限提示，上游 04cd5a10c），211 → 212。
 // 这个数一旦变化只有两种解释：新增/删除了域导出（要有意识地改），或某个域文件
 // 的导出解析被破坏（解析器漏掉 `export {}` 块会静默少算）。
-const DOMAIN_EXPORT_TOTAL = 211
+const DOMAIN_EXPORT_TOTAL = 212
 
 describe('defaults domain registry: L2 域导出名登记护栏', () => {
   const whitelist = JSON.parse(read(WHITELIST))

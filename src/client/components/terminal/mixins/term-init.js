@@ -7,7 +7,7 @@ import {
   loadUnicode11Addon,
   loadImageAddon
 } from '../xterm-loader.js'
-import { throttle } from 'lodash-es'
+import { isEqual, throttle } from 'lodash-es'
 import { CommandTrackerAddon } from '../command-tracker-addon.js'
 import { Osc52Addon } from '../osc52-addon.js'
 import { rendererTypes } from '../../../common/constants.js'
@@ -37,7 +37,7 @@ export const initMixin = {
     // Always start with the built-in DOM renderer's theme: the terminal begins
     // on DOM, and the lifecycle controller activates WebGL lazily once it is
     // really visible and re-applies the theme there.
-    const tc = this.getRendererThemeConfig(themeConfig, rendererTypes.dom)
+    const tc = this.getRendererThemeConfig(rendererTypes.dom)
     const Terminal = await loadTerminal()
     if (this.onClose) return
     const term = new Terminal({
@@ -100,6 +100,29 @@ export const initMixin = {
     this.searchAddon = new SearchAddon({
       highlightLimit: termSearchHighlightLimit
     })
+    // Search selects matches synchronously, including when output or a resize
+    // refreshes the results. Keep mouse copying active between searches.
+    let searching = false
+    const endSearch = () => { searching = false }
+    this.searchAddon.onBeforeSearch(() => {
+      searching = true
+      // An invalid regex can throw before the addon fires onAfterSearch.
+      queueMicrotask(endSearch)
+    })
+    this.searchAddon.onAfterSearch(() => {
+      endSearch()
+      // xterm's clearSelection leaves its last notified range cached. Forget
+      // the search range so selecting the same text by hand still fires an
+      // event, without changing the visible selection or search position.
+      const selection = term._core?._selectionService
+      if (selection?._oldSelectionStart && term.hasSelection()) {
+        selection._oldSelectionStart = undefined
+        selection._oldSelectionEnd = undefined
+      }
+    })
+    term.onSelectionChange(() => {
+      if (!searching) this.onSelection()
+    })
     const LigaturesAddon = await loadLigaturesAddon()
     if (!isCurrent()) return
     const ligtureAddon = new LigaturesAddon()
@@ -142,6 +165,12 @@ export const initMixin = {
     // upstream 新增：xterm 滚动行为配置
     term.options.scrollOnEraseInDisplay = !!this.props.config.scrollOnEraseInDisplay
     this.term = term
+    // The theme can change while addons load, before componentDidUpdate
+    // has a terminal to refresh.
+    if (!isEqual(themeConfig, this.props.themeConfig)) {
+      this.registerTerminalColorQueryHandlers(term, this.props.themeConfig)
+      this.applyTerminalTheme()
+    }
     term.onSelectionChange(this.onSelectionChange)
     term.attachCustomKeyEventHandler(this.handleKeyboardEvent.bind(this))
     this.initOsc8LinkHandler(term)

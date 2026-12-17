@@ -81,6 +81,28 @@
       box-shadow inset 0 0 0 1px var(--primary)
       outline none
 
+// 上游 0f1761df9：传输进度进底栏（聚焦的 SFTP / 文件管理器）
+.transfer-footer
+  display flex
+  align-items center
+  height 36px
+  margin 0 6px
+  font-variant-numeric tabular-nums
+  container-type inline-size
+  flex 1
+  .transfer-buttons
+    display flex
+    gap 6px
+    button[aria-expanded=true]
+      color var(--primary)
+  .transfer-speed
+    color var(--text-light)
+    min-width 9ch
+    text-align right
+  @container (max-width: 440px)
+    .transfer-label
+      display none
+
 .terminal-footer-unit
   margin-left 10px
   line-height var(--footer-h)

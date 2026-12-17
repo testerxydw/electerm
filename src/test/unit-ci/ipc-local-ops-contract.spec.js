@@ -72,7 +72,7 @@ const docEntries = objectEntries(localSrc, 'documentDbGlobals').entries
 // ---------------------------------------------------------------------------
 
 describe('IPC 分发面契约：键名集合与快照逐字相等（含顺序）', () => {
-  test('asyncGlobals：92 个键，顺序与外提前快照完全一致', () => {
+  test('asyncGlobals：93 个键，顺序与外提前快照完全一致', () => {
     const expected = snapshot.asyncGlobals.keys
     const actual = asyncEntries.map(e => e.key)
     assert.equal(actual.length, expected.length,
@@ -94,12 +94,12 @@ describe('IPC 分发面契约：键名集合与快照逐字相等（含顺序）
     const localKeys = ['vaultAndStorage', 'recording', 'mcp']
       .flatMap(n => objectEntries(localSrc, n).keys)
     assert.equal(localKeys.length, 28)
-    // 快照里恰好这 28 个键的实现原本就在本地增量里；其余 64 个应留在 ipc.js
+    // 快照里恰好这 28 个键的实现原本就在本地增量里；其余 65 个应留在 ipc.js
     const spreadCount = objectEntries(ipcSrc, 'asyncGlobals').entries
       .filter(e => !e.key).length
     assert.equal(spreadCount, 3, 'ipc.js 必须有且只有三处 spread（顺序不能合并）')
     const remaining = objectEntries(ipcSrc, 'asyncGlobals').keys
-    assert.equal(remaining.length, 64, '留在 ipc.js 的上游键应为 64 个')
+    assert.equal(remaining.length, 65, '留在 ipc.js 的上游键应为 65 个（2026-12-16 上游 9fdfa9c51 合并：abf00e952 新增 explorerContextMenu）')
     for (const key of localKeys) {
       assert.ok(!remaining.includes(key), `${key} 不该在 ipc.js 与本地模块里各有一份`)
     }
@@ -136,7 +136,7 @@ describe('IPC 函数文本核对：归一化后逐字比对，不写「语义显
         unmatched.join('\n  '))
   })
 
-  test('快照自身完整：92 + 8 个函数文本都非空', () => {
+  test('快照自身完整：93 + 8 个函数文本都非空', () => {
     for (const group of ['asyncGlobals', 'documentDbGlobals']) {
       for (const [key, value] of Object.entries(snapshot[group].functions)) {
         assert.ok(value && value.trim(), `快照里 ${group}.${key} 的函数文本为空`)

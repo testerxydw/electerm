@@ -11,8 +11,9 @@ import {
   settingMap, packInfo, syncTypes, syncDataMaps
 } from '../common/constants'
 import {
-  checkSyncPayloadSize, tooLargeMessage, nearLimitMessage
+  checkSyncPayloadSize, tooLargeMessage, nearLimitMessage, storageLimitMessage
 } from '../common/sync-payload-limit'
+import message from '../components/common/message'
 import { update, getData } from '../common/db'
 import fetch from '../common/fetch-from-server'
 import download from '../common/download'
@@ -24,6 +25,7 @@ import parseJsonSafe from '../common/parse-json-safe'
 import { runImportTask } from '../common/import-task'
 // Keep the machine-local/executable/credential blacklist on the receive side.
 import { stripLocalConfigKeys } from '../common/sync-local-keys'
+import { validateImportIds } from '../common/validate-import-ids.js'
 import { encodeSyncData, decryptSyncData, isJSONArray } from '../common/sync-data-codec'
 
 const e = window.translate
@@ -83,7 +85,7 @@ function applyImportedConfig (store, config, { fromBackup = false } = {}) {
 }
 
 function prepareImportedItems (store, name, rows) {
-  if (!Array.isArray(rows)) return []
+  validateImportIds(rows, name)
   if (name === settingMap.terminalThemes) return store.fixThemes(rows)
   if (name === settingMap.bookmarks) return fixBookmarks(rows)
   return rows
@@ -123,9 +125,7 @@ function checkCloudPayloadSize (type, gistData) {
     throw new Error(tooLargeMessage(kb))
   }
   if (level === 'warn') {
-    // Still under the cap, so the upload proceeds — but it is close enough
-    // that the user should hear about it before it starts failing.
-    window.store.onError(new Error(nearLimitMessage(kb)))
+    return nearLimitMessage(kb)
   }
 }
 
@@ -581,7 +581,7 @@ export default (Store) => {
         }
       }
     }
-    checkCloudPayloadSize(type, gistData)
+    const uploadWarning = checkCloudPayloadSize(type, gistData)
     const res = await fetchData(
       type,
       'update',
@@ -594,6 +594,13 @@ export default (Store) => {
         [type + 'LastSyncTime']: now
       })
       updateSyncServerStatusFromGist(store, gistData, type)
+      const warning = type === syncTypes.cloud && res.storageWarning
+        ? storageLimitMessage(res.storageWarning)
+        : uploadWarning
+      if (warning) {
+        // Auto-sync can finish several uploads while the warning is visible.
+        message.warning({ key: `sync-limit-${type}`, content: warning })
+      }
     }
     return !!res
   }
@@ -620,79 +627,30 @@ export default (Store) => {
     }
     const pass = store.getSyncPassword(type)
 
-    // Handle WebDAV download differently
-    if (type === syncTypes.webdav) {
-      const gist = await fetchData(
-        type,
-        'download',
-        [],
-        token,
-        store.getSyncProxy(type)
-      )
-      if (gist && gist.files) {
-        const statusContent = get(gist, 'files["electerm-status.json"].content')
-        const status = statusContent ? parseJsonSafe(statusContent) : undefined
-        store.syncServerStatus[type] = status
-
-        const { names, syncConfig } = store.getDataSyncNames()
-        for (const n of names) {
-          let str = get(gist, `files["${n}.json"].content`)
-          if (!str) {
-            if (n === settingMap.bookmarks) {
-              throw new Error(('Seems you have a empty WebDAV folder, you can try upload first'))
-            } else {
-              continue
-            }
-          }
-          str = await decryptSyncData(str, pass, n)
-          const arr = prepareImportedItems(store, n, JSON.parse(str))
-          let strOrder = get(gist, `files["${n}.order.json"].content`)
-          if (isJSONArray(strOrder)) {
-            strOrder = JSON.parse(strOrder)
-            arr.sort((a, b) => {
-              const ai = strOrder.findIndex(r => r === a.id)
-              const bi = strOrder.findIndex(r => r === b.id)
-              return ai - bi
-            })
-          }
-          applyDownloadedItems(store, n, arr, { fullAI: !!pass })
-        }
-        if (syncConfig) {
-          const userConfig = parseJsonSafe(
-            get(gist, 'files["userConfig.json"].content')
-          )
-          applyImportedConfig(store, userConfig)
-        }
-
-        const up = {
-          [type + 'LastSyncTime']: Date.now()
-        }
-        if (pass) {
-          up[type + 'SyncPassword'] = pass
-        }
-        store.updateSyncSetting(up)
-      }
+    const webdav = type === syncTypes.webdav
+    const gist = await fetchData(
+      type,
+      webdav ? 'download' : 'getOne',
+      webdav ? [] : [gistId],
+      token,
+      store.getSyncProxy(type)
+    )
+    if (webdav && !gist?.files) {
       store.isSyncingSetting = false
       store.isSyncDownload = false
       return
     }
-
-    const gist = await fetchData(
-      type,
-      'getOne',
-      [gistId],
-      token,
-      store.getSyncProxy(type)
-    )
-    if (gist) {
-      updateSyncServerStatusFromGist(store, gist, type)
-    }
+    // Validate the whole selection before replacing any local collection.
+    // For example, groups can fail validation after bookmarks have decoded.
     const { names, syncConfig } = store.getDataSyncNames()
+    const staged = new Map()
     for (const n of names) {
       let str = get(gist, `files["${n}.json"].content`)
       if (!str) {
         if (n === settingMap.bookmarks) {
-          throw new Error(('Seems you have a empty gist, you can try use existing gist ID or upload first'))
+          throw new Error(webdav
+            ? 'No bookmarks found in the WebDAV folder. Upload your bookmarks first.'
+            : 'No bookmarks found in the gist. Check the gist ID or upload your bookmarks first.')
         } else {
           continue
         }
@@ -708,8 +666,14 @@ export default (Store) => {
           return ai - bi
         })
       }
-      applyDownloadedItems(store, n, arr, { fullAI: !!pass })
+      staged.set(n, arr)
     }
+    action(() => {
+      for (const [name, rows] of staged) {
+        applyDownloadedItems(store, name, rows, { fullAI: !!pass })
+      }
+      if (gist) updateSyncServerStatusFromGist(store, gist, type)
+    })()
     if (syncConfig) {
       const userConfig = parseJsonSafe(
         get(gist, 'files["userConfig.json"].content')
@@ -720,7 +684,7 @@ export default (Store) => {
     const up = {
       [type + 'LastSyncTime']: Date.now()
     }
-    if (type !== syncTypes.custom) {
+    if (!webdav && type !== syncTypes.custom) {
       Object.assign(up, {
         [type + 'GistId']: gist.id,
         [type + 'Url']: gist.html_url
@@ -801,8 +765,13 @@ export default (Store) => {
     // the active configuration in settings. Keep other local configurations.
     const names = allNames.filter(n => n !== settingMap.aiConfigs || n in objs)
     const fixed = {}
-    for (const n of names) {
-      fixed[n] = prepareImportedItems(store, n, objs[n] || [])
+    try {
+      for (const n of names) {
+        fixed[n] = prepareImportedItems(store, n, objs[n] || [])
+      }
+    } catch (err) {
+      store.onError(err)
+      return
     }
     // Import replaces data sets, so the store has to end up holding exactly
     // `fixed`. Keep a copy of what it holds now: if the import is cancelled or

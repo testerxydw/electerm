@@ -184,14 +184,22 @@ describe('sync local config keys', () => {
       /const clean = stripLocalConfigKeys\(store\.importLegacyAIConfig\(config\)\)/,
       '集中导入入口必须先匹配旧 AI 身份，再剥离本机敏感配置'
     )
+    // 上游把 WebDAV 与 Gist 下载统一成一条 staged 流程：applyImportedConfig
+    // 一处服务两个下载源，另一处服务备份导入。语义不变：每个「收」路径都过
+    // 集中导入入口，入口内部先剥再写。
     const downloadCalls = source.match(/applyImportedConfig\(store, userConfig\)/g) || []
+    const backupCalls = source.match(/applyImportedConfig\(store, objs\.config, \{ fromBackup: true \}\)/g) || []
     assert.ok(
-      downloadCalls.length >= 2,
-      `下载分支必须经过集中导入入口，实际匹配 ${downloadCalls.length} 处`
+      downloadCalls.length >= 1,
+      `统一下载分支必须经过集中导入入口，实际匹配 ${downloadCalls.length} 处`
+    )
+    assert.ok(
+      backupCalls.length >= 1,
+      `备份导入分支必须经过集中导入入口，实际匹配 ${backupCalls.length} 处`
     )
     assert.match(source, /store\.setConfig\(clean\)/, '剥离后的配置才允许写入')
-    const itemDownloads = source.match(/applyDownloadedItems\(store, n, arr, \{ fullAI: !!pass \}\)/g) || []
-    assert.equal(itemDownloads.length, 2, 'WebDAV 与 Gist 下载都只能对有同步密码的 AI 数据恢复完整凭据')
+    const itemDownloads = source.match(/applyDownloadedItems\(store, name, rows, \{ fullAI: !!pass \}\)/g) || []
+    assert.equal(itemDownloads.length, 1, '统一下载流程里 WebDAV 与 Gist 共用一处恢复入口，只能对有同步密码的 AI 数据恢复完整凭据')
     assert.match(
       source,
       /name === settingMap\.aiConfigs && fullAI\)[\s\S]*?store\.setItems\(name, rows\)/,

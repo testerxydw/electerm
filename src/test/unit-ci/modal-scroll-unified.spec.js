@@ -324,6 +324,9 @@ function listStyleDynamicHitsInSrc (src, rel) {
     if (/^listStyle\s*=\s*\{\s*\}\s*,?\s*$/.test(t)) return // 解构默认参数
     if (/^listStyle,?$/.test(t)) return // 解构 / 对象简写透传
     if (t.includes('style={listStyle}')) return // 组件内使用
+    // 纯解构列表里的一员（上游 theme-list.jsx 的多名字段一行解构），
+    // 不含 `listStyle =` 赋值，与独立解构行同语义
+    if (/^[\w$,\s=[\]{}'"]*$/.test(t) && !/\blistStyle\s*=[^=]/.test(t)) return
     out.push(`${rel}:${i + 1}:${t}`)
   })
   return out
@@ -358,6 +361,9 @@ const OVERFLOW_ALLOWLIST = [
   'src/client/components/setting-panel/list.styl|.item-list-wrap|overflow-y scroll',
   // 兄弟规则 .setting-row-left/.setting-row-right 提供 bottom 0 完成上下定位定高
   'src/client/components/setting-panel/setting-wrap.styl|.setting-row|overflow-y scroll',
+  // 上游 253d0881c 快捷命令页：.item-list 内滚，高度来自同一定高链
+  // （.setting-row-right 绝对定位 + .setting-col-content flex 1/min-height 0）
+  'src/client/components/setting-panel/setting-wrap.styl|.item-list|overflow-y auto',
   // 暂停查看层用 position absolute + inset 0 撑满已定高的终端容器
   'src/client/components/terminal/terminal.styl|.terminal-paused-view|overflow auto',
   // 上游 03de9d86a 的文本编辑器：父 .custom-modal-content{height 80vh;

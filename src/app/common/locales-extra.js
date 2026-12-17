@@ -1570,7 +1570,12 @@ const en = {
   'missing-field': 'Required credential field is missing',
   'unsupported-oneKeyType': 'Unsupported WindTerm credential type; fill in manually',
   // 分屏分隔条的 title / aria-label（上游 layout-splits 引入，语言包尚未收录）
-  resize: 'Drag to resize'
+  resize: 'Drag to resize',
+  // 传输历史弹窗工具栏与筛选（上游 0f1761df9 引入，语言包 2.5.8 尚未收录）
+  sort: 'Sort',
+  all: 'All',
+  top: 'Top',
+  queued: 'Queued'
 }
 
 // 简体中文
@@ -3123,7 +3128,11 @@ const zhCn = {
   'decrypt-failed': '解密失败（请检查主密码）',
   'missing-field': '凭据缺少必要字段',
   'unsupported-oneKeyType': '不支持的 WindTerm 凭据类型，需手工补填',
-  resize: '拖动调整大小'
+  resize: '拖动调整大小',
+  sort: '排序',
+  all: '全部',
+  top: '置顶',
+  queued: '排队中'
 }
 
 module.exports = {

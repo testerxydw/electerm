@@ -29,6 +29,12 @@ const SSOT_SENTINELS = [
 // 注意 32MB 那两处是同值复制 —— 本字段的口径是「名 → 值的集合」（见
 // inventory-defaults.js 里 `variants` 是 Set），所以按「名」登记一次即可，
 // 不按出现次数。
+// LEGACY_PASSWORD（2026-12-17 登记，2 个不同值 / 2 处定义）：两个内置 widget
+// 各自的旧版默认密码回执判定，上游 12 月安全加固分别引入：
+//   · src/app/widgets/widget-ssh-server.js:13   = 'test'     上游 7f6303de4（v6.6.6，2026-12-14）
+//   · src/app/widgets/widget-local-ftp-server.js:17 = 'ftppass' 上游 568835e3d（2026-11-18）
+// 都是「识别旧版默认密码并提示更换」的兼容判定，不是新默认值；两个 widget
+// 互不引用，串成一个共享常量只会让 SSH widget 认得 FTP 的密码（跨组件语义污染）。
 
 /** 复用盘点脚本的 --json 输出，不重复实现扫描；脚本本身由 inventory spec 独立复算锁住。 */
 function conflicts () {

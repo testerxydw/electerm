@@ -4,6 +4,7 @@ import time from '../../common/time'
 import { runImportTask } from '../../common/import-task'
 import { pickNewQuickCommands } from '../../common/quick-command-dedup'
 import message from '../common/message'
+import { validateImportIds } from '../../common/validate-import-ids.js'
 
 const e = window.translate
 
@@ -20,6 +21,7 @@ export default class QmTransport extends BookmarkTransport {
       if (!Array.isArray(arr)) {
         throw new Error('Invalid quick commands file')
       }
+      validateImportIds(arr, this.name)
       const state = store[this.name]
       const { fresh, skipped } = pickNewQuickCommands(arr, state)
       if (skipped.length) {

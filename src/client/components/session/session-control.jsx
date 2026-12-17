@@ -293,7 +293,7 @@ export default auto(function SessionControl (props) {
     if (tab.type !== terminalSerialType) {
       return null
     }
-    return <SerialControl tabId={tab.id} compact={isMobile} />
+    return <SerialControl tabId={tab.id} encode={tab.encode} compact={isMobile} />
   }
 
   // 上游把查找/全屏图标另写了一份；本仓已统一走 SessionBarActions（SSOT），

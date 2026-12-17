@@ -116,8 +116,13 @@ describe('批次 B：config 快照缓存', () => {
     const src = loadSrc(path.join(ROOT, 'src/client/store/ui-theme.js'))
     assert.ok(!src.includes('getSidebarList('), 'must not deep-copy the whole theme list')
     assert.ok(!src.includes('store.config'), 'must read _config directly')
-    assert.ok(src.includes('store._config.theme'), 'theme id read missing')
-    assert.ok(src.includes('copy(theme.uiThemeConfig)'), 'only the selected theme config should be copied')
+    // 上游 5911c3502/547e7151f 重构后，ui-theme.js 走 getActiveTheme()（在
+    // terminal-theme.js 里读 store._config.theme），本文件不再直接碰 _config；
+    // 主题 id 读取挪进 getActiveTheme，快照式浅拷贝语义不变
+    const themeSrc = loadSrc(path.join(ROOT, 'src/client/store/terminal-theme.js'))
+    assert.ok(themeSrc.includes('store._config.theme'), 'theme id read missing (moved to getActiveTheme)')
+    assert.ok(src.includes('getEffectiveTheme().uiThemeConfig'), 'must copy only the effective theme config')
+    assert.ok(src.includes('store.themePreview || store.getActiveTheme()'), 'theme preview chain missing')
   })
 
   test('settingSidebarList 不重复深拷贝 initItem', () => {
@@ -138,7 +143,9 @@ describe('main.jsx 深拷贝治理', () => {
   test('传输列表/历史改浅拷贝，变更键只看控制字段', () => {
     const code = src()
     assert.ok(code.includes('fileTransfers.map(t => ({ ...t }))'), 'transfer snapshot missing')
-    assert.ok(code.includes('transferHistory.map(t => ({ ...t }))'), 'history snapshot missing')
+    // copiedHistory 随上游 0f1761df9 退役：历史弹窗改 auto 直读 window.store，
+    // main.jsx 不再做历史快照（见 main-local-boot-contract 同名登记）
+    assert.ok(!code.includes('copiedHistory'), 'history snapshot retired by upstream 0f1761df9, must not return')
     assert.ok(!code.includes('JSON.stringify(copiedTransfer)'), 'full JSON signature must be removed')
     assert.ok(code.includes('t.inited ? 1 : 0'), 'control key missing inited/pausing fields')
     assert.ok(code.includes('t.typeFrom}:'), 'control key missing type fields')

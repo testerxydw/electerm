@@ -75,6 +75,7 @@ export default () => {
     bookmarkGroups: getDefaultBookmarkGroups([]),
     _config: {},
     terminalThemes: [],
+    themePreview: null,
     itermThemes: exclude([]),
     currentBookmarkGroupId: defaultBookmarkGroupId,
     expandedKeys: ls.getItemJSON(expandedKeysLsKey, [
@@ -115,8 +116,8 @@ export default () => {
     showChatSessions: false,
 
     // sftp
+    splitPaneFocus: null,
     fileOperation: fileOperationsMap.cp, // cp or mv
-    pauseAllTransfer: false,
     transferTab: 'transfer',
     transferHistory: [],
     fileTransfers: [],
@@ -281,6 +282,7 @@ export default () => {
     // widgets
     widgets: [],
     widgetInstances: [],
+    widgetTheme: null,
     autoRunWidgets: [],
     // name of the installed password manager widget, '' without one (the
     // bookmark form shows "Ignore password manager" with one)

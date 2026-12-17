@@ -9,6 +9,8 @@ const {
 const log = require('../common/log')
 const constants = require('../common/runtime-constants')
 const globalState = require('./glob-state')
+// 上游改从 common/constants 取 transferKeys（其 transfer-keys.js 不存在）；
+// 本仓 transferKeys 真源在 server/transfer-keys.js（零依赖小模块），保持引用。
 const { transferKeys } = require('../server/transfer-keys')
 const os = require('os')
 const {

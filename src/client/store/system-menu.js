@@ -78,10 +78,6 @@ export default Store => {
     if (isAIDisabled()) {
       return
     }
-    if (store.aiConfigMissing()) {
-      store.toggleAIConfig()
-      return
-    }
     window.et.openBookmarkWithAIMode = true
     store.onNewSsh()
   }

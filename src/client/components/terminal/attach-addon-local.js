@@ -449,6 +449,12 @@ export default class AttachAddonCustom {
           this._startDsrProbe()
           return
         }
+        // 串口编码切换回执（session-serial 的 encoding 控制帧应答）：切解码器，
+        // 不写屏。必须赶在下一段设备数据之前生效，已在途字节仍由旧解码器消费。
+        if (msg.action === 'serial-encoding') {
+          this.decoder = new TextDecoder(msg.encode)
+          return
+        }
         // 服务端告知本会话无损归档文件位置；该消息不是终端输出。
         if (msg.action === FLOW_ACTIONS.archive) {
           this._archivePath = typeof msg.dir === 'string' ? msg.dir : (typeof msg.path === 'string' ? msg.path : null)

@@ -128,6 +128,7 @@ export default Store => {
     }
     window.lastToggleTerminalSearch = now
     const opening = !window.store.termSearchOpen
+    if (!opening) refsStatic.get('term-search')?.clearSearch()
     window.store.termSearchFocusPending = opening
     window.store.termSearchOpen = opening
   }

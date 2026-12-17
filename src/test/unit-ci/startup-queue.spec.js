@@ -1,4 +1,5 @@
 const { describe, test } = require('node:test')
+const { setImmediate: nextTurn } = require('node:timers/promises')
 const assert = require('node:assert/strict')
 const expectedPowerShellCd = require('./powershell-cd-expected')
 
@@ -135,7 +136,7 @@ describe('startup queue', () => {
     queue.runInitScript()
     await tick()
     assert.deepEqual(addon.sent, ['login\r'])
-    assert.deepEqual(warnings, ['Startup Expect timed out. Remaining startup steps were stopped.'])
+    assert.deepEqual(warnings, ['Startup Expect timed out at step 2. Remaining startup steps were stopped.'])
     queue.dispose()
   })
 
@@ -165,6 +166,115 @@ describe('startup queue', () => {
     await tick()
 
     assert.deepEqual(addon.sent, [await getIntegrationCmd(), 'one\r', 'two\r', 'three\r'])
+  })
+
+  test('each command waits for its own delay, including the last one', async t => {
+    const { queue, addon } = await makeQueue({
+      runScripts: [{ script: 'one', delay: 100 }, { script: 'two', delay: 250 }]
+    })
+    t.after(() => queue.dispose())
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    const settle = async () => {
+      // 注入走动态 import + 多层微任务，反复 drain 让队列走到停稳
+      for (let i = 0; i < 10; i++) {
+        await nextTurn()
+      }
+    }
+    const advance = async ms => {
+      t.mock.timers.tick(ms)
+      await settle()
+    }
+    // 本地 fork 默认注入 shell integration（命令历史为基础功能）。
+    // mock 时钟下注入确认走一个 setTimeout(0)：settle 后 intro 已发出且确认
+    // 定时器待触发，tick(0) 让确认落地并把首个脚本的 delay 定在 t=0。
+    const intro = await getIntegrationCmd()
+    queue.runInitScript()
+    await settle()
+    await advance(0)
+    assert.deepEqual(addon.sent, [intro])
+    await advance(99)
+    assert.deepEqual(addon.sent, [intro])
+    await advance(1)
+    assert.deepEqual(addon.sent, [intro, 'one\r'])
+    await advance(249)
+    assert.deepEqual(addon.sent, [intro, 'one\r'])
+    await advance(1)
+    assert.deepEqual(addon.sent, [intro, 'one\r', 'two\r'])
+  })
+
+  test('the command delay runs before sending, without delaying a matching Expect reply', async t => {
+    const { queue, addon } = await makeQueue({
+      isSsh: true,
+      runScripts: [
+        { script: 'start', delay: 500 },
+        { type: 'expect', prompt: 'Continue?', response: 'yes' }
+      ]
+    })
+    t.after(() => queue.dispose())
+    t.mock.timers.enable({ apis: ['Date', 'setTimeout'] })
+    addon.matchesExpectPrompt = () => true
+    // 桩 detectRemoteShell 默认报 'sh'，且未开 sftp 跟随/会话恢复：sh 不注入
+    // （#4610 口径，本地与上游一致），所以这条时间线里没有注入命令。
+    const settle = async () => {
+      for (let i = 0; i < 10; i++) await nextTurn()
+    }
+    queue.runInitScript()
+    await settle()
+    assert.deepEqual(addon.sent, [])
+    assert.equal(queue.expect, null)
+    t.mock.timers.tick(500)
+    await settle()
+    assert.deepEqual(addon.sent, ['start\r'])
+    queue.onExpectOutput(addon, 9)
+    await settle()
+    assert.deepEqual(addon.sent, ['start\r', 'yes\r'])
+  })
+
+  test('a password prompt during a single command delay pauses the send until the shell returns', async t => {
+    const { queue, addon } = await makeQueue({ runScripts: [{ script: 'one', delay: 500 }] })
+    t.after(() => queue.dispose())
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    // 本地 fork：注入命令先发出；tick(0) 落地注入确认，one 的 delay 定在 t=0。
+    // 密码提示在 delay 等待期间出现，暂停的是脚本本身，不是注入。
+    const intro = await getIntegrationCmd()
+    const settle = async () => {
+      for (let i = 0; i < 10; i++) await nextTurn()
+    }
+    queue.runInitScript()
+    await settle()
+    t.mock.timers.tick(0)
+    await settle()
+    addon._passwordPromptDetected = true
+    t.mock.timers.tick(500)
+    await settle()
+    assert.deepEqual(addon.sent, [intro])
+    addon._passwordPromptDetected = false
+    queue.onShellPrompt()
+    await settle()
+    assert.deepEqual(addon.sent, [intro, 'one\r'])
+  })
+
+  test('reconnecting cancels the delay and drops the old command', async t => {
+    const { queue, addon, host } = await makeQueue({ runScripts: [{ script: 'old', delay: 500 }] })
+    t.after(() => queue.dispose())
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    // 本地 fork：每次 runInitScript 都按"新连接"重发注入命令。第二次
+    // runInitScript 取消 old 的 delay 定时器并重开注入确认。
+    const intro = await getIntegrationCmd()
+    const settle = async () => {
+      for (let i = 0; i < 10; i++) await nextTurn()
+    }
+    queue.runInitScript()
+    await settle()
+    host.props.tab.runScripts = [{ script: 'new' }]
+    queue.runInitScript()
+    await settle()
+    t.mock.timers.tick(0)
+    await settle()
+    assert.deepEqual(addon.sent, [intro, 'new\r'])
+    t.mock.timers.tick(500)
+    await settle()
+    assert.deepEqual(addon.sent, [intro, 'new\r'])
   })
 
   test('a new generation replaces the pending one instead of mixing', async () => {

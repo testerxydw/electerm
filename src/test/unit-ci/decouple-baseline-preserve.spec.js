@@ -73,10 +73,14 @@ function copyBaseline (name) {
 }
 
 describe('--update-baseline 不许写丢 conflict（真·数据丢失回归）', () => {
-  it('模拟一次写回：31 条冲突文件逐条保留，count / replayedAt / sha 不变', () => {
+  it('模拟一次写回：conflict 记录逐字段保留，count / replayedAt / sha 不变', () => {
     const file = copyBaseline('preserve.json')
     const src = JSON.parse(realBefore).conflict
-    assert.equal(src.count, 31, '前提：真基线有 31 条冲突基线')
+    // 前提随每次 merge-replay --write-baseline 滚动：这里不再钉具体数字，
+    // 只要求"真基线带一条完整重放记录"——count/files/replayedAt 三者一致。
+    assert.ok(typeof src.count === 'number', '前提：真基线有 conflict.count')
+    assert.equal(src.files.length, src.count, '前提：count 与 files.length 一致')
+    assert.match(String(src.replayedAt || ''), /^\d{4}-\d{2}-\d{2}T/, '前提：有重放时间')
 
     // 顺便埋一个"将来才会有的顶层键"，验证不认识的键也会被保留
     const withFuture = JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -88,7 +92,7 @@ describe('--update-baseline 不许写丢 conflict（真·数据丢失回归）',
     const out = JSON.parse(fs.readFileSync(file, 'utf8'))
     assert.ok(out.conflict, 'conflict 必须还在 —— 写丢了就是这次回归本身')
     assert.equal(out.conflict.count, src.count, 'count 不许变')
-    assert.deepEqual(out.conflict.files, src.files, '31 条冲突文件必须逐条保留（顺序也不变）')
+    assert.deepEqual(out.conflict.files, src.files, 'conflict 文件必须逐条保留（顺序也不变）')
     assert.equal(out.conflict.replayedAt, src.replayedAt,
       'replayedAt 是 merge-replay 的重放记录，guard 不许改写它')
     assert.equal(out.conflict.baseSha, src.baseSha)
@@ -108,15 +112,16 @@ describe('--update-baseline 不许写丢 conflict（真·数据丢失回归）',
     // 不是"当前状态"的副本：它们不会因为以后再跑 --update-baseline 而变。
     // 相反，如果哪天有人把它改成"跟着重放走"，这条会红 —— 那正是预期。
     const now = JSON.parse(read('src/build/decouple/baseline.json'))
+    // 锚点随每次合并滚动（merge-replay --write-baseline 重写重放记录）：
+    // 2026-12-16 合并 9fdfa9c51（v6.6.6）后重放为 0 冲突。
     assert.ok(now.conflict, 'guard 写完之后 conflict 必须还在 —— 写丢了就是这次回归本身')
-    assert.equal(now.conflict.count, 31)
-    assert.equal(now.conflict.files.length, 31, '31 条冲突文件必须逐条仍在')
-    assert.equal(now.conflict.replayedAt, '2026-12-02T10:42:01.100Z',
+    assert.equal(now.conflict.count, 0)
+    assert.equal(now.conflict.files.length, 0, '0 条冲突也要保留结构（count/files 一致）')
+    assert.equal(now.conflict.replayedAt, '2026-12-16T11:11:18.955Z',
       'replayedAt 是 merge-replay 的重放记录；guard 写 gate 时不许碰它')
-    assert.equal(now.conflict.base, '126cc1b6')
-    assert.equal(now.conflict.upstream, '6f0ec43c')
-    assert.equal(now.conflict.baseSha, '126cc1b6bedcf965550dbbee7c10923bec83e23b')
-    assert.equal(now.conflict.upstreamSha, '6f0ec43c26c26b7424daa84ead019dba9dbb453b')
+    assert.equal(now.conflict.base, 'afe2db62b116671bc3c79373d3868ac5c2233d4c')
+    assert.equal(now.conflict.baseSha, 'afe2db62b116671bc3c79373d3868ac5c2233d4c')
+    assert.equal(now.conflict.upstreamSha, '9fdfa9c51280b00149687bfc2fced62ca8e66e33')
     // gate 侧确实被这次 update 重写过（generatedAt 比 replayedAt 新），
     // 也就是"真写了东西"而不是"什么都没发生所以 conflict 当然还在"
     assert.ok(
@@ -174,7 +179,15 @@ describe('--update-baseline 不许写丢 conflict（真·数据丢失回归）',
   it('conflict 已经坏了 → 写回必须 throw，不许带着坏数据往下走', () => {
     const broken = path.join(tmpRoot, 'broken.json')
     const data = JSON.parse(realBefore)
-    data.conflict.files = data.conflict.files.slice(0, 3) // count=31 但只有 3 条
+    // 真 conflict 记录随重放滚动；这里人为制造 count 与 files.length 失配：
+    // 只多塞两条假记录、不动 count（files.length = count + 2），
+    // 写回的自检必须当场抓住。
+    data.conflict.files = data.conflict.files.concat([
+      { file: 'src/fake/a.js', note: 'fake' },
+      { file: 'src/fake/b.js', note: 'fake' }
+    ])
+    assert.equal(data.conflict.files.length, data.conflict.count + 2,
+      '前提：假记录制造了 count 与 files.length 的失配')
     fs.writeFileSync(broken, JSON.stringify(data, null, 2) + '\n')
 
     assert.throws(
@@ -184,7 +197,10 @@ describe('--update-baseline 不许写丢 conflict（真·数据丢失回归）',
     )
     // 失败就是失败：文件不该被写成"看起来正常"的样子
     const after = JSON.parse(fs.readFileSync(broken, 'utf8'))
-    assert.equal(after.conflict.files.length, 3, '抛错后不应发生"半写"')
+    assert.equal(
+      after.conflict.files.length, data.conflict.count + 2,
+      '抛错后不应发生"半写"'
+    )
   })
 
   it('conflict 被改写 replayedAt → 也要 throw', () => {

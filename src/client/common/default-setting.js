@@ -97,6 +97,7 @@ export default {
   autoReconnectTerminal: false,
   restoreTerminalSessionOnReload: false,
   startDirectoryLocal: '',
+  terminalDownloadDirectory: '',
   allowMultiInstance: false,
   disableDeveloperTool: false,
   dragDropBehavior: 'ask',

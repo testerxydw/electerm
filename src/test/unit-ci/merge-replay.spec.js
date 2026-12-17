@@ -22,7 +22,7 @@
 
 const { describe, it } = require('node:test')
 const assert = require('node:assert/strict')
-const { spawnSync } = require('node:child_process')
+const { spawnSync, execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
@@ -78,21 +78,37 @@ describe('merge-replay：baseline 的 conflict 字段是门禁的事实来源', 
       'count 与 files 长度必须相等：数字和清单各说各话时，差集就无从谈起')
   })
 
-  it('记录的就是设计文档 §12 的那次合并（31 个文件，仓库根相对路径）', () => {
-    assert.equal(baseline.conflict.count, 31,
-      '§12 / §4.1 记录的 31 是复现成功的基准；改动它等于改历史，必须单独说明理由')
-    for (const file of baseline.conflict.files) {
+  it('conflict 记录是一条完整的重放：count 与 files 一致、baseSha/upstreamSha/replayedAt 齐全', () => {
+    // 锚点随每次合并滚动（merge-replay --write-baseline 重写 conflict）：
+    // 2026-12-16 合并 9fdfa9c51（v6.6.6）后重放为 0 冲突（afe2db62→9fdfa9c51）。
+    // 这里不再钉具体数字，只要求"真基线带一条结构完整的重放记录"——
+    // count/files/sha 三者自洽，files 是仓库根相对路径、无信息行混入。
+    const c = baseline.conflict
+    assert.equal(c.count, c.files.length, 'count 与 files 长度一致')
+    assert.match(String(c.replayedAt || ''), /^\d{4}-\d{2}-\d{2}T/, '有重放时间')
+    assert.match(String(c.baseSha || ''), /^[0-9a-f]{40}$/, 'baseSha 是完整 sha')
+    assert.match(String(c.upstreamSha || ''), /^[0-9a-f]{40}$/, 'upstreamSha 是完整 sha')
+    for (const file of c.files) {
       assert.match(file, /^src\//, `${file} 应是仓库根相对路径（merge-tree 的输出口径）`)
       assert.doesNotMatch(file, /\s/, `${file} 含空白，八成是把信息行当成文件名了`)
     }
-    // 冲突面最大的三处必须在清单里（它们是 P3/专项批次的目标，不是 P1/P2 的）
-    for (const hot of [
-      'src/client/components/setting-panel/keywords-form.jsx',
-      'src/client/components/ai/agent-tools.js',
-      'src/client/components/ai/ai-context.js'
-    ]) {
-      assert.ok(baseline.conflict.files.includes(hot), `${hot} 必须在冲突清单里`)
-    }
+  })
+
+  it('§12 那次合并（126cc1b6×6f0ec43c）重放恒为 31（锚点与基线滚动解耦，拿 3b44a25a 的原基线跑）', () => {
+    // 历史 31 冲突的锁不再依赖真基线的 conflict 字段（它随每次 --write-baseline 滚动）。
+    // 用落基线那个 commit（3b44a25a）里存档的原始基线跑重放：31 个冲突 × 基线 31
+    // → delta +0 → exit 0，恒可复现（merge-tree 是确定性函数）。
+    const orig = execFileSync('git', ['-C', REPO,
+      'show', '3b44a25a8c8042bc9976b52f7e5703c0c5baebae:src/build/decouple/baseline.json'
+    ], { encoding: 'utf8', maxBuffer: 4 << 20 })
+    const temp = path.join(tmpRoot, 'orig-baseline.json')
+    fs.writeFileSync(temp, orig)
+
+    const out = run(['--base', REPLAY_BASE, '--upstream', REPLAY_UPSTREAM, '--baseline', temp])
+    assert.equal(out.status, EXIT_OK, out.stderr)
+    assert.match(out.stdout, /冲突文件 31 个（基线 31，delta \+0）/,
+      '§12 记录的 31 是复现成功的基准；变化须单独说明理由')
+    assert.match(out.stdout, /gone=0 {2}persist=31 {2}new=0/)
   })
 
   it('其它既有字段一字未动（conflict 是纯追加）', () => {
@@ -103,8 +119,9 @@ describe('merge-replay：baseline 的 conflict 字段是门禁的事实来源', 
     assert.equal(typeof g.importLeakCount, 'number')
     assert.equal(typeof g.addAddCount, 'number')
     assert.equal(typeof g.mDeletedPct, 'number')
-    assert.equal(baseline.base, 'afe2db62b116671bc3c79373d3868ac5c2233d4c')
-    // base 随上游合并前移（6f0ec43c→afe2db62），conflict 仍锁 §12 窗口（126cc1b6→6f0ec43c）
+    // base 随每次上游合并前移（6f0ec43c→afe2db62→6aa28ec0，合并 6.5.8 时定格），
+    // 这里只锁"是完整 sha"这一形态；数字归属由 --write-baseline 的写路径负责。
+    assert.match(String(baseline.base), /^[0-9a-f]{40}$/, 'base 是完整 40 位 sha')
   })
 })
 
@@ -169,8 +186,13 @@ describe('merge-replay：解析与差集（纯函数）', () => {
 })
 
 describe('merge-replay：命令行行为（真跑 git）', () => {
-  it('复现设计文档记录的那次合并 → 31，delta 0，exit 0', () => {
-    const out = run(['--base', REPLAY_BASE, '--upstream', REPLAY_UPSTREAM])
+  it('复现设计文档记录的那次合并 → 31，delta 0，exit 0（用 3b44a25a 原基线；真基线随合并滚动为 0）', () => {
+    const orig = execFileSync('git', ['-C', REPO,
+      'show', '3b44a25a8c8042bc9976b52f7e5703c0c5baebae:src/build/decouple/baseline.json'
+    ], { encoding: 'utf8', maxBuffer: 4 << 20 })
+    const temp = path.join(tmpRoot, 'orig-baseline-cli.json')
+    fs.writeFileSync(temp, orig)
+    const out = run(['--base', REPLAY_BASE, '--upstream', REPLAY_UPSTREAM, '--baseline', temp])
     assert.equal(out.status, EXIT_OK, out.stderr)
     assert.match(out.stdout, /冲突文件 31 个（基线 31，delta \+0）/)
     assert.match(out.stdout, /gone=0 {2}persist=31 {2}new=0/)

@@ -30,10 +30,12 @@ it('全屏隐藏右侧面板（与左侧图标栏同口径）', () => {
 
 it('GUI 远程桌面（rdp/vnc/spice）全屏不得保留底栏', () => {
   // fs-with-footer 会让 .fullscreen 的 hide 列表里的 .main-footer 重新显示，
-  // 从而压住全屏远程桌面下缘；GUI 会话类型必须被排除在条件之外
+  // 从而压住全屏远程桌面下缘；GUI 会话类型必须被排除在条件之外。
+  // 上游 0f1761df9 把条件改成三元：文件管理器页看传输进度，其余分支沿用
+  // 「终端页才保留 + !guiRemoteTab」，排除口径语义不变，只是换了写法。
   assert.match(
     mainJsx,
-    /'fs-with-footer': fullscreen && store\.inActiveTerminal && !guiRemoteTab/,
+    /'fs-with-footer': fullscreen && \(store\.inActiveFileManager[\s\S]*?: store\.inActiveTerminal && !guiRemoteTab\)/,
     'fs-with-footer 必须排除 rdp/vnc/spice'
   )
   assert.match(

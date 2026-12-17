@@ -84,6 +84,7 @@ export class StartupQueue {
 
   dispose = () => {
     this.token++
+    this.cancelDelay?.()
     this.expect?.finish(false)
     this.pausedForPassword = null
     for (const t of this.timers) {
@@ -252,16 +253,15 @@ export class StartupQueue {
     return getPowerShellSpawnArgs(shell, args) !== null
   }
 
-  sleep = (ms) => {
-    if (ms <= 0) {
-      return Promise.resolve()
-    }
+  waitForScriptDelay = (ms) => {
     return new Promise(resolve => {
-      const timer = setTimeout(() => {
-        this.timers.delete(timer)
+      const finish = () => {
+        clearTimeout(timer)
+        this.cancelDelay = null
         resolve()
-      }, ms)
-      this.timers.add(timer)
+      }
+      const timer = setTimeout(finish, ms)
+      this.cancelDelay = finish
     })
   }
 
@@ -282,6 +282,14 @@ export class StartupQueue {
       } else if (step) {
         scripts.push(step)
       }
+    }
+    // The SSH form initially contains an empty command with a default delay.
+    // When Expect is the first actual step, keep its original warning number
+    // but don't let empty placeholders consume the initial prompt.
+    const first = scripts.findIndex(step => step.type === 'expect' || step.script)
+    if (scripts[first]?.type === 'expect') {
+      scripts.splice(0, first)
+      scripts[0].useCurrentPrompt = true
     }
     const reloadCwd = term.props.config.restoreTerminalSessionOnReload && this.isRestorable()
       ? term.props.tab._reloadState?.cwd
@@ -319,6 +327,7 @@ export class StartupQueue {
     }
 
     const token = ++this.token
+    this.cancelDelay?.()
     this.expect?.finish(false)
     this.pausedForPassword = null
     this.queue = []
@@ -375,7 +384,7 @@ export class StartupQueue {
     }
   }
 
-  runExpectSteps = (first, addon, send, delay) => {
+  runExpectSteps = (first, addon, send) => {
     const steps = [first]
     while (this.queue[0]?.type === 'expect') steps.push(this.queue.shift())
     // Validate the whole interaction before sending the command that starts it.
@@ -394,25 +403,32 @@ export class StartupQueue {
         steps,
         phase: 'prompt',
         receivedChars: 0,
-        respondAfter: Date.now() + delay,
         waitForShell: this.queue.length > 0,
         finish: (ok) => {
           clearTimeout(timer)
           if (this.expect === state) this.expect = null
           resolve(ok)
         },
-        schedule: (callback = () => {
-          state.finish(false)
-          this.warn?.('Startup Expect timed out. Remaining startup steps were stopped.')
-        }, ms = this.expectTimeoutMs) => {
+        schedule: () => {
           clearTimeout(timer)
-          timer = setTimeout(callback, ms)
+          timer = setTimeout(() => {
+            state.finish(false)
+            const where = state.step ? 'at step ' + state.step.row : 'waiting for the shell'
+            this.warn?.('Startup Expect timed out ' + where + '. Remaining startup steps were stopped.')
+          }, this.expectTimeoutMs)
         }
       }
       this.expect = state
       state.schedule()
       try {
-        send?.(true)
+        if (send) {
+          send(true)
+        } else if (first.useCurrentPrompt && addon.currentPromptLength) {
+          // Shell integration or the initial cd may have already drawn the
+          // prompt while we waited for idle. Only the first actual step can
+          // use that line. Every subsequent step requires fresh output.
+          this.onExpectOutput(addon, addon.currentPromptLength)
+        }
       } catch {
         state.finish(false)
       }
@@ -438,7 +454,6 @@ export class StartupQueue {
     }
     if (state.phase !== 'prompt' || !matches) return
     state.phase = 'matched'
-    const deadline = Math.max(Date.now(), state.respondAfter) + this.expectTimeoutMs
     const respond = () => {
       if (this.expect !== state) return
       const current = addon.matchesExpectPrompt(state.step.prompt, state.receivedChars)
@@ -448,7 +463,6 @@ export class StartupQueue {
       }
       if (current === null) {
         state.resumeResponse = respond
-        state.schedule(undefined, Math.max(0, deadline - Date.now()))
         return
       }
       const { response } = state.step
@@ -456,7 +470,6 @@ export class StartupQueue {
       state.step = state.steps.shift()
       state.phase = state.step ? 'prompt' : state.waitForShell ? 'shell' : 'done'
       state.receivedChars = 0
-      state.respondAfter = 0
       state.schedule()
       try {
         addon._sendData(response + '\r', true)
@@ -466,9 +479,7 @@ export class StartupQueue {
       }
       if (state.phase === 'done') state.finish(true)
     }
-    const delay = state.respondAfter - Date.now()
-    if (delay > 0) state.schedule(respond, delay)
-    else queueMicrotask(respond)
+    queueMicrotask(respond)
   }
 
   cancelExpect = (addon) => {
@@ -487,6 +498,10 @@ export class StartupQueue {
   // was installed. Also check the rendered line using the idle-shell rules.
   onOutputParsed = async (addon) => {
     const state = this.expect
+    if (state && state.addon === addon && (state.phase === 'prompt' || state.phase === 'matched')) {
+      this.onExpectOutput(addon, 0)
+      return
+    }
     if (state && state.addon === addon && state.phase === 'shell' && state.sawOutput) {
       if (!this.hasStartupPrompt) return
       if (state.checkingShell) {
@@ -529,7 +544,16 @@ export class StartupQueue {
       ) {
         if (this.addon?._passwordPromptDetected) this.pauseForPassword(this.addon)
         if (this.pausedForPassword) break
-        const item = this.queue.shift()
+        const item = this.queue[0]
+        if (item.type === 'delayed_script' && item.delay > 0) {
+          const addon = this.addon
+          await this.waitForScriptDelay(item.delay)
+          if (token === this.token && (addon !== this.addon || addon?.disposed)) this.queue = []
+          // Recheck the connection and any password prompt before sending.
+          item.delay = 0
+          continue
+        }
+        this.queue.shift()
         try {
           await this.runItem(item)
         } catch (error) {
@@ -583,8 +607,7 @@ export class StartupQueue {
       ? item
       : !item.startupDirectory && this.queue[0]?.type === 'expect' && this.queue.shift()
     if (expect) {
-      const delay = Math.max(0, Math.min(65535, Number(item.delay) || 0))
-      const ok = await this.runExpectSteps(expect, addon, item.execute, delay)
+      const ok = await this.runExpectSteps(expect, addon, item.execute)
       if (token === this.token && (!ok || addon !== this.addon || addon.disposed)) this.queue = []
       return
     }
@@ -592,7 +615,6 @@ export class StartupQueue {
     if (item.isLast) {
       return
     }
-    await this.sleep(item.delay)
     // Never type the next script into a shell that is still busy. Bounded, so
     // a script that never returns can not block the rest of the queue.
     await this.waitForSettle()

@@ -107,7 +107,7 @@ describe('detectImageCapability：预置标注是第二层', () => {
     const { defaultAIPresets } = await import('../../../src/client/components/ai/ai-presets.js')
     const anthropic = defaultAIPresets.find(p => p.baseURLAI === 'https://api.anthropic.com/v1')
     assert.ok(anthropic.modelAIs.every(m => m.vision === true), 'Anthropic 预置的模型条目应全部标注支持图片')
-    assert.equal(detect({ modelAI: 'claude-haiku-4-5', baseURLAI: 'https://api.anthropic.com/v1' }).source, SOURCE_PRESET)
+    assert.equal(detect({ modelAI: 'claude-haiku-5-5', baseURLAI: 'https://api.anthropic.com/v1' }).source, SOURCE_PRESET)
   })
 })
 

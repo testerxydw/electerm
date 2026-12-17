@@ -35,6 +35,7 @@ import {
 import { decideSessionEnd } from '../session-end.js'
 import { openBookmarkSession } from '../../../common/bookmark-password.js'
 import getSourceBookmark from '../../../common/get-source-bookmark.js'
+import { serialEncoding } from '../../bookmark-form/common/encodes.js'
 
 // Expands \n \t \r \\ and \xHH hex byte escapes, used to let users type
 // control bytes (e.g. \x01 = Ctrl+A) in the serial "closeSequence" field.
@@ -176,6 +177,9 @@ export const socketMixin = {
     // cross the process boundary as part of the SSH connection options.
     delete opts._reloadState
     delete opts.runScripts
+    if (termType === terminalSerialType) {
+      opts.encode = serialEncoding(this.props.tab.encode)
+    }
     if (isLocalType) {
       // The local pty is spawned in this directory (server/session-local.js),
       // so the bookmark value - and, when the bookmark has none, the global
@@ -264,6 +268,12 @@ export const socketMixin = {
     this.clearUserTypeExit()
     this.resetTypedLine()
     this.sessionExit = null
+    // Only SSH shells get a shareToken, and only desktop ports pace output.
+    const flowControlled = desktop && !!r.shareToken
+    term.displayRaw = displayRaw
+    // 本地双轨高亮：stream 轨的构造整体推迟到下方 createHighlightAddon
+    // （重读最新 config + token 防串），此处不再提前挂 KeywordHighlighterAddon，
+    // 否则同一次 init 会挂两份高亮。
     const socket = openSocket(r)
     socket.onclose = this.oncloseSocket
     socket.onerror = this.onerrorSocket

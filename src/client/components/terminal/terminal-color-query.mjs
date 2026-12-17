@@ -157,7 +157,8 @@ export function blendSelectionOverBackground (visibleBackground, selectionColor)
 }
 
 export function buildOscColorResponse (identifier, color, fallbackColor) {
-  const oscColor = colorToOscRgb(color) || colorToOscRgb(fallbackColor)
+  const oscColor = colorToOscRgb(color) ||
+    colorToOscRgb(typeof fallbackColor === 'function' ? fallbackColor() : fallbackColor)
   return oscColor
     ? `${ESC}]${identifier};${oscColor}${ST}`
     : ''
@@ -189,10 +190,11 @@ export function resolveRendererThemeType (hasWebglAddon, rendererTypes) {
 }
 
 export function createRendererThemeConfig (themeConfig = {}, rendererType, visibleBackground) {
+  const clearBackground = visibleBackground ?? themeConfig.background
   return {
     ...themeConfig,
-    background: rendererType === 'webGL' && colorToOscRgb(visibleBackground)
-      ? visibleBackground
+    background: rendererType === 'webGL' && colorToOscRgb(clearBackground)
+      ? clearBackground
       : 'rgba(0,0,0,0)'
   }
 }

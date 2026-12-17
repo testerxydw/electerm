@@ -20,6 +20,7 @@
     "EXT",
     "FORMATS",
     "HOSTS",
+    "LEGACY_PASSWORD",
     "LOG_PREFIX",
     "MAX",
     "MAX_BYTES",

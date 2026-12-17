@@ -247,22 +247,22 @@ export default class Tabs extends Component {
           onClick={this.handleScrollRight}
         />
         {this.renderSessionList(this.getSortedTabs())}
-        {
-          this.renderLayoutMenu()
-        }
       </div>
     )
   }
 
   renderContent () {
-    if (window.store.hasNativeTitleStrip) {
-      return this.renderContentInner()
-    }
-    return (
-      <AppDrag>
+    const { showLayoutMenu, layout } = this.props
+    const content = (
+      <>
+        {showLayoutMenu && <LayoutMenu key={layout} layout={layout} />}
         {this.renderContentInner()}
-      </AppDrag>
+      </>
     )
+    if (window.store.hasNativeTitleStrip) {
+      return content
+    }
+    return <AppDrag>{content}</AppDrag>
   }
 
   renderContentInner () {
@@ -392,17 +392,23 @@ export default class Tabs extends Component {
 
   tabBarProps (extra) {
     const clearsOverlay = this.wcoBarNeedsClearance()
+    const hasWindowControls = !isMacJs && !window.store.isSystemTitleBar && this.shouldRenderWindowControl()
+    const style = { paddingLeft: this.props.tabBarInset }
+    if (clearsOverlay) {
+      style['--wco-controls-width'] = `${getWindowControlsOverlayWidth()}px`
+    } else if (hasWindowControls) {
+      style['--tab-controls-width'] = `${windowControlWidth}px`
+    }
     return {
       className: classNames('tabs', extra, {
         'wco-bar': clearsOverlay,
         'has-corner': !this.props.isMobile &&
           !window.store.hasNativeTitleStrip &&
-          this.shouldRenderWindowControl()
+          this.shouldRenderWindowControl(),
+        'has-layout-menu': this.props.showLayoutMenu && !this.props.isMobile
       }),
       ref: this.tabsRef,
-      style: clearsOverlay
-        ? { '--wco-controls-width': `${getWindowControlsOverlayWidth()}px` }
-        : undefined
+      style
     }
   }
 

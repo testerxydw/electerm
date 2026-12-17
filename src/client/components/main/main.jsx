@@ -7,6 +7,7 @@ import UpdateCheck from './upgrade'
 import SettingModal from '../setting-panel/setting-modal'
 import TextEditor from '../text-editor/text-editor-entry'
 import Sidebar from '../sidebar'
+import { TransferContext } from '../sidebar/transfer-modal'
 import CssOverwrite from '../bg/css-overwrite'
 import UiTheme from './ui-theme'
 import TitleBarOverlay from './title-bar-overlay'
@@ -162,7 +163,6 @@ export default auto(function Index (props) {
     installSrc,
     fileTransfers,
     uiThemeConfig,
-    transferHistory,
     transferToConfirm,
     openResolutionEdit,
     rightPanelTitle,
@@ -203,10 +203,12 @@ export default auto(function Index (props) {
     // in the footer — docked in the right panel it renders there instead
     'qm-pinned': pinnedQuickCommandBar && !quickCommandsInRightPanel,
     fullscreen,
-    // terminal fullscreen keeps the footer visible (rdp/vnc/spice fullscreen
-    // does not: their tab type is excluded above, the footer would cover the
-    // remote desktop)
-    'fs-with-footer': fullscreen && store.inActiveTerminal && !guiRemoteTab,
+    // 终端/文件管理器全屏保留底栏：文件管理器页有传输（进行中或历史）时
+    // 底栏传输进度可见（上游 0f1761df9）；终端页沿用本地口径，但 rdp/vnc/spice
+    // 全屏不保留（底栏会盖住远程桌面）
+    'fs-with-footer': fullscreen && (store.inActiveFileManager
+      ? store.transferCount > 0 || store.transferHistory.length > 0
+      : store.inActiveTerminal && !guiRemoteTab),
     'is-main': !isSecondInstance,
     'is-mobile': store.isMobile,
     'is-desktop': !store.isMobile,
@@ -278,7 +280,6 @@ export default auto(function Index (props) {
   // 传输列表/历史每项只做顶层浅拷贝：Transfer 组件会写 transfer.toPath，
   // 浅拷贝已隔离该写入；深层字段（路径/配置）下游只读
   const copiedTransfer = fileTransfers.map(t => ({ ...t }))
-  const copiedHistory = transferHistory.map(t => ({ ...t }))
   // TransportsActionStore 只关心「谁、是否已初始化/暂停、方向」；
   // 用它做变更键，避免每次渲染对整份传输列表 JSON.stringify
   const fileTransferChanged = copiedTransfer
@@ -296,13 +297,10 @@ export default auto(function Index (props) {
       'isSyncingSetting',
       'leftSidePanelWidth',
       'leftSideBarWidth',
-      'transferTab',
       'sidebarPanelTab',
       'openWidgetsModal'
     ]),
     zoom: config.zoom,
-    fileTransfers: copiedTransfer,
-    transferHistory: copiedHistory,
     upgradeInfo,
     pinned,
     isMobile: store.isMobile,
@@ -422,10 +420,10 @@ export default auto(function Index (props) {
         <div
           id='outside-context'
         >
-          <Sidebar {...sidebarProps} />
-          <Layout
-            store={store}
-          />
+          <TransferContext.Provider value={copiedTransfer}>
+            <Sidebar {...sidebarProps} />
+            <Layout store={store} />
+          </TransferContext.Provider>
         </div>
         <ConfirmModalStore
           transferToConfirm={transferToConfirm}

@@ -152,13 +152,15 @@ export default Store => {
       message.info(e('sshConfigNothingNew'))
       return 0
     }
-    const bookmarksToAdd = fresh.map(t => {
+    // OpenSSH imports create new bookmarks. The editable preview must not
+    // supply either the group membership ID or the database key.
+    const bookmarksToAdd = fresh.map(({ id, _id, ...config }) => {
       return {
         term: 'xterm-256color',
         id: uid(),
         type: 'ssh',
         color: '#0088cc',
-        ...t,
+        ...config,
         [sourceField]: sshConfigSource
       }
     })

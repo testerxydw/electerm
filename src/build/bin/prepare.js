@@ -5,6 +5,7 @@
 const pack = require('../../../package.json')
 const os = require('os')
 const { resolve } = require('path')
+const polyfills = require('./inject-polyfills')
 const { version } = pack
 const { mkdir, rm, exec, echo, cp } = require('shelljs')
 const dir = 'dist/v' + version
@@ -38,7 +39,7 @@ mkdir('-p', 'dist/latest')
 cp('-r', 'src/app', 'work/')
 // Legacy builds (Electron < 25: the 22.3.27 jobs) get their shims injected
 // here, into work/app only. Modern builds copy src/app as-is.
-require('./inject-polyfills').main()
+polyfills.main()
 rm('-rf', 'work/app/user-config.json')
 rm('-rf', 'work/app/localstorage.json')
 rm('-rf', 'work/app/nohup.out')
@@ -63,6 +64,13 @@ require('./prune-node-modules').main()
 rm('-rf', 'node_modules/cpu-features')
 rm('-rf', 'work/app/node_modules/cpu-features')
 
+// Windows node-pty：ConPTY 预构建归位 + 删旧版兼容外的多余产物。
+// 平台 js/测试文件清理已收口在 prune-node-modules.js，这里只做 Windows 特有步骤。
+if (isWin) {
+  if (polyfills.electronMajorVersion() >= polyfills.LEGACY_MAJOR) {
+    require('./prepare-windows-pty')(resolve('work/app/node_modules/node-pty'), process.arch)
+  }
+}
 // yarn auto clean
 cp('-r', 'src/build/bin/.yarnclean', 'work/app/')
 exec(`cd work/app && yarn generate-lock-entry > yarn.lock && yarn autoclean --force && cd ${cwd}`)

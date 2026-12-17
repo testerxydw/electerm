@@ -200,9 +200,13 @@ describe('P1-2 契约①：辅助模块纯逻辑化 + import 归属', () => {
     )
   })
 
-  test('isEqual 留宿主（themeChanged 仍用），pick 不回潮（宿主与两个辅助模块）', () => {
+  test('isEqual 留宿主（themeConfig 比较仍用），pick 不回潮（宿主与两个辅助模块）', () => {
     assert.match(HOST, /import \{ isEqual \} from 'lodash-es'/, '宿主 isEqual import 不在')
-    assert.match(HOST, /const themeChanged = !isEqual\(/, '宿主 isEqual 的消费点不在')
+    // themeConfig 比较是 isEqual 的唯一消费点。旧写法 `const themeChanged =
+    // !isEqual(...)` 已被上游 547e7151f（widget onThemeApply）收成内联 if，
+    // 上游 6aa28ec0→9fdfa9c51 的宿主也是同一形态。
+    assert.match(HOST, /isEqual\(this\.props\.themeConfig, prevProps\.themeConfig\)/,
+      '宿主 isEqual 的消费点不在')
     for (const [name, src] of [['terminal.jsx', HOST], ['term-box-observer.js', OBS], ['term-highlight-track.js', HL]]) {
       assert.doesNotMatch(src, /\bpick\b/, `${name} 出现 pick（lodash pick 治理不许回潮）`)
     }

@@ -147,10 +147,16 @@ describe('P1-3 契约③：B 类逐字留在 main.jsx（关键 token 抽查）',
   test('浅拷贝族 + 底栏派生 + guiRemoteTab', () => {
     assert.match(MAIN, /const upgradeInfo = \{ \.\.\.store\.upgradeInfo \}/, 'upgradeInfo 浅拷贝不在')
     assert.match(MAIN, /const copiedTransfer = fileTransfers\.map\(t => \(\{ \.\.\.t \}\)\)/, 'copiedTransfer 浅拷贝不在')
-    assert.match(MAIN, /const copiedHistory = transferHistory\.map\(t => \(\{ \.\.\.t \}\)\)/, 'copiedHistory 浅拷贝不在')
+    // copiedHistory 随上游 0f1761df9 退役：传输历史弹窗改写为 auto 组件直读
+    // window.store.transferHistory（自带追踪），Sidebar 不再经 sidebarProps 收历史，
+    // main.jsx 的浅拷贝历史通道整个消失。这里锁「退役后不许再出现双通道」。
+    assert.doesNotMatch(MAIN, /copiedHistory/, 'copiedHistory 已随上游 0f1761df9 退役，不许回潮')
     assert.match(MAIN, /const fileTransferChanged = copiedTransfer/, '变更键派生不在')
     assert.match(MAIN, /const guiRemoteTab = \[/, 'guiRemoteTab 派生不在')
-    assert.match(MAIN, /'fs-with-footer': fullscreen && store\.inActiveTerminal && !guiRemoteTab/, 'fs-with-footer 改写不在')
+    // 上游 0f1761df9：文件管理器页全屏时有传输（进行中或历史）才保留底栏；
+    // 本地 #4539 系口径 rdp/vnc/spice 全屏仍不保留（!guiRemoteTab）
+    assert.match(MAIN, /'fs-with-footer': fullscreen && \(store\.inActiveFileManager/, 'fs-with-footer 改写不在')
+    assert.match(MAIN, /: store\.inActiveTerminal && !guiRemoteTab/, 'rdp/vnc/spice 全屏不保留底栏的本地口径不在')
     assert.match(MAIN, /const bottomStack = resolveBottomStack\(/, 'bottomStack 派生不在')
     for (const v of ['--below-footer-h', '--below-monitor-h', '--bottom-reserved-h']) {
       assert.ok(MAIN.includes(`'${v}'`), `CSS 变量 ${v} 不在`)

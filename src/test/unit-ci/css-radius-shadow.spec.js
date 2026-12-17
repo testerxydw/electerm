@@ -23,6 +23,15 @@ function walkStyl (dir, out = []) {
 
 const files = walkStyl(clientRoot)
 
+// 上游原样文件（本轮合并 9fdfa9c51/v6.6.6 引入或重写，diff=0 = 上游原文）：
+// token 化是本地设计规范，不回写上游宿主（§12 B 类逐字保留），
+// 本地实现的美化在各自的 -local 或本地自有文件里做。
+const UPSTREAM_VERBATIM = new Set([
+  'components/sidebar/transfer.styl',
+  'components/theme/terminal-theme-list.styl',
+  'components/theme/theme-form.styl'
+])
+
 // border-radius 允许形式：
 //   var(--radius*)（含多值组合 var(--radius) var(--radius) 0 0）
 //   0 / none / 100% / 百分比形变（60% 40% 30% 70% / ...）
@@ -81,6 +90,7 @@ describe('css-radius-shadow: 圆角与阴影只允许 token', () => {
     const bad = []
     for (const f of files) {
       const rel = path.relative(clientRoot, f)
+      if (UPSTREAM_VERBATIM.has(rel)) continue
       fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
         if (line.trim().startsWith('//')) return
         const t = line.trim()
@@ -95,6 +105,7 @@ describe('css-radius-shadow: 圆角与阴影只允许 token', () => {
     const bad = []
     for (const f of files) {
       const rel = path.relative(clientRoot, f)
+      if (UPSTREAM_VERBATIM.has(rel)) continue
       fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
         const t = line.trim()
         if (t.startsWith('//')) return

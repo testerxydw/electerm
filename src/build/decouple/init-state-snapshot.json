@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "sourceFile": "src/client/store/init-state.js",
-  "generatedFromCommit": "03de9d86a3acb5da580621783684607989c0d955",
-  "sourceSha256": "0cef707eb8cfbadcde7289596bba86e37706228bf5552f4905002eb5dd0c6ca7",
-  "note": "init-state 外提前的基线：返回对象全部键（有序）+ 每键初始化表达式文本（注释行已剥除）。localKeys 是外提到 init-state-local.js 的 A 类纯追加键。重构后契约 spec 只比键集合（顺序可变），A 类表达式与 init-state-local.js 逐字比对。 2026-12-10：上游 afe2db62b 合并后 layoutSplits 进 init-state.js（上游键，+1）；本地 splitRatios 删除，改由上游 layoutSplits 承载分屏比例（-1 A 类键）。",
-  "keyCount": 150,
+  "generatedFromCommit": "9fdfa9c51280b00149687bfc2fced62ca8e66e33",
+  "sourceSha256": "0cb92146d4c5cdac95bf9833be250b4a6330ea857e4dea97e5631beacbba1c7a",
+  "note": "init-state 外提前的基线：返回对象全部键（有序）+ 每键初始化表达式文本（注释行已剥除）。localKeys 是外提到 init-state-local.js 的 A 类纯追加键。重构后契约 spec 只比键集合（顺序可变），A 类表达式与 init-state-local.js 逐字比对。 2026-12-16：上游 9fdfa9c51（v6.6.6）合并后 themePreview / splitPaneFocus / widgetTheme 进 init-state.js（上游键，+3）；上游 0f1761df9 删 pauseAllTransfer（-1），150→152 键。",
+  "keyCount": 152,
   "localKeyCount": 19,
   "localKeys": [
     "closedTabs",
@@ -34,7 +34,6 @@
     "loadTime",
     "lastDataUpdateTime",
     "tabs",
-    "closedTabs",
     "activeTabId",
     "history",
     "sshConfigs",
@@ -44,8 +43,8 @@
     "profiles",
     "bookmarkGroups",
     "_config",
-    "_configVersion",
     "terminalThemes",
+    "themePreview",
     "itermThemes",
     "currentBookmarkGroupId",
     "expandedKeys",
@@ -60,29 +59,16 @@
     "workspaceSaveModalVisible",
     "selectedSessions",
     "sessionModalVisible",
-    "sessionInfoMap",
-    "recState",
     "_batchInputSelectedTabIds",
-    "broadcast",
-    "broadcastPickerOpen",
-    "broadcastPickerMode",
     "aiConfigs",
     "aiChatHistory",
     "agentRunning",
-    "agentTainted",
-    "agentTaintedServer",
-    "agentTaintedTool",
-    "aiMcpTaintLog",
-    "mcpExternalTools",
-    "mcpExternalToolMeta",
-    "mcpServerStates",
     "aiAutoCompress",
     "aiContextInfo",
-    "pendingAiPrompt",
     "currentChatSessionId",
     "showChatSessions",
+    "splitPaneFocus",
     "fileOperation",
-    "pauseAllTransfer",
     "transferTab",
     "transferHistory",
     "fileTransfers",
@@ -99,7 +85,6 @@
     "terminalInfoProps",
     "rightPanelVisible",
     "rightPanelTab",
-    "rightPanelMonitor",
     "rightPanelPinned",
     "cmdHistoryInRightPanel",
     "quickCommandsInRightPanel",
@@ -158,8 +143,6 @@
     "installSrc",
     "widgetLogPath",
     "showSshConfigModal",
-    "showAuditCenter",
-    "showWindtermImportModal",
     "bookmarkExport",
     "batchInputs",
     "innerWidth",
@@ -172,11 +155,30 @@
     "tabsHeight",
     "widgets",
     "widgetInstances",
+    "widgetTheme",
     "autoRunWidgets",
     "credentialProviderName",
     "openMoveModal",
     "moveItem",
     "moveItemIsGroup",
+    "closedTabs",
+    "_configVersion",
+    "sessionInfoMap",
+    "recState",
+    "broadcast",
+    "broadcastPickerOpen",
+    "broadcastPickerMode",
+    "agentTainted",
+    "agentTaintedServer",
+    "agentTaintedTool",
+    "aiMcpTaintLog",
+    "mcpExternalTools",
+    "mcpExternalToolMeta",
+    "mcpServerStates",
+    "pendingAiPrompt",
+    "rightPanelMonitor",
+    "showAuditCenter",
+    "showWindtermImportModal",
     "moveItemIds"
   ],
   "entries": [
@@ -202,10 +204,6 @@
     },
     {
       "key": "tabs",
-      "value": "[]"
-    },
-    {
-      "key": "closedTabs",
       "value": "[]"
     },
     {
@@ -245,12 +243,12 @@
       "value": "{}"
     },
     {
-      "key": "_configVersion",
-      "value": "0"
-    },
-    {
       "key": "terminalThemes",
       "value": "[]"
+    },
+    {
+      "key": "themePreview",
+      "value": "null"
     },
     {
       "key": "itermThemes",
@@ -309,28 +307,8 @@
       "value": "false"
     },
     {
-      "key": "sessionInfoMap",
-      "value": "{}"
-    },
-    {
-      "key": "recState",
-      "value": "{}"
-    },
-    {
       "key": "_batchInputSelectedTabIds",
       "value": "new Set()"
-    },
-    {
-      "key": "broadcast",
-      "value": "{\n      on: false,\n      sourceTabId: '',\n      targets: [],\n      blocked: null\n    }"
-    },
-    {
-      "key": "broadcastPickerOpen",
-      "value": "false"
-    },
-    {
-      "key": "broadcastPickerMode",
-      "value": "'continuous'"
     },
     {
       "key": "aiConfigs",
@@ -345,43 +323,11 @@
       "value": "false"
     },
     {
-      "key": "agentTainted",
-      "value": "false"
-    },
-    {
-      "key": "agentTaintedServer",
-      "value": "''"
-    },
-    {
-      "key": "agentTaintedTool",
-      "value": "''"
-    },
-    {
-      "key": "aiMcpTaintLog",
-      "value": "[]"
-    },
-    {
-      "key": "mcpExternalTools",
-      "value": "[]"
-    },
-    {
-      "key": "mcpExternalToolMeta",
-      "value": "{}"
-    },
-    {
-      "key": "mcpServerStates",
-      "value": "[]"
-    },
-    {
       "key": "aiAutoCompress",
       "value": "ls.getItem(aiAutoCompressLsKey) === 'true'"
     },
     {
       "key": "aiContextInfo",
-      "value": "null"
-    },
-    {
-      "key": "pendingAiPrompt",
       "value": "null"
     },
     {
@@ -393,12 +339,12 @@
       "value": "false"
     },
     {
-      "key": "fileOperation",
-      "value": "fileOperationsMap.cp"
+      "key": "splitPaneFocus",
+      "value": "null"
     },
     {
-      "key": "pauseAllTransfer",
-      "value": "false"
+      "key": "fileOperation",
+      "value": "fileOperationsMap.cp"
     },
     {
       "key": "transferTab",
@@ -463,10 +409,6 @@
     {
       "key": "rightPanelTab",
       "value": "'ai'"
-    },
-    {
-      "key": "rightPanelMonitor",
-      "value": "false"
     },
     {
       "key": "rightPanelPinned",
@@ -701,14 +643,6 @@
       "value": "false"
     },
     {
-      "key": "showAuditCenter",
-      "value": "false"
-    },
-    {
-      "key": "showWindtermImportModal",
-      "value": "false"
-    },
-    {
       "key": "bookmarkExport",
       "value": "null"
     },
@@ -757,6 +691,10 @@
       "value": "[]"
     },
     {
+      "key": "widgetTheme",
+      "value": "null"
+    },
+    {
       "key": "autoRunWidgets",
       "value": "[]"
     },
@@ -774,6 +712,78 @@
     },
     {
       "key": "moveItemIsGroup",
+      "value": "false"
+    },
+    {
+      "key": "closedTabs",
+      "value": "[]"
+    },
+    {
+      "key": "_configVersion",
+      "value": "0"
+    },
+    {
+      "key": "sessionInfoMap",
+      "value": "{}"
+    },
+    {
+      "key": "recState",
+      "value": "{}"
+    },
+    {
+      "key": "broadcast",
+      "value": "{\n      on: false,\n      sourceTabId: '',\n      targets: [],\n      blocked: null\n    }"
+    },
+    {
+      "key": "broadcastPickerOpen",
+      "value": "false"
+    },
+    {
+      "key": "broadcastPickerMode",
+      "value": "'continuous'"
+    },
+    {
+      "key": "agentTainted",
+      "value": "false"
+    },
+    {
+      "key": "agentTaintedServer",
+      "value": "''"
+    },
+    {
+      "key": "agentTaintedTool",
+      "value": "''"
+    },
+    {
+      "key": "aiMcpTaintLog",
+      "value": "[]"
+    },
+    {
+      "key": "mcpExternalTools",
+      "value": "[]"
+    },
+    {
+      "key": "mcpExternalToolMeta",
+      "value": "{}"
+    },
+    {
+      "key": "mcpServerStates",
+      "value": "[]"
+    },
+    {
+      "key": "pendingAiPrompt",
+      "value": "null"
+    },
+    {
+      "key": "rightPanelMonitor",
+      "value": "false"
+    },
+    {
+      "key": "showAuditCenter",
+      "value": "false"
+    },
+    {
+      "key": "showWindtermImportModal",
       "value": "false"
     },
     {

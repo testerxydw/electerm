@@ -38,6 +38,7 @@ import {
   normalizeConflictPolicy
 } from '../common/mcp-transfer-guard.js'
 import confirmMcpTransfer from '../components/common/mcp-transfer-approval.jsx'
+import { prepareZmodem, startZmodem } from './mcp-zmodem.js'
 
 // Dangerous props that must not be accepted from MCP/AI tool calls.
 // Shared with src/client/store/tab.js and the quick connect parser so the
@@ -311,11 +312,12 @@ export default Store => {
           break
 
         // Zmodem (trzsz/rzsz) operations
-        case 'zmodem_upload':
-          result = store.mcpZmodemUpload(args)
+        case 'prepare_zmodem':
+          result = await prepareZmodem(args)
           break
+        case 'zmodem_upload':
         case 'zmodem_download':
-          result = store.mcpZmodemDownload(args)
+          result = await startZmodem(toolName === 'zmodem_upload' ? 'upload' : 'download', args, transferPolicy)
           break
 
         // Settings operations
@@ -1649,6 +1651,7 @@ export default Store => {
   Store.prototype.mcpSftpTransferHistory = function () {
     return deepCopy(window.store.transferHistory)
   }
+
 
   // ==================== Zmodem (trzsz/rzsz) APIs ====================
 
