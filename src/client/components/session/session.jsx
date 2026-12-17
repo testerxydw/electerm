@@ -16,7 +16,6 @@ import {
 } from 'antd'
 import { pick } from 'lodash-es'
 import classnames from 'classnames'
-import copy from 'json-deep-copy'
 import {
   paneMap,
   terminalRdpType,
@@ -363,7 +362,6 @@ export default class SessionWrapper extends Component {
       : 'terms-box hide'
     // 本地 T4-b：终端内容区尺寸由 flex/CSS 决定（.term-wrap 定位 inset 0），
     // 不再用 JS 计算的 width/height 传参；上游 41e2502ca 起仍走内联 px，不吸收。
-    const themeConfig = copy(window.store.getThemeConfig())
     const logName = sanitizeFilename(`${tab.title ? tab.title + '_' : ''}${tab.host ? tab.host + '_' : ''}${tab.id}`)
     const pops = {
       ...this.props,

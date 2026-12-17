@@ -1652,7 +1652,6 @@ export default Store => {
     return deepCopy(window.store.transferHistory)
   }
 
-
   // ==================== Zmodem (trzsz/rzsz) APIs ====================
 
   Store.prototype.mcpZmodemUpload = function (args) {

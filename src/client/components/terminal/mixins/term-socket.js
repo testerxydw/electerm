@@ -268,8 +268,6 @@ export const socketMixin = {
     this.clearUserTypeExit()
     this.resetTypedLine()
     this.sessionExit = null
-    // Only SSH shells get a shareToken, and only desktop ports pace output.
-    const flowControlled = desktop && !!r.shareToken
     term.displayRaw = displayRaw
     // 本地双轨高亮：stream 轨的构造整体推迟到下方 createHighlightAddon
     // （重读最新 config + token 防串），此处不再提前挂 KeywordHighlighterAddon，
