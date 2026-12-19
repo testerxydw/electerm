@@ -6,7 +6,7 @@
 import { CloseOutlined } from '@ant-design/icons'
 import { ConfigProvider } from 'antd'
 import classnames from 'classnames'
-import React, { useEffect } from 'react'
+import React, { useEffect, useLayoutEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import './modal.styl'
 
@@ -45,12 +45,25 @@ export default function Modal (props) {
     wrapClassName,
     children,
     footer,
+    nativeDialog = false,
     maskClosable = true,
     onCancel
   } = props
 
   const hasBody = !isEmptyNode(children)
   const hasFooter = !isEmptyNode(footer)
+  const dialog = useRef(null)
+  const Wrapper = nativeDialog ? 'dialog' : 'div'
+
+  // Keep the terminal inert until the dialog closes, even if it tries to
+  // reclaim focus. close() restores the element focused before showModal().
+  useLayoutEffect(() => {
+    if (!open || !nativeDialog) return
+    const node = dialog.current
+    node.showModal()
+    node.querySelector('.custom-modal-ok-btn')?.focus()
+    return () => node.close()
+  }, [open, nativeDialog])
 
   function handleMaskClick (e) {
     if (e.target === e.currentTarget && maskClosable && onCancel) {
@@ -69,7 +82,7 @@ export default function Modal (props) {
   // ("Rendered more hooks than during the previous render") the first time a
   // caller flips `open` from false to true.
   useEffect(() => {
-    if (!open) return
+    if (!open || nativeDialog) return
 
     const handleKeyDown = (e) => {
       // A focused Ant Design dialog handles its own Cancel/OK shortcuts.
@@ -90,13 +103,13 @@ export default function Modal (props) {
       }
     }
 
-    // Capture 阶段（第三参数 true）是必须的：焦点常落在 xterm 的隐藏 TEXTAREA 上，
-    // 它的既有 keydown 处理会在 target 阶段 stopPropagation，注册在冒泡阶段的
-    // document 监听收不到 Escape，Modal.confirm 的 Esc 就关不掉。挂到 capture
-    // 阶段后事件在到达目标前先由弹层处理；remove 必须带同样的 true 才注销得掉。
+    // 合并口径：本地 capture 阶段注册（xterm 隐藏 TEXTAREA 会在 target 阶段
+    // stopPropagation，冒泡阶段的 document 监听收不到 Escape——见
+    // modal-esc-capture.spec.js 与 self-test 实机判据）叠加上游的
+    // nativeDialog 跳过分支与 ant-modal 防双响应。remove 必须带同样的 true。
     document.addEventListener('keydown', handleKeyDown, true)
     return () => document.removeEventListener('keydown', handleKeyDown, true)
-  }, [open, onCancel])
+  }, [open, onCancel, nativeDialog])
 
   if (!open) {
     return null
@@ -122,7 +135,14 @@ export default function Modal (props) {
   )
 
   return (
-    <div className={cls} style={modalStyle}>
+    <Wrapper
+      ref={dialog}
+      className={cls}
+      style={modalStyle}
+      onKeyDown={nativeDialog ? e => e.stopPropagation() : undefined}
+      onCancel={nativeDialog ? handleClose : undefined}
+      aria-label={nativeDialog ? title : undefined}
+    >
       <div
         className='custom-modal-mask'
         onClick={handleMaskClick}
@@ -156,7 +176,7 @@ export default function Modal (props) {
           )}
         </div>
       </div>
-    </div>
+    </Wrapper>
   )
 }
 

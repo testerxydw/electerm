@@ -92,10 +92,15 @@ describe('T4-b: 终端内容区改由 flex 铺满', () => {
 
   test('分栏比例用实测分母（反向：布局 props / computeHeight 回潮）', () => {
     const src = load(SESSION)
-    const m = src.match(/onSplitResize = \(sizes\) => \{[\s\S]*?\n {2}\}/)
-    assert.ok(m, 'onSplitResize 存在')
-    assert.ok(m[0].includes('clientWidth') && m[0].includes('clientHeight'), '按 splitter 实测宽高')
+    // 上游 578dc4870 把 antd Splitter 换成 DragHandle：比例更新走 updateSplit，
+    // 分母（clamp 用）由 splitContentHeight getter 提供 —— 它读 .term-sftp-box
+    // 实测 clientHeight（computeHeight 算高链已删，T4 口径：DOM 实测）。
+    const m = src.match(/get splitContentHeight \(\) \{[\s\S]*?\n {2}\}/)
+    assert.ok(m, 'splitContentHeight getter 存在')
+    assert.ok(m[0].includes('clientHeight'), '按 .term-sftp-box 实测高')
     assert.ok(!m[0].includes('computeHeight'), '仍用 computeHeight 当分母')
+    const h = src.match(/onResize=\{\(value, finished\) => this\.updateSplit\(\{ size: reverse \? 100 - value : value \}, finished\)\}/)
+    assert.ok(h, 'DragHandle onResize 接 updateSplit（比例持久化走上游骨架）')
   })
 
   test('.terms-box 有实际尺寸：非分栏吃满、分栏由面板给高（反向：回到 JS px）', () => {

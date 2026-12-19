@@ -59,6 +59,7 @@ export default {
   keepaliveInterval: 10000,
   backspaceMode: '^?',
   shiftEnterMode: '\\n',
+  sftpFileSizeUnit: 'si',
   showHiddenFilesOnSftpStart: true,
   terminalInfos: [
     'uptime',
@@ -104,8 +105,10 @@ export default {
   switchTabOnHover: false,
   disableTabIndex: false,
   onlyShowTitleInTab: false,
+  unseenTabOutput: 'temporary',
   useTerminalControlledTitle: false,
   disableShortcutBar: false,
+  terminalBell: 'tabIcon',
   autoDistributeTabsWhenLayoutChange: false,
   // 关掉某窗格最后一个 tab 后自动收起该空窗格（布局降级 + 窗格重排）
   autoCloseEmptyPane: false,

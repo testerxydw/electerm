@@ -380,11 +380,12 @@ export default function AIBookmarkForm (props) {
         {renderQuickConnectBtn()}
         <Button
           type='primary'
+          icon={<CheckOutlined />}
           onClick={handleConfirm}
           loading={!!confirmProgress}
           disabled={!!confirmProgress}
         >
-          <CheckOutlined /> {e('confirm')}
+          {e('submit')}
         </Button>
       </div>
     ),

@@ -41,8 +41,10 @@ const BLOCK = path.join(ROOT, 'client/common/untrusted-block.js')
 // 2026-12-04 合并上游 ee8f16af："Add bookmark editing to the built-in AI agent"
 // 带进 get_bookmark_edit_schema / edit_bookmark / list_bookmark_groups 三个纯新增
 // 工具（executeToolCall 同步有 case，已由下面的逐名断言覆盖）。41 -> 44。
+// 2026-12-19 合并上游 ff55b9f15：c104e4009 新增 delete_bookmarks（批量删书签，
+// 带确认流）。44 -> 45。
 // 断言口径没有放宽：仍是 `agentTools.length === BUILTIN_COUNT` + 名字集合无重复。
-const BUILTIN_COUNT = 44
+const BUILTIN_COUNT = 45
 
 let mod = null
 let toolsSandbox = null

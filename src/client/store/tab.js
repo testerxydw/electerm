@@ -10,7 +10,7 @@ import {
   maxHistory,
   isShellSessionTab
 } from '../common/constants'
-import { refs, refsTabs, sharedSshRequests } from '../components/common/ref'
+import { refs, sharedSshRequests } from '../components/common/ref'
 import { clearSessionInfo } from '../common/session-bar-data'
 import message from '../components/common/message'
 import * as ls from '../common/safe-local-storage'
@@ -27,6 +27,9 @@ import { publishTabEvent } from '../common/widget-tab-events'
 // P2 批次3：本地 tab 方法外提到 ./tab-local.js（安装器 + pushClosedTab/closeTabsBatch 复用）
 // 本文件 installer 末尾一行 `extendTabLocalApis(Store)` 完成挂载；方法体在那边
 import { closeTabsBatch, extendTabLocalApis, pushClosedTab } from './tab-local.js'
+// 上游 #4899：响铃桌面通知（Electron 会给 tag 加 origin，限长 64 字符）
+import { bellAttention, bellNotifyAllowed } from '../common/tab-bell'
+import createTitle from '../common/create-title'
 
 // 批量输入目标兜底：优先当前 tab（须为 shell 会话 tab），否则取第一个 shell
 // tab；无 shell tab 返回空串（选中集允许为空，执行端遍历为 no-op）
@@ -833,25 +836,50 @@ export default Store => {
     store._batchInputSelectedTabIds.add(store.activeTabId)
   })
 
+  // The header can remount during a layout change. Keep its lock and the
+  // four-second activity signal read by MCP with the live session instead.
   Store.prototype.notifyTabOnData = function (tabId) {
-    const tab = refsTabs.get('tab-' + tabId)
-    if (tab) {
-      tab.notifyOnData()
+    const { tabActivity, tabs } = window.store
+    const current = tabActivity.get(tabId)
+    if (current?.type === 'password' || !tabs.some(t => t.id === tabId)) return
+    clearTimeout(current?.timer)
+    const timer = setTimeout(() => tabActivity.delete(tabId), 4000)
+    tabActivity.set(tabId, { type: 'feed', timer })
+  }
+
+  // The terminal in a tab rang the bell (BEL). Shows a bell icon on the tab
+  // when it is not shown and, if the terminalBell setting asks for it, a
+  // desktop notification when electerm is not focused; clicking the
+  // notification brings the window back on that tab.
+  Store.prototype.notifyTabBell = function (tabId) {
+    const { store } = window
+    const tab = store.tabs.find(t => t.id === tabId)
+    if (!tab) {
+      return
+    }
+    const { mark, desktop } = bellAttention({
+      mode: store._config.terminalBell,
+      visible: store[`activeTabId${tab.batch}`] === tabId,
+      windowFocused: document.hasFocus()
+    })
+    if (mark) {
+      store.ringingTabIds.add(tabId)
+    }
+    if (desktop && window.Notification?.permission === 'granted' && bellNotifyAllowed(tabId)) {
+      showBellNotification(tab)
     }
   }
 
   Store.prototype.notifyTabPasswordPrompt = function (tabId) {
-    const tab = refsTabs.get('tab-' + tabId)
-    if (tab) {
-      tab.notifyPasswordPrompt()
-    }
+    const { tabActivity, tabs } = window.store
+    if (!tabs.some(t => t.id === tabId)) return
+    clearTimeout(tabActivity.get(tabId)?.timer)
+    tabActivity.set(tabId, { type: 'password' })
   }
 
   Store.prototype.clearTabPasswordPrompt = function (tabId) {
-    const tab = refsTabs.get('tab-' + tabId)
-    if (tab) {
-      tab.clearPasswordPrompt()
-    }
+    const { tabActivity } = window.store
+    if (tabActivity.get(tabId)?.type === 'password') tabActivity.delete(tabId)
   }
 
   Store.prototype.remoteList = function (tabId) {
@@ -875,4 +903,30 @@ export default Store => {
   // 完成，宿主之外的调用方（main.jsx 的 online 监听、右键菜单 handler）拿到
   // 的 store 实例上这些方法必须已经存在。
   extendTabLocalApis(Store)
+}
+
+// Electron prepends the origin to the tag. Windows rejects the resulting
+// toast ID above 64 characters. Tab numbers are unique within one window.
+const bellTagPrefix = 'bell-' + uid() + '-'
+
+// createTitle masks the host when hideIP is on.
+function showBellNotification (tab) {
+  try {
+    const notice = new window.Notification('electerm', {
+      body: '\u{1F514} ' + createTitle(tab),
+      // One notification per tab on screen: a newer bell replaces the older.
+      tag: bellTagPrefix + tab.tabCount
+    })
+    notice.onclick = () => {
+      // The web app has no such IPC function: ignore the failure there.
+      Promise.resolve(window.pre?.runGlobalAsync?.('focusWindow')).catch(() => {})
+      window.focus()
+      const current = window.store.tabs.find(t => t.id === tab.id)
+      if (current) {
+        window.store.clickTab(current.id, current.batch)
+      }
+    }
+  } catch {
+    // Some mobile browsers expose Notification but reject its constructor.
+  }
 }

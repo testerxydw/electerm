@@ -296,6 +296,7 @@ export default auto(function Index (props) {
       'settingItem',
       'isSyncingSetting',
       'leftSidePanelWidth',
+      'maxLeftSidePanelWidth',
       'leftSideBarWidth',
       'sidebarPanelTab',
       'openWidgetsModal'
@@ -331,6 +332,7 @@ export default auto(function Index (props) {
     rightPanelVisible: store.rightPanelVisible,
     rightPanelPinned: store.rightPanelPinned,
     rightPanelWidth: store.rightPanelWidth,
+    maxRightPanelWidth: store.maxRightPanelWidth,
     title: rightPanelTitle,
     rightPanelTab,
     isMobile: store.isMobile,

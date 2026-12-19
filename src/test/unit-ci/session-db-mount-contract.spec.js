@@ -193,19 +193,21 @@ describe('P1-8 契约③：B 类改动逐字留在宿主（T3 flex 重构主体�
       'renderSftp 未消费 calcSftpWidth'
     )
     assert.match(HOST, /<div className=\{classnames\('sftp-pane-wrap', cls\)\}>/, 'sftp-pane-wrap classnames 改写不在')
-    assert.match(HOST, /return direction === 'leftRight' \? size2 \* width \/ 100 : width/, 'calcSftpWidth 返回形态漂移')
+    // 上游 578dc4870：Splitter→DragHandle，宽度收缩交给 .session-panel flexBasis，
+    // calcSftpWidth 退化为「非分栏吃满容器宽」的透传（本地 T3 口径：JS 不算宽）。
+    assert.match(HOST, /calcSftpWidth = \(\) => \{\s*\n\s*return this\.props\.width\s*\n\s*\}/, 'calcSftpWidth 返回形态漂移')
   })
 
-  test('onSplitResize 实测分母（splitter clientWidth/Height）', () => {
+  test('分屏骨架接上游 DragHandle：updateSplit/splitContentHeight 实测分母', () => {
     assert.match(
       HOST,
-      /splitter\?\.clientWidth \|\| this\.props\.width/,
-      'onSplitResize 实测宽不在'
+      /get splitContentHeight \(\) \{[\s\S]*?clientHeight/,
+      'splitContentHeight 实测高不在（比例 clamp 分母必须是 DOM 实测）'
     )
     assert.match(
       HOST,
-      /splitter\?\.clientHeight \|\| this\.props\.height/,
-      'onSplitResize 实测高不在'
+      /onResize=\{\(value, finished\) => this\.updateSplit\(\{ size: reverse \? 100 - value : value \}, finished\)\}/,
+      'DragHandle onResize 未接 updateSplit'
     )
   })
 })

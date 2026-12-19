@@ -250,6 +250,7 @@ export const contextMenuMixin = {
   askUserConfirm () {
     Modal.confirm({
       title: e('paste'),
+      nativeDialog: true,
       content: (
         <div>
           <p>{e('paste')}:</p>

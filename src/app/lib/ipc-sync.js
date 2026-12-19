@@ -22,6 +22,7 @@ const {
 const _ = require('./lodash.js')
 const { requiresPassword } = require('./auth')
 const { getStorageKey } = require('./storage-key')
+const { openInBrowser } = require('./nav-guard')
 const widgetLoader = require('../widgets/load-widget')
 
 const isMaximized = () => {
@@ -70,7 +71,7 @@ module.exports = {
     shell.showItemInFolder(href)
   },
   openExternal: (url) => {
-    shell.openExternal(url)
+    openInBrowser(shell, url)
   },
   getArgs: () => {
     return globalState.get('rawArgs')

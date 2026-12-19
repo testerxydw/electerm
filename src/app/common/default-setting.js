@@ -47,6 +47,7 @@ module.exports = exports.default = {
   keepaliveInterval: 10000,
   backspaceMode: '^?',
   shiftEnterMode: '\\n',
+  sftpFileSizeUnit: 'si',
   showHiddenFilesOnSftpStart: true,
   terminalInfos: [
     'uptime',
@@ -97,7 +98,9 @@ module.exports = exports.default = {
   switchTabOnHover: false,
   autoDistributeTabsWhenLayoutChange: false,
   disableShortcutBar: false,
+  terminalBell: 'tabIcon',
   onlyShowTitleInTab: false,
+  unseenTabOutput: 'temporary',
   disableConfirmForLargeClipboardContent: false,
   doubleClickToOpenBookmark: false,
   // getConfig() 以本文件作为 config.leftSideBarIcons 的初值，新装用户读到的是

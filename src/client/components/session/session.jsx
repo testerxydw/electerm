@@ -7,13 +7,12 @@ import Term from '../terminal/terminal.jsx'
 // 查找条由 SessionControl 内联挂载 term-search-local.jsx（本地 L3 fork），
 // 上游 term-search.jsx 保持上游基线原文，不在此重复实例化。
 import Sftp from '../sftp/sftp-entry'
+import { minSftpHeight } from '../sftp/list-table-ui'
 import {
   FullscreenOutlined
 } from '@ant-design/icons'
-import {
-  Tooltip,
-  Splitter
-} from 'antd'
+import { Tooltip } from 'antd'
+import { getItemJSON, setItemJSON } from '../../common/safe-local-storage'
 import { pick } from 'lodash-es'
 import classnames from 'classnames'
 import {
@@ -31,6 +30,7 @@ import { terminalDatabaseType } from '../../common/db-constants'
 import DbSessionMount from '../database/db-session-mount.jsx'
 // <<< local:mount session-database-db-session-mount
 import { refs } from '../common/ref'
+import DragHandle from '../common/drag-handle'
 import sanitizeFilename from '../../common/sanitize-filename.js'
 import { getRightClickBehavior } from '../../common/right-click-behavior.js'
 import SessionRecIndicator from '../common/session-rec-indicator'
@@ -49,7 +49,17 @@ const VncSession = lazy(() => import('../vnc/vnc-session-local.jsx'))
 const WebSession = lazy(() => import('../web/web-session.jsx'))
 const SpiceSession = lazy(() => import('../spice/spice-session-local.jsx'))
 const e = window.translate
-const SplitterPane = Splitter.Panel
+const splitKey = 'session.splitView'
+const minFilePaneWidth = 240
+
+function initialSplit () {
+  const { position, hideLocal, size } = getItemJSON(splitKey, {})
+  return {
+    position: ['left', 'right', 'top', 'bottom'].includes(position) ? position : 'auto',
+    hideLocal: hideLocal === true,
+    size: Number.isFinite(size) && size >= 20 && size <= 80 ? size : 50
+  }
+}
 
 export default class SessionWrapper extends Component {
   constructor (props) {
@@ -59,7 +69,7 @@ export default class SessionWrapper extends Component {
       cwd: '',
       sftpPathFollowSsh: !!props.config.sftpPathFollowSsh,
       key: Math.random(),
-      splitSize: [50, 50],
+      split: initialSplit(),
       sessionOptions: null,
       broadcastInput: false,
       wrapDisabled: false,
@@ -112,6 +122,14 @@ export default class SessionWrapper extends Component {
       height > this.minHeightForSplit
   }
 
+  updateSplit = (change, save = true) => {
+    this.setState(({ split }) => ({ split: { ...split, ...change } }))
+    // A resize in an older tab must not overwrite a newer tab’s layout choice.
+    if (save) setItemJSON(splitKey, { ...initialSplit(), ...change })
+  }
+
+  isSplitReversed = () => ['right', 'bottom'].includes(this.state.split.position)
+
   getSplitDirection = () => {
     const {
       sshSftpSplitView
@@ -119,14 +137,16 @@ export default class SessionWrapper extends Component {
     if (!sshSftpSplitView || !this.canSplitView()) {
       return 'tabed'
     }
-    const {
-      width,
-      height
-    } = this.props
-    const ratio = width / height
-    const baseRatio = this.minWithForSplit / this.minHeightForSplit
-    const wider = ratio > baseRatio
-    return wider ? 'leftRight' : 'topDown'
+    // Short cells in multi-session grids may not fit a stacked file list
+    // even with the terminal at its 20% minimum. Keep the saved preference.
+    // 本地口径：内容区高用 .term-sftp-box 实测值（JS 算高链已删）。
+    if (this.splitContentHeight * 0.8 < minSftpHeight) return 'leftRight'
+    const { position } = this.state.split
+    if (position === 'auto') {
+      const { width, height } = this.props
+      return width / height > this.minWithForSplit / this.minHeightForSplit ? 'leftRight' : 'topDown'
+    }
+    return position === 'left' || position === 'right' ? 'leftRight' : 'topDown'
   }
 
   handleClick = () => {
@@ -413,19 +433,11 @@ export default class SessionWrapper extends Component {
       type === terminalDatabaseType
   }
 
-  // SFTP 侧高度不再由 JS 给：外层是 flex 列（.term-sftp-box → Splitter →
-  // .sftp-pane-wrap → .sftp-wrap），高度由浏览器分配。此前按布局高扣减的 px
-  // 在分屏/全屏下都会和实际容器错位（全屏 SFTP 底部留白即由此而来）。
+  // SFTP 侧尺寸交给 CSS：分栏时宽度随 .session-panel 的 flexBasis 收缩，
+  // 非分栏吃满容器宽；不再读 state.splitSize（Splitter 通道已由上游
+  // DragHandle 方案取代）。
   calcSftpWidth = () => {
-    const {
-      width
-    } = this.props
-    if (!this.canSplitView() || !this.props.tab.sshSftpSplitView) {
-      return width
-    }
-    const direction = this.getSplitDirection()
-    const [, size2] = this.state.splitSize
-    return direction === 'leftRight' ? size2 * width / 100 : width
+    return this.props.width
   }
 
   renderSftp = () => {
@@ -455,6 +467,8 @@ export default class SessionWrapper extends Component {
       pid: id,
       enableSftp,
       sessionOptions,
+      // 上游 #4858：勾选隐藏本地面板时把 hideLocal 传给 Sftp，只渲染远端列表
+      hideLocal: this.state.split.hideLocal && sshSftpSplitView && this.canSplitView(),
       width,
       pane
     }
@@ -555,72 +569,69 @@ export default class SessionWrapper extends Component {
     return tab.authType
   }
 
-  onSplitResize = (sizes) => {
+  // 分屏内容区实测高：本地 T3/T4 已删 JS 算高链（sessions.jsx 不再下发），
+  // clamp 用 DOM 实测值兜底，取不到时退回布局 props（不扣顶栏）。
+  get splitContentHeight () {
+    const box = this.getDom()?.querySelector('.term-sftp-box')
+    return box?.clientHeight || this.props.height
+  }
+
+  get maxTerminalSize () {
     const direction = this.getSplitDirection()
-    // antd Splitter 的 onResize/onResizeEnd 给的是**像素**值，除以容器在该方向上的
-    // 实测尺寸才是百分比。不能用布局 props：全屏/面板开合后 props 与实际容器不同步
-    const splitter = this.getDom()?.querySelector(':scope > .ant-splitter')
-    const all = direction === 'leftRight'
-      ? (splitter?.clientWidth || this.props.width)
-      : (splitter?.clientHeight || this.props.height)
-    const size = sizes.map(d => d * 100 / all)
-    this.setState({
-      splitSize: size
-    })
+    const { width, tab } = this.props
+    if (direction === 'topDown') {
+      return Math.max(20, Math.min(80, 100 - minSftpHeight * 100 / this.splitContentHeight))
+    }
+    if (direction === 'leftRight') {
+      // Reserve space per visible file pane regardless of window height.
+      // On narrow screens keep at least the 20–40% terminal range adjustable.
+      const count = tab.host && !this.state.split.hideLocal ? 2 : 1
+      return Math.max(40, Math.min(80, 100 - count * minFilePaneWidth * 100 / width))
+    }
+    return 80
+  }
+
+  // A saved proportion may come from a taller window or a side-by-side layout.
+  // Start each interaction at the rendered divider, even when clamped.
+  get terminalSize () {
+    return Math.min(this.state.split.size, this.maxTerminalSize)
   }
 
   renderViews = () => {
-    // 数据库页没有 sftp 分栏，与 RDP/Web 一样走「无分栏」路径
-    if (this.isNotTerminalType()) {
-      return this.renderTerminals()
-    }
-    const notSplitVew = !this.canSplitView() || !this.props.tab.sshSftpSplitView
-    const { pane } = this.props.tab
-    const show1 = notSplitVew && pane === paneMap.terminal
-    const show2 = notSplitVew && pane === paneMap.fileManager
+    if (this.isNotTerminalType()) return this.renderTerminals()
     const direction = this.getSplitDirection()
-    const layout = direction === 'leftRight' ? 'horizontal' : 'vertical'
-    const [size1, size2] = this.state.splitSize
-    const splitterProps = {
-      orientation: layout,
-      onResize: this.onSplitResize,
-      onResizeEnd: this.onSplitResize,
-      className: notSplitVew ? 'not-split-view' : ''
-    }
-    const paneProps = {
-      min: '20%',
-      max: '80%',
-      style: {
-        overflow: 'hidden'
-      }
-    }
-    const s1 = show1
-      ? '100%'
-      : show2
-        ? '0%'
-        : size1 + '%'
-    const s2 = show2
-      ? '100%'
-      : show1
-        ? '0%'
-        : size2 + '%'
-    const paneProps1 = {
-      ...paneProps,
-      size: s1
-    }
-    const paneProps2 = {
-      ...paneProps,
-      size: s2
+    const split = direction !== 'tabed'
+    const horizontal = direction === 'leftRight'
+    const reverse = split && this.isSplitReversed()
+    const terminal = split
+      ? this.terminalSize
+      : this.props.tab.pane === paneMap.fileManager ? 0 : 100
+    // Reverse only the flex direction so both live connections stay mounted.
+    // 本地 T4：宽高由 flex/CSS 决定，不内联 px（上游在此仍内联布局宽高）。
+    const style = {
+      flexDirection: (horizontal ? 'row' : 'column') + (reverse ? '-reverse' : '')
     }
     return (
-      <Splitter {...splitterProps}>
-        <SplitterPane {...paneProps1}>
+      <div className={split ? 'session-split-view' : 'not-split-view'} style={style}>
+        <div className='session-panel' style={{ flexBasis: terminal + '%' }}>
           {this.renderTerminals()}
-        </SplitterPane>
-        <SplitterPane {...paneProps2}>
+        </div>
+        {split && (
+          <DragHandle
+            className='session-divider'
+            focusOnDrag={false}
+            axis={horizontal ? 'x' : 'y'}
+            aria-label={e('sshSftpSplitView')}
+            min={reverse ? 100 - this.maxTerminalSize : 20}
+            max={reverse ? 80 : this.maxTerminalSize}
+            value={reverse ? 100 - terminal : terminal}
+            onResize={(value, finished) => this.updateSplit({ size: reverse ? 100 - value : value }, finished)}
+          />
+        )}
+        <div className='session-panel' style={{ flexBasis: (100 - terminal) + '%' }}>
           {this.renderSftp()}
-        </SplitterPane>
-      </Splitter>
+        </div>
+      </div>
     )
   }
 
@@ -682,6 +693,8 @@ export default class SessionWrapper extends Component {
           isSshDisabled={this.isSshDisabled()}
           isNotTerminalType={this.isNotTerminalType()}
           canSplitView={this.canSplitView()}
+          split={this.state.split}
+          updateSplit={this.updateSplit}
           sftpPathFollowSsh={this.state.sftpPathFollowSsh}
           keepaliveEnabled={!!this.props.tab.keepaliveEnabled}
           broadcastInput={broadcastActive}

@@ -1,5 +1,5 @@
-import React, { memo, useRef, useEffect } from 'react'
-import DragHandle from '../common/drag-handle'
+import React, { memo, useEffect } from 'react'
+import { PanelDragHandle } from '../common/drag-handle'
 import './right-side-panel.styl'
 import {
   CloseCircleOutlined,
@@ -17,6 +17,7 @@ export default memo(function RightSidePanel (
     rightPanelVisible,
     rightPanelPinned,
     rightPanelWidth,
+    maxRightPanelWidth,
     children,
     title,
     rightPanelTab,
@@ -27,8 +28,6 @@ export default memo(function RightSidePanel (
     quickCommandsInRightPanel
   }
 ) {
-  const panelRef = useRef(null)
-
   // Esc closes the panel, but never at the terminal's expense: xterm forwards
   // Esc to the remote shell, so stealing it there would break vim, less, etc.
   // The guard checks the event target rather than focus state, because the
@@ -98,16 +97,6 @@ export default memo(function RightSidePanel (
     tabs.push({ key: 'quickCommands', label: e('quickCommands') })
   }
 
-  function onDragEnd (nw) {
-    window.store.setRightSidePanelWidth(nw)
-  }
-
-  function onDragMove (nw) {
-    if (panelRef.current) {
-      panelRef.current.style.width = nw + 'px'
-    }
-  }
-
   function onClose () {
     window.store.rightPanelVisible = false
   }
@@ -118,7 +107,6 @@ export default memo(function RightSidePanel (
 
   const panelProps = {
     className: 'right-side-panel animate-fast' + (pinned ? ' right-side-panel-pinned' : ''),
-    ref: panelRef,
     style: {
       width: `${rightPanelWidth}px`
     }
@@ -128,14 +116,6 @@ export default memo(function RightSidePanel (
     className: 'right-side-panel-pin right-side-panel-controls' + (pinned ? ' pinned' : ''),
     onClick: togglePin
   }
-  const dragProps = {
-    min: 400,
-    max: 1000,
-    width: rightPanelWidth,
-    onDragEnd,
-    onDragMove,
-    left: false
-  }
   return (
     <div
       {...panelProps}
@@ -144,7 +124,15 @@ export default memo(function RightSidePanel (
           their width is the viewport and is not adjustable, so the resize
           handle is not rendered — it would otherwise sit on the screen's left
           edge and drag a size the panel never uses. */}
-      {!isMobile && <DragHandle {...dragProps} />}
+      {!isMobile && (
+        <PanelDragHandle
+          min={400}
+          max={maxRightPanelWidth}
+          value={rightPanelWidth}
+          reverse
+          onResize={width => window.store.setRightSidePanelWidth(width)}
+        />
+      )}
       <Flex
         className='right-panel-tabs'
         align='center'

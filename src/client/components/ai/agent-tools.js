@@ -1,7 +1,10 @@
 import { cloneDeep, isEqual } from 'lodash-es'
 import { addThemeTool, addQuickCommandTool, addTheme, addQuickCommand } from './agent-creators'
 import { listSettings, updateSetting, validateSetting } from './agent-settings'
-import { bookmarkEditFieldsTool, editBookmarkTool, editBookmark, getBookmarkEditSchema, loadBookmarkEditOptions, validateBookmarkEdit } from './agent-bookmarks'
+import {
+  bookmarkEditFieldsTool, editBookmarkTool, editBookmark, getBookmarkEditSchema, loadBookmarkEditOptions, validateBookmarkEdit,
+  deleteBookmarksTool, getBookmarkDeletion, deleteBookmarks
+} from './agent-bookmarks'
 import { z } from '../../common/zod'
 import message from '../common/message'
 import { refs } from '../common/ref'
@@ -114,6 +117,7 @@ export const agentTools = [
   addQuickCommandTool,
   bookmarkEditFieldsTool,
   editBookmarkTool,
+  deleteBookmarksTool,
   {
     type: 'function',
     function: {
@@ -913,7 +917,7 @@ async function approveAgentTool (name, args, properties, signal) {
   if (declaredArgs && readOnlyTools.has(name)) return true
   if (declaredArgs && name === 'sftp_read_file' && typeof args.remotePath === 'string' &&
       args.remotePath.trim() && !sensitiveReadPath(args.remotePath)) return true
-  if (readAgentApprovalMode() === 'auto') return true
+  if (name !== 'delete_bookmarks' && readAgentApprovalMode() === 'auto') return true
 
   const foreground = name === 'send_terminal_command'
   let allowRemember = declaredArgs && (foreground || name === 'run_background_command') &&
@@ -1029,19 +1033,28 @@ export async function executeToolCall (toolName, args, opts = {}) {
   }
 
   if (toolName === 'update_setting') validateSetting(args)
-  // HEAD: 外部工具污点审批（MCP 级审批 + agent 级审批）；upstream: 书签编辑选项加载 + 审批后变更检查
-  let approved
-  if (requiresTaintApproval(toolName, opts.tainted)) {
-    approved = await approveMCPTool(store, toolName, {}, {
-      requireApproval: true,
-      reason: 'external-taint'
-    }, approvalSignal)
-  } else {
-    approved = await approveAgentTool(toolName, args, properties, approvalSignal)
-  }
-  if (!approved || approvalSignal?.aborted || opts.signal?.aborted) return null
   let options
   let reviewedBookmark
+  let approvalArgs = args
+  if (toolName === 'delete_bookmarks') {
+    options = cloneDeep(getBookmarkDeletion(args))
+    const { bookmarks, groupTitle } = options
+    if (!bookmarks.length) {
+      if (approvalSignal?.aborted || opts.signal?.aborted) return null
+      opts.onStart?.(args)
+      return JSON.stringify({ deleted: 0 })
+    }
+    // Keep the preview local to the approval dialog, out of chat history and tool results.
+    approvalArgs = {
+      matched: bookmarks.length,
+      ...args,
+      title: groupTitle,
+      bookmarks: bookmarks.map(b => {
+        const endpoint = redactCredential('url', b.host || b.url) || b.path
+        return [getBookmarkType(b), redactCredential('title', b.title), endpoint, b.id].filter(Boolean).join(' · ')
+      })
+    }
+  }
   if (toolName === 'edit_bookmark' || toolName === 'get_bookmark_edit_schema') {
     options = await loadBookmarkEditOptions(args)
     if (toolName === 'edit_bookmark') {
@@ -1049,6 +1062,20 @@ export async function executeToolCall (toolName, args, opts = {}) {
       reviewedBookmark = cloneDeep(store.bookmarks.find(b => b.id === args.id))
     }
   }
+  // 合并口径：本地污点审批与上游 agent 审批互斥 —— 污染门是 TAINT_GATED 内置
+  // 写工具的唯一确认（reason=external-taint，T04-03 契约），不再叠加 agent 审批；
+  // 上游 #5031 的位次调整（书签选项/脱敏预览就绪后再弹审批）只作用于 agent 审批
+  // 路径，approvalArgs 承载 delete_bookmarks 的脱敏预览。取消信号双检两路共用。
+  let approved
+  if (requiresTaintApproval(toolName, opts.tainted)) {
+    approved = await approveMCPTool(store, toolName, {}, {
+      requireApproval: true,
+      reason: 'external-taint'
+    }, approvalSignal)
+  } else {
+    approved = await approveAgentTool(toolName, approvalArgs, properties, approvalSignal)
+  }
+  if (!approved || approvalSignal?.aborted || opts.signal?.aborted) return null
   if (reviewedBookmark && !isEqual(reviewedBookmark, store.bookmarks.find(b => b.id === args.id))) {
     throw new Error('The bookmark changed during approval. Review its current settings before retrying.')
   }
@@ -1101,6 +1128,8 @@ async function dispatchToolCall (toolName, args, options) {
       return JSON.stringify(store.mcpListBookmarkGroups())
     case 'edit_bookmark':
       return JSON.stringify(editBookmark(args, options))
+    case 'delete_bookmarks':
+      return JSON.stringify(deleteBookmarks(args, options))
     case 'get_bookmark_edit_schema':
       return JSON.stringify(getBookmarkEditSchema(args, options))
     case 'open_bookmark':

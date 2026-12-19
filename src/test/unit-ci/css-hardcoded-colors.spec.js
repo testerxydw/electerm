@@ -23,6 +23,16 @@ function walkStyl (dir, out = []) {
 
 // includes/ 是唯一的颜色定义点（theme 兜底 + tokens），其余一律禁止
 const files = walkStyl(clientRoot).filter(f => !/[\\/]css[\\/]includes[\\/]/.test(f))
+// 上游原样文件不回写（§12 B 类逐字保留）：mask-image 渐变里的 #000 是遮罩几何
+// （透明度形状），非视觉配色 —— 2026-12-19 上游 ff55b9f15 合并引入（578dc4870
+// DragHandle 统一），diff=0 = 上游原文。
+const UPSTREAM_VERBATIM = new Set([
+  'components/common/drag-handle.styl'
+])
+const scanned = files.filter(f => {
+  const rel = path.relative(clientRoot, f).replaceAll('\\', '/')
+  return !UPSTREAM_VERBATIM.has(rel)
+})
 
 const HEX = /#[0-9a-fA-F]{3,8}\b/
 const NAMED = /^\s*(color|background|background-color|border-color)\s+(red|blue|green|white|black|gray|grey|orange|yellow)\s*$/
@@ -30,7 +40,7 @@ const NAMED = /^\s*(color|background|background-color|border-color)\s+(red|blue|
 describe('css-hardcoded-colors: 零硬编码颜色', () => {
   it('非 includes 的 .styl 中不得出现 hex 颜色', () => {
     const bad = []
-    for (const f of files) {
+    for (const f of scanned) {
       const rel = path.relative(clientRoot, f)
       fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
         // 跳过注释行
@@ -43,7 +53,7 @@ describe('css-hardcoded-colors: 零硬编码颜色', () => {
 
   it('不得使用命名颜色字面量（red/blue 等）', () => {
     const bad = []
-    for (const f of files) {
+    for (const f of scanned) {
       const rel = path.relative(clientRoot, f)
       fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
         if (line.trim().startsWith('//')) return

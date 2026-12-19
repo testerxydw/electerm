@@ -107,8 +107,22 @@
   min-height 0
   overflow hidden
 
-.not-split-view > .ant-splitter-bar .ant-splitter-bar-dragger
-  display none
+.session-split-view, .not-split-view
+  display flex
+  // 分屏内容区吃满 .term-sftp-box 剩余高（顶栏 flex none 之后）
+  flex 1 1 0
+  min-height 0
+  > .session-panel
+    flex none
+    min-width 0
+    min-height 0
+    overflow hidden
+
+.session-divider
+  &[aria-orientation=vertical]
+    margin 0 -2px
+  &[aria-orientation=horizontal]
+    margin -2px 0
 
 .sess-icon
   margin-right 10px

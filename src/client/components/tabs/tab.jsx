@@ -12,7 +12,8 @@ import {
   LockOutlined,
   PushpinFilled,
   LoadingOutlined,
-  BorderOutlined
+  BorderOutlined,
+  BellFilled
 } from '@ant-design/icons'
 import {
   Tooltip,
@@ -48,6 +49,9 @@ import {
   extendTabMenuLocalApis,
   insertTabMenuLocalItems
 } from './tab-menu-local.jsx'
+// 上游 #4899/#4897：终端响铃（BEL）与未读输出两个 tab 注意力指示器
+import { terminalBellMode, terminalBellModes } from '../../common/tab-bell'
+import { showOutputIcon } from '../../common/tab-attention'
 
 const e = window.translate
 const onDragCls = 'ondrag-tab'
@@ -58,7 +62,6 @@ class Tab extends Component {
   constructor (props) {
     super(props)
     this.state = {
-      terminalOnData: '',
       colorCardOpen: false,
       colorAnchor: null
     }
@@ -71,44 +74,6 @@ class Tab extends Component {
   componentWillUnmount () {
     refsTabs.remove(this.id)
     this.handlePressEnd()
-    clearTimeout(this.timer)
-    this.timer = null
-  }
-
-  notifyOnData = () => {
-    if (this.state.terminalOnData === 'password') {
-      return
-    }
-    if (this.timer) {
-      clearTimeout(this.timer)
-      this.timer = null
-    }
-    this.setState({
-      terminalOnData: 'feed'
-    })
-    this.timer = setTimeout(this.clearTerminalOnData, 4000)
-  }
-
-  clearTerminalOnData = () => {
-    this.setState({
-      terminalOnData: ''
-    })
-  }
-
-  notifyPasswordPrompt = () => {
-    if (this.timer) {
-      clearTimeout(this.timer)
-      this.timer = null
-    }
-    this.setState({
-      terminalOnData: 'password'
-    })
-  }
-
-  clearPasswordPrompt = () => {
-    this.setState({
-      terminalOnData: ''
-    })
   }
 
   // shouldComponentUpdate (nextProps) {
@@ -635,11 +600,16 @@ class Tab extends Component {
       isTransporting,
       sshTunnelResults
     } = tab
-    const {
-      terminalOnData
-    } = this.state
+    const terminalOnData = window.store.tabActivity.get(id)?.type
     const dragEnabled = !isMobile && !window.store.isTouchDevice
     const active = id === currentBatchTabId
+    const bellIcon = !active && window.store.ringingTabIds.has(id) &&
+      terminalBellMode(config?.terminalBell) !== terminalBellModes.off
+    const outputIcon = showOutputIcon({
+      mode: config?.unseenTabOutput,
+      terminalOnData,
+      unseen: !active && window.store.unseenTabIds.has(id)
+    })
     const activeAll = id === window.store.activeTabId
     const cls = classnames(
       `tab-${id}`,
@@ -756,8 +726,9 @@ class Tab extends Component {
             </div>
           </Dropdown>
           {isTransporting && <div className='tab-traffic' />}
-          {terminalOnData === 'feed' && <BorderlessTableOutlined className='tab-terminal-feed' />}
+          {outputIcon && <BorderlessTableOutlined className='tab-terminal-feed' />}
           {terminalOnData === 'password' && <LockOutlined className='tab-terminal-feed password' />}
+          {bellIcon && <BellFilled className='tab-bell-icon' />}
           {
             this.renderCloseIcon()
           }

@@ -140,16 +140,20 @@ const log = require('./log')
 
 // what `ssh-keygen -N` uses for the new OpenSSH format
 const DEFAULT_CIPHER = 'aes256-ctr'
-const GEN_KEY_TYPES = ['ed25519', 'rsa', 'ecdsa']
 const BITS = {
   rsa: [2048, 3072, 4096],
   ecdsa: [256, 384, 521]
 }
 const DEFAULT_NAME = {
   ed25519: 'id_ed25519',
+  'mldsa44-ed25519': 'id_mldsa44_ed25519',
+  'mldsa44-ed25519@openssh.com': 'id_mldsa44_ed25519',
   rsa: 'id_rsa',
   ecdsa: 'id_ecdsa'
 }
+// 上游生成白名单：由 DEFAULT_NAME 派生（上游 v6.7 起 ML-DSA 类型随表自动纳入），
+// 改叫 GEN_KEY_TYPES 让位给文件顶部的本地 KEY_TYPES 对象表。
+const GEN_KEY_TYPES = Object.keys(DEFAULT_NAME)
 const MAX_KEYS_PER_NAME = 100
 
 function sshKeyDir () {
@@ -233,7 +237,7 @@ function generateKeyPair (type, opts) {
 
 /**
  * @param {object} [opts]
- * @param {string} [opts.type] ed25519|rsa|ecdsa, default ed25519
+ * @param {string} [opts.type] OpenSSH key type, default ed25519
  * @param {number} [opts.bits] rsa: 2048|3072|4096, ecdsa: 256|384|521
  * @param {string} [opts.dir] directory, `~/.ssh` when empty
  * @param {string} [opts.fileName] private key file name

@@ -30,7 +30,7 @@ import { hasFileInClipboardText } from '../../common/clipboard'
 import { credentialsFromProvider } from '../../common/credential-provider.jsx'
 import { credentialOptions } from '../../common/credential-provider-utils.js'
 import Client from '../../common/sftp'
-import ListTable from './list-table-ui'
+import ListTable, { minSftpHeight } from './list-table-ui'
 import deepCopy from 'json-deep-copy'
 import isValidPath from '../../common/is-valid-path'
 import normalizeRemotePath from '../../common/normalize-remote-path'
@@ -75,6 +75,12 @@ export default class Sftp extends Component {
   }
 
   componentDidUpdate (prevProps, prevState) {
+    if (this.remoteOnly) {
+      if (this.hoverType === typeMap.local) this.hoverType = null
+      if (this.state.selectedType === typeMap.local) {
+        this.setState({ selectedFiles: new Set(), selectedType: '', lastClickedFile: null })
+      }
+    }
     const filterChanged = this.state.remoteKeyword !== prevState.remoteKeyword ||
       this.state.remoteShowHiddenFile !== prevState.remoteShowHiddenFile
     if (filterChanged || this.state.selectedFiles !== prevState.selectedFiles) {
@@ -208,10 +214,13 @@ export default class Sftp extends Component {
     this.hoverType = type
   }
 
-  getTypeToFilterTarget = () => {
-    return this.hoverType ||
-      this.state.lastClickedFile?.type ||
-      typeMap.local
+  get remoteOnly () {
+    return this.props.hideLocal && this.shouldRenderRemote()
+  }
+
+  getShortcutTarget = hoverType => {
+    if (this.remoteOnly) return typeMap.remote
+    return hoverType || this.state.lastClickedFile?.type || typeMap.local
   }
 
   // Type-to-filter: plain keystrokes edit the keyword of the hovered
@@ -224,7 +233,7 @@ export default class Sftp extends Component {
     ) {
       return false
     }
-    const type = this.getTypeToFilterTarget()
+    const type = this.getShortcutTarget(this.hoverType)
     const prop = `${type}Keyword`
     let edit
     if (e.key === 'Backspace') {
@@ -1058,7 +1067,8 @@ export default class Sftp extends Component {
     const restore = new Set()
     let names
     let reveal = replace
-    if (replace) {
+    // A local history request can finish after its pane was hidden.
+    if (replace && !(type === typeMap.local && this.remoteOnly)) {
       const ownsSelection = this.state.selectedType === type
       const file = (activate || ownsSelection) && visible.find(file => file.name === item)
       if (cursor && missingItem && (activate || ownsSelection)) restore.add(item)
@@ -1359,6 +1369,18 @@ export default class Sftp extends Component {
     )
   }
 
+  // 本节（.sftp-section）实测高是否容不下「控件 + 3 行文件」——上游用
+  // style.height（JS 算出的 px 高）比较 minSftpHeight，本地 flex 化后
+  // 高度只有 DOM 知道：挂载后量它自己，未挂载按 false 处理（撑满后再判）。
+  // 只在当前会话内找（.session-current 限定了作用域，别的 tab 不干扰）。
+  sectionTooShort = (type) => {
+    const sec = document.querySelector('.session-current ' + `.sftp-${type}-section`)
+    if (!sec || !sec.clientHeight) {
+      return false
+    }
+    return sec.clientHeight < minSftpHeight
+  }
+
   renderSection (type, width) {
     const {
       id
@@ -1366,12 +1388,19 @@ export default class Sftp extends Component {
     const arr = this.getFileList(type)
     const loading = this.state[`${type}Loading`]
     const { host, username } = this.props.tab
+    // A short grid cell can be smaller than the controls alone. Let the
+    // whole section scroll so the file list is still reachable.
+    // 本地口径：.sftp-section 高由 flex 分配，不再读 props.height，
+    // 改看本节 DOM 实测高（无 props.height 可比，用控制条高度近似：
+    // 实测高低于两行控件 + 一行文件即认为容不下列表）。
+    const scrollSection = !this.props.isFtp && this.sectionTooShort(type)
     const listProps = {
       store: window.store,
       id,
       type,
       parentItem: this.renderParentItem(type),
       ...this.props,
+      scrollSection,
       ref: type === typeMap.remote ? this.remoteTable : undefined,
       ...pick(
         this,
@@ -1468,8 +1497,12 @@ export default class Sftp extends Component {
     if (!shouldRenderRemote) {
       return this.renderSection(arr[0], width)
     }
-    // 两块面板并排等宽由 CSS flex 均分（.sftp-section flex 1），
-    // width 只用于列表表头的列宽上限，不再参与定位
+    // 上游 #4858：勾选「隐藏本地面板」时只渲染远端一列。
+    // 本地 flex 口径：两块面板并排等宽由 CSS flex 均分（.sftp-section flex 1），
+    // width 只用于列表表头的列宽上限，不再参与定位/算高。
+    if (this.props.hideLocal) {
+      return this.renderSection(typeMap.remote, width)
+    }
     return arr.map((t) => this.renderSection(t, width / 2))
   }
 

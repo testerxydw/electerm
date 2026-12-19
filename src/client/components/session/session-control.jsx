@@ -52,6 +52,8 @@ export default auto(function SessionControl (props) {
     isSshDisabled,
     isNotTerminalType,
     canSplitView,
+    split,
+    updateSplit,
     sftpPathFollowSsh,
     keepaliveEnabled,
     broadcastInput,
@@ -383,6 +385,9 @@ export default auto(function SessionControl (props) {
     )
     const settings = isActive && showSettings && (
       <SessionMenuSettings
+        split={!isNotTerminalType && canSplitView && tab.sshSftpSplitView ? split : null}
+        hasRemote={!!tab.host && tab.type !== terminalSerialType}
+        updateSplit={updateSplit}
         config={config}
         overrides={terminalOverrides}
         wrapDisabled={wrapDisabled}

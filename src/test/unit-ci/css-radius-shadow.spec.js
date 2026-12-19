@@ -29,7 +29,10 @@ const files = walkStyl(clientRoot)
 const UPSTREAM_VERBATIM = new Set([
   'components/sidebar/transfer.styl',
   'components/theme/terminal-theme-list.styl',
-  'components/theme/theme-form.styl'
+  'components/theme/theme-form.styl',
+  // 2026-12-19 上游 ff55b9f15 合并：1092e1136 新增 split-preview 图标（分屏方向
+  // 预览），3px/1px 为上游原文几何，token 化不回写上游宿主（§12 B 类逐字保留）
+  'components/session/session-control.styl'
 ])
 
 // border-radius 允许形式：

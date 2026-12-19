@@ -73,6 +73,18 @@ class Store {
     return window.store.innerWidth
   }
 
+  // Apply viewport limits to both the displayed size and keyboard resizing.
+  // Keep the stored widths so a wider window restores the user's preference.
+  get maxLeftSidePanelWidth () {
+    const { store } = window
+    return Math.min(600, store.innerWidth - store.leftSideBarWidth)
+  }
+
+  get maxRightPanelWidth () {
+    const { store } = window
+    return Math.min(1000, store.innerWidth - store.leftSideBarWidth)
+  }
+
   // Mobile turns a side panel into a full-screen drawer: it spans the whole
   // viewport and its width is not user-adjustable. So the stored desktop width
   // is ignored here, and so is the icon bar (the drawer covers it) — and the
@@ -83,7 +95,7 @@ class Store {
     if (store.isMobile) {
       return store.innerWidth
     }
-    return store._leftSidePanelWidth
+    return Math.min(store._leftSidePanelWidth, store.maxLeftSidePanelWidth)
   }
 
   // width of the far-left icon bar (the ~43px vertical strip with the menu
@@ -102,7 +114,7 @@ class Store {
     if (store.isMobile) {
       return store.innerWidth
     }
-    return store._rightPanelWidth
+    return Math.min(store._rightPanelWidth, store.maxRightPanelWidth)
   }
 
   get config () {

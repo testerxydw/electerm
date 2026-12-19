@@ -36,6 +36,8 @@ describe('Modal 的 keydown 必须注册在 capture 阶段', () => {
   })
 
   it('监听器仍在 useEffect 内按 open/onCancel 变化注册与注销', () => {
-    assert.match(SRC, /useEffect\(\(\) => \{[\s\S]{0,2000}\}, \[open, onCancel\]\)/)
+    // 2026-12-19 上游合并：deps 增加 nativeDialog（上游 nativeDialog 粘贴确认框
+    // 跳过 document 监听），断言按语义放宽 deps 尾项但不许少于 open/onCancel。
+    assert.match(SRC, /useEffect\(\(\) => \{[\s\S]{0,2000}\}, \[open, onCancel, nativeDialog\]\)/)
   })
 })

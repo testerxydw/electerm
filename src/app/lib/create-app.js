@@ -7,15 +7,14 @@ const {
   isWin,
   packInfo
 } = require('../common/runtime-constants')
-const { initCommandLine, configureMcpLaunch, exitWithMcpError, withoutMcpLaunchArgs } = require('./command-line')
+const { initCommandLine, configureMcpLaunch, exitWithMcpError, withoutMcpLaunchArgs, secondInstanceCommandLine } = require('./command-line')
 const globalState = require('./glob-state')
 const { getUserConfigNoEnc, getDbConfig } = require('./get-config')
 const {
   setupDeepLinkHandlers
 } = require('./deep-link')
 const { setupVvFileHandlers, openVvFileFromOs } = require('./vv-file-open')
-const { findVvFile } = require('../common/vv-file')
-const { handleSingleInstance } = require('./single-instance')
+const { handleSingleInstance, forwardSecondInstance } = require('./single-instance')
 const { setupCrashReporter, setupCommandLineSwitches } = require('./crash-reporter')
 const { registerWidgetScheme, initWidgetProtocol } = require('../widgets/protocol')
 const attachRenderConsoleLog = require('./render-console-log')
@@ -72,7 +71,7 @@ exports.createApp = async function () {
     }
   }
 
-  app.on('second-instance', (event, commandLine) => {
+  app.on('second-instance', (event, commandLine, cwd, additionalData) => {
     if (withoutMcpLaunchArgs(commandLine).length !== commandLine.length) return
     const newWindowFlag = commandLine.includes('--new-window')
     if (newWindowFlag) {
@@ -87,18 +86,12 @@ exports.createApp = async function () {
     //
     // The socket path above (single-instance.js) already forwards the same
     // payload; this is the fallback for when only Electron's own lock fired.
-    const vvFile = findVvFile(commandLine)
-    if (vvFile) {
-      openVvFileFromOs(vvFile)
+    const launch = secondInstanceCommandLine(commandLine, cwd, additionalData)
+    if (launch?.vvFile) {
+      openVvFileFromOs(launch.vvFile)
       return
     }
-    const win = globalState.get('win')
-    if (win) {
-      if (win.isMinimized()) {
-        win.restore()
-      }
-      win.focus()
-    }
+    forwardSecondInstance(launch)
   })
   // 诊断构建：渲染层的 [terminal-render] 行额外落一份到 main.log，
   // 免得 devtools 一关/一崩，证据就没了。

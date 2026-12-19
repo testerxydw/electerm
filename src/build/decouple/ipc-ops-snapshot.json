@@ -1,5 +1,5 @@
 {
-  "note": "src/app/lib/ipc.js 在 P1-1 外提之前的分发面快照。key 顺序即渲染层可调用面的顺序，contract spec 要求逐字相等。function 是函数源码文本（简写属性已回填为对应 const 的定义），只去首尾空白，不做语义改写。 2026-12-16：上游 9fdfa9c51（v6.6.6）合并，abf00e952/a08c0eb83 新增 explorerContextMenu（Windows 资源管理器右键菜单），92→93 键，插在 uninstallElectermCommand 之后（上游位置）。",
+  "note": "src/app/lib/ipc.js 在 P1-1 外提之前的分发面快照。key 顺序即渲染层可调用面的顺序，contract spec 要求逐字相等。function 是函数源码文本（简写属性已回填为对应 const 的定义），只去首尾空白，不做语义改写。 2026-12-16：上游 9fdfa9c51（v6.6.6）合并，abf00e952/a08c0eb83 新增 explorerContextMenu（Windows 资源管理器右键菜单），92→93 键，插在 uninstallElectermCommand 之后（上游位置）。 2026-12-19：上游 ff55b9f15 合并，709e80033 新增 focusWindow（终端响铃桌面通知点击聚焦窗口），93→94 键，插在 minimize 之后（上游位置）。",
   "generatedFrom": "e1bde79e4:src/app/lib/ipc.js",
   "sourceSha256": "4013bd6e565f7e3949fdb9e29981ee55b88b830cfc4051f6e5f002ce92a9dcce",
   "asyncGlobals": {
@@ -53,6 +53,7 @@
       "restart",
       "setCloseAction",
       "minimize",
+      "focusWindow",
       "listItermThemes",
       "maximize",
       "unmaximize",
@@ -99,7 +100,7 @@
       "setRdpSwapCtrlCmd",
       "getEnv"
     ],
-    "count": 93,
+    "count": 94,
     "functions": {
       "startDesktopUpdate": "options => require('./desktop-update').startDesktopUpdate(options)",
       "cancelDesktopUpdate": "() => require('./desktop-update').cancelDesktopUpdate()",
@@ -193,7 +194,8 @@
       "getPendingVvFile": "getPendingVvFile",
       "setRdpSwapCtrlCmd": "(active) => {\n      const win = globalState.get('win')\n      if (win && !win.isDestroyed()) {\n        win.webContents.setIgnoreMenuShortcuts(!!active)\n      }\n    }",
       "getEnv": "(key) => {\n      if (key) {\n        return SAFE_ENV_KEYS.includes(key) ? process.env[key] : ''\n      }\n      return Object.fromEntries(\n        SAFE_ENV_KEYS\n          .filter(k => process.env[k] !== undefined)\n          .map(k => [k, process.env[k]])\n      )\n    }",
-      "explorerContextMenu": "action => require('./explorer-context-menu').explorerContextMenu(action, app.isPackaged)"
+      "explorerContextMenu": "action => require('./explorer-context-menu').explorerContextMenu(action, app.isPackaged)",
+      "focusWindow": "() => {\n      const win = globalState.get('win')\n      if (!win || win.isDestroyed()) return\n      if (win.isMinimized()) win.restore()\n      win.show()\n      win.focus()\n    }"
     }
   },
   "documentDbGlobals": {

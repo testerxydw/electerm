@@ -99,7 +99,7 @@ describe('IPC 分发面契约：键名集合与快照逐字相等（含顺序）
       .filter(e => !e.key).length
     assert.equal(spreadCount, 3, 'ipc.js 必须有且只有三处 spread（顺序不能合并）')
     const remaining = objectEntries(ipcSrc, 'asyncGlobals').keys
-    assert.equal(remaining.length, 65, '留在 ipc.js 的上游键应为 65 个（2026-12-16 上游 9fdfa9c51 合并：abf00e952 新增 explorerContextMenu）')
+    assert.equal(remaining.length, 66, '留在 ipc.js 的上游键应为 66 个（2026-12-19 上游 ff55b9f15 合并：709e80033 新增 focusWindow）')
     for (const key of localKeys) {
       assert.ok(!remaining.includes(key), `${key} 不该在 ipc.js 与本地模块里各有一份`)
     }

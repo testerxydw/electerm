@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "sourceFile": "src/client/store/init-state.js",
-  "generatedFromCommit": "9fdfa9c51280b00149687bfc2fced62ca8e66e33",
-  "sourceSha256": "0cb92146d4c5cdac95bf9833be250b4a6330ea857e4dea97e5631beacbba1c7a",
-  "note": "init-state 外提前的基线：返回对象全部键（有序）+ 每键初始化表达式文本（注释行已剥除）。localKeys 是外提到 init-state-local.js 的 A 类纯追加键。重构后契约 spec 只比键集合（顺序可变），A 类表达式与 init-state-local.js 逐字比对。 2026-12-16：上游 9fdfa9c51（v6.6.6）合并后 themePreview / splitPaneFocus / widgetTheme 进 init-state.js（上游键，+3）；上游 0f1761df9 删 pauseAllTransfer（-1），150→152 键。",
-  "keyCount": 152,
+  "generatedFromCommit": "ff55b9f15dc320d56504cdb3e2eb295bfd8beb72",
+  "sourceSha256": "22f838971b14f4686fd3ae9b221c02209b114443cbdee0c5236e34d534da5415",
+  "note": "init-state 外提前的基线：返回对象全部键（有序）+ 每键初始化表达式文本（注释行已剥除）。localKeys 是外提到 init-state-local.js 的 A 类纯追加键。重构后契约 spec 只比键集合（顺序可变），A 类表达式与 init-state-local.js 逐字比对。 2026-12-16：上游 9fdfa9c51（v6.6.6）合并后 themePreview / splitPaneFocus / widgetTheme 进 init-state.js（上游键，+3）；上游 0f1761df9 删 pauseAllTransfer（-1），150→152 键。 2026-12-19：上游 ff55b9f15 合并后 tabActivity / unseenTabIds / ringingTabIds 进 init-state.js（上游键，+3），152→155 键。",
+  "keyCount": 155,
   "localKeyCount": 19,
   "localKeys": [
     "closedTabs",
@@ -34,6 +34,9 @@
     "loadTime",
     "lastDataUpdateTime",
     "tabs",
+    "tabActivity",
+    "unseenTabIds",
+    "ringingTabIds",
     "activeTabId",
     "history",
     "sshConfigs",
@@ -205,6 +208,18 @@
     {
       "key": "tabs",
       "value": "[]"
+    },
+    {
+      "key": "tabActivity",
+      "value": "new Map()"
+    },
+    {
+      "key": "unseenTabIds",
+      "value": "new Set()"
+    },
+    {
+      "key": "ringingTabIds",
+      "value": "new Set()"
     },
     {
       "key": "activeTabId",

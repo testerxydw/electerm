@@ -10,7 +10,6 @@ import {
 } from '../../common/constants'
 import layoutAlg from './layout-alg'
 import calcSessionSize from './session-size-alg'
-import useLayoutResize from './use-layout-resize'
 import Footer from '../footer/footer-entry-local'
 import RemoteMonitorBar from '../remote-monitor/remote-monitor-bar-entry'
 import { isRemoteMonitorBarVisible } from '../remote-monitor/visibility'
@@ -29,11 +28,9 @@ export default auto(function Layout (props) {
   const conf = splitConfig[layout]
   // 分屏分界线比例由上游 store/layout.js 统一管理（layoutSplits，按布局各存一份）
   const splits = store.layoutSplits[layout]
-  const {
-    onHandlePointerDown,
-    onHandleKeyDown,
-    onHandleDoubleClick
-  } = useLayoutResize()
+  // 上游 578dc4870 已把分界线拖动统一到 DragHandle 组件（layouts.jsx 直连
+  // store.setLayoutSplit），旧的 useLayoutResize 三句柄回调随模块一起删除；
+  // 本地 fork 的 layouts 也走同一新 API，这里不再取三个回调。
 
   const calcLayoutStyle = () => {
     const {
@@ -127,10 +124,7 @@ export default auto(function Layout (props) {
       '--session-inset': `${termLeft}px`,
       '--session-right-inset': `${isSinglePane ? 0 : termRight}px`
     },
-    splits,
-    onHandlePointerDown,
-    onHandleKeyDown,
-    onHandleDoubleClick
+    splits
   }
   const sizes = calcSessionSize(layout, termWidth, height, splits)
 

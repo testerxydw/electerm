@@ -68,7 +68,7 @@ describe('P1-7 契约①：键集合与外提前快照相等（顺序可变，�
   test('快照基线完整（schemaVersion / 键数 / A 类清单）', () => {
     assert.equal(SNAPSHOT.schemaVersion, 1, '快照 schemaVersion 不是 1')
     assert.equal(SNAPSHOT.keys.length, SNAPSHOT.keyCount, '快照键数与 keyCount 不一致')
-    assert.equal(SNAPSHOT.keys.length, 152, '外提前基线应为 152 键（2026-12-16 上游 9fdfa9c51 合并：themePreview/splitPaneFocus/widgetTheme +3，0f1761df9 删 pauseAllTransfer -1）')
+    assert.equal(SNAPSHOT.keys.length, 155, '外提前基线应为 155 键（2026-12-19 上游 ff55b9f15 合并：tabActivity/unseenTabIds/ringingTabIds +3，铃铛/未读输出特性）')
     assert.equal(LOCAL_KEYS.length, 19, 'A 类纯追加键应为 19 个')
     for (const k of LOCAL_KEYS) {
       assert.ok(SNAPSHOT.keys.includes(k), `A 类键 ${k} 不在快照基线里`)
