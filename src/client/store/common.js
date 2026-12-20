@@ -3,6 +3,7 @@
  */
 
 import { resolveSshAuth } from '../common/ssh-auth-fields.js'
+import { requestAgentNotificationPermission } from '../common/ai-feature'
 import handleError from '../common/error-handler'
 import Modal from '../components/common/modal'
 import { appendMandatoryGuardrails } from '../components/ai/ai-guardrails'
@@ -21,6 +22,7 @@ import {
   addPanelWidthLsKey,
   connectionMap,
   lastAiChatSessionIdKey,
+  aiChatModeLsKey,
   aiAutoCompressLsKey,
   mobileBreakpoint,
   splitMap,
@@ -434,7 +436,17 @@ export default Store => {
     store.handleOpenAIPanel()
   }
 
+  // 合并口径（上游 00e223b9c 加桌面通知预授权 vs 本地 setPendingAiPrompt 状态递交）：
+  // 保留本地实现 —— setPendingAiPrompt 由面板在拿到它的那次渲染里消费，
+  // 不猜面板挂载延时（setTimeout 500/1200 的上游旧法在面板挂载慢时丢消息）。
+  // 上游新增的"通知权限要在用户手势里预请求"照收：放本地递交之前同步做。
   Store.prototype.explainWithAi = function (txt, source) {
+    const { store } = window
+    if (!store.agentRunning && !store.aiConfigMissing()) {
+      requestAgentNotificationPermission(
+        refsStatic.get('AIChat')?.mode ?? ls.getItem(aiChatModeLsKey)
+      )
+    }
     window.store.setPendingAiPrompt('explain terminal output: ' + txt, true, source)
   }
 

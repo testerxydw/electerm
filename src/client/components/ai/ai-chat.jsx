@@ -40,6 +40,7 @@ import {
   aiChatModeLsKey
 } from '../../common/constants'
 import { getItem, setItem } from '../../common/safe-local-storage.js'
+import { requestAgentNotificationPermission } from '../../common/ai-feature'
 import HelpIcon from '../common/help-icon'
 import { refsStatic } from '../common/ref'
 import {
@@ -396,9 +397,16 @@ export default function AIChat (props) {
   // `overrideSource` rides along on the same path: the caller knows which tab /
   // which table the text came from, and this is the only moment that snapshot
   // is true, so it is stored on the entry instead of looked up later.
-  const handleSubmit = useCallback(async function (overridePrompt, overrideSource) {
+  // 合并口径：本地图片/文本双通道附件（内存缓存 + 磁盘冷层 + 指纹去重 + 预算）
+  // 与上游 629f73fa9 前的 handleSubmit(overridePrompt, overrideSource) 外部递交
+  // 签名都保留；上游 e676665f2 的 Alt+V 剪贴板图走 SFTP 通道（term-context-menu），
+  // 不与本面板冲突。上游通知预授权已上移到 store.explainWithAi（见 common.js）。
+  const handleSubmit = useCallback(async function (event, overrideSource) {
     const { store } = window
-    const isOverride = typeof overridePrompt === 'string'
+    // 双语义首参：面板内触发（回车/点发送）进来的是事件对象，外部递交
+    // （pendingAiPrompt 消费）进来的是字符串 prompt——`isOverride` 以此区分。
+    const isOverride = typeof event === 'string'
+    const overridePrompt = event
     const text = isOverride ? overridePrompt : prompt
     if (store.aiConfigMissing()) {
       store.toggleAIConfig()
@@ -422,6 +430,10 @@ export default function AIChat (props) {
       return
     }
 
+    // 上游 00e223b9c：通知权限必须在用户手势里预请求。本地 handleSubmit 首参
+    // 是 overridePrompt（外部递交传字符串）或触发事件（回车传合成事件——React
+    // 会把原生 isTrusted 拷进来；点发送传 undefined），所以手势判定读首参。
+    if (!isOverride && event?.isTrusted) requestAgentNotificationPermission(mode)
     if (!store.currentChatSessionId) store.startNewChat()
     store.showChatSessions = false
     const requestConfig = { ...store.activeAIConfig }
@@ -625,13 +637,14 @@ export default function AIChat (props) {
 
   useEffect(() => {
     refsStatic.add('AIChat', {
+      mode,
       setPrompt,
       handleSubmit
     })
     return () => {
       refsStatic.remove('AIChat')
     }
-  }, [handleSubmit])
+  }, [handleSubmit, mode])
 
   if (props.rightPanelTab !== 'ai') {
     return null
@@ -645,7 +658,7 @@ export default function AIChat (props) {
     }
     if (!evt.shiftKey) {
       evt.preventDefault()
-      handleSubmit()
+      handleSubmit(evt)
     }
   }
   return (

@@ -111,7 +111,7 @@
     "vite": "8.3.5"
   },
   "dependencies": {
-    "@electerm/electerm-locales": "2.5.10",
+    "@electerm/electerm-locales": "2.5.13",
     "@electerm/electerm-themes": "2.0.0",
     "@electerm/ftp-srv": "^1.1.0",
     "@electerm/nedb": "2.0.0",
@@ -122,6 +122,7 @@
     "axios": "1.20.0",
     "basic-ftp": "6.2.6",
     "commander": "12.1.0",
+    "culori": "4.0.2",
     "diffie-hellman": "^5.0.3",
     "electerm-sync": "2.1.0",
     "electron-log": "4.3.5",

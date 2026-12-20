@@ -49,7 +49,10 @@ describe('P-4 接线：来源快照从递交方进到历史条目', () => {
   })
 
   test('面板消费外部递交时把来源写进历史条目（手输不写）', () => {
-    assert.match(CHAT, /function \(overridePrompt,\s*overrideSource\)/, 'handleSubmit 没接收来源')
+    // 2026-12-20 上游 00e223b9c 合并后首参是双语义的（事件或外部递交的 prompt
+    // 字符串），但参数语义不变：overrideSource 仍从第二参进来，isOverride 仍以
+    // "首参是字符串"判定。锚点按新签名收紧。
+    assert.match(CHAT, /function \(event,\s*overrideSource\)/, 'handleSubmit 没接收来源')
     assert.match(CHAT, /source: isOverride && overrideSource && overrideSource\.tabId \? overrideSource : undefined/,
       '来源没在递交那一步落进条目（且只认带页签的）')
     assert.match(CHAT, /handleSubmit\(p\.text,\s*p\.source\)/, '消费外部递交时没把来源带上')

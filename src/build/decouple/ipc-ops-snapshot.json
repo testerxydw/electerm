@@ -1,10 +1,11 @@
 {
-  "note": "src/app/lib/ipc.js 在 P1-1 外提之前的分发面快照。key 顺序即渲染层可调用面的顺序，contract spec 要求逐字相等。function 是函数源码文本（简写属性已回填为对应 const 的定义），只去首尾空白，不做语义改写。 2026-12-16：上游 9fdfa9c51（v6.6.6）合并，abf00e952/a08c0eb83 新增 explorerContextMenu（Windows 资源管理器右键菜单），92→93 键，插在 uninstallElectermCommand 之后（上游位置）。 2026-12-19：上游 ff55b9f15 合并，709e80033 新增 focusWindow（终端响铃桌面通知点击聚焦窗口），93→94 键，插在 minimize 之后（上游位置）。",
+  "note": "src/app/lib/ipc.js 在 P1-1 外提之前的分发面快照。key 顺序即渲染层可调用面的顺序，contract spec 要求逐字相等。function 是函数源码文本（简写属性已回填为对应 const 的定义），只去首尾空白，不做语义改写。 2026-12-16：上游 9fdfa9c51（v6.6.6）合并，abf00e952/a08c0eb83 新增 explorerContextMenu（Windows 资源管理器右键菜单），92→93 键，插在 uninstallElectermCommand 之后（上游位置）。 2026-12-19：上游 ff55b9f15 合并，709e80033 新增 focusWindow（终端响铃桌面通知点击聚焦窗口），93→94 键，插在 minimize 之后（上游位置）。 2026-12-20：上游 00e223b9c 合并，e676665f2 新增 readClipboardPng（Alt+V 粘贴剪贴板图片到 SFTP）插在 asyncGlobals 首位（上游位置），94→95 键；同提交 8ba59d3dd 新增 trashItem（本地文件删除默认进回收站）到 documentGlobals（文档通道，不在本快照口径内）。",
   "generatedFrom": "e1bde79e4:src/app/lib/ipc.js",
   "sourceSha256": "4013bd6e565f7e3949fdb9e29981ee55b88b830cfc4051f6e5f002ce92a9dcce",
   "asyncGlobals": {
     "name": "asyncGlobals",
     "keys": [
+      "readClipboardPng",
       "startDesktopUpdate",
       "cancelDesktopUpdate",
       "confirmExit",
@@ -100,7 +101,7 @@
       "setRdpSwapCtrlCmd",
       "getEnv"
     ],
-    "count": 94,
+    "count": 95,
     "functions": {
       "startDesktopUpdate": "options => require('./desktop-update').startDesktopUpdate(options)",
       "cancelDesktopUpdate": "() => require('./desktop-update').cancelDesktopUpdate()",
@@ -170,8 +171,8 @@
       "mcpClientOnConfigChange": "mcpClient.mcpClientOnConfigChange",
       "mcpClientCancelRun": "mcpClient.mcpClientCancelRun",
       "setTitle": "(title) => {\n      const win = globalState.get('win')\n      win && win.setTitle(packInfo.name + ' - ' + title)\n    }",
-      "setBackgroundColor": "(color = '#33333300') => {\n      const win = globalState.get('win')\n      win && win.setBackgroundColor(color)\n    }",
-      "setTitleBarOverlay": "(opts = {}) => {\n      const win = globalState.get('win')\n      if (win && process.platform === 'win32' && globalState.get('systemTitleBar')) {\n        win.setTitleBarOverlay(opts)\n      }\n    }",
+      "setBackgroundColor": "(color) => {\n      const win = globalState.get('win')\n      win && win.setBackgroundColor(color === null ? '#00000000' : opaqueHex(color))\n    }",
+      "setTitleBarOverlay": "(opts = {}) => {\n      const win = globalState.get('win')\n      if (win && process.platform === 'win32' && globalState.get('systemTitleBar')) {\n        win.setTitleBarOverlay(getOverlayColors({ 'main-dark': opts.color, text: opts.symbolColor }))\n      }\n    }",
       "changeHotkey": "changeHotkeyReg(globalShortcut, globalState.get('win'))",
       "initCommandLine": "initCommandLine",
       "getElectermCommandStatus": "() =>\n      require('./install-command').getCommandStatus({ packaged: app.isPackaged })",
@@ -195,7 +196,8 @@
       "setRdpSwapCtrlCmd": "(active) => {\n      const win = globalState.get('win')\n      if (win && !win.isDestroyed()) {\n        win.webContents.setIgnoreMenuShortcuts(!!active)\n      }\n    }",
       "getEnv": "(key) => {\n      if (key) {\n        return SAFE_ENV_KEYS.includes(key) ? process.env[key] : ''\n      }\n      return Object.fromEntries(\n        SAFE_ENV_KEYS\n          .filter(k => process.env[k] !== undefined)\n          .map(k => [k, process.env[k]])\n      )\n    }",
       "explorerContextMenu": "action => require('./explorer-context-menu').explorerContextMenu(action, app.isPackaged)",
-      "focusWindow": "() => {\n      const win = globalState.get('win')\n      if (!win || win.isDestroyed()) return\n      if (win.isMinimized()) win.restore()\n      win.show()\n      win.focus()\n    }"
+      "focusWindow": "() => {\n      const win = globalState.get('win')\n      if (!win || win.isDestroyed()) return\n      if (win.isMinimized()) win.restore()\n      win.show()\n      win.focus()\n    }",
+      "readClipboardPng": "async () => {\n      // Electron 44 replaced readImage() with the ClipboardItem API.\n      if (clipboard.readImage) return clipboard.readImage().toPNG().toString('base64')\n      const item = (await clipboard.read()).find(item => item.types.includes('image/png'))\n      if (!item) return ''\n      const png = await item.getType('image/png')\n      return Buffer.from(await png.arrayBuffer()).toString('base64')\n    }"
     }
   },
   "documentDbGlobals": {

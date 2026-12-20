@@ -55,6 +55,9 @@ exports.instSftpKeys = [
   'archiveList',
   'archiveExtract',
   'readFile',
+  // 本地 G3 预览/归档扩展 + 上游 e676665f2 Alt+V 粘贴剪贴板图片，两类键并存：
+  // server/session-server.js 的白名单校验逐项核对，缺键会被拒（invalid sftp function）
+  'uploadClipboardImage',
   'writeFile',
   'readRemoteFileChunk',
   'statRemoteFile',

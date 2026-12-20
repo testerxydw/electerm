@@ -125,6 +125,7 @@ export default function commonGroups ({ config, store, save }) {
       title: 'SFTP',
       rows: [
         'showHiddenFilesOnSftpStart', 'autoRefreshWhenSwitchToSftp',
+        'moveLocalFilesToTrash',
         {
           key: 'sftpFileSizeUnit',
           label: e('size'),
@@ -157,9 +158,11 @@ export default function commonGroups ({ config, store, save }) {
           label: e('hotkeyDesc'),
           render: () => <HotkeySetting hotkey={config.hotkey} onSaveConfig={save} />
         },
-        // 本地 fork 新增：空 pane 自动关闭
+        // 本地 fork 新增：空 pane 自动关闭（保留本地键；上游 629f73fa9 新增
+        // tabDoubleClickAction 双击行为选择，与本地 doubleClickToOpenBookmark 并存）
         'autoCloseEmptyPane',
-        'switchTabOnHover', 'doubleClickToOpenBookmark', 'disableTabIndex', 'onlyShowTitleInTab',
+        'switchTabOnHover', 'tabDoubleClickAction', 'doubleClickToOpenBookmark',
+        'disableTabIndex', 'onlyShowTitleInTab',
         'disableShortcutBar', 'autoDistributeTabsWhenLayoutChange'
       ]
     },

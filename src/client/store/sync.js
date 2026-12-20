@@ -895,6 +895,7 @@ export default (Store) => {
       'rightClickSelectsWord',
       'mouseEventsRequireAlt',
       'rightClickBehavior',
+      'tabDoubleClickAction',
       'ctrlOrMetaOpenTerminalLink',
       'hotkey',
       'sshReadyTimeout',
@@ -923,6 +924,7 @@ export default (Store) => {
       'autoRefreshWhenSwitchToSftp',
       'addTimeStampToTermLog',
       'showHiddenFilesOnSftpStart',
+      'moveLocalFilesToTrash',
       'sftpFileSizeUnit',
       'terminalInfos',
       // 左栏图标是可定制设置项，跟着 settings 一起同步，换机后选择不丢

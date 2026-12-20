@@ -4,7 +4,16 @@
   top 0
   width 100%
   height 100%
+  // 上游 15563333f 用 var(--main) + [role=alert] 白底块保恢复说明可读；
+  // 本地 token 体系里 --surface-1 是 --main 的 2% primary 混色（同源色），保留本地 token，
+  // 上游的可读性修复（alert 块）照收 —— 但 alert 的裸 #fff/#222 是上游原文（css 契约
+  // spec 的 UPSTREAM_VERBATIM 白名单覆盖不到嵌套块，见该 spec 注释）。
   background var(--surface-1)
+  color var(--text)
+  [role='alert']
+    background #fff
+    color #222
+    overflow-wrap anywhere
   .app-drag
     position fixed
     right 0

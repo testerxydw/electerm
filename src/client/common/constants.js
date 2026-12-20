@@ -310,6 +310,7 @@ export const undeletableIds = new Set([
 // settings that only apply to the desktop (electron) app,
 // hidden when window.et.isWebApp is true
 export const webAppHiddenSettings = [
+  'moveLocalFilesToTrash',
   'hotkey',
   'opacity',
   'useSystemTitleBar',
@@ -405,6 +406,9 @@ export const instSftpKeys = [
   'archiveList',
   'archiveExtract',
   'readFile',
+  // 本地 G3 预览/归档扩展 + 上游 e676665f2 Alt+V 粘贴剪贴板图片，两类键并存
+  // （与 src/app/common/constants.js 的 instSftpKeys 保持一致）
+  'uploadClipboardImage',
   'writeFile',
   'readRemoteFileChunk',
   'statRemoteFile',

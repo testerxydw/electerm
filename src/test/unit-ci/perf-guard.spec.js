@@ -115,7 +115,11 @@ describe('批次 B：config 快照缓存', () => {
   test('getUiThemeConfig 不再为找主题深拷贝配置/主题列表', () => {
     const src = loadSrc(path.join(ROOT, 'src/client/store/ui-theme.js'))
     assert.ok(!src.includes('getSidebarList('), 'must not deep-copy the whole theme list')
-    assert.ok(!src.includes('store.config'), 'must read _config directly')
+    // 上游 15563333f（浅色主题启动闪白修复）新增 et.startupTheme 首绘兜底分支，
+    // 其中 `store.configLoaded` 是幂等读（不触发深拷贝/订阅风暴），放行；真正的
+    // 配置读取仍走 getActiveTheme()（terminal-theme.js 读 store._config.theme）
+    const probe = src.replace(/store\.configLoaded/g, '')
+    assert.ok(!probe.includes('store.config'), 'must read _config directly')
     // 上游 5911c3502/547e7151f 重构后，ui-theme.js 走 getActiveTheme()（在
     // terminal-theme.js 里读 store._config.theme），本文件不再直接碰 _config；
     // 主题 id 读取挪进 getActiveTheme，快照式浅拷贝语义不变

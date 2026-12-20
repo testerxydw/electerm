@@ -4,6 +4,7 @@
 
 const {
   ipcMain,
+  clipboard,
   app,
   BrowserWindow,
   dialog,
@@ -12,10 +13,13 @@ const {
   shell,
   webContents
 } = require('electron')
+const path = require('path')
 const globalState = require('./glob-state')
 const { isSameOrigin } = require('./nav-guard')
 const log = require('../common/log')
 const ipcSyncFuncs = require('./ipc-sync')
+const { opaqueHex } = require('./startup-theme')
+const { getOverlayColors } = require('./title-bar')
 const { dbAction: databaseAction, tables } = require('./db')
 const { dbAction, saveAIChatImageTurn } = require('./ai-chat-files').withChatFiles(databaseAction)
 const { createLoadInitData } = require('./init-data')
@@ -302,6 +306,14 @@ function initIpc () {
   const localOps = require('./ipc-local-ops').createLocalOps({ app, globalState, shell, log })
   const documentDbGlobals = localOps.documentDbGlobals
   const asyncGlobals = {
+    readClipboardPng: async () => {
+      // Electron 44 replaced readImage() with the ClipboardItem API.
+      if (clipboard.readImage) return clipboard.readImage().toPNG().toString('base64')
+      const item = (await clipboard.read()).find(item => item.types.includes('image/png'))
+      if (!item) return ''
+      const png = await item.getType('image/png')
+      return Buffer.from(await png.arrayBuffer()).toString('base64')
+    },
     startDesktopUpdate: options => require('./desktop-update').startDesktopUpdate(options),
     cancelDesktopUpdate: () => require('./desktop-update').cancelDesktopUpdate(),
     confirmExit: () => {
@@ -381,15 +393,15 @@ function initIpc () {
       const win = globalState.get('win')
       win && win.setTitle(packInfo.name + ' - ' + title)
     },
-    setBackgroundColor: (color = '#33333300') => {
+    setBackgroundColor: (color) => {
       const win = globalState.get('win')
-      win && win.setBackgroundColor(color)
+      win && win.setBackgroundColor(color === null ? '#00000000' : opaqueHex(color))
     },
     // Windows + system title bar only (window controls overlay)
     setTitleBarOverlay: (opts = {}) => {
       const win = globalState.get('win')
       if (win && process.platform === 'win32' && globalState.get('systemTitleBar')) {
-        win.setTitleBarOverlay(opts)
+        win.setTitleBarOverlay(getOverlayColors({ 'main-dark': opts.color, text: opts.symbolColor }))
       }
     },
     changeHotkey: changeHotkeyReg(globalShortcut, globalState.get('win')),
@@ -442,22 +454,28 @@ function initIpc () {
       )
     }
   }
-  // Widget results can contain credentials, including the full MCP URL.
-  const authorizedWidgetAction = action => (documents, id, ...args) => {
+  const authorizedAction = action => (documents, id, ...args) => {
     if (!documents.isAuthorized(id)) throw new Error('auth required')
     return action(...args)
   }
   const documentGlobals = {
     init,
+    trashItem: authorizedAction(file => {
+      if (!path.isAbsolute(file)) throw new Error('Expected an absolute path')
+      const target = path.resolve(file)
+      if (target === path.parse(target).root) throw new Error('Cannot trash a filesystem root')
+      return shell.trashItem(target)
+    }),
     createRemoteEditorFile: (...args) => require('./remote-editor-files').createRemoteEditorFile(...args),
     remoteEditorSaved: (...args) => require('./remote-editor-files').remoteEditorSaved(...args),
     closeRemoteEditorFile: (...args) => require('./remote-editor-files').closeRemoteEditorFile(...args),
-    listWidgetInstances: authorizedWidgetAction(listWidgetInstances),
-    runWidget: authorizedWidgetAction(runWidget),
-    stopWidget: authorizedWidgetAction(stopWidget),
-    runWidgetFunc: authorizedWidgetAction(runWidgetFunc),
-    prepareMcpLaunch: authorizedWidgetAction(prepareMcpLaunch),
-    startPendingMcp: authorizedWidgetAction(key => startPendingMcp(key, runWidget)),
+    // Widget results can contain credentials, including the full MCP URL.
+    listWidgetInstances: authorizedAction(listWidgetInstances),
+    runWidget: authorizedAction(runWidget),
+    stopWidget: authorizedAction(stopWidget),
+    runWidgetFunc: authorizedAction(runWidgetFunc),
+    prepareMcpLaunch: authorizedAction(prepareMcpLaunch),
+    startPendingMcp: authorizedAction(key => startPendingMcp(key, runWidget)),
     checkPassword: (documents, id, password) => checkPassword(password) && documents.authorize(id),
     setPassword: (documents, id, password) => {
       if (!documents.isAuthorized(id)) return false

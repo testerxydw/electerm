@@ -29,6 +29,7 @@ import { publishTabEvent } from '../common/widget-tab-events'
 import { closeTabsBatch, extendTabLocalApis, pushClosedTab } from './tab-local.js'
 // 上游 #4899：响铃桌面通知（Electron 会给 tag 加 origin，限长 64 字符）
 import { bellAttention, bellNotifyAllowed } from '../common/tab-bell'
+import { showDesktopNotification } from '../common/desktop-notification'
 import createTitle from '../common/create-title'
 
 // 批量输入目标兜底：优先当前 tab（须为 shell 会话 tab），否则取第一个 shell
@@ -911,22 +912,14 @@ const bellTagPrefix = 'bell-' + uid() + '-'
 
 // createTitle masks the host when hideIP is on.
 function showBellNotification (tab) {
-  try {
-    const notice = new window.Notification('electerm', {
-      body: '\u{1F514} ' + createTitle(tab),
-      // One notification per tab on screen: a newer bell replaces the older.
-      tag: bellTagPrefix + tab.tabCount
-    })
-    notice.onclick = () => {
-      // The web app has no such IPC function: ignore the failure there.
-      Promise.resolve(window.pre?.runGlobalAsync?.('focusWindow')).catch(() => {})
-      window.focus()
-      const current = window.store.tabs.find(t => t.id === tab.id)
-      if (current) {
-        window.store.clickTab(current.id, current.batch)
-      }
+  showDesktopNotification({
+    body: '\u{1F514} ' + createTitle(tab),
+    // One notification per tab on screen: a newer bell replaces the older.
+    tag: bellTagPrefix + tab.tabCount
+  }, () => {
+    const current = window.store.tabs.find(t => t.id === tab.id)
+    if (current) {
+      window.store.clickTab(current.id, current.batch)
     }
-  } catch {
-    // Some mobile browsers expose Notification but reject its constructor.
-  }
+  })
 }

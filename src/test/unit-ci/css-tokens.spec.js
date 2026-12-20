@@ -53,6 +53,7 @@ const whitelist = new Set([
   'tabs-height', // main.jsx:235 运行时注入 store.tabsHeight
   'tab-controls-width', // tabs/index.jsx tabBarProps 内联注入（自绘三键宽度）
   'terminal-background', // 上游 547e7151f：widget onThemeApply 运行时注入
+  'setting-left-width', // 上游 674053701：col.jsx:87 设置面板左栏运行时注入（列宽可调）
   'transfer-divider', // transfer.styl:9 文件内局部定义（上游 transfer 组件）
   'transfer-bottom' // transfer.styl:74 文件内局部定义（上游 transfer 组件）
 ])

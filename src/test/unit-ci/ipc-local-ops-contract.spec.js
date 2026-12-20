@@ -72,7 +72,7 @@ const docEntries = objectEntries(localSrc, 'documentDbGlobals').entries
 // ---------------------------------------------------------------------------
 
 describe('IPC 分发面契约：键名集合与快照逐字相等（含顺序）', () => {
-  test('asyncGlobals：93 个键，顺序与外提前快照完全一致', () => {
+  test('asyncGlobals：95 个键，顺序与外提前快照完全一致', () => {
     const expected = snapshot.asyncGlobals.keys
     const actual = asyncEntries.map(e => e.key)
     assert.equal(actual.length, expected.length,
@@ -99,7 +99,7 @@ describe('IPC 分发面契约：键名集合与快照逐字相等（含顺序）
       .filter(e => !e.key).length
     assert.equal(spreadCount, 3, 'ipc.js 必须有且只有三处 spread（顺序不能合并）')
     const remaining = objectEntries(ipcSrc, 'asyncGlobals').keys
-    assert.equal(remaining.length, 66, '留在 ipc.js 的上游键应为 66 个（2026-12-19 上游 ff55b9f15 合并：709e80033 新增 focusWindow）')
+    assert.equal(remaining.length, 67, '留在 ipc.js 的上游键应为 67 个（2026-12-19 上游 ff55b9f15 合并：709e80033 新增 focusWindow；2026-12-20 上游 00e223b9c 合并：e676665f2 新增 readClipboardPng）')
     for (const key of localKeys) {
       assert.ok(!remaining.includes(key), `${key} 不该在 ipc.js 与本地模块里各有一份`)
     }

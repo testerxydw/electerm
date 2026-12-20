@@ -17,6 +17,7 @@ import { ZmodemClient } from '../zmodem-client.js'
 import { TrzszClient } from '../trzsz-client.js'
 import { XmodemClient } from '../xmodem-client.js'
 import { loadAttachAddon, loadWebLinksAddon } from '../xterm-loader.js'
+import { isTerminalReport } from '../attach-addon-custom.js'
 import { openTerminalSocket, releaseSession } from '../terminal-transport.js'
 import {
   createHighlightOpts,
@@ -36,6 +37,18 @@ import { decideSessionEnd } from '../session-end.js'
 import { openBookmarkSession } from '../../../common/bookmark-password.js'
 import getSourceBookmark from '../../../common/get-source-bookmark.js'
 import { serialEncoding } from '../../bookmark-form/common/encodes.js'
+
+function isPassiveMouseMotion (data) {
+  // Motion without buttons is 35 plus Shift, Alt or Ctrl. The default
+  // binary encoding adds 32 to each byte, SGR sends decimal parameters.
+  if (data instanceof Uint8Array) {
+    return data.length === 6 && data[0] === 27 && data[1] === 91 && data[2] === 77 &&
+      ((data[3] - 32) & ~28) === 35
+  }
+  if (typeof data !== 'string' || !data.startsWith('\x1b[<')) return false
+  const match = /^(\d+);\d+;\d+M$/.exec(data.slice(3))
+  return match && (Number(match[1]) & ~28) === 35
+}
 
 // Expands \n \t \r \\ and \xHH hex byte escapes, used to let users type
 // control bytes (e.g. \x01 = Ctrl+A) in the serial "closeSequence" field.
@@ -253,6 +266,7 @@ export const socketMixin = {
     }
     this.supportsLocalCwd = r.supportsLocalCwd === true
     this.port = r.port
+    this.sessionEndpoint = r
     this.sshShareToken = r.shareToken
     if (!source) connectedToProvider(tab, this.credentials)
     refs.get('sftp-' + id)?.initData(id, r.port, r)
@@ -276,7 +290,7 @@ export const socketMixin = {
     socket.onclose = this.oncloseSocket
     socket.onerror = this.onerrorSocket
     this.socket = socket
-    this.sendControl = socket.send.bind(socket)
+    this.initSocketEvents()
     this.trackSessionExit(socket)
     this.term = term
     if (desktop) {
@@ -400,6 +414,29 @@ export const socketMixin = {
       return
     }
     window.store.openBookmarkEdit(item)
+  },
+
+  // 合并口径（上游 629f73fa9 e676665f2 的 socket.send 包装 vs 本地 attach-addon-local
+  // 单点扇出）：sendControl 取原生的 send（serial 控制命令直达设备，与上游一致）；
+  // 输入镜像不在这里做 —— 本地广播扇出收敛在 attach-addon-local.js 的
+  // sendToServer→_mirrorBroadcast（带密码期/OSC 应答/防环闸门），包装 socket.send
+  // 会绕过这些闸门并把镜像打两次（addon onData 已发一份）。
+  // Alt+V 粘贴图片的失效钩子照收：sendControl 之外的所有写入（含批量输入）
+  // 都会改变输入行，焦点/光标上报除外。
+  initSocketEvents () {
+    const originalSend = this.socket.send
+    this.sendControl = originalSend.bind(this.socket)
+    this.socket.send = (data) => {
+      // Call original send first
+      const sent = originalSend.call(this.socket, data)
+      if (sent === false) return
+      // Keyboard input, quick commands and broadcast writes can all change
+      // the line while SFTP is busy. Focus and cursor reports do not.
+      if (this.invalidateImagePaste && data.length !== 0 && !isTerminalReport(data) && !isPassiveMouseMotion(data)) {
+        this.invalidateImagePaste()
+      }
+      return sent
+    }
   },
 
   setLocalCwdFollow (enabled) {

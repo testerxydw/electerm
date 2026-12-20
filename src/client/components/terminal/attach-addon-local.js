@@ -660,6 +660,9 @@ export default class AttachAddonCustom {
     const passwordLine = this._passwordPromptLine(str)
     if (passwordLine && !this._passwordPromptDetected) {
       this._passwordPromptDetected = true
+      // 上游 e676665f2：SFTP 剪贴板图片粘贴等待期间，任何输出（如密码提示）
+      // 都意味着终端已变化，粘贴不能再回放，必须立刻失效。
+      this.term?.parent?.invalidateImagePaste?.()
       window.store?.setBroadcastBlocked?.('password')
       if (window.store?.config?.recordAvoidPassword !== false) {
         this.recorder?.pause()
@@ -1223,8 +1226,10 @@ export default class AttachAddonCustom {
     // owns the escape traffic, a password prompt can not show us its line, and
     // a half-typed command means we cannot tell an idle prompt from an idle
     // reader. Skipping only delays the probe - nothing is ever typed for the
-    // user, which is the whole point of #4628.
-    if (this._lineHasUnsubmittedInput()) {
+    // user, which is the whole point of #4628. A pending SFTP clipboard image
+    // paste (invalidateImagePaste armed, upstream e676665f2) owns the prompt
+    // line too: the keepalive frame would echo a newline into it.
+    if (this.term?.parent?.invalidateImagePaste || this._lineHasUnsubmittedInput()) {
       return
     }
     const now = Date.now()

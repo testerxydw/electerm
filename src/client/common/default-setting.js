@@ -61,6 +61,7 @@ export default {
   shiftEnterMode: '\\n',
   sftpFileSizeUnit: 'si',
   showHiddenFilesOnSftpStart: true,
+  moveLocalFilesToTrash: true,
   terminalInfos: [
     'uptime',
     'cpu',
@@ -103,12 +104,15 @@ export default {
   disableDeveloperTool: false,
   dragDropBehavior: 'ask',
   switchTabOnHover: false,
+  tabDoubleClickAction: 'duplicate',
   disableTabIndex: false,
   onlyShowTitleInTab: false,
   unseenTabOutput: 'temporary',
   useTerminalControlledTitle: false,
   disableShortcutBar: false,
   terminalBell: 'tabIcon',
+  agentCompletionNotification: true,
+  agentNotificationSound: true,
   autoDistributeTabsWhenLayoutChange: false,
   // 关掉某窗格最后一个 tab 后自动收起该空窗格（布局降级 + 窗格重排）
   autoCloseEmptyPane: false,

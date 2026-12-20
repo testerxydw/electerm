@@ -29,6 +29,12 @@ const files = walkStyl(clientRoot).filter(f => !/[\\/]css[\\/]includes[\\/]/.tes
 const UPSTREAM_VERBATIM = new Set([
   'components/common/drag-handle.styl'
 ])
+// 2026-12-20 上游 00e223b9c 合并：login.styl 的 [role='alert'] 白底块（#fff/#222）
+// 是上游 15563333f 的可读性修复，嵌套块不在上面的整文件白名单口径里，这里按行放行
+// （本地 --surface-1 保留，仅 alert 块为上游原文；见 login.styl 头注释）。
+const VERBATIM_LINES = {
+  'components/auth/login.styl': [14, 15] // [role='alert'] background/color，上游 15563333f
+}
 const scanned = files.filter(f => {
   const rel = path.relative(clientRoot, f).replaceAll('\\', '/')
   return !UPSTREAM_VERBATIM.has(rel)
@@ -45,6 +51,7 @@ describe('css-hardcoded-colors: 零硬编码颜色', () => {
       fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
         // 跳过注释行
         if (line.trim().startsWith('//')) return
+        if ((VERBATIM_LINES[rel] || []).includes(i + 1)) return
         if (HEX.test(line)) bad.push(`${rel}:${i + 1}: ${line.trim()}`)
       })
     }
