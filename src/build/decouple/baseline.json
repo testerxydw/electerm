@@ -1,21 +1,21 @@
 {
   "note": "由 decouple-guard.js --update-baseline 生成；仅存基线数值，不存源码内容。priority.hotCount/targetCount 为 null 表示上游无待合并改动、指标不可用（不等于 0 个热区）",
-  "generatedAt": "2026-12-16T23:47:33.989Z",
-  "base": "6aa28ec07080a7c95a2f99f0ff689530d4f4bed0",
+  "generatedAt": "2026-12-21T15:04:11.230Z",
+  "base": "1cf8de8c83a49b176403018ae6f092ebd5b910f2",
   "upstream": "upstream/master",
   "gate": {
-    "mCount": 281,
-    "mDeletedPct": 14.9,
+    "mCount": 274,
+    "mDeletedPct": 14.1,
     "addAddCount": 0,
-    "contractDelCount": 19,
+    "contractDelCount": 18,
     "importLeakCount": 88,
     "importLeakProductCount": 73,
     "valueTamperCount": 30,
     "valueTamperSoftCount": 1
   },
   "priority": {
-    "hotCount": 84,
-    "targetCount": 14
+    "hotCount": null,
+    "targetCount": null
   },
   "conflict": {
     "note": "由 merge-replay.js --write-baseline 生成。files 为仓库根相对路径。该数字是「重放 ref 指定的那次合并」的冲突文件数，不是对未来上游更新的预测；gate 时用 --base/--upstream 指定要度量的窗口，与本字段的 count/files 比对",
