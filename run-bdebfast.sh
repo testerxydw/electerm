@@ -267,6 +267,11 @@ fi
 if [ "$FORCE_PREPARE" -eq 1 ]; then
   DEBFAST_ARGS+=(--prepare)
 fi
+if [ "$SKIP_COMPILE" -eq 1 ]; then
+  # 本仓 --skip-compile 跳过的是外层 [2/5]（含产物实查），打包层必须同步透传，
+  # 否则 build-deb-fast 内部会再清空产物重编译一次（--skip-compile 用意落空）
+  DEBFAST_ARGS+=(--skip-compile)
+fi
 if [ -n "$UI_FLAG" ]; then
   DEBFAST_ARGS+=("$UI_FLAG")
 fi
