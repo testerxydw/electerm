@@ -14,11 +14,6 @@
       "reason": "churn 0，上游从不碰，纯敲门成本为零"
     },
     {
-      "path": "src/build/bin/prepare.js",
-      "churn": 2,
-      "reason": "构建脚本独立处置（非客户端运行面），del 36.8%，churn 2"
-    },
-    {
       "path": "src/client/components/bookmark-form/common/color-picker.jsx",
       "churn": 5,
       "reason": "churn 5，del 63.2%，低频大改；fork 不出 M 面（消费者是上游骨架）"

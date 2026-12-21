@@ -32,7 +32,12 @@ const UPSTREAM_VERBATIM = new Set([
   'components/theme/theme-form.styl',
   // 2026-12-19 上游 ff55b9f15 合并：1092e1136 新增 split-preview 图标（分屏方向
   // 预览），3px/1px 为上游原文几何，token 化不回写上游宿主（§12 B 类逐字保留）
-  'components/session/session-control.styl'
+  'components/session/session-control.styl',
+  // 2026-12-21 上游 1cf8de8c8 窗口合并：fd571ab27 把 .agent-tool-pre 拆出独立
+  // 文件（3px 圆角上游原文），d83a7d157 重写树拖放（.dnd-inside 2px 指示环上游
+  // 原文）。token 化是本地设计规范，不回写上游宿主（§12 B 类逐字保留）
+  'components/ai/agent-tool-pre.styl',
+  'components/tree-list/tree-list.styl'
 ])
 
 // border-radius 允许形式：

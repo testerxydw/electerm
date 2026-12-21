@@ -55,7 +55,12 @@ const whitelist = new Set([
   'terminal-background', // 上游 547e7151f：widget onThemeApply 运行时注入
   'setting-left-width', // 上游 674053701：col.jsx:87 设置面板左栏运行时注入（列宽可调）
   'transfer-divider', // transfer.styl:9 文件内局部定义（上游 transfer 组件）
-  'transfer-bottom' // transfer.styl:74 文件内局部定义（上游 transfer 组件）
+  'transfer-bottom', // transfer.styl:74 文件内局部定义（上游 transfer 组件）
+  // 上游 1cf8de8c8 窗口（ff0af34af 页签栏拖拽区 / d83a7d157 树拖放三落点）：
+  // 变量都在使用处同一文件的祖先块内定义（tabs.styl L8/L20/L23，运行时 inline 注入）
+  'tab-tools-width', // tabs.styl:8 与 .tabs-outer 内 36px 局部定义（上游原文）
+  'drag-width', // tabs.styl .has-drag-area 块 clamp() 局部定义（上游原文）
+  'tree-subtree-offset' // virtual-tree-list.jsx:105 运行时 inline 注入（上游原文）
 ])
 
 // 收集全部 var(--x) 引用（含 var(--x, fallback) 形式，取逗号前的变量名）

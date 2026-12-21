@@ -347,7 +347,8 @@ const OVERFLOW_ALLOWLIST = [
   // 父级 .ai-chat-container{height 100%} + .ai-chat-history{flex-grow 1;min-height 0}
   'src/client/components/ai/ai.styl|.ai-history-wrap|overflow-y auto',
   // 父容器 height 100% + flex column + overflow hidden，本块 flex 1 收高
-  'src/client/components/bookmark-form/bookmark-form.styl|.tree-select-content|overflow auto',
+  // （上游 fd571ab27 把 .tree-select-content 从 bookmark-form.styl 拆到 tree-select.styl）
+  'src/client/components/bookmark-form/tree-select.styl|.tree-select-content|overflow auto',
   // 祖先 .db-pane-tabs > .ant-tabs-body{height 100%;overflow auto} 已定高并内滚，
   // 本块无自身定高、不产生第二条独立滚动条
   'src/client/components/database/db-session.styl|.db-refs-table-wrap|overflow auto',

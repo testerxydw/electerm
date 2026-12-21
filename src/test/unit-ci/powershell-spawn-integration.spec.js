@@ -2,6 +2,22 @@ const { describe, test } = require('node:test')
 const assert = require('node:assert/strict')
 const { readFileSync } = require('fs')
 const { resolve } = require('path')
+const Module = require('module')
+
+// runtime-constants.js 在打包产物里 require('../package.json')，src 下没有该文件
+// （运行时路径基是 work/app），直接 require session-local 会 ENOENT。
+// 与 ai-credential-failclosed.spec.js 同一桩法：Module._load 拦这一个请求。
+const originalLoad = Module._load
+Module._load = function (request, parent, isMain) {
+  if (
+    request === '../package.json' &&
+    parent &&
+    /runtime-constants\.js$/.test(parent.filename)
+  ) {
+    return { name: 'electerm', version: '0.0.0' }
+  }
+  return originalLoad.call(this, request, parent, isMain)
+}
 
 // The module is CommonJS on the server side; the renderer copy is ESM. Both are
 // the same code, which the drift test below enforces.

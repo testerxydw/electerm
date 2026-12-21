@@ -108,15 +108,12 @@ test('consecutive SSH Expect steps respond without a timer, even with legacy del
   addon.sendToServer('\x1b[I')
   addon.writeToTerminal('\x1b]0;[Continue?]\x07\x1b[?20')
   addon.writeToTerminal('04h\x1b[32m[user@host ~]$\x1b[0m ')
-  // 本地 fork 对 ssh 默认注入 shell integration：桩 detectRemoteShell 返回 'sh'，
-  // sh-gate 跳过注入；注入项等不到回显（无真实 shell），在 injectionMaxWaitMs
-  // (10s) 后放弃，waitForSettle 结束后首个 Expect 才 armed，经 useCurrentPrompt
-  // 消费已画好的 prompt。tick 推进 mock 时钟；本套未 mock setInterval，
-  // waitForOutputIdle 的真实轮询要在真实时间让一拍（timers/promises 的 setTimeout
-  // 不吃 mock）才看得见 mock 时钟已推进；tick 前的 nextTurn 先把注入注册链 drain 干净。
-  await nextTurn()
-  await t.mock.timers.tick(11600)
-  await realSetTimeout(400)
+  // 上游 1cf8de8c8 合并后 canInjectShellIntegration 是按需门控（本套桩 config
+  // 为空 → 无 shell_integration 队列项），首个 Expect 直接 armed。此前的
+  // tick(11600) + realSetTimeout(400) 是旧"ssh 默认注入、注入项 10s 后放弃"
+  // 立场的等待链：tick 会把 step-1 respond 刚武装的 step-2 超时定时器
+  // （expectTimeoutMs，mock 时钟）打爆，warn 'timed out at step 2'——已随
+  // 门控变更一并移除，时序回归上游原版（d5c78830f）。
   await nextTurn()
   assert.deepEqual(sent, ['\x1b[I', 'start\r'])
   addon.writeToTerminal('start\r\n\x1b]633;E;start\x07\x1b]633;C\x07[Cont')
