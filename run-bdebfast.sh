@@ -244,9 +244,17 @@ if [ "$SKIP_COMPILE" -eq 0 ]; then
           work/app/assets/chunk work/app/assets/assets
   npm run compile
   # 构建验证铁律: 实查 css 产物 (vite 可能 silently fail)
-  CSS=$(ls work/app/assets/css/style-*.css 2>/dev/null | head -1)
+  # 上游 fd571ab27 起 cssCodeSplit:true + assets/[name]-[hash].css:
+  # css/ 目录已废弃, 入口样式拆为 assets/{basic,electerm,*}-[hash].css。
+  # 两阶段存在过的旧布局 (css/style-<ver>.css) 一并保留识别, 防回退时漏检。
+  # 注意 `CSS=$(ls glob ...)` 在 set -e 下 glob 不命中会静默退出(exit=ls 的 2),
+  # 必须带 `|| true` 兜底。
+  CSS=$(ls work/app/assets/css/style-*.css 2>/dev/null | head -1 || true)
   if [ -z "$CSS" ]; then
-    echo "[FAIL] compile 后未找到 style-*.css, vite/stylus 可能 silently fail"
+    CSS=$(ls work/app/assets/assets/basic-*.css work/app/assets/assets/electerm-*.css 2>/dev/null | head -1 || true)
+  fi
+  if [ -z "$CSS" ]; then
+    echo "[FAIL] compile 后未找到入口 css (css/style-*.css 或 assets/{basic,electerm}-*.css), vite/stylus 可能 silently fail"
     exit 1
   fi
   echo "[ok] css: $CSS"
