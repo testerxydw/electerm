@@ -396,7 +396,8 @@ export default class Tabs extends Component {
 
   tabBarProps (extra) {
     const clearsOverlay = this.wcoBarNeedsClearance()
-    const hasWindowControls = !isMacJs && !window.store.isSystemTitleBar && this.shouldRenderWindowControl()
+    const ownsTitleBar = this.shouldRenderWindowControl()
+    const hasWindowControls = !isMacJs && !window.store.isSystemTitleBar && ownsTitleBar
     const style = { paddingLeft: this.props.tabBarInset }
     if (clearsOverlay) {
       style['--wco-controls-width'] = `${getWindowControlsOverlayWidth()}px`
@@ -406,9 +407,11 @@ export default class Tabs extends Component {
     return {
       className: classNames('tabs', extra, {
         'wco-bar': clearsOverlay,
+        // 本地 has-corner：自绘三键让位；上游 has-drag-area（ff0af34af）：40px 拖拽区
         'has-corner': !this.props.isMobile &&
           !window.store.hasNativeTitleStrip &&
           this.shouldRenderWindowControl(),
+        'has-drag-area': ownsTitleBar && !window.et.isWebApp && !window.store.hasNativeTitleStrip,
         'has-layout-menu': this.props.showLayoutMenu && !this.props.isMobile
       }),
       style,

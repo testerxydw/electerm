@@ -150,6 +150,7 @@ export class StartupQueue {
   /**
    * Wait for output followed by `quietMs` of silence. An SSH prompt may have
    * arrived before shell detection finished or SFTP follow was enabled.
+   * WinPTY can deliver its entire prompt in the same tick as addon creation.
    *
    * Both halves matter. Silence alone is not "ready" - a shell that is still
    * booting (profile loading, conpty starting OpenConsole) is silent too, and
@@ -163,17 +164,25 @@ export class StartupQueue {
    * Returns false when the terminal went away or the shell never settled, in
    * which case the caller must not type anything at all.
    *
-   * `countPriorOutput`: with a remote login, the banner and the first prompt
-   * regularly arrive in the same ws message - the one that already fired
-   * `onInitialData` before this wait even starts. Demanding output *after*
-   * the wait started would then never see any, and the only way out is the
-   * full timeout: the "several seconds before the start directory" stall.
-   * For remote sessions the caller sets this to count that already-arrived
-   * output as the prompt sighting; only the `quietMs` silence is still
-   * required. Local shells keep the strict rule - conpty's init bytes are
-   * not a prompt (#4737).
+   * `acceptInitialData`（上游名）/ `countPriorOutput`（本地名，同义）：with a
+   * remote login, the banner and the first prompt regularly arrive in the same
+   * ws message - the one that already fired `onInitialData` before this wait
+   * even starts. Demanding output *after* the wait started would then never
+   * see any, and the only way out is the full timeout: the "several seconds
+   * before the start directory" stall. For remote sessions the caller sets
+   * this to count that already-arrived output as the prompt sighting; only
+   * the `quietMs` silence is still required. Local shells keep the strict
+   * rule - conpty's init bytes are not a prompt (#4737). Default: upstream
+   * isSsh(); the local caller passes isRemoteShell() (wider: telnet/serial).
    */
-  waitForFirstPrompt = (addon, { quietMs = this.promptReadyQuietMs, timeoutMs = this.promptReadyTimeoutMs, countPriorOutput = false } = {}) => {
+  waitForFirstPrompt = (addon, {
+    quietMs = this.promptReadyQuietMs,
+    timeoutMs = this.promptReadyTimeoutMs,
+    acceptInitialData = this.isSsh(),
+    // 本地沿用名（语义与 acceptInitialData 相同）：远程登录横幅与首个提示
+    // 同一 ws 消息到达时，等待开始前的输出也算"见过提示"。
+    countPriorOutput = acceptInitialData
+  } = {}) => {
     if (this.isClosed() || !addon || addon.disposed) {
       return Promise.resolve(false)
     }
@@ -200,7 +209,7 @@ export class StartupQueue {
         }
         const now = Date.now()
         const seen = addon.getLastOutputTime ? addon.getLastOutputTime() : now
-        if (seen > last) {
+        if (seen > last || (acceptInitialData && addon.hasReceivedInitialData)) {
           last = seen
           sawOutput = true
         }
@@ -340,6 +349,9 @@ export class StartupQueue {
 
     if (this.canInjectShellIntegration()) {
       this.queue.push({ type: 'shell_integration' })
+    } else if (isWin && scripts.length && this.isLocal() && this.getLocalShellType() === 'powershell') {
+      // Legacy Windows still needs the startup wait before cd or run scripts.
+      this.queue.push({ type: 'wait_for_prompt' })
     }
 
     scripts.forEach((script, i) => {
@@ -581,6 +593,14 @@ export class StartupQueue {
     if (this.isClosed() || !this.addon) {
       return
     }
+    if (item.type === 'wait_for_prompt') {
+      const addon = this.addon
+      const token = this.token
+      await this.waitForFirstPrompt(addon, { acceptInitialData: true })
+      // A new connection may have replaced the addon before rebuilding its queue.
+      if (token === this.token && (addon !== this.addon || addon.disposed)) this.queue = []
+      return
+    }
     if (item.type === 'shell_integration') {
       const addon = this.addon
       const token = this.token
@@ -674,26 +694,32 @@ export class StartupQueue {
    * See issue #4610.
    */
   canInjectShellIntegration = () => {
-    // Command history is a base feature: inject by default for ssh/local
-    // instead of gating on opt-in flags (showCmdSuggestions etc.).
-    // Injection goes through the main pty as simulated typing, so it does not
-    // depend on the auxiliary exec channel that MaxSessions limits. When the
-    // injected OSC never comes back (non-bash shells), the manual typed-buffer
-    // history takes over automatically (shouldUseManualHistory).
-    // Windows local shells: only PowerShell can report its cwd from the prompt
-    // (a ctrl+clicked relative path resolves against it, #4737), so it is worth
-    // injecting unconditionally; `cmd` has no equivalent and stays a plain
-    // terminal.
-    // Telnet/serial stay excluded (upstream #4610): raw pipes to unknown
-    // devices - nothing can be probed, so injecting only types a Bourne
-    // script into CLIs that cannot run it; manual history still covers them.
-    // Upstream skips injection when the local shell already reports cwd
-    // (supportsLocalCwd), but command history still needs the OSC stream
-    // here, so injection stays on for all ssh/local sessions.
-    if (this.isLocal() && isWin) {
+    // 上游 1cf8de8c8 窗口重写：ssh 注入从"始终注入"改为按需门控（命令建议 /
+    // cwd 跟随 / 会话恢复三个条件任一）。本地的"命令历史是基础功能默认注入"
+    // 立场让位上游（feedback-follow-upstream）：非 bash shell 的历史本就有
+    // 手动 typed-buffer 兜底（shouldUseManualHistory）。
+    // 本地保留的语义差异：telnet/serial 仍排除（#4610，上游同）。
+    const { config, sftpPathFollowSsh } = this.term.props
+    const wanted =
+      config.showCmdSuggestions ||
+      (sftpPathFollowSsh && !this.term.supportsLocalCwd) ||
+      (config.restoreTerminalSessionOnReload && this.isRestorable())
+    if (this.isSsh()) {
+      return !!wanted
+    }
+    // The server can veto both the spawn hook and the typed fallback, even
+    // when the user's PowerShell arguments would normally require the latter.
+    if (!this.isLocal() || this.term.sessionEndpoint?.supportsShellIntegration === false) {
+      return false
+    }
+    if (isWin) {
+      // Windows: only PowerShell can report its cwd from the prompt, and it is
+      // worth doing unconditionally - a ctrl+clicked relative path is resolved
+      // against that cwd, so the optional features above must not gate it.
+      // `cmd` has no equivalent, so it stays a plain terminal (#4737).
       return this.getLocalShellType() === 'powershell'
     }
-    return this.isSsh() || (this.isLocal() && !isWin)
+    return !!wanted
   }
 
   /**

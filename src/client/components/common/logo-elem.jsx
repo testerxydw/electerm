@@ -1,6 +1,5 @@
 import {
   logoPath2,
-  logoPath3,
   packInfo
 } from '../../common/constants'
 import { Tag } from 'antd'

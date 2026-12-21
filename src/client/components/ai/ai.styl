@@ -497,13 +497,6 @@
 .agent-tool-status
   font-size 11px
 
-.agent-tool-status-running
-  color var(--primary)
-  animation spin 1s linear infinite
-
-.agent-tool-status-completed
-  color var(--success)
-
 .agent-tool-status-error
   color var(--error)
 
@@ -528,22 +521,9 @@
   right 6px
   z-index 1
 
-.agent-tool-pre
-  background var(--main-dark)
-  padding 6px 26px 6px 8px
-  border-radius var(--radius-xs)
-  font-size 12px
-  max-height 200px
-  overflow-y auto
-  white-space pre-wrap
-  word-break break-all
-  margin-bottom 0
-
-@keyframes spin
-  from
-    transform rotate(0deg)
-  to
-    transform rotate(360deg)
+// 上游 fd571ab27：.agent-tool-pre 拆到 agent-tool-pre.styl（agent-approval.jsx
+// import，全局生效）；工具卡/审批弹层共用同一规则，此处不再重复。
+// 本地原保留块（--radius-xs 圆角版）随拆分退役，圆角以上游原文 3px 为准（B 类逐字）。
 
 .ai-chat-empty
   position relative

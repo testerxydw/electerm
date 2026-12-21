@@ -1,11 +1,6 @@
-.terminal-info-icon
-  color var(--text-dark)
-  transition color var(--dur-1) var(--ease)
-  &:hover
-    color var(--text)
-  // panel open: stay lit (after :hover so the "on" state survives hovering)
-  &.active
-    color var(--success)
+// 上游 fd571ab27：.terminal-info-icon 迁到 footer.styl（消费者 footer-entry 就在
+// 底栏）；本地原留在此处的同款块（含 transition 增强）随迁移退役，避免双处定义。
+
 .terminal-info-section,
 .right-side-panel-content > .remote-monitor-details
   padding 10px 0

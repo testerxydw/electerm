@@ -454,21 +454,20 @@ export default class SessionWrapper extends Component {
     ) {
       return null
     }
-    const cls = pane === paneMap.fileManager ||
-    (sshSftpSplitView && this.canSplitView())
-      ? ''
-      : 'hide'
+    const split = sshSftpSplitView && this.canSplitView()
+    const cls = pane === paneMap.fileManager || split ? '' : 'hide'
+    // 本地：SFTP 侧尺寸交给 CSS（calcSftpWidth 注释），不跟上游客 paneSize 数值通道
     const width = this.calcSftpWidth()
     const exts = {
       ...this.props,
       sftpPathFollowSsh,
-      sshSftpSplitView,
+      sshSftpSplitView: split,
       cwd,
       pid: id,
       enableSftp,
       sessionOptions,
       // 上游 #4858：勾选隐藏本地面板时把 hideLocal 传给 Sftp，只渲染远端列表
-      hideLocal: this.state.split.hideLocal && sshSftpSplitView && this.canSplitView(),
+      hideLocal: this.state.split.hideLocal && split,
       width,
       pane
     }

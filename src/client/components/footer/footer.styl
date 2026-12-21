@@ -258,7 +258,16 @@
   color var(--text-disabled)
 .terminal-footer-info
   margin-right 10px
+  // 本地 754ab98f0 token 化（--footer-h 30px），不跟上游 39px 硬编码（B 类保留）
   line-height var(--footer-h)
+// 上游 fd571ab27：信息图标点亮态（footer-entry-local.jsx 消费 active 类）
+.terminal-info-icon
+  color var(--text-dark)
+  &:hover
+    color var(--text)
+  // panel open: stay lit (after :hover so the "on" state survives hovering)
+  &.active
+    color var(--success)
 .terminal-footer-history
   display flex
   align-items center

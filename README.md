@@ -102,6 +102,7 @@ Thank you to Shengsuanyun for sponsoring Electerm! Shengsuanyun gives AI-native 
 - 🇺🇸 🇨🇳 🇧🇷 🇷🇺 🇪🇸 🇫🇷 🇹🇷 🇭🇰 🇯🇵 🇸🇦 🇰🇷 🇩🇪 🇮🇩 🇵🇱 🇭🇺 🇺🇦 Multi-language support([electerm-locales](https://github.com/electerm/electerm-locales), contributions/fixes welcome)
 - Double click to directly edit (small) remote files.
 - All kind of auth methods: publicKey, password, ssh agent, certificates, otp, netbird etc.
+- [PKCS#11 smart cards for SSH](src/docs/ssh-smart-card.md) through an SSH agent
 - Support Zmodem(rz, sz), and [Trzsz](https://github.com/trzsz/trzsz)(trz/tsz).
 - Support ssh related features: tunnel, connection hopping.
 - Customizable UI: themes, background image, transparent window(Mac, win).
@@ -231,10 +232,14 @@ npm run test
 
 ## Test build
 
+`npm run b` builds the renderer and stages the desktop app in `work/app`.
+For current Electron releases, Rolldown minifies the app's CommonJS files and
+bundles JavaScript dependencies. Keep native modules and packages that read
+adjacent files in the runtime list in `src/build/bin/bundle-app.js`.
+Electron 22 builds keep the original modules for Node 16 compatibility.
+
 ```bash
 # May only works in Linux
-# Install yarn first(to do yarn autoclean)
-# See https://yarnpkg.com/en/docs/install
 
 # Build linux only with -l
 npm i

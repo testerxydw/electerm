@@ -412,7 +412,9 @@ export const instSftpKeys = [
   'writeFile',
   'readRemoteFileChunk',
   'statRemoteFile',
-  'previewRemoteFile'
+  'previewRemoteFile',
+  // 上游 1cf8de8c8：远程文件用系统默认应用打开
+  'openWithDefaultApp'
 ]
 export const zmodemTransferPackSize = 1024 * 8
 export const splitMap = {

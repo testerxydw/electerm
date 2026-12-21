@@ -53,7 +53,9 @@ export default function SshConfigLoadNotify (props) {
   useEffect(() => {
     const ignoreSshConfig = ls.getItem(sshConfigKey)
     const sshConfigLoaded = ls.getItem(sshConfigLoadKey)
-    const shouldShow =
+    // 本地增强：只有"确实有没导入过的新配置"才提示（hasNewSshConfig），
+    // 其余条件沿用上游 eligible 口径
+    const eligible =
       sshConfigs.length &&
       hasNewSshConfig(sshConfigs) &&
       ignoreSshConfig !== 'yes' &&
@@ -62,8 +64,11 @@ export default function SshConfigLoadNotify (props) {
       sshConfigLoaded !== 'yes' &&
       window.store.hasNodePty
 
-    if (shouldShow) {
+    if (!eligible) return
+    if (sshConfigs.length) {
       showNotification()
+    } else {
+      window.store.fetchSshConfigItems()
     }
   }, [settingTab, showModal, sshConfigs.length])
 

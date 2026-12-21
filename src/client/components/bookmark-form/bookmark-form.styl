@@ -1,11 +1,7 @@
 .mg24b
   margin-bottom 24px
-.mg60b
-  margin-bottom 60px
 .compact-input input
   width 80px !important
-.ssh-tunnels-host
-  margin-bottom 0
 .ip-item
    line-height 34px
   .item-item-use
@@ -16,20 +12,9 @@
 .number-input
   min-width 210px
 
-.tree-select-wrapper
-  display flex
-  flex-direction column
-  height 100%
-  overflow hidden
-
-.tree-select-header
-  flex-shrink 0
-
-.tree-select-content
-  flex 1
-  overflow auto
-  margin-top 8px
-
+// 上游 fd571ab27 样式拆分：tree-select-* 迁 tree-select.styl（tree-select.jsx import）、
+// bookmark-json-preview/btn-flash 迁 bookmark-shared.styl（main.jsx import，全局生效）。
+// 本地查重横幅（c63d5378c）样式无处可去，留在宿主。
 // 保存被查重拦下时，提示贴在按钮上方：撞在哪几条和「仍然保存」得在同一眼里
 .bookmark-dup-warn
   margin-bottom 12px
@@ -39,30 +24,6 @@
 .bookmark-dup-list
   max-height 200px
   overflow auto
-
-.bookmark-json-preview
-  padding 12px
-  max-height 300px
-  overflow auto
-  font-size 12px
-  font-family monospace
-
-// Flash the add/save button when the form has unsaved edits,
-// so users remember to click it instead of losing their input.
-.btn-flash
-  animation add-btn-flash 1.1s ease-in-out infinite
-
-@keyframes add-btn-flash
-  0%, 100%
-    box-shadow 0 0 0 0 var(--primary)
-    transform scale(1)
-  50%
-    box-shadow 0 0 8px 2px var(--primary)
-    transform scale(1.04)
-
-@media (prefers-reduced-motion: reduce)
-  .btn-flash
-    animation none
 
 .bookmark-form-wrap
   container bookmark-form / inline-size
@@ -121,10 +82,6 @@
     height auto
     white-space normal
     overflow-wrap anywhere
-
-.bookmark-copy-menu
-  max-width calc(100vw - 16px)
-  overflow-wrap anywhere
 
 // Keep bookmark pills consistent with the app's mobile radio overrides.
 .bookmark-form-wrap .bf-pills.ant-radio-group.ant-radio-group-solid

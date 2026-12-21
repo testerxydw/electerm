@@ -12,7 +12,7 @@ import {
 } from '../common/constants'
 import { refs, sharedSshRequests } from '../components/common/ref'
 import { clearSessionInfo } from '../common/session-bar-data'
-import message from '../components/common/message'
+import { notifyNodePtyUnavailable } from '../common/node-pty-notification'
 import * as ls from '../common/safe-local-storage'
 import deepCopy from 'json-deep-copy'
 import generate from '../common/id-with-stamp'
@@ -460,12 +460,9 @@ export default Store => {
       !newTab.host &&
       !window.store.hasNodePty
     ) {
-      if (window.et.isWebApp || window.et.hideLocalTerminal) {
-        return
-      }
-      return message.warning(
-        'local terminal is not supported, due to node-pty not working in this build'
-      )
+      // Startup reports the failed check once, even with multiple split panes.
+      if (window.store.configLoaded) notifyNodePtyUnavailable()
+      return
     }
     const { store } = window
     const { tabs } = store

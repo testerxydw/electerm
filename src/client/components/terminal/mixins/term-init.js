@@ -38,7 +38,16 @@ export const initMixin = {
     // on DOM, and the lifecycle controller activates WebGL lazily once it is
     // really visible and re-applies the theme there.
     const tc = this.getRendererThemeConfig(rendererTypes.dom)
-    const Terminal = await loadTerminal()
+    // 上游 341575041：xterm 全家桶并行加载（首屏提速）。
+    const [Terminal, FitAddon, SerializeAddon, SearchAddon, LigaturesAddon, Unicode11Addon, ImageAddon] = await Promise.all([
+      loadTerminal(),
+      loadFitAddon(),
+      loadSerializeAddon(),
+      loadSearchAddon(),
+      loadLigaturesAddon(),
+      loadUnicode11Addon(),
+      tab.enableTerminalImage ? loadImageAddon() : null
+    ])
     if (this.onClose) return
     const term = new Terminal({
       allowProposedApi: true,
@@ -72,12 +81,9 @@ export const initMixin = {
     // lifecycle controller really activates WebGL. Applying it during init
     // would contradict the DOM theme set just above.
 
-    const FitAddon = await loadFitAddon()
     if (!isCurrent()) return
     this.fitAddon = new FitAddon()
     this.cmdAddon = new CommandTrackerAddon()
-    const SerializeAddon = await loadSerializeAddon()
-    if (!isCurrent()) return
     this.serializeAddon = new SerializeAddon()
     this.cmdAddon.onCommandExecuted((cmd) => {
       if (cmd && cmd.trim()) {
@@ -95,7 +101,6 @@ export const initMixin = {
       this.clearUserTypeExit()
       this.startupQueue.onShellPrompt()
     })
-    const SearchAddon = await loadSearchAddon()
     if (!isCurrent()) return
     this.searchAddon = new SearchAddon({
       highlightLimit: termSearchHighlightLimit
@@ -123,12 +128,9 @@ export const initMixin = {
     term.onSelectionChange(() => {
       if (!searching) this.onSelection()
     })
-    const LigaturesAddon = await loadLigaturesAddon()
     if (!isCurrent()) return
     const ligtureAddon = new LigaturesAddon()
     this.searchAddon.onDidChangeResults(this.onSearchResultsChange)
-    const Unicode11Addon = await loadUnicode11Addon()
-    if (!isCurrent()) return
     const unicode11Addon = new Unicode11Addon()
     term.loadAddon(unicode11Addon)
     term.loadAddon(ligtureAddon)
@@ -139,8 +141,7 @@ export const initMixin = {
     term.loadAddon(this.serializeAddon)
     this.osc52Addon = new Osc52Addon()
     term.loadAddon(this.osc52Addon)
-    if (tab.enableTerminalImage) {
-      const ImageAddon = await loadImageAddon()
+    if (ImageAddon) {
       if (!isCurrent()) return
       this.imageAddon = new ImageAddon({
         pixelLimit: 33554432

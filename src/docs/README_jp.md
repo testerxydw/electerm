@@ -102,6 +102,7 @@ Electerm をご支援くださっている胜算云に感謝します。胜算�
 - 🇺🇸 🇨🇳 🇧🇷 🇷🇺 🇪🇸 🇫🇷 🇹🇷 🇭🇰 🇯🇵 🇸🇦 🇩🇪 🇰🇷 🇮🇩 🇵🇱 多言語対応([electerm-locales](https://github.com/electerm/electerm-locales)、貢献・修正を歓迎します)
 - ダブルクリックでリモートの(小さな)ファイルを直接編集
 - あらゆる認証方式に対応: 公開鍵、パスワード、ssh agent、証明書、otp、netbird など
+- SSH エージェント経由で [PKCS#11 スマートカード](ssh-smart-card.md) を使用してログイン
 - Zmodem(rz, sz)、および [Trzsz](https://github.com/trzsz/trzsz)(trz/tsz)に対応
 - ssh 関連機能に対応: トンネル、接続ホッピング
 - カスタマイズ可能な UI: テーマ、背景画像、透過ウィンドウ(Mac, win)
@@ -233,8 +234,6 @@ npm run test
 
 ```bash
 # Linux でのみ動作する可能性があります
-# 先に yarn をインストールしてください(yarn autoclean を実行するため)
-# https://yarnpkg.com/en/docs/install を参照
 
 # -l で linux 向けのみビルド
 npm i

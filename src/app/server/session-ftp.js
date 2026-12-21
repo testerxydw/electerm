@@ -1,4 +1,5 @@
 const FtpClientWrapper = require('./ftp-client')
+const { RemoteFileCopies } = require('./open-remote-file')
 const { TerminalBase } = require('./session-base')
 const { commonExtends } = require('./session-common')
 const { readRemoteFile, writeRemoteFile, readRemoteFileChunk } = require('./ftp-file')
@@ -18,6 +19,8 @@ function getFileTimes (item, date = item.modifiedAt) {
 }
 
 class Ftp extends TerminalBase {
+  openCopies = new RemoteFileCopies()
+
   constructor (initOptions) {
     super({
       ...initOptions,
@@ -80,10 +83,11 @@ class Ftp extends TerminalBase {
     }
     await this.testConnection()
     globalState.setSession(this.pid, this)
-    return returnAccount ? { username: this.initOptions.user ?? 'anonymous' } : 'ok'
+    return returnAccount ? { username: this.initOptions.user ?? 'anonymous', canOpenFile: true } : 'ok'
   }
 
   kill () {
+    this.openCopies.close()
     Object.values(this.transfers).forEach(transfer => {
       transfer?.destroy?.()
     })
@@ -328,6 +332,13 @@ class Ftp extends TerminalBase {
 
   async statRemoteFile (remotePath, client) {
     return this.stat(remotePath, client)
+  }
+
+  // 上游 1cf8de8c8：远程文件用系统默认应用打开（FTP 侧与 SFTP 侧同构）
+  async openWithDefaultApp (remotePath, name) {
+    return this.openCopies.open(name, output =>
+      this.withOperationClient(client => client.downloadTo(output, remotePath))
+    )
   }
 
   async writeFile (remotePath, str, mode, client) {

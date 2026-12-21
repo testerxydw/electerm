@@ -22,6 +22,7 @@ function areEqual (prevProps, nextProps) {
   const nextMulti = Boolean(nextProps.multiSelected)
 
   return prevProps.isGroup === nextProps.isGroup &&
+    prevProps.ownerId === nextProps.ownerId &&
     prevProps.parentId === nextProps.parentId &&
     prevProps.staticList === nextProps.staticList &&
     prevProps.keyword === nextProps.keyword &&
@@ -46,16 +47,20 @@ function TreeListItem (props) {
     props.onSelect(e)
   }
 
+  // Keep imported IDs typed and intact. The DOM path is only a display
+  // attribute and can contain '#' within an ID.
+  const dragItem = { id: props.item.id, ownerId: props.ownerId, isGroup: props.isGroup }
+
   const onDragOver = e => {
-    props.onDragOver(e)
+    props.onDragOver(e, dragItem)
   }
 
   const onDragStart = e => {
-    props.onDragStart(e)
+    props.onDragStart(e, dragItem)
   }
 
   const onDragEnter = e => {
-    props.onDragEnter(e)
+    props.onDragEnter(e, dragItem)
   }
 
   const onDragLeave = e => {
@@ -63,7 +68,7 @@ function TreeListItem (props) {
   }
 
   const onDrop = e => {
-    props.onDrop(e)
+    props.onDrop(e, dragItem)
   }
 
   const {

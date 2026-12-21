@@ -93,6 +93,7 @@ export default Store => {
 
   Store.prototype.handleGetSerials = async function () {
     const { store } = window
+    if (store.loaddingSerials) return
     store.loaddingSerials = true
     const res = await window.pre.runGlobalAsync('listSerialPorts')
       .catch(store.onError)

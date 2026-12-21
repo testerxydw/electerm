@@ -19,7 +19,7 @@ import {
 // >>> local:mount bookmark-index-db-type
 import { terminalDatabaseType } from '../../common/db-constants'
 // <<< local:mount bookmark-index-db-type
-import { createTitleWithTag } from '../../common/create-title'
+import createTitle, { createTitleWithTag } from '../../common/create-title'
 import { LoadingOutlined, BookOutlined, RobotOutlined } from '@ant-design/icons'
 import sessionConfig from './config/session-config'
 import renderForm from './render-form'
@@ -136,10 +136,9 @@ export default class BookmarkIndex2 extends PureComponent {
 
   renderTitle (formData, isNew) {
     if (isNew) return null
-    const txt = createTitleWithTag(formData)
     return (
-      <span className='bf-title-tag' title={txt}>
-        {txt}
+      <span className='bf-title-tag' title={createTitle(formData)}>
+        {createTitleWithTag(formData)}
       </span>
     )
   }
