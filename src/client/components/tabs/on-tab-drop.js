@@ -52,7 +52,7 @@ export function dropTab (e, batch, target, horizontal = false) {
     }
   })()
   // 原窗格被搬空则自动收起（配置开关 autoCloseEmptyPane）
-  if (otherPane) {
+  if (otherPane && store.autoClosePaneIfEmpty) {
     store.autoClosePaneIfEmpty(Number(fromBatch))
   }
   if (horizontal) store.focus()
