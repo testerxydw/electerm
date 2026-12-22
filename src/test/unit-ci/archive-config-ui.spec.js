@@ -50,7 +50,7 @@ it('setting-terminal 宿主：归档行在「会话日志」组且 render 指向
   assert.match(hostJsx, /key: 'losslessArchive'[\s\S]{0,200}?render: \(\) => <ArchiveConfigLocal \/>/,
     '宿主 rows 必须有归档行，render 接到 -local 组件')
   // 行必须落在「会话日志」组内（sessionLogPath 所在的 group）
-  const logGroup = hostJsx.match(/\{\s*title: e\('settingsSessionLogs'\),[\s\S]*?\n    \}/)
+  const logGroup = hostJsx.match(/\{\s*title: e\('settingsSessionLogs'\),[\s\S]*?\n {4}\}/)
   assert.ok(logGroup, 'settingsSessionLogs 组必须存在')
   assert.match(logGroup[0], /losslessArchive/, '归档行必须挂在「会话日志」组里')
 })
