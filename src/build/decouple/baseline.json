@@ -1,11 +1,11 @@
 {
   "note": "由 decouple-guard.js --update-baseline 生成；仅存基线数值，不存源码内容。priority.hotCount/targetCount 为 null 表示上游无待合并改动、指标不可用（不等于 0 个热区）",
-  "generatedAt": "2026-12-21T15:04:11.230Z",
-  "base": "1cf8de8c83a49b176403018ae6f092ebd5b910f2",
+  "generatedAt": "2026-12-22T02:07:55.260Z",
+  "base": "e01edb1dbb383d77990b49b2f33e36c9d1c6eeb0",
   "upstream": "upstream/master",
   "gate": {
-    "mCount": 274,
-    "mDeletedPct": 14.1,
+    "mCount": 276,
+    "mDeletedPct": 14,
     "addAddCount": 0,
     "contractDelCount": 18,
     "importLeakCount": 88,
