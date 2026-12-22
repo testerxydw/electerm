@@ -97,6 +97,14 @@ const PARTIAL_EXTRACTION = [
     why: 'A 类外提：5 个顶栏 renderer（连接信息 / 录制三态 / 换行 / 查找全屏 / 信息段）从 ' +
       'session-control.jsx 搬出来，宿主仍含大量本地定制（broadcast 计数、TermSearch 内联、' +
       '归档菜单、序列号/隧道控制），所以宿主本来就**不该**等于上游基线'
+  },
+  {
+    localFile: 'src/client/components/setting-panel/archive-config-local.jsx',
+    host: 'src/client/components/setting-panel/setting-terminal.jsx',
+    why: 'A 类外提：设置页「完整输出归档占用 + 按保留天数清理」行（fb747667e 引入，' +
+      '曾在上游 435a8b044 设置页重写时被冲掉，2026-12-22 恢复）。宿主仍含本地接线' +
+      '（keywords-form-local import + 归档行接线），不该等于上游基线；' +
+      '契约见 archive-config-ui.spec.js'
   }
 ]
 

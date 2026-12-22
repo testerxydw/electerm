@@ -4,10 +4,11 @@ import { chooseSaveDirectory } from '../../common/choose-save-folder'
 import { regexHelpLink, terminalTypes } from '../../common/constants'
 import defaultSettings from '../../common/default-setting'
 import FontSelect from '../common/font-select'
-import KeywordForm from './keywords-form'
+import KeywordForm from './keywords-form-local'
 import KeywordsTransport from './keywords-transport'
 import TerminalBackgroundConfig from './terminal-bg-config'
 import LogDirectory from './log-directory'
+import ArchiveConfigLocal from './archive-config-local'
 
 const e = window.translate
 const backgroundKeys = Object.keys(defaultSettings).filter(key =>
@@ -140,7 +141,17 @@ export default function terminalGroups ({ config, store, save }) {
           render: props => <LogDirectory {...props} store={store} />
         },
         // HEAD 本地 fork 功能：会话录制相关设置（录制开关 + OSC 剥离 + 密码避让）
-        'recordInput', 'recordStripOsc', 'recordAvoidPassword'
+        'recordInput', 'recordStripOsc', 'recordAvoidPassword',
+        // 本地 fork 功能：完整输出归档占用 + 按保留天数清理（archive-config-local.jsx）
+        // 纯展示/动作行（同 registerDeepLink），不进 JSON 编辑 catalog：
+        // page-settings 无此 key 时 controlFor 走 row.render，JSON 页忽略。
+        {
+          key: 'losslessArchive',
+          wide: true,
+          selfLabeled: true,
+          aliases: ['lossless', 'lossless_output', e('cleanArchive')],
+          render: () => <ArchiveConfigLocal />
+        }
       ]
     }
   ]

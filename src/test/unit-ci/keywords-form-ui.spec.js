@@ -93,6 +93,19 @@ describe('keywords form: add rule / create group wiring (real source)', () => {
   })
 })
 
+describe('keywords form: local implementation is wired to the terminal settings consumer', () => {
+  test('setting-terminal imports keywords-form-local, not the dead upstream host', () => {
+    const consumer = fs.readFileSync(
+      path.join(ROOT, 'src/client/components/setting-panel/setting-terminal.jsx'),
+      'utf8'
+    )
+    assert.match(consumer, /import KeywordForm from '\.\/keywords-form-local'/,
+      'terminal settings must mount the local grouped KeywordForm (the upstream host is a dead baseline)')
+    assert.ok(!/import KeywordForm from '\.\/keywords-form'/.test(consumer),
+      'must not mount host keywords-form.jsx; wiring was lost during an upstream merge before')
+  })
+})
+
 // 工具条三勾选（语义档 / 结构档 / 应用全部）：档位各自独立按 tier 置位，
 // 「应用全部」只从两份档位 + 用户规则派生，因此不再有独立的「全部取消」按钮。
 // 密度治理原教训仍在：不能走 setPresetGroupOn —— 它会因 requires 把通用结构档一起点亮。

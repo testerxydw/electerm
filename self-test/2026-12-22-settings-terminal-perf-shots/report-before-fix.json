@@ -1,0 +1,2301 @@
+{
+  "label": "settings-terminal-switch-perf",
+  "root": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm",
+  "commit": "74522cc4112adca0e7e654f469673d18b417d9b1",
+  "sourceProfile": "/home/dp25/.config/electerm/users/default_user",
+  "out": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm/self-test/2026-12-22-settings-terminal-perf-shots",
+  "profile": {
+    "language": "zh_cn",
+    "theme": "default",
+    "keywordsCount": 221,
+    "fontFamilyTagCount": 5,
+    "fontsCount": 619,
+    "rendererType": "canvas",
+    "terminalBackgroundKind": "index",
+    "bookmarksCount": 89,
+    "tabsCount": 0,
+    "webApp": false
+  },
+  "switches": {
+    "first": {
+      "setting-terminal": [
+        {
+          "targetId": "setting-terminal",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 945.5,
+            "eventDispatchMs": 945.5
+          },
+          "clickToFirstFrameMs": 959.6,
+          "clickToCommittedFrameMs": 1006.9,
+          "frames": 8,
+          "maxFrameGapMs": 976.9,
+          "longFrameCount": 3,
+          "longtasks": [
+            960
+          ],
+          "longtaskMs": 958.2,
+          "dom": {
+            "rows": 37,
+            "keywordRows": 221,
+            "selects": 231,
+            "inputs": 459,
+            "switches": 19
+          },
+          "cpu": {
+            "totalMs": 1558.8,
+            "nonIdleMs": 911.05,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 479.16,
+                "samples": 356
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 108.72,
+                "samples": 419
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 89.57,
+                "samples": 334
+              },
+              {
+                "key": "(garbage collector) @ (native):0:0",
+                "name": "(garbage collector)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 79.02,
+                "samples": 271
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 36.15,
+                "samples": 137
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 35.04,
+                "samples": 131
+              },
+              {
+                "key": "Hc @ react-core-6.8.6-0YN6MI1F.js:8:84439",
+                "name": "Hc",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 84439,
+                "selfMs": 22.91,
+                "samples": 86
+              },
+              {
+                "key": "setAttribute @ (native):0:0",
+                "name": "setAttribute",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 20.69,
+                "samples": 79
+              },
+              {
+                "key": "lc @ react-core-6.8.6-0YN6MI1F.js:8:66515",
+                "name": "lc",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 66515,
+                "selfMs": 15.81,
+                "samples": 58
+              },
+              {
+                "key": "(anonymous) @ rolldown-runtime-6.8.6-XKyaHtl9.js:1:504",
+                "name": "(anonymous)",
+                "file": "rolldown-runtime-6.8.6-XKyaHtl9.js",
+                "line": 1,
+                "column": 504,
+                "selfMs": 15.64,
+                "samples": 59
+              },
+              {
+                "key": "or @ shared-6.8.6-CNF2MzBo.js:3:5324",
+                "name": "or",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 5324,
+                "selfMs": 15.58,
+                "samples": 58
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:79:25188",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 79,
+                "column": 25188,
+                "selfMs": 12,
+                "samples": 46
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "real_round1": {
+      "setting-terminal": [
+        {
+          "targetId": "setting-terminal",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 901.1,
+            "eventDispatchMs": 901.1
+          },
+          "clickToFirstFrameMs": 915.9,
+          "clickToCommittedFrameMs": 960.3,
+          "frames": 9,
+          "maxFrameGapMs": 925.6,
+          "longFrameCount": 3,
+          "longtasks": [
+            915
+          ],
+          "longtaskMs": 914.3,
+          "dom": {
+            "rows": 37,
+            "keywordRows": 221,
+            "selects": 231,
+            "inputs": 459,
+            "switches": 19
+          },
+          "cpu": {
+            "totalMs": 1352.2,
+            "nonIdleMs": 842.79,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 305.35,
+                "samples": 272
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 146.68,
+                "samples": 555
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 139.91,
+                "samples": 529
+              },
+              {
+                "key": "(garbage collector) @ (native):0:0",
+                "name": "(garbage collector)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 64.15,
+                "samples": 214
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 26.09,
+                "samples": 99
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 23.72,
+                "samples": 89
+              },
+              {
+                "key": "(anonymous) @ rolldown-runtime-6.8.6-XKyaHtl9.js:1:504",
+                "name": "(anonymous)",
+                "file": "rolldown-runtime-6.8.6-XKyaHtl9.js",
+                "line": 1,
+                "column": 504,
+                "selfMs": 19.71,
+                "samples": 75
+              },
+              {
+                "key": "setAttribute @ (native):0:0",
+                "name": "setAttribute",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 17.99,
+                "samples": 68
+              },
+              {
+                "key": "Hc @ react-core-6.8.6-0YN6MI1F.js:8:84439",
+                "name": "Hc",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 84439,
+                "selfMs": 15.73,
+                "samples": 60
+              },
+              {
+                "key": "tn @ antd-icons-6.8.6-NEnlMp1D.js:22:1398",
+                "name": "tn",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 22,
+                "column": 1398,
+                "selfMs": 13.07,
+                "samples": 49
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:79:25188",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 79,
+                "column": 25188,
+                "selfMs": 10.49,
+                "samples": 40
+              },
+              {
+                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
+                "name": "M",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 16937,
+                "selfMs": 10.27,
+                "samples": 40
+              }
+            ]
+          }
+        }
+      ],
+      "setting-ai": [
+        {
+          "targetId": "setting-ai",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 82.1,
+            "eventDispatchMs": 82.1
+          },
+          "clickToFirstFrameMs": 84.5,
+          "clickToCommittedFrameMs": 112.8,
+          "frames": 9,
+          "maxFrameGapMs": 267.8,
+          "longFrameCount": 2,
+          "longtasks": [
+            84
+          ],
+          "longtaskMs": 83.4,
+          "dom": {
+            "rows": 7,
+            "keywordRows": 0,
+            "selects": 0,
+            "inputs": 0,
+            "switches": 0
+          },
+          "cpu": {
+            "totalMs": 535.3,
+            "nonIdleMs": 89.59,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 305.37,
+                "samples": 165
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 140.3,
+                "samples": 515
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 18.07,
+                "samples": 68
+              },
+              {
+                "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+                "name": "ba",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 5.12,
+                "samples": 19
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 2.95,
+                "samples": 11
+              },
+              {
+                "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+                "name": "mi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 9881,
+                "selfMs": 2.64,
+                "samples": 10
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 2.25,
+                "samples": 8
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 1.65,
+                "samples": 6
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.59,
+                "samples": 6
+              },
+              {
+                "key": "(anonymous) @ rolldown-runtime-6.8.6-XKyaHtl9.js:1:504",
+                "name": "(anonymous)",
+                "file": "rolldown-runtime-6.8.6-XKyaHtl9.js",
+                "line": 1,
+                "column": 504,
+                "selfMs": 1.56,
+                "samples": 6
+              },
+              {
+                "key": "tick @ (native):18:20",
+                "name": "tick",
+                "file": "(native)",
+                "line": 18,
+                "column": 20,
+                "selfMs": 1.39,
+                "samples": 5
+              },
+              {
+                "key": "ws @ react-core-6.8.6-0YN6MI1F.js:8:56139",
+                "name": "ws",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 56139,
+                "selfMs": 1.09,
+                "samples": 4
+              }
+            ]
+          }
+        }
+      ],
+      "setting-shortcuts": [
+        {
+          "targetId": "setting-shortcuts",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 106.8,
+            "eventDispatchMs": 106.8
+          },
+          "clickToFirstFrameMs": 107.8,
+          "clickToCommittedFrameMs": 143,
+          "frames": 8,
+          "maxFrameGapMs": 308.6,
+          "longFrameCount": 3,
+          "longtasks": [
+            108
+          ],
+          "longtaskMs": 106.8,
+          "dom": {
+            "rows": 26,
+            "keywordRows": 0,
+            "selects": 1,
+            "inputs": 1,
+            "switches": 0
+          },
+          "cpu": {
+            "totalMs": 599.3,
+            "nonIdleMs": 111.43,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 336.38,
+                "samples": 126
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 133.52,
+                "samples": 489
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 19.02,
+                "samples": 67
+              },
+              {
+                "key": "(garbage collector) @ (native):0:0",
+                "name": "(garbage collector)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 17.93,
+                "samples": 60
+              },
+              {
+                "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+                "name": "ba",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 8.81,
+                "samples": 32
+              },
+              {
+                "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+                "name": "mi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 9881,
+                "selfMs": 4.73,
+                "samples": 16
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 3.81,
+                "samples": 14
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 2.47,
+                "samples": 9
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 2.44,
+                "samples": 9
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.97,
+                "samples": 7
+              },
+              {
+                "key": "setAttribute @ (native):0:0",
+                "name": "setAttribute",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.71,
+                "samples": 6
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:3:17673",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 17673,
+                "selfMs": 1.67,
+                "samples": 6
+              }
+            ]
+          }
+        }
+      ],
+      "setting-passwords": [
+        {
+          "targetId": "setting-passwords",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 83.3,
+            "eventDispatchMs": 83.3
+          },
+          "clickToFirstFrameMs": 84.2,
+          "clickToCommittedFrameMs": 107.2,
+          "frames": 9,
+          "maxFrameGapMs": 304.8,
+          "longFrameCount": 2,
+          "longtasks": [
+            84
+          ],
+          "longtaskMs": 83.3,
+          "dom": {
+            "rows": 5,
+            "keywordRows": 0,
+            "selects": 0,
+            "inputs": 0,
+            "switches": 0
+          },
+          "cpu": {
+            "totalMs": 566.2,
+            "nonIdleMs": 87.41,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 330.26,
+                "samples": 113
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 148.57,
+                "samples": 563
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 15.01,
+                "samples": 56
+              },
+              {
+                "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+                "name": "ba",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 5.1,
+                "samples": 19
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:68:17884",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 68,
+                "column": 17884,
+                "selfMs": 2.89,
+                "samples": 11
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 2.66,
+                "samples": 10
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 2.43,
+                "samples": 9
+              },
+              {
+                "key": "insertBefore @ (native):0:0",
+                "name": "insertBefore",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.91,
+                "samples": 7
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.73,
+                "samples": 6
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:5:9594",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 5,
+                "column": 9594,
+                "selfMs": 1.72,
+                "samples": 5
+              },
+              {
+                "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+                "name": "mi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 9881,
+                "selfMs": 1.62,
+                "samples": 6
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:43:15527",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 43,
+                "column": 15527,
+                "selfMs": 1.36,
+                "samples": 5
+              }
+            ]
+          }
+        }
+      ],
+      "setting-ssh-key": [
+        {
+          "targetId": "setting-ssh-key",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 58.5,
+            "eventDispatchMs": 58.5
+          },
+          "clickToFirstFrameMs": 80.5,
+          "clickToCommittedFrameMs": 120.7,
+          "frames": 9,
+          "maxFrameGapMs": 292.8,
+          "longFrameCount": 3,
+          "longtasks": [
+            80
+          ],
+          "longtaskMs": 79.2,
+          "dom": {
+            "rows": 0,
+            "keywordRows": 0,
+            "selects": 0,
+            "inputs": 0,
+            "switches": 0
+          },
+          "cpu": {
+            "totalMs": 551.8,
+            "nonIdleMs": 72.24,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 352.29,
+                "samples": 261
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 127.3,
+                "samples": 478
+              },
+              {
+                "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+                "name": "ba",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 5.79,
+                "samples": 21
+              },
+              {
+                "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+                "name": "mi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 9881,
+                "selfMs": 3.83,
+                "samples": 14
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 2.55,
+                "samples": 10
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 2.25,
+                "samples": 8
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 2.22,
+                "samples": 8
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:3:17506",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 17506,
+                "selfMs": 1.92,
+                "samples": 7
+              },
+              {
+                "key": "Rl @ react-core-6.8.6-0YN6MI1F.js:8:109565",
+                "name": "Rl",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 109565,
+                "selfMs": 1.41,
+                "samples": 2
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.35,
+                "samples": 5
+              },
+              {
+                "key": "render @ tab-settings-6.8.6-CzleIcLp.js:5:19834",
+                "name": "render",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 5,
+                "column": 19834,
+                "selfMs": 1.22,
+                "samples": 4
+              },
+              {
+                "key": "xc @ react-core-6.8.6-0YN6MI1F.js:8:70193",
+                "name": "xc",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 70193,
+                "selfMs": 1.14,
+                "samples": 5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "terminal_to_common": [
+      {
+        "targetId": "setting-common",
+        "timedOut": false,
+        "click": {
+          "handlerMs": 202.6,
+          "eventDispatchMs": 202.6
+        },
+        "clickToFirstFrameMs": 207.1,
+        "clickToCommittedFrameMs": 236.8,
+        "frames": 9,
+        "maxFrameGapMs": 360.9,
+        "longFrameCount": 2,
+        "longtasks": [
+          208
+        ],
+        "longtaskMs": 205.2,
+        "dom": {
+          "rows": 43,
+          "keywordRows": 0,
+          "selects": 8,
+          "inputs": 18,
+          "switches": 24
+        },
+        "cpu": {
+          "totalMs": 746.9,
+          "nonIdleMs": 196.82,
+          "top": [
+            {
+              "key": "(program) @ (native):0:0",
+              "name": "(program)",
+              "file": "(native)",
+              "line": 0,
+              "column": 0,
+              "selfMs": 403.77,
+              "samples": 189
+            },
+            {
+              "key": "(idle) @ (native):0:0",
+              "name": "(idle)",
+              "file": "(native)",
+              "line": 0,
+              "column": 0,
+              "selfMs": 133.1,
+              "samples": 499
+            },
+            {
+              "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+              "name": "(anonymous)",
+              "file": "tab-settings-6.8.6-CzleIcLp.js",
+              "line": 1,
+              "column": 27533,
+              "selfMs": 30.76,
+              "samples": 114
+            },
+            {
+              "key": "(garbage collector) @ (native):0:0",
+              "name": "(garbage collector)",
+              "file": "(native)",
+              "line": 0,
+              "column": 0,
+              "selfMs": 13.17,
+              "samples": 48
+            },
+            {
+              "key": "Kc @ react-core-6.8.6-0YN6MI1F.js:8:91693",
+              "name": "Kc",
+              "file": "react-core-6.8.6-0YN6MI1F.js",
+              "line": 8,
+              "column": 91693,
+              "selfMs": 11.08,
+              "samples": 41
+            },
+            {
+              "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+              "name": "ba",
+              "file": "shared-6.8.6-CNF2MzBo.js",
+              "line": 5,
+              "column": 5736,
+              "selfMs": 9.75,
+              "samples": 37
+            },
+            {
+              "key": "Ds @ vendor-utils-6.8.6-DnH2XtVG.js:1:40199",
+              "name": "Ds",
+              "file": "vendor-utils-6.8.6-DnH2XtVG.js",
+              "line": 1,
+              "column": 40199,
+              "selfMs": 9.37,
+              "samples": 35
+            },
+            {
+              "key": "removeChild @ (native):0:0",
+              "name": "removeChild",
+              "file": "(native)",
+              "line": 0,
+              "column": 0,
+              "selfMs": 9.05,
+              "samples": 34
+            },
+            {
+              "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:68:63036",
+              "name": "(anonymous)",
+              "file": "shared-6.8.6-CNF2MzBo.js",
+              "line": 68,
+              "column": 63036,
+              "selfMs": 8.74,
+              "samples": 34
+            },
+            {
+              "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+              "name": "e.createElement",
+              "file": "react-core-6.8.6-0YN6MI1F.js",
+              "line": 1,
+              "column": 9049,
+              "selfMs": 4.77,
+              "samples": 18
+            },
+            {
+              "key": "MessageChannel @ (native):0:0",
+              "name": "MessageChannel",
+              "file": "(native)",
+              "line": 0,
+              "column": 0,
+              "selfMs": 4.72,
+              "samples": 18
+            },
+            {
+              "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+              "name": "mi",
+              "file": "shared-6.8.6-CNF2MzBo.js",
+              "line": 3,
+              "column": 9881,
+              "selfMs": 4.5,
+              "samples": 17
+            }
+          ]
+        }
+      }
+    ],
+    "real_round2": {
+      "setting-terminal": [
+        {
+          "targetId": "setting-terminal",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 662.8,
+            "eventDispatchMs": 662.8
+          },
+          "clickToFirstFrameMs": 681.8,
+          "clickToCommittedFrameMs": 775.4,
+          "frames": 9,
+          "maxFrameGapMs": 690.9,
+          "longFrameCount": 3,
+          "longtasks": [
+            680
+          ],
+          "longtaskMs": 679.3,
+          "dom": {
+            "rows": 37,
+            "keywordRows": 221,
+            "selects": 231,
+            "inputs": 459,
+            "switches": 19
+          },
+          "cpu": {
+            "totalMs": 1376,
+            "nonIdleMs": 639.8,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 568.42,
+                "samples": 456
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 132.49,
+                "samples": 485
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 96.92,
+                "samples": 372
+              },
+              {
+                "key": "(garbage collector) @ (native):0:0",
+                "name": "(garbage collector)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 35.27,
+                "samples": 128
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 21.35,
+                "samples": 82
+              },
+              {
+                "key": "Hc @ react-core-6.8.6-0YN6MI1F.js:8:84439",
+                "name": "Hc",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 84439,
+                "selfMs": 19.89,
+                "samples": 75
+              },
+              {
+                "key": "setAttribute @ (native):0:0",
+                "name": "setAttribute",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 14.61,
+                "samples": 56
+              },
+              {
+                "key": "tn @ antd-icons-6.8.6-NEnlMp1D.js:22:1398",
+                "name": "tn",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 22,
+                "column": 1398,
+                "selfMs": 12.57,
+                "samples": 48
+              },
+              {
+                "key": "(anonymous) @ rolldown-runtime-6.8.6-XKyaHtl9.js:1:504",
+                "name": "(anonymous)",
+                "file": "rolldown-runtime-6.8.6-XKyaHtl9.js",
+                "line": 1,
+                "column": 504,
+                "selfMs": 11.89,
+                "samples": 46
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 11.5,
+                "samples": 44
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 10.89,
+                "samples": 41
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:79:25188",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 79,
+                "column": 25188,
+                "selfMs": 10.54,
+                "samples": 41
+              }
+            ]
+          }
+        }
+      ],
+      "setting-ai": [
+        {
+          "targetId": "setting-ai",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 62.5,
+            "eventDispatchMs": 62.5
+          },
+          "clickToFirstFrameMs": 63.6,
+          "clickToCommittedFrameMs": 95.5,
+          "frames": 9,
+          "maxFrameGapMs": 574.4,
+          "longFrameCount": 2,
+          "longtasks": [
+            63
+          ],
+          "longtaskMs": 62.6,
+          "dom": {
+            "rows": 7,
+            "keywordRows": 0,
+            "selects": 0,
+            "inputs": 0,
+            "switches": 0
+          },
+          "cpu": {
+            "totalMs": 809.4,
+            "nonIdleMs": 65.7,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 602.13,
+                "samples": 147
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 127.12,
+                "samples": 472
+              },
+              {
+                "key": "(garbage collector) @ (native):0:0",
+                "name": "(garbage collector)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 14.5,
+                "samples": 44
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 11.31,
+                "samples": 44
+              },
+              {
+                "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+                "name": "ba",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 4.35,
+                "samples": 16
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 3.11,
+                "samples": 11
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 2.66,
+                "samples": 10
+              },
+              {
+                "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+                "name": "mi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 9881,
+                "selfMs": 2.39,
+                "samples": 9
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:43:15527",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 43,
+                "column": 15527,
+                "selfMs": 1.57,
+                "samples": 6
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 1.28,
+                "samples": 5
+              },
+              {
+                "key": "(anonymous) @ rolldown-runtime-6.8.6-XKyaHtl9.js:1:504",
+                "name": "(anonymous)",
+                "file": "rolldown-runtime-6.8.6-XKyaHtl9.js",
+                "line": 1,
+                "column": 504,
+                "selfMs": 1.21,
+                "samples": 4
+              },
+              {
+                "key": "nr @ shared-6.8.6-CNF2MzBo.js:3:4480",
+                "name": "nr",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 4480,
+                "selfMs": 1.04,
+                "samples": 4
+              }
+            ]
+          }
+        }
+      ],
+      "setting-shortcuts": [
+        {
+          "targetId": "setting-shortcuts",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 78.5,
+            "eventDispatchMs": 78.5
+          },
+          "clickToFirstFrameMs": 80,
+          "clickToCommittedFrameMs": 111.5,
+          "frames": 9,
+          "maxFrameGapMs": 427.7,
+          "longFrameCount": 2,
+          "longtasks": [
+            80
+          ],
+          "longtaskMs": 79.3,
+          "dom": {
+            "rows": 26,
+            "keywordRows": 0,
+            "selects": 1,
+            "inputs": 1,
+            "switches": 0
+          },
+          "cpu": {
+            "totalMs": 682.1,
+            "nonIdleMs": 81.41,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 460.99,
+                "samples": 141
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 139.67,
+                "samples": 520
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 16.52,
+                "samples": 62
+              },
+              {
+                "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+                "name": "ba",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 6.47,
+                "samples": 25
+              },
+              {
+                "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+                "name": "mi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 9881,
+                "selfMs": 3.49,
+                "samples": 13
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 2.97,
+                "samples": 11
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 2.09,
+                "samples": 8
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:43:15527",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 43,
+                "column": 15527,
+                "selfMs": 1.71,
+                "samples": 6
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:68:17884",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 68,
+                "column": 17884,
+                "selfMs": 1.31,
+                "samples": 5
+              },
+              {
+                "key": "e @ shared-6.8.6-CNF2MzBo.js:3:17985",
+                "name": "e",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 17985,
+                "selfMs": 1.31,
+                "samples": 5
+              },
+              {
+                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
+                "name": "M",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 16937,
+                "selfMs": 1.13,
+                "samples": 4
+              },
+              {
+                "key": "Gc @ react-core-6.8.6-0YN6MI1F.js:8:91472",
+                "name": "Gc",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 91472,
+                "selfMs": 1.1,
+                "samples": 4
+              }
+            ]
+          }
+        }
+      ],
+      "setting-passwords": [
+        {
+          "targetId": "setting-passwords",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 36.1,
+            "eventDispatchMs": 36.1
+          },
+          "clickToFirstFrameMs": 36.8,
+          "clickToCommittedFrameMs": 62.3,
+          "frames": 9,
+          "maxFrameGapMs": 455.5,
+          "longFrameCount": 2,
+          "longtasks": [],
+          "longtaskMs": 0,
+          "dom": {
+            "rows": 5,
+            "keywordRows": 0,
+            "selects": 0,
+            "inputs": 0,
+            "switches": 0
+          },
+          "cpu": {
+            "totalMs": 663.3,
+            "nonIdleMs": 39.34,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 482.95,
+                "samples": 127
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 140.99,
+                "samples": 528
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 7.08,
+                "samples": 27
+              },
+              {
+                "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+                "name": "ba",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 2.52,
+                "samples": 10
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 1.6,
+                "samples": 6
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:43:15527",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 43,
+                "column": 15527,
+                "selfMs": 1.57,
+                "samples": 6
+              },
+              {
+                "key": "requestAnimationFrame @ (native):0:0",
+                "name": "requestAnimationFrame",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.15,
+                "samples": 4
+              },
+              {
+                "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+                "name": "mi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 9881,
+                "selfMs": 1.04,
+                "samples": 4
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1,
+                "samples": 4
+              },
+              {
+                "key": "Fi @ shared-6.8.6-CNF2MzBo.js:3:17086",
+                "name": "Fi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 17086,
+                "selfMs": 0.81,
+                "samples": 3
+              },
+              {
+                "key": "Ic @ react-core-6.8.6-0YN6MI1F.js:8:79599",
+                "name": "Ic",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 79599,
+                "selfMs": 0.74,
+                "samples": 3
+              },
+              {
+                "key": "Xi @ shared-6.8.6-CNF2MzBo.js:5:468",
+                "name": "Xi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 468,
+                "selfMs": 0.74,
+                "samples": 3
+              }
+            ]
+          }
+        }
+      ],
+      "setting-ssh-key": [
+        {
+          "targetId": "setting-ssh-key",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 37.3,
+            "eventDispatchMs": 37.3
+          },
+          "clickToFirstFrameMs": 44.6,
+          "clickToCommittedFrameMs": 75.9,
+          "frames": 10,
+          "maxFrameGapMs": 470.4,
+          "longFrameCount": 2,
+          "longtasks": [],
+          "longtaskMs": 0,
+          "dom": {
+            "rows": 0,
+            "keywordRows": 0,
+            "selects": 0,
+            "inputs": 0,
+            "switches": 0
+          },
+          "cpu": {
+            "totalMs": 706.2,
+            "nonIdleMs": 45.2,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 523.97,
+                "samples": 200
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 136.99,
+                "samples": 509
+              },
+              {
+                "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+                "name": "ba",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 3.14,
+                "samples": 12
+              },
+              {
+                "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+                "name": "mi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 9881,
+                "selfMs": 2.96,
+                "samples": 11
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 1.31,
+                "samples": 5
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.05,
+                "samples": 4
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:68:17884",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 68,
+                "column": 17884,
+                "selfMs": 1.05,
+                "samples": 4
+              },
+              {
+                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
+                "name": "M",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 16937,
+                "selfMs": 0.96,
+                "samples": 4
+              },
+              {
+                "key": "Qi @ shared-6.8.6-CNF2MzBo.js:5:816",
+                "name": "Qi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 816,
+                "selfMs": 0.8,
+                "samples": 3
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:3:17506",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 17506,
+                "selfMs": 0.8,
+                "samples": 3
+              },
+              {
+                "key": "Do @ react-core-6.8.6-0YN6MI1F.js:8:47258",
+                "name": "Do",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47258,
+                "selfMs": 0.78,
+                "samples": 3
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 0.76,
+                "samples": 3
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "ab_no_keywords": {
+      "setting-terminal": [
+        {
+          "targetId": "setting-terminal",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 168.9,
+            "eventDispatchMs": 168.9
+          },
+          "clickToFirstFrameMs": 171.5,
+          "clickToCommittedFrameMs": 208.2,
+          "frames": 8,
+          "maxFrameGapMs": 204.4,
+          "longFrameCount": 2,
+          "longtasks": [
+            171
+          ],
+          "longtaskMs": 170.1,
+          "dom": {
+            "rows": 37,
+            "keywordRows": 0,
+            "selects": 10,
+            "inputs": 17,
+            "switches": 19
+          },
+          "cpu": {
+            "totalMs": 559,
+            "nonIdleMs": 174.45,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 238.74,
+                "samples": 162
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 145.56,
+                "samples": 536
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 16.78,
+                "samples": 65
+              },
+              {
+                "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+                "name": "ba",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 9.76,
+                "samples": 36
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 7.46,
+                "samples": 27
+              },
+              {
+                "key": "Xn @ shared-6.8.6-CNF2MzBo.js:3:3920",
+                "name": "Xn",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 3920,
+                "selfMs": 5.83,
+                "samples": 20
+              },
+              {
+                "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+                "name": "mi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 9881,
+                "selfMs": 3.84,
+                "samples": 14
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 3.28,
+                "samples": 12
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 2.7,
+                "samples": 10
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:93:11146",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 93,
+                "column": 11146,
+                "selfMs": 2.52,
+                "samples": 9
+              },
+              {
+                "key": "Qi @ shared-6.8.6-CNF2MzBo.js:5:816",
+                "name": "Qi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 816,
+                "selfMs": 2.45,
+                "samples": 9
+              },
+              {
+                "key": "setAttribute @ (native):0:0",
+                "name": "setAttribute",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 2.41,
+                "samples": 8
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "ab_no_keywords_no_fonts": {
+      "setting-terminal": [
+        {
+          "targetId": "setting-terminal",
+          "timedOut": false,
+          "click": {
+            "handlerMs": 109.3,
+            "eventDispatchMs": 109.3
+          },
+          "clickToFirstFrameMs": 111.5,
+          "clickToCommittedFrameMs": 140.4,
+          "frames": 9,
+          "maxFrameGapMs": 193.5,
+          "longFrameCount": 2,
+          "longtasks": [
+            112
+          ],
+          "longtaskMs": 110.6,
+          "dom": {
+            "rows": 37,
+            "keywordRows": 0,
+            "selects": 10,
+            "inputs": 17,
+            "switches": 19
+          },
+          "cpu": {
+            "totalMs": 474.6,
+            "nonIdleMs": 113.58,
+            "top": [
+              {
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 212.5,
+                "samples": 123
+              },
+              {
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 142.57,
+                "samples": 525
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CzleIcLp.js:1:27533",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CzleIcLp.js",
+                "line": 1,
+                "column": 27533,
+                "selfMs": 18.73,
+                "samples": 71
+              },
+              {
+                "key": "ba @ shared-6.8.6-CNF2MzBo.js:5:5736",
+                "name": "ba",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 7.17,
+                "samples": 27
+              },
+              {
+                "key": "(garbage collector) @ (native):0:0",
+                "name": "(garbage collector)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 5.92,
+                "samples": 22
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 4.06,
+                "samples": 15
+              },
+              {
+                "key": "mi @ shared-6.8.6-CNF2MzBo.js:3:9881",
+                "name": "mi",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 9881,
+                "selfMs": 3.4,
+                "samples": 13
+              },
+              {
+                "key": "N @ antd-icons-6.8.6-NEnlMp1D.js:1:17834",
+                "name": "N",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 17834,
+                "selfMs": 2.55,
+                "samples": 9
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 2.5,
+                "samples": 10
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:43:15527",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 43,
+                "column": 15527,
+                "selfMs": 2.28,
+                "samples": 8
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 2.26,
+                "samples": 8
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CNF2MzBo.js:3:17506",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CNF2MzBo.js",
+                "line": 3,
+                "column": 17506,
+                "selfMs": 1.78,
+                "samples": 6
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "ab": {
+    "noKeywords": {
+      "setting-terminal": {
+        "runs": 1,
+        "handlerMsAvg": 168.9,
+        "firstFrameMsAvg": 171.5,
+        "committedFrameMsAvg": 208.2,
+        "maxFrameGapMsAvg": 204.4,
+        "longtaskMsAvg": 170.1,
+        "cpuNonIdleMsAvg": 174.45,
+        "keywordRows": 0,
+        "rows": 37,
+        "topFunction": "(program) @ (native):0:0"
+      }
+    },
+    "noKeywordsNoFonts": {
+      "setting-terminal": {
+        "runs": 1,
+        "handlerMsAvg": 109.3,
+        "firstFrameMsAvg": 111.5,
+        "committedFrameMsAvg": 140.4,
+        "maxFrameGapMsAvg": 193.5,
+        "longtaskMsAvg": 110.6,
+        "cpuNonIdleMsAvg": 113.58,
+        "keywordRows": 0,
+        "rows": 37,
+        "topFunction": "(program) @ (native):0:0"
+      }
+    }
+  },
+  "checks": {
+    "realConfigLoaded": true,
+    "navReady": true,
+    "terminalDom": {
+      "rows": 37,
+      "keywordRows": 221,
+      "keywordFormItems": 221,
+      "keywordSelects": 221,
+      "keywordInputs": 442,
+      "keywordButtons": 221,
+      "fontWeight": "400",
+      "panelScrollHeight": 10418,
+      "panelClientHeight": 880
+    },
+    "noRendererExceptions": true,
+    "terminalSlowerThanOthers": {
+      "terminalFirstFrameMsAvg": 681.8,
+      "otherFirstFrameMsAvg": 56.25,
+      "terminalHandlerMsAvg": 662.8,
+      "otherHandlerMsAvg": 53.6,
+      "ratioFirstFrame": 12.12
+    }
+  },
+  "screenshots": [
+    "01-isolated-startup.png",
+    "02-terminal-settings-real-config.png"
+  ],
+  "pageErrorCount": 0,
+  "isolation": {
+    "runRoot": "/tmp/electerm-settings-perf-kxzIy6",
+    "dataPath": "/tmp/electerm-settings-perf-kxzIy6/data",
+    "electronUserData": "/tmp/electerm-settings-perf-kxzIy6/electron-profile",
+    "copied": [
+      "electerm.db (snapshot, lastStates/autoRunWidgets/triggers cleared)",
+      "electerm_data.db (snapshot, real userConfig kept)",
+      "storage-key.enc"
+    ],
+    "startup": "real user config; isolated HOME/XDG/DATA/TMP/localStorage; no SSH key files copied",
+    "mutatingChecks": "none; only read-only UI switching; in-memory keyword/font A/B after timing passes"
+  },
+  "nav": [
+    {
+      "index": 0,
+      "id": "setting-common",
+      "title": "通用",
+      "text": "通用",
+      "x": 169,
+      "y": 164.421875,
+      "width": 206,
+      "height": 34.84375
+    },
+    {
+      "index": 1,
+      "id": "setting-terminal",
+      "title": "终端",
+      "text": "终端",
+      "x": 169,
+      "y": 204.265625,
+      "width": 206,
+      "height": 34.84375
+    },
+    {
+      "index": 2,
+      "id": "setting-ai",
+      "title": "AI",
+      "text": "AI",
+      "x": 169,
+      "y": 244.109375,
+      "width": 206,
+      "height": 34.84375
+    },
+    {
+      "index": 3,
+      "id": "setting-shortcuts",
+      "title": "捷径",
+      "text": "捷径",
+      "x": 169,
+      "y": 283.953125,
+      "width": 206,
+      "height": 34.84375
+    },
+    {
+      "index": 4,
+      "id": "setting-sync",
+      "title": "设置同步",
+      "text": "设置同步",
+      "x": 169,
+      "y": 323.796875,
+      "width": 206,
+      "height": 34.84375
+    },
+    {
+      "index": 5,
+      "id": "setting-passwords",
+      "title": "密码",
+      "text": "密码",
+      "x": 169,
+      "y": 363.640625,
+      "width": 206,
+      "height": 34.84375
+    },
+    {
+      "index": 6,
+      "id": "setting-ssh-key",
+      "title": "SSH 密钥与已知主机",
+      "text": "SSH 密钥与已知主机",
+      "x": 169,
+      "y": 403.484375,
+      "width": 206,
+      "height": 34.84375
+    },
+    {
+      "index": 7,
+      "id": "setting-vault",
+      "title": "主密码保险库",
+      "text": "主密码保险库",
+      "x": 169,
+      "y": 443.328125,
+      "width": 206,
+      "height": 34.84375
+    }
+  ],
+  "summary": {
+    "first": {
+      "setting-terminal": {
+        "runs": 1,
+        "handlerMsAvg": 945.5,
+        "firstFrameMsAvg": 959.6,
+        "committedFrameMsAvg": 1006.9,
+        "maxFrameGapMsAvg": 976.9,
+        "longtaskMsAvg": 958.2,
+        "cpuNonIdleMsAvg": 911.05,
+        "keywordRows": 221,
+        "rows": 37,
+        "topFunction": "(program) @ (native):0:0"
+      }
+    },
+    "real_round1": {
+      "setting-terminal": {
+        "runs": 1,
+        "handlerMsAvg": 901.1,
+        "firstFrameMsAvg": 915.9,
+        "committedFrameMsAvg": 960.3,
+        "maxFrameGapMsAvg": 925.6,
+        "longtaskMsAvg": 914.3,
+        "cpuNonIdleMsAvg": 842.79,
+        "keywordRows": 221,
+        "rows": 37,
+        "topFunction": "(program) @ (native):0:0"
+      },
+      "setting-ai": {
+        "runs": 1,
+        "handlerMsAvg": 82.1,
+        "firstFrameMsAvg": 84.5,
+        "committedFrameMsAvg": 112.8,
+        "maxFrameGapMsAvg": 267.8,
+        "longtaskMsAvg": 83.4,
+        "cpuNonIdleMsAvg": 89.59,
+        "keywordRows": 0,
+        "rows": 7,
+        "topFunction": "(program) @ (native):0:0"
+      },
+      "setting-shortcuts": {
+        "runs": 1,
+        "handlerMsAvg": 106.8,
+        "firstFrameMsAvg": 107.8,
+        "committedFrameMsAvg": 143,
+        "maxFrameGapMsAvg": 308.6,
+        "longtaskMsAvg": 106.8,
+        "cpuNonIdleMsAvg": 111.43,
+        "keywordRows": 0,
+        "rows": 26,
+        "topFunction": "(program) @ (native):0:0"
+      },
+      "setting-passwords": {
+        "runs": 1,
+        "handlerMsAvg": 83.3,
+        "firstFrameMsAvg": 84.2,
+        "committedFrameMsAvg": 107.2,
+        "maxFrameGapMsAvg": 304.8,
+        "longtaskMsAvg": 83.3,
+        "cpuNonIdleMsAvg": 87.41,
+        "keywordRows": 0,
+        "rows": 5,
+        "topFunction": "(program) @ (native):0:0"
+      },
+      "setting-ssh-key": {
+        "runs": 1,
+        "handlerMsAvg": 58.5,
+        "firstFrameMsAvg": 80.5,
+        "committedFrameMsAvg": 120.7,
+        "maxFrameGapMsAvg": 292.8,
+        "longtaskMsAvg": 79.2,
+        "cpuNonIdleMsAvg": 72.24,
+        "keywordRows": 0,
+        "rows": 0,
+        "topFunction": "(program) @ (native):0:0"
+      }
+    },
+    "real_round2": {
+      "setting-terminal": {
+        "runs": 1,
+        "handlerMsAvg": 662.8,
+        "firstFrameMsAvg": 681.8,
+        "committedFrameMsAvg": 775.4,
+        "maxFrameGapMsAvg": 690.9,
+        "longtaskMsAvg": 679.3,
+        "cpuNonIdleMsAvg": 639.8,
+        "keywordRows": 221,
+        "rows": 37,
+        "topFunction": "(program) @ (native):0:0"
+      },
+      "setting-ai": {
+        "runs": 1,
+        "handlerMsAvg": 62.5,
+        "firstFrameMsAvg": 63.6,
+        "committedFrameMsAvg": 95.5,
+        "maxFrameGapMsAvg": 574.4,
+        "longtaskMsAvg": 62.6,
+        "cpuNonIdleMsAvg": 65.7,
+        "keywordRows": 0,
+        "rows": 7,
+        "topFunction": "(program) @ (native):0:0"
+      },
+      "setting-shortcuts": {
+        "runs": 1,
+        "handlerMsAvg": 78.5,
+        "firstFrameMsAvg": 80,
+        "committedFrameMsAvg": 111.5,
+        "maxFrameGapMsAvg": 427.7,
+        "longtaskMsAvg": 79.3,
+        "cpuNonIdleMsAvg": 81.41,
+        "keywordRows": 0,
+        "rows": 26,
+        "topFunction": "(program) @ (native):0:0"
+      },
+      "setting-passwords": {
+        "runs": 1,
+        "handlerMsAvg": 36.1,
+        "firstFrameMsAvg": 36.8,
+        "committedFrameMsAvg": 62.3,
+        "maxFrameGapMsAvg": 455.5,
+        "longtaskMsAvg": 0,
+        "cpuNonIdleMsAvg": 39.34,
+        "keywordRows": 0,
+        "rows": 5,
+        "topFunction": "(program) @ (native):0:0"
+      },
+      "setting-ssh-key": {
+        "runs": 1,
+        "handlerMsAvg": 37.3,
+        "firstFrameMsAvg": 44.6,
+        "committedFrameMsAvg": 75.9,
+        "maxFrameGapMsAvg": 470.4,
+        "longtaskMsAvg": 0,
+        "cpuNonIdleMsAvg": 45.2,
+        "keywordRows": 0,
+        "rows": 0,
+        "topFunction": "(program) @ (native):0:0"
+      }
+    },
+    "terminal_to_common": {
+      "setting-common": {
+        "runs": 1,
+        "handlerMsAvg": 202.6,
+        "firstFrameMsAvg": 207.1,
+        "committedFrameMsAvg": 236.8,
+        "maxFrameGapMsAvg": 360.9,
+        "longtaskMsAvg": 205.2,
+        "cpuNonIdleMsAvg": 196.82,
+        "keywordRows": 0,
+        "rows": 43,
+        "topFunction": "(program) @ (native):0:0"
+      }
+    }
+  },
+  "baselinePhase": "before-fix (source import pointed at host keywords-form.jsx)",
+  "codeVersion": {
+    "commit": "74522cc4112adca0e7e654f469673d18b417d9b1",
+    "subject": "test: 添加 2026-12-22 合并上游 e01edb1d 后真实配置自测报告",
+    "dirty": false,
+    "trackedChanges": []
+  },
+  "screenshotsNote": "screenshot files in this directory were overwritten by the after-fix probe run; metrics in this file are the pre-fix baseline"
+}
