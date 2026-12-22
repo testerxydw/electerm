@@ -7,8 +7,15 @@
     "subject": "test: 添加 2026-12-22 合并上游 e01edb1d 后真实配置自测报告",
     "dirty": true,
     "trackedChanges": [
+      "self-test/2026-12-22-settings-terminal-perf-shots/01-isolated-startup.png",
+      "self-test/2026-12-22-settings-terminal-perf-shots/02-terminal-settings-real-config.png",
+      "self-test/2026-12-22-settings-terminal-perf-shots/03-terminal-keywords-collapsed.png",
+      "self-test/2026-12-22-settings-terminal-perf-shots/report-before-fix.json",
+      "self-test/2026-12-22-settings-terminal-perf-shots/report.json",
+      "self-test/settings-terminal-perf-cdp-probe.js",
       "src/client/components/setting-panel/setting-terminal.jsx",
-      "src/test/unit-ci/keywords-form-ui.spec.js"
+      "src/test/unit-ci/keywords-form-ui.spec.js",
+      "src/test/unit-ci/upstream-baselines.spec.js"
     ]
   },
   "sourceProfile": "/home/dp25/.config/electerm/users/default_user",
@@ -32,20 +39,20 @@
           "targetId": "setting-terminal",
           "timedOut": false,
           "click": {
-            "handlerMs": 130.5,
-            "eventDispatchMs": 130.5
+            "handlerMs": 176.9,
+            "eventDispatchMs": 176.9
           },
-          "clickToFirstFrameMs": 133.6,
-          "clickToCommittedFrameMs": 156.9,
+          "clickToFirstFrameMs": 180.4,
+          "clickToCommittedFrameMs": 204.8,
           "frames": 8,
-          "maxFrameGapMs": 333.1,
+          "maxFrameGapMs": 339,
           "longFrameCount": 2,
           "longtasks": [
-            135
+            181
           ],
-          "longtaskMs": 133.2,
+          "longtaskMs": 179.7,
           "dom": {
-            "rows": 37,
+            "rows": 38,
             "keywordRows": 0,
             "kwWrap": true,
             "kwGroups": 0,
@@ -55,8 +62,8 @@
             "switches": 19
           },
           "cpu": {
-            "totalMs": 656.2,
-            "nonIdleMs": 184.42,
+            "totalMs": 695.6,
+            "nonIdleMs": 183.56,
             "top": [
               {
                 "key": "(program) @ (native):0:0",
@@ -64,8 +71,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 366.32,
-                "samples": 147
+                "selfMs": 378.53,
+                "samples": 195
               },
               {
                 "key": "(idle) @ (native):0:0",
@@ -73,62 +80,17 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 102.22,
-                "samples": 382
+                "selfMs": 121.71,
+                "samples": 459
               },
               {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
                 "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 39478,
-                "selfMs": 25.91,
-                "samples": 100
-              },
-              {
-                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
-                "name": "Oo",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 47371,
-                "selfMs": 6.93,
-                "samples": 26
-              },
-              {
-                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
-                "name": "e.createElement",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 1,
-                "column": 9049,
-                "selfMs": 4.91,
-                "samples": 19
-              },
-              {
-                "key": "lc @ react-core-6.8.6-0YN6MI1F.js:8:66515",
-                "name": "lc",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 66515,
-                "selfMs": 4.79,
-                "samples": 18
-              },
-              {
-                "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
-                "name": "va",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 5,
-                "column": 5736,
-                "selfMs": 4.62,
-                "samples": 18
-              },
-              {
-                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
-                "name": "fi",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 9882,
-                "selfMs": 3.87,
-                "samples": 15
+                "column": 40910,
+                "selfMs": 23.66,
+                "samples": 91
               },
               {
                 "key": "(garbage collector) @ (native):0:0",
@@ -136,35 +98,80 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 3.2,
-                "samples": 12
+                "selfMs": 11.8,
+                "samples": 40
               },
               {
-                "key": "Xi @ shared-6.8.6-CFLeh-1r.js:5:816",
-                "name": "Xi",
+                "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
+                "name": "va",
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
-                "column": 816,
-                "selfMs": 3.15,
-                "samples": 12
+                "column": 5736,
+                "selfMs": 8.96,
+                "samples": 34
               },
               {
-                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
-                "name": "M",
-                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "key": "cr @ tab-settings-6.8.6-CrmZPEaO.js:1:20657",
+                "name": "cr",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 16937,
-                "selfMs": 3.1,
-                "samples": 12
+                "column": 20657,
+                "selfMs": 7.7,
+                "samples": 30
               },
               {
-                "key": "ir @ shared-6.8.6-CFLeh-1r.js:3:5325",
-                "name": "ir",
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 6.73,
+                "samples": 26
+              },
+              {
+                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
+                "name": "fi",
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 3,
-                "column": 5325,
-                "selfMs": 2.84,
-                "samples": 11
+                "column": 9882,
+                "selfMs": 5.48,
+                "samples": 21
+              },
+              {
+                "key": "setAttribute @ (native):0:0",
+                "name": "setAttribute",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 4.81,
+                "samples": 18
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 4.24,
+                "samples": 16
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 43,
+                "column": 15528,
+                "selfMs": 4.04,
+                "samples": 15
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:3:17507",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 17507,
+                "selfMs": 3.33,
+                "samples": 13
               }
             ]
           }
@@ -177,20 +184,20 @@
           "targetId": "setting-terminal",
           "timedOut": false,
           "click": {
-            "handlerMs": 103.5,
-            "eventDispatchMs": 103.5
+            "handlerMs": 128.7,
+            "eventDispatchMs": 128.7
           },
-          "clickToFirstFrameMs": 105.6,
-          "clickToCommittedFrameMs": 142.5,
+          "clickToFirstFrameMs": 132.1,
+          "clickToCommittedFrameMs": 160.4,
           "frames": 9,
-          "maxFrameGapMs": 158.1,
+          "maxFrameGapMs": 138.8,
           "longFrameCount": 2,
           "longtasks": [
-            105
+            132
           ],
-          "longtaskMs": 104.5,
+          "longtaskMs": 131.3,
           "dom": {
-            "rows": 37,
+            "rows": 38,
             "keywordRows": 0,
             "kwWrap": true,
             "kwGroups": 0,
@@ -200,8 +207,8 @@
             "switches": 19
           },
           "cpu": {
-            "totalMs": 447.5,
-            "nonIdleMs": 108.6,
+            "totalMs": 430.1,
+            "nonIdleMs": 133.65,
             "top": [
               {
                 "key": "(program) @ (native):0:0",
@@ -209,8 +216,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 181.71,
-                "samples": 110
+                "selfMs": 145.81,
+                "samples": 106
               },
               {
                 "key": "(idle) @ (native):0:0",
@@ -218,26 +225,17 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 144.99,
-                "samples": 553
+                "selfMs": 144.34,
+                "samples": 531
               },
               {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
                 "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 39478,
-                "selfMs": 17.78,
-                "samples": 68
-              },
-              {
-                "key": "(garbage collector) @ (native):0:0",
-                "name": "(garbage collector)",
-                "file": "(native)",
-                "line": 0,
-                "column": 0,
-                "selfMs": 12.22,
-                "samples": 42
+                "column": 40910,
+                "selfMs": 29.27,
+                "samples": 109
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -245,44 +243,17 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 4.73,
-                "samples": 18
+                "selfMs": 8.17,
+                "samples": 31
               },
               {
-                "key": "sr @ tab-settings-6.8.6-BLbQk5LL.js:1:20649",
-                "name": "sr",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
-                "line": 1,
-                "column": 20649,
-                "selfMs": 3.95,
+                "key": "(garbage collector) @ (native):0:0",
+                "name": "(garbage collector)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 6.28,
                 "samples": 15
-              },
-              {
-                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
-                "name": "Oo",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 47371,
-                "selfMs": 3.35,
-                "samples": 13
-              },
-              {
-                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
-                "name": "e.createElement",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 1,
-                "column": 9049,
-                "selfMs": 2.62,
-                "samples": 10
-              },
-              {
-                "key": "Xi @ shared-6.8.6-CFLeh-1r.js:5:816",
-                "name": "Xi",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 5,
-                "column": 816,
-                "selfMs": 2.61,
-                "samples": 10
               },
               {
                 "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
@@ -290,17 +261,17 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 3,
                 "column": 9882,
-                "selfMs": 2.33,
-                "samples": 9
+                "selfMs": 4.9,
+                "samples": 18
               },
               {
-                "key": "lc @ react-core-6.8.6-0YN6MI1F.js:8:66515",
-                "name": "lc",
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
                 "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 66515,
-                "selfMs": 2.12,
-                "samples": 8
+                "line": 1,
+                "column": 9049,
+                "selfMs": 3.23,
+                "samples": 12
               },
               {
                 "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
@@ -308,7 +279,43 @@
                 "file": "antd-icons-6.8.6-NEnlMp1D.js",
                 "line": 1,
                 "column": 16937,
-                "selfMs": 2.06,
+                "selfMs": 3.17,
+                "samples": 12
+              },
+              {
+                "key": "cr @ tab-settings-6.8.6-CrmZPEaO.js:1:20657",
+                "name": "cr",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
+                "line": 1,
+                "column": 20657,
+                "selfMs": 2.71,
+                "samples": 10
+              },
+              {
+                "key": "ir @ shared-6.8.6-CFLeh-1r.js:3:5325",
+                "name": "ir",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 5325,
+                "selfMs": 2.6,
+                "samples": 9
+              },
+              {
+                "key": "Xi @ shared-6.8.6-CFLeh-1r.js:5:816",
+                "name": "Xi",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 5,
+                "column": 816,
+                "selfMs": 2.35,
+                "samples": 9
+              },
+              {
+                "key": "setAttribute @ (native):0:0",
+                "name": "setAttribute",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 2.09,
                 "samples": 8
               }
             ]
@@ -320,18 +327,18 @@
           "targetId": "setting-ai",
           "timedOut": false,
           "click": {
-            "handlerMs": 68.2,
-            "eventDispatchMs": 68.2
+            "handlerMs": 73.9,
+            "eventDispatchMs": 73.9
           },
-          "clickToFirstFrameMs": 69.4,
-          "clickToCommittedFrameMs": 106.2,
-          "frames": 9,
-          "maxFrameGapMs": 146.8,
+          "clickToFirstFrameMs": 74.7,
+          "clickToCommittedFrameMs": 108.7,
+          "frames": 10,
+          "maxFrameGapMs": 162.2,
           "longFrameCount": 2,
           "longtasks": [
-            69
+            75
           ],
-          "longtaskMs": 68.4,
+          "longtaskMs": 74.1,
           "dom": {
             "rows": 7,
             "keywordRows": 0,
@@ -343,8 +350,8 @@
             "switches": 0
           },
           "cpu": {
-            "totalMs": 407.4,
-            "nonIdleMs": 74.11,
+            "totalMs": 420.8,
+            "nonIdleMs": 76.72,
             "top": [
               {
                 "key": "(program) @ (native):0:0",
@@ -352,8 +359,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 175.27,
-                "samples": 110
+                "selfMs": 192.05,
+                "samples": 118
               },
               {
                 "key": "(idle) @ (native):0:0",
@@ -361,17 +368,17 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 157.8,
-                "samples": 471
+                "selfMs": 152.07,
+                "samples": 565
               },
               {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
                 "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 39478,
-                "selfMs": 14.95,
-                "samples": 56
+                "column": 40910,
+                "selfMs": 13.75,
+                "samples": 51
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -379,8 +386,17 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 2.52,
-                "samples": 9
+                "selfMs": 5.1,
+                "samples": 19
+              },
+              {
+                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
+                "name": "M",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 16937,
+                "selfMs": 2.6,
+                "samples": 10
               },
               {
                 "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
@@ -388,17 +404,8 @@
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 8,
                 "column": 47371,
-                "selfMs": 2.35,
+                "selfMs": 2.42,
                 "samples": 9
-              },
-              {
-                "key": "tick @ (native):18:20",
-                "name": "tick",
-                "file": "(native)",
-                "line": 18,
-                "column": 20,
-                "selfMs": 1.98,
-                "samples": 3
               },
               {
                 "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
@@ -406,17 +413,8 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 3,
                 "column": 9882,
-                "selfMs": 1.59,
-                "samples": 6
-              },
-              {
-                "key": "(anonymous) @ rolldown-runtime-6.8.6-XKyaHtl9.js:1:504",
-                "name": "(anonymous)",
-                "file": "rolldown-runtime-6.8.6-XKyaHtl9.js",
-                "line": 1,
-                "column": 504,
-                "selfMs": 1.37,
-                "samples": 5
+                "selfMs": 2.35,
+                "samples": 9
               },
               {
                 "key": "removeChild @ (native):0:0",
@@ -424,35 +422,44 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 1.28,
+                "selfMs": 2.16,
+                "samples": 8
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 1.82,
+                "samples": 7
+              },
+              {
+                "key": "Mi @ shared-6.8.6-CFLeh-1r.js:3:16839",
+                "name": "Mi",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 16839,
+                "selfMs": 1.39,
                 "samples": 5
               },
               {
-                "key": "up @ react-core-6.8.6-0YN6MI1F.js:9:28357",
-                "name": "up",
+                "key": "Kc @ react-core-6.8.6-0YN6MI1F.js:8:91693",
+                "name": "Kc",
                 "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 9,
-                "column": 28357,
-                "selfMs": 0.85,
-                "samples": 3
+                "line": 8,
+                "column": 91693,
+                "selfMs": 1.14,
+                "samples": 4
               },
               {
-                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:5:9038",
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
                 "name": "(anonymous)",
                 "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 5,
-                "column": 9038,
-                "selfMs": 0.82,
-                "samples": 3
-              },
-              {
-                "key": "get @ vendor-utils-6.8.6-DnH2XtVG.js:1:11303",
-                "name": "get",
-                "file": "vendor-utils-6.8.6-DnH2XtVG.js",
-                "line": 1,
-                "column": 11303,
-                "selfMs": 0.81,
-                "samples": 3
+                "line": 43,
+                "column": 15528,
+                "selfMs": 1.1,
+                "samples": 4
               }
             ]
           }
@@ -463,16 +470,18 @@
           "targetId": "setting-shortcuts",
           "timedOut": false,
           "click": {
-            "handlerMs": 47.8,
-            "eventDispatchMs": 47.8
+            "handlerMs": 85.7,
+            "eventDispatchMs": 85.7
           },
-          "clickToFirstFrameMs": 50.2,
-          "clickToCommittedFrameMs": 74.8,
-          "frames": 9,
-          "maxFrameGapMs": 122.7,
+          "clickToFirstFrameMs": 86.6,
+          "clickToCommittedFrameMs": 123.6,
+          "frames": 10,
+          "maxFrameGapMs": 165.5,
           "longFrameCount": 2,
-          "longtasks": [],
-          "longtaskMs": 0,
+          "longtasks": [
+            87
+          ],
+          "longtaskMs": 86.1,
           "dom": {
             "rows": 26,
             "keywordRows": 0,
@@ -484,8 +493,8 @@
             "switches": 0
           },
           "cpu": {
-            "totalMs": 347.6,
-            "nonIdleMs": 52.78,
+            "totalMs": 448.1,
+            "nonIdleMs": 90.77,
             "top": [
               {
                 "key": "(program) @ (native):0:0",
@@ -493,8 +502,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 161.01,
-                "samples": 163
+                "selfMs": 195.27,
+                "samples": 146
               },
               {
                 "key": "(idle) @ (native):0:0",
@@ -502,8 +511,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 110.04,
-                "samples": 420
+                "selfMs": 137.25,
+                "samples": 508
               },
               {
                 "key": "(garbage collector) @ (native):0:0",
@@ -511,26 +520,17 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 23.74,
-                "samples": 88
+                "selfMs": 24.86,
+                "samples": 92
               },
               {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
                 "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 39478,
-                "selfMs": 9.46,
-                "samples": 36
-              },
-              {
-                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
-                "name": "M",
-                "file": "antd-icons-6.8.6-NEnlMp1D.js",
-                "line": 1,
-                "column": 16937,
-                "selfMs": 3.58,
-                "samples": 14
+                "column": 40910,
+                "selfMs": 9.67,
+                "samples": 37
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -538,62 +538,71 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 3.04,
-                "samples": 12
+                "selfMs": 4.91,
+                "samples": 19
               },
               {
-                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
-                "name": "fi",
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 3.87,
+                "samples": 14
+              },
+              {
+                "key": "(anonymous) @ rolldown-runtime-6.8.6-XKyaHtl9.js:1:504",
+                "name": "(anonymous)",
+                "file": "rolldown-runtime-6.8.6-XKyaHtl9.js",
+                "line": 1,
+                "column": 504,
+                "selfMs": 2.5,
+                "samples": 9
+              },
+              {
+                "key": "ir @ shared-6.8.6-CFLeh-1r.js:3:5325",
+                "name": "ir",
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 3,
-                "column": 9882,
-                "selfMs": 1.82,
+                "column": 5325,
+                "selfMs": 2.47,
+                "samples": 9
+              },
+              {
+                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
+                "name": "M",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 16937,
+                "selfMs": 1.8,
                 "samples": 7
               },
               {
-                "key": "useMemo @ react-core-6.8.6-0YN6MI1F.js:8:59730",
-                "name": "useMemo",
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:68:17884",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 68,
+                "column": 17884,
+                "selfMs": 1.71,
+                "samples": 6
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 8,
-                "column": 59730,
-                "selfMs": 1.13,
+                "column": 47371,
+                "selfMs": 1.67,
                 "samples": 5
               },
               {
-                "key": "vn @ react-core-6.8.6-0YN6MI1F.js:8:15201",
-                "name": "vn",
+                "key": "Hc @ react-core-6.8.6-0YN6MI1F.js:8:84439",
+                "name": "Hc",
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 8,
-                "column": 15201,
-                "selfMs": 1.06,
-                "samples": 4
-              },
-              {
-                "key": "Xi @ shared-6.8.6-CFLeh-1r.js:5:816",
-                "name": "Xi",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 5,
-                "column": 816,
-                "selfMs": 1.05,
-                "samples": 4
-              },
-              {
-                "key": "e @ shared-6.8.6-CFLeh-1r.js:3:17986",
-                "name": "e",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 17986,
-                "selfMs": 1,
-                "samples": 4
-              },
-              {
-                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
-                "name": "(anonymous)",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 43,
-                "column": 15528,
-                "selfMs": 0.79,
-                "samples": 3
+                "column": 84439,
+                "selfMs": 1.66,
+                "samples": 6
               }
             ]
           }
@@ -604,18 +613,18 @@
           "targetId": "setting-passwords",
           "timedOut": false,
           "click": {
-            "handlerMs": 54.6,
-            "eventDispatchMs": 54.6
+            "handlerMs": 59.9,
+            "eventDispatchMs": 59.9
           },
-          "clickToFirstFrameMs": 55.6,
-          "clickToCommittedFrameMs": 76,
+          "clickToFirstFrameMs": 60.7,
+          "clickToCommittedFrameMs": 92,
           "frames": 9,
-          "maxFrameGapMs": 111.9,
+          "maxFrameGapMs": 160.6,
           "longFrameCount": 2,
           "longtasks": [
-            55
+            61
           ],
-          "longtaskMs": 54.5,
+          "longtaskMs": 59.8,
           "dom": {
             "rows": 5,
             "keywordRows": 0,
@@ -627,44 +636,35 @@
             "switches": 0
           },
           "cpu": {
-            "totalMs": 334.4,
-            "nonIdleMs": 58.24,
+            "totalMs": 393.5,
+            "nonIdleMs": 64.66,
             "top": [
-              {
-                "key": "(idle) @ (native):0:0",
-                "name": "(idle)",
-                "file": "(native)",
-                "line": 0,
-                "column": 0,
-                "selfMs": 137.84,
-                "samples": 517
-              },
               {
                 "key": "(program) @ (native):0:0",
                 "name": "(program)",
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 137.76,
-                "samples": 104
+                "selfMs": 179.94,
+                "samples": 114
               },
               {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
+                "key": "(idle) @ (native):0:0",
+                "name": "(idle)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 148.64,
+                "samples": 551
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
                 "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 39478,
-                "selfMs": 11.63,
+                "column": 40910,
+                "selfMs": 11.69,
                 "samples": 45
-              },
-              {
-                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
-                "name": "M",
-                "file": "antd-icons-6.8.6-NEnlMp1D.js",
-                "line": 1,
-                "column": 16937,
-                "selfMs": 2.07,
-                "samples": 8
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -672,17 +672,17 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 1.83,
-                "samples": 7
+                "selfMs": 3.13,
+                "samples": 12
               },
               {
-                "key": "On @ shared-6.8.6-CFLeh-1r.js:3:524",
-                "name": "On",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 524,
-                "selfMs": 1.54,
-                "samples": 5
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 2.64,
+                "samples": 10
               },
               {
                 "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
@@ -690,17 +690,17 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 43,
                 "column": 15528,
-                "selfMs": 1.32,
-                "samples": 5
+                "selfMs": 1.58,
+                "samples": 6
               },
               {
-                "key": "Kc @ react-core-6.8.6-0YN6MI1F.js:8:91693",
-                "name": "Kc",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 91693,
-                "selfMs": 1.1,
-                "samples": 4
+                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
+                "name": "fi",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 9882,
+                "selfMs": 1.32,
+                "samples": 5
               },
               {
                 "key": "get @ vendor-utils-6.8.6-DnH2XtVG.js:1:11303",
@@ -708,35 +708,44 @@
                 "file": "vendor-utils-6.8.6-DnH2XtVG.js",
                 "line": 1,
                 "column": 11303,
-                "selfMs": 1.08,
+                "selfMs": 1.27,
                 "samples": 4
               },
               {
-                "key": "ho.unitless.titleLineHeight @ shared-6.8.6-CFLeh-1r.js:78:2143",
-                "name": "ho.unitless.titleLineHeight",
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:93:27482",
+                "name": "(anonymous)",
                 "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 78,
-                "column": 2143,
-                "selfMs": 1.07,
+                "line": 93,
+                "column": 27482,
+                "selfMs": 1.1,
                 "samples": 4
               },
               {
-                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
-                "name": "e.createElement",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
+                "name": "M",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
                 "line": 1,
-                "column": 9049,
+                "column": 16937,
                 "selfMs": 1.07,
-                "samples": 4
+                "samples": 5
               },
               {
-                "key": "up @ react-core-6.8.6-0YN6MI1F.js:9:28357",
-                "name": "up",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 9,
-                "column": 28357,
+                "key": "(anonymous) @ rolldown-runtime-6.8.6-XKyaHtl9.js:1:504",
+                "name": "(anonymous)",
+                "file": "rolldown-runtime-6.8.6-XKyaHtl9.js",
+                "line": 1,
+                "column": 504,
                 "selfMs": 1.06,
                 "samples": 4
+              },
+              {
+                "key": "(anonymous) @ (native):29:40",
+                "name": "(anonymous)",
+                "file": "(native)",
+                "line": 29,
+                "column": 40,
+                "selfMs": 0.93,
+                "samples": 3
               }
             ]
           }
@@ -747,18 +756,18 @@
           "targetId": "setting-ssh-key",
           "timedOut": false,
           "click": {
-            "handlerMs": 44,
-            "eventDispatchMs": 44
+            "handlerMs": 47.9,
+            "eventDispatchMs": 47.9
           },
-          "clickToFirstFrameMs": 61.4,
-          "clickToCommittedFrameMs": 93.7,
+          "clickToFirstFrameMs": 68.9,
+          "clickToCommittedFrameMs": 120.5,
           "frames": 9,
-          "maxFrameGapMs": 129.9,
+          "maxFrameGapMs": 167.9,
           "longFrameCount": 3,
           "longtasks": [
-            61
+            70
           ],
-          "longtaskMs": 60.5,
+          "longtaskMs": 68.3,
           "dom": {
             "rows": 0,
             "keywordRows": 0,
@@ -770,8 +779,8 @@
             "switches": 0
           },
           "cpu": {
-            "totalMs": 381.2,
-            "nonIdleMs": 53.35,
+            "totalMs": 436.9,
+            "nonIdleMs": 67.69,
             "top": [
               {
                 "key": "(program) @ (native):0:0",
@@ -779,8 +788,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 235.76,
-                "samples": 224
+                "selfMs": 231.78,
+                "samples": 292
               },
               {
                 "key": "(idle) @ (native):0:0",
@@ -788,8 +797,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 91.79,
-                "samples": 253
+                "selfMs": 137.47,
+                "samples": 500
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -797,35 +806,8 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 3.92,
-                "samples": 15
-              },
-              {
-                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
-                "name": "fi",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 9882,
-                "selfMs": 2.94,
-                "samples": 11
-              },
-              {
-                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:3:17674",
-                "name": "(anonymous)",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 17674,
-                "selfMs": 1.55,
-                "samples": 6
-              },
-              {
-                "key": "On @ shared-6.8.6-CFLeh-1r.js:3:524",
-                "name": "On",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 524,
-                "selfMs": 1.35,
-                "samples": 5
+                "selfMs": 5.04,
+                "samples": 19
               },
               {
                 "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
@@ -833,26 +815,8 @@
                 "file": "antd-icons-6.8.6-NEnlMp1D.js",
                 "line": 1,
                 "column": 16937,
-                "selfMs": 1.31,
-                "samples": 5
-              },
-              {
-                "key": "removeChild @ (native):0:0",
-                "name": "removeChild",
-                "file": "(native)",
-                "line": 0,
-                "column": 0,
-                "selfMs": 1.22,
-                "samples": 5
-              },
-              {
-                "key": "runInAction @ vendor-utils-6.8.6-DnH2XtVG.js:1:8810",
-                "name": "runInAction",
-                "file": "vendor-utils-6.8.6-DnH2XtVG.js",
-                "line": 1,
-                "column": 8810,
-                "selfMs": 1.08,
-                "samples": 4
+                "selfMs": 2.74,
+                "samples": 10
               },
               {
                 "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
@@ -860,8 +824,35 @@
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 8,
                 "column": 47371,
-                "selfMs": 0.85,
-                "samples": 4
+                "selfMs": 2.7,
+                "samples": 10
+              },
+              {
+                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
+                "name": "fi",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 9882,
+                "selfMs": 2.4,
+                "samples": 9
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 2.07,
+                "samples": 8
+              },
+              {
+                "key": "On @ shared-6.8.6-CFLeh-1r.js:3:524",
+                "name": "On",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 524,
+                "selfMs": 1.58,
+                "samples": 6
               },
               {
                 "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
@@ -869,17 +860,35 @@
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 1,
                 "column": 9049,
-                "selfMs": 0.8,
-                "samples": 3
+                "selfMs": 1.45,
+                "samples": 5
               },
               {
-                "key": "render @ tab-settings-6.8.6-BLbQk5LL.js:5:19838",
-                "name": "render",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
-                "line": 5,
-                "column": 19838,
-                "selfMs": 0.8,
-                "samples": 3
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 43,
+                "column": 15528,
+                "selfMs": 1.4,
+                "samples": 5
+              },
+              {
+                "key": "get @ vendor-utils-6.8.6-DnH2XtVG.js:1:11303",
+                "name": "get",
+                "file": "vendor-utils-6.8.6-DnH2XtVG.js",
+                "line": 1,
+                "column": 11303,
+                "selfMs": 1.35,
+                "samples": 5
+              },
+              {
+                "key": "getAttribute @ (native):0:0",
+                "name": "getAttribute",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.26,
+                "samples": 5
               }
             ]
           }
@@ -891,18 +900,18 @@
         "targetId": "setting-common",
         "timedOut": false,
         "click": {
-          "handlerMs": 83.7,
-          "eventDispatchMs": 83.7
+          "handlerMs": 103.8,
+          "eventDispatchMs": 103.8
         },
-        "clickToFirstFrameMs": 87.2,
-        "clickToCommittedFrameMs": 125.8,
+        "clickToFirstFrameMs": 107,
+        "clickToCommittedFrameMs": 146.6,
         "frames": 9,
-        "maxFrameGapMs": 124.9,
+        "maxFrameGapMs": 126.4,
         "longFrameCount": 2,
         "longtasks": [
-          87
+          107
         ],
-        "longtaskMs": 86.6,
+        "longtaskMs": 106.2,
         "dom": {
           "rows": 43,
           "keywordRows": 0,
@@ -914,8 +923,8 @@
           "switches": 24
         },
         "cpu": {
-          "totalMs": 389.8,
-          "nonIdleMs": 89.75,
+          "totalMs": 417.5,
+          "nonIdleMs": 108.62,
           "top": [
             {
               "key": "(idle) @ (native):0:0",
@@ -923,8 +932,8 @@
               "file": "(native)",
               "line": 0,
               "column": 0,
-              "selfMs": 149.99,
-              "samples": 572
+              "selfMs": 155.03,
+              "samples": 571
             },
             {
               "key": "(program) @ (native):0:0",
@@ -932,17 +941,17 @@
               "file": "(native)",
               "line": 0,
               "column": 0,
-              "selfMs": 149.84,
-              "samples": 147
+              "selfMs": 153.55,
+              "samples": 124
             },
             {
-              "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
+              "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
               "name": "(anonymous)",
-              "file": "tab-settings-6.8.6-BLbQk5LL.js",
+              "file": "tab-settings-6.8.6-CrmZPEaO.js",
               "line": 1,
-              "column": 39478,
-              "selfMs": 18.02,
-              "samples": 69
+              "column": 40910,
+              "selfMs": 15.73,
+              "samples": 61
             },
             {
               "key": "Ds @ vendor-utils-6.8.6-DnH2XtVG.js:1:40199",
@@ -950,8 +959,8 @@
               "file": "vendor-utils-6.8.6-DnH2XtVG.js",
               "line": 1,
               "column": 40199,
-              "selfMs": 6.03,
-              "samples": 24
+              "selfMs": 10.26,
+              "samples": 38
             },
             {
               "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -959,17 +968,8 @@
               "file": "shared-6.8.6-CFLeh-1r.js",
               "line": 5,
               "column": 5736,
-              "selfMs": 5.8,
-              "samples": 22
-            },
-            {
-              "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
-              "name": "M",
-              "file": "antd-icons-6.8.6-NEnlMp1D.js",
-              "line": 1,
-              "column": 16937,
-              "selfMs": 3.22,
-              "samples": 12
+              "selfMs": 5.26,
+              "samples": 20
             },
             {
               "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
@@ -977,8 +977,8 @@
               "file": "shared-6.8.6-CFLeh-1r.js",
               "line": 3,
               "column": 9882,
-              "selfMs": 2.62,
-              "samples": 10
+              "selfMs": 2.87,
+              "samples": 11
             },
             {
               "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
@@ -986,43 +986,52 @@
               "file": "react-core-6.8.6-0YN6MI1F.js",
               "line": 8,
               "column": 47371,
-              "selfMs": 1.56,
-              "samples": 6
+              "selfMs": 2.44,
+              "samples": 9
             },
             {
-              "key": "(anonymous) @ rolldown-runtime-6.8.6-XKyaHtl9.js:1:504",
-              "name": "(anonymous)",
-              "file": "rolldown-runtime-6.8.6-XKyaHtl9.js",
+              "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
+              "name": "M",
+              "file": "antd-icons-6.8.6-NEnlMp1D.js",
               "line": 1,
-              "column": 504,
-              "selfMs": 1.52,
+              "column": 16937,
+              "selfMs": 2.12,
+              "samples": 8
+            },
+            {
+              "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+              "name": "e.createElement",
+              "file": "react-core-6.8.6-0YN6MI1F.js",
+              "line": 1,
+              "column": 9049,
+              "selfMs": 1.65,
               "samples": 6
             },
             {
-              "key": "Kc @ react-core-6.8.6-0YN6MI1F.js:8:91693",
-              "name": "Kc",
-              "file": "react-core-6.8.6-0YN6MI1F.js",
-              "line": 8,
-              "column": 91693,
-              "selfMs": 1.34,
-              "samples": 5
+              "key": "ownKeys @ vendor-utils-6.8.6-DnH2XtVG.js:1:11565",
+              "name": "ownKeys",
+              "file": "vendor-utils-6.8.6-DnH2XtVG.js",
+              "line": 1,
+              "column": 11565,
+              "selfMs": 1.62,
+              "samples": 6
             },
             {
-              "key": "setAttribute @ (native):0:0",
-              "name": "setAttribute",
+              "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
+              "name": "(anonymous)",
+              "file": "shared-6.8.6-CFLeh-1r.js",
+              "line": 43,
+              "column": 15528,
+              "selfMs": 1.62,
+              "samples": 6
+            },
+            {
+              "key": "removeChild @ (native):0:0",
+              "name": "removeChild",
               "file": "(native)",
               "line": 0,
               "column": 0,
-              "selfMs": 1.31,
-              "samples": 5
-            },
-            {
-              "key": "get @ vendor-utils-6.8.6-DnH2XtVG.js:1:11303",
-              "name": "get",
-              "file": "vendor-utils-6.8.6-DnH2XtVG.js",
-              "line": 1,
-              "column": 11303,
-              "selfMs": 1.28,
+              "selfMs": 1.35,
               "samples": 5
             }
           ]
@@ -1035,20 +1044,20 @@
           "targetId": "setting-terminal",
           "timedOut": false,
           "click": {
-            "handlerMs": 86.6,
-            "eventDispatchMs": 86.6
+            "handlerMs": 83.6,
+            "eventDispatchMs": 83.6
           },
-          "clickToFirstFrameMs": 89.1,
-          "clickToCommittedFrameMs": 128.4,
+          "clickToFirstFrameMs": 85.7,
+          "clickToCommittedFrameMs": 112.7,
           "frames": 9,
-          "maxFrameGapMs": 134.6,
+          "maxFrameGapMs": 184.1,
           "longFrameCount": 2,
           "longtasks": [
-            89
+            85
           ],
-          "longtaskMs": 88.4,
+          "longtaskMs": 84.7,
           "dom": {
-            "rows": 37,
+            "rows": 38,
             "keywordRows": 0,
             "kwWrap": true,
             "kwGroups": 0,
@@ -1058,8 +1067,8 @@
             "switches": 19
           },
           "cpu": {
-            "totalMs": 415.9,
-            "nonIdleMs": 92.29,
+            "totalMs": 446.4,
+            "nonIdleMs": 87.09,
             "top": [
               {
                 "key": "(program) @ (native):0:0",
@@ -1067,8 +1076,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 163.73,
-                "samples": 125
+                "selfMs": 208.8,
+                "samples": 121
               },
               {
                 "key": "(idle) @ (native):0:0",
@@ -1076,26 +1085,17 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 155.27,
-                "samples": 592
+                "selfMs": 146.26,
+                "samples": 572
               },
               {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
                 "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 39478,
-                "selfMs": 19.73,
-                "samples": 74
-              },
-              {
-                "key": "(garbage collector) @ (native):0:0",
-                "name": "(garbage collector)",
-                "file": "(native)",
-                "line": 0,
-                "column": 0,
-                "selfMs": 4.63,
-                "samples": 18
+                "column": 40910,
+                "selfMs": 17.63,
+                "samples": 68
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -1103,8 +1103,17 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 4.47,
-                "samples": 17
+                "selfMs": 6.83,
+                "samples": 26
+              },
+              {
+                "key": "(garbage collector) @ (native):0:0",
+                "name": "(garbage collector)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 4.22,
+                "samples": 16
               },
               {
                 "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
@@ -1112,26 +1121,35 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 3,
                 "column": 9882,
-                "selfMs": 2.4,
-                "samples": 9
+                "selfMs": 2.55,
+                "samples": 10
               },
               {
-                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
-                "name": "Oo",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 47371,
-                "selfMs": 2.37,
-                "samples": 9
-              },
-              {
-                "key": "sr @ tab-settings-6.8.6-BLbQk5LL.js:1:20649",
-                "name": "sr",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
+                "key": "cr @ tab-settings-6.8.6-CrmZPEaO.js:1:20657",
+                "name": "cr",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 20649,
-                "selfMs": 2.13,
+                "column": 20657,
+                "selfMs": 2.1,
                 "samples": 8
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 43,
+                "column": 15528,
+                "selfMs": 1.83,
+                "samples": 7
+              },
+              {
+                "key": "setAttribute @ (native):0:0",
+                "name": "setAttribute",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.83,
+                "samples": 7
               },
               {
                 "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
@@ -1139,35 +1157,26 @@
                 "file": "antd-icons-6.8.6-NEnlMp1D.js",
                 "line": 1,
                 "column": 16937,
-                "selfMs": 1.83,
-                "samples": 7
-              },
-              {
-                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
-                "name": "e.createElement",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 1,
-                "column": 9049,
-                "selfMs": 1.57,
+                "selfMs": 1.51,
                 "samples": 6
               },
               {
-                "key": "e @ shared-6.8.6-CFLeh-1r.js:3:17986",
-                "name": "e",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 17986,
-                "selfMs": 1.32,
+                "key": "Kc @ react-core-6.8.6-0YN6MI1F.js:8:91693",
+                "name": "Kc",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 91693,
+                "selfMs": 1.19,
                 "samples": 5
               },
               {
-                "key": "lc @ react-core-6.8.6-0YN6MI1F.js:8:66515",
-                "name": "lc",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 66515,
-                "selfMs": 1.31,
-                "samples": 5
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:5:4306",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 5,
+                "column": 4306,
+                "selfMs": 1.06,
+                "samples": 4
               }
             ]
           }
@@ -1178,18 +1187,16 @@
           "targetId": "setting-ai",
           "timedOut": false,
           "click": {
-            "handlerMs": 115.4,
-            "eventDispatchMs": 115.4
+            "handlerMs": 33.4,
+            "eventDispatchMs": 33.4
           },
-          "clickToFirstFrameMs": 117.1,
-          "clickToCommittedFrameMs": 152.6,
+          "clickToFirstFrameMs": 34.1,
+          "clickToCommittedFrameMs": 62.9,
           "frames": 9,
-          "maxFrameGapMs": 180.1,
-          "longFrameCount": 3,
-          "longtasks": [
-            117
-          ],
-          "longtaskMs": 116.3,
+          "maxFrameGapMs": 130.1,
+          "longFrameCount": 2,
+          "longtasks": [],
+          "longtaskMs": 0,
           "dom": {
             "rows": 7,
             "keywordRows": 0,
@@ -1201,98 +1208,35 @@
             "switches": 0
           },
           "cpu": {
-            "totalMs": 496.7,
-            "nonIdleMs": 119.9,
+            "totalMs": 327.8,
+            "nonIdleMs": 34.86,
             "top": [
-              {
-                "key": "(program) @ (native):0:0",
-                "name": "(program)",
-                "file": "(native)",
-                "line": 0,
-                "column": 0,
-                "selfMs": 206.16,
-                "samples": 91
-              },
               {
                 "key": "(idle) @ (native):0:0",
                 "name": "(idle)",
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 170.65,
-                "samples": 563
+                "selfMs": 149.67,
+                "samples": 571
               },
               {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 143.26,
+                "samples": 80
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
                 "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 39478,
-                "selfMs": 9.98,
-                "samples": 38
-              },
-              {
-                "key": "runInAction @ vendor-utils-6.8.6-DnH2XtVG.js:1:8810",
-                "name": "runInAction",
-                "file": "vendor-utils-6.8.6-DnH2XtVG.js",
-                "line": 1,
-                "column": 8810,
-                "selfMs": 9.44,
-                "samples": 2
-              },
-              {
-                "key": "e @ shared-6.8.6-CFLeh-1r.js:61:8462",
-                "name": "e",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 61,
-                "column": 8462,
-                "selfMs": 6.92,
-                "samples": 1
-              },
-              {
-                "key": "jr @ tab-settings-6.8.6-BLbQk5LL.js:1:39341",
-                "name": "jr",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
-                "line": 1,
-                "column": 39341,
-                "selfMs": 6.14,
-                "samples": 1
-              },
-              {
-                "key": "Be @ antd-icons-6.8.6-NEnlMp1D.js:1:14675",
-                "name": "Be",
-                "file": "antd-icons-6.8.6-NEnlMp1D.js",
-                "line": 1,
-                "column": 14675,
-                "selfMs": 4.6,
-                "samples": 2
-              },
-              {
-                "key": "Ys @ react-core-6.8.6-0YN6MI1F.js:8:63429",
-                "name": "Ys",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 63429,
-                "selfMs": 4.6,
-                "samples": 1
-              },
-              {
-                "key": "opUpdate @ shared-6.8.6-CFLeh-1r.js:3:1346",
-                "name": "opUpdate",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 1346,
-                "selfMs": 4.53,
-                "samples": 1
-              },
-              {
-                "key": "emitHas @ vendor-utils-6.8.6-DnH2XtVG.js:1:8363",
-                "name": "emitHas",
-                "file": "vendor-utils-6.8.6-DnH2XtVG.js",
-                "line": 1,
-                "column": 8363,
-                "selfMs": 3.91,
-                "samples": 1
+                "column": 40910,
+                "selfMs": 6.25,
+                "samples": 24
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -1300,8 +1244,8 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 3.79,
-                "samples": 14
+                "selfMs": 1.6,
+                "samples": 6
               },
               {
                 "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
@@ -1309,8 +1253,71 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 3,
                 "column": 9882,
-                "selfMs": 3.74,
-                "samples": 14
+                "selfMs": 1.05,
+                "samples": 4
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 0.8,
+                "samples": 3
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 0.79,
+                "samples": 3
+              },
+              {
+                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
+                "name": "M",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 16937,
+                "selfMs": 0.78,
+                "samples": 3
+              },
+              {
+                "key": "lc @ react-core-6.8.6-0YN6MI1F.js:8:66515",
+                "name": "lc",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 66515,
+                "selfMs": 0.75,
+                "samples": 3
+              },
+              {
+                "key": "get @ vendor-utils-6.8.6-DnH2XtVG.js:1:11303",
+                "name": "get",
+                "file": "vendor-utils-6.8.6-DnH2XtVG.js",
+                "line": 1,
+                "column": 11303,
+                "selfMs": 0.75,
+                "samples": 3
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 0.74,
+                "samples": 3
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:3:17674",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 17674,
+                "selfMs": 0.58,
+                "samples": 2
               }
             ]
           }
@@ -1321,18 +1328,18 @@
           "targetId": "setting-shortcuts",
           "timedOut": false,
           "click": {
-            "handlerMs": 51.1,
-            "eventDispatchMs": 51.1
+            "handlerMs": 52.7,
+            "eventDispatchMs": 52.7
           },
-          "clickToFirstFrameMs": 52.1,
-          "clickToCommittedFrameMs": 77.2,
+          "clickToFirstFrameMs": 53.5,
+          "clickToCommittedFrameMs": 79.7,
           "frames": 9,
-          "maxFrameGapMs": 157,
+          "maxFrameGapMs": 137.3,
           "longFrameCount": 2,
           "longtasks": [
-            52
+            53
           ],
-          "longtaskMs": 51.6,
+          "longtaskMs": 52.8,
           "dom": {
             "rows": 26,
             "keywordRows": 0,
@@ -1344,8 +1351,8 @@
             "switches": 0
           },
           "cpu": {
-            "totalMs": 378,
-            "nonIdleMs": 54.2,
+            "totalMs": 367.1,
+            "nonIdleMs": 55.35,
             "top": [
               {
                 "key": "(program) @ (native):0:0",
@@ -1353,8 +1360,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 185.49,
-                "samples": 136
+                "selfMs": 157.85,
+                "samples": 88
               },
               {
                 "key": "(idle) @ (native):0:0",
@@ -1362,26 +1369,17 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 138.31,
-                "samples": 519
+                "selfMs": 153.59,
+                "samples": 595
               },
               {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
                 "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 39478,
-                "selfMs": 11.51,
-                "samples": 43
-              },
-              {
-                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
-                "name": "M",
-                "file": "antd-icons-6.8.6-NEnlMp1D.js",
-                "line": 1,
-                "column": 16937,
-                "selfMs": 3.21,
-                "samples": 12
+                "column": 40910,
+                "selfMs": 8.89,
+                "samples": 34
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -1389,8 +1387,17 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 3.19,
-                "samples": 12
+                "selfMs": 2.85,
+                "samples": 11
+              },
+              {
+                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
+                "name": "M",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 16937,
+                "selfMs": 2.06,
+                "samples": 8
               },
               {
                 "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
@@ -1398,44 +1405,8 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 3,
                 "column": 9882,
-                "selfMs": 2.13,
-                "samples": 8
-              },
-              {
-                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:3:17507",
-                "name": "(anonymous)",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 17507,
-                "selfMs": 1.34,
-                "samples": 5
-              },
-              {
-                "key": "setAttribute @ (native):0:0",
-                "name": "setAttribute",
-                "file": "(native)",
-                "line": 0,
-                "column": 0,
-                "selfMs": 1.06,
-                "samples": 4
-              },
-              {
-                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
-                "name": "Oo",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 47371,
-                "selfMs": 1.03,
-                "samples": 4
-              },
-              {
-                "key": "lc @ react-core-6.8.6-0YN6MI1F.js:8:66515",
-                "name": "lc",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 66515,
-                "selfMs": 1.03,
-                "samples": 4
+                "selfMs": 1.85,
+                "samples": 7
               },
               {
                 "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:68:17884",
@@ -1443,17 +1414,53 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 68,
                 "column": 17884,
-                "selfMs": 0.79,
-                "samples": 3
+                "selfMs": 1.33,
+                "samples": 5
               },
               {
-                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:3:5543",
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.32,
+                "samples": 5
+              },
+              {
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 1.3,
+                "samples": 5
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
                 "name": "(anonymous)",
                 "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 5543,
-                "selfMs": 0.79,
-                "samples": 3
+                "line": 43,
+                "column": 15528,
+                "selfMs": 1.3,
+                "samples": 5
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 1.3,
+                "samples": 5
+              },
+              {
+                "key": "Hc @ react-core-6.8.6-0YN6MI1F.js:8:84439",
+                "name": "Hc",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 84439,
+                "selfMs": 1.27,
+                "samples": 5
               }
             ]
           }
@@ -1464,13 +1471,13 @@
           "targetId": "setting-passwords",
           "timedOut": false,
           "click": {
-            "handlerMs": 40,
-            "eventDispatchMs": 40
+            "handlerMs": 34.1,
+            "eventDispatchMs": 34.1
           },
-          "clickToFirstFrameMs": 41.3,
-          "clickToCommittedFrameMs": 78.3,
+          "clickToFirstFrameMs": 35,
+          "clickToCommittedFrameMs": 62.6,
           "frames": 9,
-          "maxFrameGapMs": 169.6,
+          "maxFrameGapMs": 150.8,
           "longFrameCount": 2,
           "longtasks": [],
           "longtaskMs": 0,
@@ -1485,8 +1492,8 @@
             "switches": 0
           },
           "cpu": {
-            "totalMs": 398.8,
-            "nonIdleMs": 43.22,
+            "totalMs": 357.2,
+            "nonIdleMs": 37.48,
             "top": [
               {
                 "key": "(program) @ (native):0:0",
@@ -1494,8 +1501,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 203.71,
-                "samples": 145
+                "selfMs": 162.86,
+                "samples": 93
               },
               {
                 "key": "(idle) @ (native):0:0",
@@ -1503,17 +1510,17 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 151.84,
-                "samples": 578
+                "selfMs": 156.82,
+                "samples": 600
               },
               {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
                 "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
                 "line": 1,
-                "column": 39478,
-                "selfMs": 5.24,
-                "samples": 20
+                "column": 40910,
+                "selfMs": 6.06,
+                "samples": 23
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -1521,44 +1528,8 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 2.39,
+                "selfMs": 2.37,
                 "samples": 9
-              },
-              {
-                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:68:17884",
-                "name": "(anonymous)",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 68,
-                "column": 17884,
-                "selfMs": 1.56,
-                "samples": 6
-              },
-              {
-                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
-                "name": "(anonymous)",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 43,
-                "column": 15528,
-                "selfMs": 1.32,
-                "samples": 5
-              },
-              {
-                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
-                "name": "fi",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 9882,
-                "selfMs": 1.32,
-                "samples": 5
-              },
-              {
-                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
-                "name": "Oo",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 47371,
-                "selfMs": 1.31,
-                "samples": 5
               },
               {
                 "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
@@ -1566,8 +1537,53 @@
                 "file": "antd-icons-6.8.6-NEnlMp1D.js",
                 "line": 1,
                 "column": 16937,
-                "selfMs": 1.18,
-                "samples": 5
+                "selfMs": 1.76,
+                "samples": 7
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 43,
+                "column": 15528,
+                "selfMs": 1.04,
+                "samples": 4
+              },
+              {
+                "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
+                "name": "e.createElement",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 1,
+                "column": 9049,
+                "selfMs": 1.04,
+                "samples": 4
+              },
+              {
+                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:68:17884",
+                "name": "(anonymous)",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 68,
+                "column": 17884,
+                "selfMs": 1.04,
+                "samples": 4
+              },
+              {
+                "key": "get @ vendor-utils-6.8.6-DnH2XtVG.js:1:11303",
+                "name": "get",
+                "file": "vendor-utils-6.8.6-DnH2XtVG.js",
+                "line": 1,
+                "column": 11303,
+                "selfMs": 1,
+                "samples": 4
+              },
+              {
+                "key": "Xi @ shared-6.8.6-CFLeh-1r.js:5:816",
+                "name": "Xi",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 5,
+                "column": 816,
+                "selfMs": 0.79,
+                "samples": 3
               },
               {
                 "key": "removeChild @ (native):0:0",
@@ -1575,25 +1591,16 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 0.83,
+                "selfMs": 0.78,
                 "samples": 3
               },
               {
-                "key": "Cx @ shared-6.8.6-CFLeh-1r.js:93:23072",
-                "name": "Cx",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 93,
-                "column": 23072,
-                "selfMs": 0.8,
-                "samples": 3
-              },
-              {
-                "key": "On @ shared-6.8.6-CFLeh-1r.js:3:524",
-                "name": "On",
+                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
+                "name": "fi",
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 3,
-                "column": 524,
-                "selfMs": 0.79,
+                "column": 9882,
+                "selfMs": 0.78,
                 "samples": 3
               }
             ]
@@ -1605,18 +1612,16 @@
           "targetId": "setting-ssh-key",
           "timedOut": false,
           "click": {
-            "handlerMs": 48.2,
-            "eventDispatchMs": 48.2
+            "handlerMs": 30.1,
+            "eventDispatchMs": 30.1
           },
-          "clickToFirstFrameMs": 55.5,
-          "clickToCommittedFrameMs": 81.9,
-          "frames": 9,
-          "maxFrameGapMs": 109.9,
+          "clickToFirstFrameMs": 35.9,
+          "clickToCommittedFrameMs": 62.7,
+          "frames": 10,
+          "maxFrameGapMs": 132,
           "longFrameCount": 2,
-          "longtasks": [
-            55
-          ],
-          "longtaskMs": 54.7,
+          "longtasks": [],
+          "longtaskMs": 0,
           "dom": {
             "rows": 0,
             "keywordRows": 0,
@@ -1628,8 +1633,8 @@
             "switches": 0
           },
           "cpu": {
-            "totalMs": 323.2,
-            "nonIdleMs": 62.76,
+            "totalMs": 347.6,
+            "nonIdleMs": 36.34,
             "top": [
               {
                 "key": "(program) @ (native):0:0",
@@ -1637,8 +1642,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 138.84,
-                "samples": 168
+                "selfMs": 159.75,
+                "samples": 131
               },
               {
                 "key": "(idle) @ (native):0:0",
@@ -1646,8 +1651,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 121.55,
-                "samples": 462
+                "selfMs": 151.56,
+                "samples": 589
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -1655,8 +1660,8 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 5.59,
-                "samples": 21
+                "selfMs": 2.84,
+                "samples": 11
               },
               {
                 "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
@@ -1664,8 +1669,17 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 3,
                 "column": 9882,
-                "selfMs": 3.51,
-                "samples": 13
+                "selfMs": 2.07,
+                "samples": 8
+              },
+              {
+                "key": "removeChild @ (native):0:0",
+                "name": "removeChild",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.7,
+                "samples": 7
               },
               {
                 "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
@@ -1673,17 +1687,26 @@
                 "file": "antd-icons-6.8.6-NEnlMp1D.js",
                 "line": 1,
                 "column": 16937,
-                "selfMs": 2.68,
-                "samples": 9
+                "selfMs": 1.28,
+                "samples": 5
               },
               {
-                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
-                "name": "Oo",
+                "key": "yl @ react-core-6.8.6-0YN6MI1F.js:8:99714",
+                "name": "yl",
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 8,
-                "column": 47371,
-                "selfMs": 2.55,
-                "samples": 9
+                "column": 99714,
+                "selfMs": 0.84,
+                "samples": 3
+              },
+              {
+                "key": "tick @ (native):18:20",
+                "name": "tick",
+                "file": "(native)",
+                "line": 18,
+                "column": 20,
+                "selfMs": 0.8,
+                "samples": 3
               },
               {
                 "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
@@ -1691,26 +1714,8 @@
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 1,
                 "column": 9049,
-                "selfMs": 1.61,
-                "samples": 6
-              },
-              {
-                "key": "setAttribute @ (native):0:0",
-                "name": "setAttribute",
-                "file": "(native)",
-                "line": 0,
-                "column": 0,
-                "selfMs": 1.43,
-                "samples": 5
-              },
-              {
-                "key": "On @ shared-6.8.6-CFLeh-1r.js:3:524",
-                "name": "On",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 524,
-                "selfMs": 1.13,
-                "samples": 4
+                "selfMs": 0.79,
+                "samples": 3
               },
               {
                 "key": "(anonymous) @ rolldown-runtime-6.8.6-XKyaHtl9.js:1:504",
@@ -1718,25 +1723,25 @@
                 "file": "rolldown-runtime-6.8.6-XKyaHtl9.js",
                 "line": 1,
                 "column": 504,
-                "selfMs": 1.05,
-                "samples": 4
+                "selfMs": 0.79,
+                "samples": 3
               },
               {
-                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:3:17507",
-                "name": "(anonymous)",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 17507,
-                "selfMs": 1.05,
-                "samples": 4
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 0.78,
+                "samples": 3
               },
               {
-                "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
+                "key": "(anonymous) @ antd-icons-6.8.6-NEnlMp1D.js:1:16990",
                 "name": "(anonymous)",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 43,
-                "column": 15528,
-                "selfMs": 0.84,
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 16990,
+                "selfMs": 0.78,
                 "samples": 3
               }
             ]
@@ -1750,20 +1755,20 @@
           "targetId": "setting-terminal",
           "timedOut": false,
           "click": {
-            "handlerMs": 92.5,
-            "eventDispatchMs": 92.5
+            "handlerMs": 85.7,
+            "eventDispatchMs": 85.7
           },
-          "clickToFirstFrameMs": 96,
-          "clickToCommittedFrameMs": 128.8,
+          "clickToFirstFrameMs": 87.8,
+          "clickToCommittedFrameMs": 111.5,
           "frames": 9,
-          "maxFrameGapMs": 148.5,
+          "maxFrameGapMs": 169.1,
           "longFrameCount": 2,
           "longtasks": [
-            96
+            87
           ],
-          "longtaskMs": 95.4,
+          "longtaskMs": 86.6,
           "dom": {
-            "rows": 37,
+            "rows": 38,
             "keywordRows": 0,
             "kwWrap": true,
             "kwGroups": 0,
@@ -1773,8 +1778,8 @@
             "switches": 19
           },
           "cpu": {
-            "totalMs": 434.9,
-            "nonIdleMs": 97.22,
+            "totalMs": 427.6,
+            "nonIdleMs": 81.99,
             "top": [
               {
                 "key": "(program) @ (native):0:0",
@@ -1782,8 +1787,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 189.86,
-                "samples": 162
+                "selfMs": 212.04,
+                "samples": 201
               },
               {
                 "key": "(idle) @ (native):0:0",
@@ -1791,26 +1796,8 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 143.55,
-                "samples": 545
-              },
-              {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
-                "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
-                "line": 1,
-                "column": 39478,
-                "selfMs": 23.53,
-                "samples": 88
-              },
-              {
-                "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
-                "name": "va",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 5,
-                "column": 5736,
-                "selfMs": 4.7,
-                "samples": 18
+                "selfMs": 105.54,
+                "samples": 414
               },
               {
                 "key": "(garbage collector) @ (native):0:0",
@@ -1818,8 +1805,26 @@
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 4.23,
-                "samples": 16
+                "selfMs": 27.99,
+                "samples": 101
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
+                "line": 1,
+                "column": 40910,
+                "selfMs": 18.81,
+                "samples": 73
+              },
+              {
+                "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
+                "name": "va",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 5,
+                "column": 5736,
+                "selfMs": 4.61,
+                "samples": 18
               },
               {
                 "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
@@ -1827,35 +1832,17 @@
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 1,
                 "column": 9049,
-                "selfMs": 3.37,
-                "samples": 13
-              },
-              {
-                "key": "sr @ tab-settings-6.8.6-BLbQk5LL.js:1:20649",
-                "name": "sr",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
-                "line": 1,
-                "column": 20649,
-                "selfMs": 3.27,
-                "samples": 10
-              },
-              {
-                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
-                "name": "fi",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 9882,
-                "selfMs": 3.13,
-                "samples": 12
-              },
-              {
-                "key": "lc @ react-core-6.8.6-0YN6MI1F.js:8:66515",
-                "name": "lc",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 66515,
                 "selfMs": 2.34,
                 "samples": 9
+              },
+              {
+                "key": "cr @ tab-settings-6.8.6-CrmZPEaO.js:1:20657",
+                "name": "cr",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
+                "line": 1,
+                "column": 20657,
+                "selfMs": 2.15,
+                "samples": 8
               },
               {
                 "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
@@ -1863,8 +1850,8 @@
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 8,
                 "column": 47371,
-                "selfMs": 2.08,
-                "samples": 8
+                "selfMs": 1.6,
+                "samples": 6
               },
               {
                 "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
@@ -1872,17 +1859,35 @@
                 "file": "antd-icons-6.8.6-NEnlMp1D.js",
                 "line": 1,
                 "column": 16937,
-                "selfMs": 1.95,
-                "samples": 7
+                "selfMs": 1.57,
+                "samples": 6
               },
               {
-                "key": "Sl @ react-core-6.8.6-0YN6MI1F.js:8:104820",
-                "name": "Sl",
+                "key": "lc @ react-core-6.8.6-0YN6MI1F.js:8:66515",
+                "name": "lc",
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 8,
-                "column": 104820,
-                "selfMs": 1.07,
-                "samples": 4
+                "column": 66515,
+                "selfMs": 1.56,
+                "samples": 6
+              },
+              {
+                "key": "Jn @ shared-6.8.6-CFLeh-1r.js:3:3921",
+                "name": "Jn",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 3921,
+                "selfMs": 1.56,
+                "samples": 6
+              },
+              {
+                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
+                "name": "fi",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 9882,
+                "selfMs": 1.52,
+                "samples": 6
               }
             ]
           }
@@ -1895,20 +1900,20 @@
           "targetId": "setting-terminal",
           "timedOut": false,
           "click": {
-            "handlerMs": 87.7,
-            "eventDispatchMs": 87.7
+            "handlerMs": 74.3,
+            "eventDispatchMs": 74.3
           },
-          "clickToFirstFrameMs": 90.2,
-          "clickToCommittedFrameMs": 127.9,
+          "clickToFirstFrameMs": 76.9,
+          "clickToCommittedFrameMs": 112.7,
           "frames": 9,
-          "maxFrameGapMs": 142.2,
+          "maxFrameGapMs": 113.1,
           "longFrameCount": 2,
           "longtasks": [
-            90
+            76
           ],
-          "longtaskMs": 89.5,
+          "longtaskMs": 75.6,
           "dom": {
-            "rows": 37,
+            "rows": 38,
             "keywordRows": 0,
             "kwWrap": true,
             "kwGroups": 0,
@@ -1918,44 +1923,35 @@
             "switches": 19
           },
           "cpu": {
-            "totalMs": 410.9,
-            "nonIdleMs": 92.18,
+            "totalMs": 355.1,
+            "nonIdleMs": 77.77,
             "top": [
-              {
-                "key": "(program) @ (native):0:0",
-                "name": "(program)",
-                "file": "(native)",
-                "line": 0,
-                "column": 0,
-                "selfMs": 177.76,
-                "samples": 171
-              },
               {
                 "key": "(idle) @ (native):0:0",
                 "name": "(idle)",
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 134.9,
-                "samples": 511
+                "selfMs": 147.17,
+                "samples": 569
               },
               {
-                "key": "(anonymous) @ tab-settings-6.8.6-BLbQk5LL.js:1:39478",
-                "name": "(anonymous)",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
-                "line": 1,
-                "column": 39478,
-                "selfMs": 19.41,
-                "samples": 73
-              },
-              {
-                "key": "(garbage collector) @ (native):0:0",
-                "name": "(garbage collector)",
+                "key": "(program) @ (native):0:0",
+                "name": "(program)",
                 "file": "(native)",
                 "line": 0,
                 "column": 0,
-                "selfMs": 6.03,
-                "samples": 23
+                "selfMs": 130.15,
+                "samples": 127
+              },
+              {
+                "key": "(anonymous) @ tab-settings-6.8.6-CrmZPEaO.js:1:40910",
+                "name": "(anonymous)",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
+                "line": 1,
+                "column": 40910,
+                "selfMs": 16.09,
+                "samples": 62
               },
               {
                 "key": "va @ shared-6.8.6-CFLeh-1r.js:5:5736",
@@ -1963,44 +1959,8 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 5,
                 "column": 5736,
-                "selfMs": 4.45,
-                "samples": 17
-              },
-              {
-                "key": "sr @ tab-settings-6.8.6-BLbQk5LL.js:1:20649",
-                "name": "sr",
-                "file": "tab-settings-6.8.6-BLbQk5LL.js",
-                "line": 1,
-                "column": 20649,
-                "selfMs": 3.77,
-                "samples": 14
-              },
-              {
-                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
-                "name": "fi",
-                "file": "shared-6.8.6-CFLeh-1r.js",
-                "line": 3,
-                "column": 9882,
-                "selfMs": 2.87,
-                "samples": 11
-              },
-              {
-                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
-                "name": "M",
-                "file": "antd-icons-6.8.6-NEnlMp1D.js",
-                "line": 1,
-                "column": 16937,
-                "selfMs": 2.36,
-                "samples": 9
-              },
-              {
-                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
-                "name": "Oo",
-                "file": "react-core-6.8.6-0YN6MI1F.js",
-                "line": 8,
-                "column": 47371,
-                "selfMs": 2.11,
-                "samples": 8
+                "selfMs": 4.17,
+                "samples": 16
               },
               {
                 "key": "e.createElement @ react-core-6.8.6-0YN6MI1F.js:1:9049",
@@ -2008,8 +1968,53 @@
                 "file": "react-core-6.8.6-0YN6MI1F.js",
                 "line": 1,
                 "column": 9049,
-                "selfMs": 2.08,
+                "selfMs": 3.11,
+                "samples": 12
+              },
+              {
+                "key": "cr @ tab-settings-6.8.6-CrmZPEaO.js:1:20657",
+                "name": "cr",
+                "file": "tab-settings-6.8.6-CrmZPEaO.js",
+                "line": 1,
+                "column": 20657,
+                "selfMs": 2.09,
                 "samples": 8
+              },
+              {
+                "key": "fi @ shared-6.8.6-CFLeh-1r.js:3:9882",
+                "name": "fi",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 9882,
+                "selfMs": 2.05,
+                "samples": 8
+              },
+              {
+                "key": "M @ antd-icons-6.8.6-NEnlMp1D.js:1:16937",
+                "name": "M",
+                "file": "antd-icons-6.8.6-NEnlMp1D.js",
+                "line": 1,
+                "column": 16937,
+                "selfMs": 1.55,
+                "samples": 6
+              },
+              {
+                "key": "setAttribute @ (native):0:0",
+                "name": "setAttribute",
+                "file": "(native)",
+                "line": 0,
+                "column": 0,
+                "selfMs": 1.32,
+                "samples": 5
+              },
+              {
+                "key": "On @ shared-6.8.6-CFLeh-1r.js:3:524",
+                "name": "On",
+                "file": "shared-6.8.6-CFLeh-1r.js",
+                "line": 3,
+                "column": 524,
+                "selfMs": 1.31,
+                "samples": 5
               },
               {
                 "key": "(anonymous) @ shared-6.8.6-CFLeh-1r.js:43:15528",
@@ -2017,16 +2022,16 @@
                 "file": "shared-6.8.6-CFLeh-1r.js",
                 "line": 43,
                 "column": 15528,
-                "selfMs": 1.33,
+                "selfMs": 1.28,
                 "samples": 5
               },
               {
-                "key": "appendChild @ (native):0:0",
-                "name": "appendChild",
-                "file": "(native)",
-                "line": 0,
-                "column": 0,
-                "selfMs": 1.31,
+                "key": "Oo @ react-core-6.8.6-0YN6MI1F.js:8:47371",
+                "name": "Oo",
+                "file": "react-core-6.8.6-0YN6MI1F.js",
+                "line": 8,
+                "column": 47371,
+                "selfMs": 1.2,
                 "samples": 5
               }
             ]
@@ -2039,29 +2044,29 @@
     "noKeywords": {
       "setting-terminal": {
         "runs": 1,
-        "handlerMsAvg": 92.5,
-        "firstFrameMsAvg": 96,
-        "committedFrameMsAvg": 128.8,
-        "maxFrameGapMsAvg": 148.5,
-        "longtaskMsAvg": 95.4,
-        "cpuNonIdleMsAvg": 97.22,
+        "handlerMsAvg": 85.7,
+        "firstFrameMsAvg": 87.8,
+        "committedFrameMsAvg": 111.5,
+        "maxFrameGapMsAvg": 169.1,
+        "longtaskMsAvg": 86.6,
+        "cpuNonIdleMsAvg": 81.99,
         "keywordRows": 0,
-        "rows": 37,
+        "rows": 38,
         "topFunction": "(program) @ (native):0:0"
       }
     },
     "noKeywordsNoFonts": {
       "setting-terminal": {
         "runs": 1,
-        "handlerMsAvg": 87.7,
-        "firstFrameMsAvg": 90.2,
-        "committedFrameMsAvg": 127.9,
-        "maxFrameGapMsAvg": 142.2,
-        "longtaskMsAvg": 89.5,
-        "cpuNonIdleMsAvg": 92.18,
+        "handlerMsAvg": 74.3,
+        "firstFrameMsAvg": 76.9,
+        "committedFrameMsAvg": 112.7,
+        "maxFrameGapMsAvg": 113.1,
+        "longtaskMsAvg": 75.6,
+        "cpuNonIdleMsAvg": 77.77,
         "keywordRows": 0,
-        "rows": 37,
-        "topFunction": "(program) @ (native):0:0"
+        "rows": 38,
+        "topFunction": "(idle) @ (native):0:0"
       }
     }
   },
@@ -2069,7 +2074,7 @@
     "realConfigLoaded": true,
     "navReady": true,
     "terminalDom": {
-      "rows": 37,
+      "rows": 38,
       "keywordRows": 0,
       "kwWrap": true,
       "kwGroups": 0,
@@ -2081,17 +2086,17 @@
       "keywordInputs": 0,
       "keywordButtons": 0,
       "fontWeight": "400",
-      "panelScrollHeight": 2427,
+      "panelScrollHeight": 2471,
       "panelClientHeight": 880
     },
     "terminalUsesLocalKeywordGroups": true,
     "noRendererExceptions": true,
     "terminalSlowerThanOthers": {
-      "terminalFirstFrameMsAvg": 89.1,
-      "otherFirstFrameMsAvg": 66.5,
-      "terminalHandlerMsAvg": 86.6,
-      "otherHandlerMsAvg": 63.68,
-      "ratioFirstFrame": 1.34
+      "terminalFirstFrameMsAvg": 85.7,
+      "otherFirstFrameMsAvg": 39.63,
+      "terminalHandlerMsAvg": 83.6,
+      "otherHandlerMsAvg": 37.57,
+      "ratioFirstFrame": 2.16
     }
   },
   "screenshots": [
@@ -2101,9 +2106,9 @@
   ],
   "pageErrorCount": 0,
   "isolation": {
-    "runRoot": "/tmp/electerm-settings-perf-HUVByJ",
-    "dataPath": "/tmp/electerm-settings-perf-HUVByJ/data",
-    "electronUserData": "/tmp/electerm-settings-perf-HUVByJ/electron-profile",
+    "runRoot": "/tmp/electerm-settings-perf-5R7wpc",
+    "dataPath": "/tmp/electerm-settings-perf-5R7wpc/data",
+    "electronUserData": "/tmp/electerm-settings-perf-5R7wpc/electron-profile",
     "copied": [
       "electerm.db (snapshot, lastStates/autoRunWidgets/triggers cleared)",
       "electerm_data.db (snapshot, real userConfig kept)",
@@ -2198,74 +2203,74 @@
     "first": {
       "setting-terminal": {
         "runs": 1,
-        "handlerMsAvg": 130.5,
-        "firstFrameMsAvg": 133.6,
-        "committedFrameMsAvg": 156.9,
-        "maxFrameGapMsAvg": 333.1,
-        "longtaskMsAvg": 133.2,
-        "cpuNonIdleMsAvg": 184.42,
+        "handlerMsAvg": 176.9,
+        "firstFrameMsAvg": 180.4,
+        "committedFrameMsAvg": 204.8,
+        "maxFrameGapMsAvg": 339,
+        "longtaskMsAvg": 179.7,
+        "cpuNonIdleMsAvg": 183.56,
         "keywordRows": 0,
-        "rows": 37,
+        "rows": 38,
         "topFunction": "(program) @ (native):0:0"
       }
     },
     "real_round1": {
       "setting-terminal": {
         "runs": 1,
-        "handlerMsAvg": 103.5,
-        "firstFrameMsAvg": 105.6,
-        "committedFrameMsAvg": 142.5,
-        "maxFrameGapMsAvg": 158.1,
-        "longtaskMsAvg": 104.5,
-        "cpuNonIdleMsAvg": 108.6,
+        "handlerMsAvg": 128.7,
+        "firstFrameMsAvg": 132.1,
+        "committedFrameMsAvg": 160.4,
+        "maxFrameGapMsAvg": 138.8,
+        "longtaskMsAvg": 131.3,
+        "cpuNonIdleMsAvg": 133.65,
         "keywordRows": 0,
-        "rows": 37,
+        "rows": 38,
         "topFunction": "(program) @ (native):0:0"
       },
       "setting-ai": {
         "runs": 1,
-        "handlerMsAvg": 68.2,
-        "firstFrameMsAvg": 69.4,
-        "committedFrameMsAvg": 106.2,
-        "maxFrameGapMsAvg": 146.8,
-        "longtaskMsAvg": 68.4,
-        "cpuNonIdleMsAvg": 74.11,
+        "handlerMsAvg": 73.9,
+        "firstFrameMsAvg": 74.7,
+        "committedFrameMsAvg": 108.7,
+        "maxFrameGapMsAvg": 162.2,
+        "longtaskMsAvg": 74.1,
+        "cpuNonIdleMsAvg": 76.72,
         "keywordRows": 0,
         "rows": 7,
         "topFunction": "(program) @ (native):0:0"
       },
       "setting-shortcuts": {
         "runs": 1,
-        "handlerMsAvg": 47.8,
-        "firstFrameMsAvg": 50.2,
-        "committedFrameMsAvg": 74.8,
-        "maxFrameGapMsAvg": 122.7,
-        "longtaskMsAvg": 0,
-        "cpuNonIdleMsAvg": 52.78,
+        "handlerMsAvg": 85.7,
+        "firstFrameMsAvg": 86.6,
+        "committedFrameMsAvg": 123.6,
+        "maxFrameGapMsAvg": 165.5,
+        "longtaskMsAvg": 86.1,
+        "cpuNonIdleMsAvg": 90.77,
         "keywordRows": 0,
         "rows": 26,
         "topFunction": "(program) @ (native):0:0"
       },
       "setting-passwords": {
         "runs": 1,
-        "handlerMsAvg": 54.6,
-        "firstFrameMsAvg": 55.6,
-        "committedFrameMsAvg": 76,
-        "maxFrameGapMsAvg": 111.9,
-        "longtaskMsAvg": 54.5,
-        "cpuNonIdleMsAvg": 58.24,
+        "handlerMsAvg": 59.9,
+        "firstFrameMsAvg": 60.7,
+        "committedFrameMsAvg": 92,
+        "maxFrameGapMsAvg": 160.6,
+        "longtaskMsAvg": 59.8,
+        "cpuNonIdleMsAvg": 64.66,
         "keywordRows": 0,
         "rows": 5,
-        "topFunction": "(idle) @ (native):0:0"
+        "topFunction": "(program) @ (native):0:0"
       },
       "setting-ssh-key": {
         "runs": 1,
-        "handlerMsAvg": 44,
-        "firstFrameMsAvg": 61.4,
-        "committedFrameMsAvg": 93.7,
-        "maxFrameGapMsAvg": 129.9,
-        "longtaskMsAvg": 60.5,
-        "cpuNonIdleMsAvg": 53.35,
+        "handlerMsAvg": 47.9,
+        "firstFrameMsAvg": 68.9,
+        "committedFrameMsAvg": 120.5,
+        "maxFrameGapMsAvg": 167.9,
+        "longtaskMsAvg": 68.3,
+        "cpuNonIdleMsAvg": 67.69,
         "keywordRows": 0,
         "rows": 0,
         "topFunction": "(program) @ (native):0:0"
@@ -2274,60 +2279,60 @@
     "real_round2": {
       "setting-terminal": {
         "runs": 1,
-        "handlerMsAvg": 86.6,
-        "firstFrameMsAvg": 89.1,
-        "committedFrameMsAvg": 128.4,
-        "maxFrameGapMsAvg": 134.6,
-        "longtaskMsAvg": 88.4,
-        "cpuNonIdleMsAvg": 92.29,
+        "handlerMsAvg": 83.6,
+        "firstFrameMsAvg": 85.7,
+        "committedFrameMsAvg": 112.7,
+        "maxFrameGapMsAvg": 184.1,
+        "longtaskMsAvg": 84.7,
+        "cpuNonIdleMsAvg": 87.09,
         "keywordRows": 0,
-        "rows": 37,
+        "rows": 38,
         "topFunction": "(program) @ (native):0:0"
       },
       "setting-ai": {
         "runs": 1,
-        "handlerMsAvg": 115.4,
-        "firstFrameMsAvg": 117.1,
-        "committedFrameMsAvg": 152.6,
-        "maxFrameGapMsAvg": 180.1,
-        "longtaskMsAvg": 116.3,
-        "cpuNonIdleMsAvg": 119.9,
+        "handlerMsAvg": 33.4,
+        "firstFrameMsAvg": 34.1,
+        "committedFrameMsAvg": 62.9,
+        "maxFrameGapMsAvg": 130.1,
+        "longtaskMsAvg": 0,
+        "cpuNonIdleMsAvg": 34.86,
         "keywordRows": 0,
         "rows": 7,
-        "topFunction": "(program) @ (native):0:0"
+        "topFunction": "(idle) @ (native):0:0"
       },
       "setting-shortcuts": {
         "runs": 1,
-        "handlerMsAvg": 51.1,
-        "firstFrameMsAvg": 52.1,
-        "committedFrameMsAvg": 77.2,
-        "maxFrameGapMsAvg": 157,
-        "longtaskMsAvg": 51.6,
-        "cpuNonIdleMsAvg": 54.2,
+        "handlerMsAvg": 52.7,
+        "firstFrameMsAvg": 53.5,
+        "committedFrameMsAvg": 79.7,
+        "maxFrameGapMsAvg": 137.3,
+        "longtaskMsAvg": 52.8,
+        "cpuNonIdleMsAvg": 55.35,
         "keywordRows": 0,
         "rows": 26,
         "topFunction": "(program) @ (native):0:0"
       },
       "setting-passwords": {
         "runs": 1,
-        "handlerMsAvg": 40,
-        "firstFrameMsAvg": 41.3,
-        "committedFrameMsAvg": 78.3,
-        "maxFrameGapMsAvg": 169.6,
+        "handlerMsAvg": 34.1,
+        "firstFrameMsAvg": 35,
+        "committedFrameMsAvg": 62.6,
+        "maxFrameGapMsAvg": 150.8,
         "longtaskMsAvg": 0,
-        "cpuNonIdleMsAvg": 43.22,
+        "cpuNonIdleMsAvg": 37.48,
         "keywordRows": 0,
         "rows": 5,
         "topFunction": "(program) @ (native):0:0"
       },
       "setting-ssh-key": {
         "runs": 1,
-        "handlerMsAvg": 48.2,
-        "firstFrameMsAvg": 55.5,
-        "committedFrameMsAvg": 81.9,
-        "maxFrameGapMsAvg": 109.9,
-        "longtaskMsAvg": 54.7,
-        "cpuNonIdleMsAvg": 62.76,
+        "handlerMsAvg": 30.1,
+        "firstFrameMsAvg": 35.9,
+        "committedFrameMsAvg": 62.7,
+        "maxFrameGapMsAvg": 132,
+        "longtaskMsAvg": 0,
+        "cpuNonIdleMsAvg": 36.34,
         "keywordRows": 0,
         "rows": 0,
         "topFunction": "(program) @ (native):0:0"
@@ -2336,12 +2341,12 @@
     "terminal_to_common": {
       "setting-common": {
         "runs": 1,
-        "handlerMsAvg": 83.7,
-        "firstFrameMsAvg": 87.2,
-        "committedFrameMsAvg": 125.8,
-        "maxFrameGapMsAvg": 124.9,
-        "longtaskMsAvg": 86.6,
-        "cpuNonIdleMsAvg": 89.75,
+        "handlerMsAvg": 103.8,
+        "firstFrameMsAvg": 107,
+        "committedFrameMsAvg": 146.6,
+        "maxFrameGapMsAvg": 126.4,
+        "longtaskMsAvg": 106.2,
+        "cpuNonIdleMsAvg": 108.62,
         "keywordRows": 0,
         "rows": 43,
         "topFunction": "(idle) @ (native):0:0"
@@ -2359,77 +2364,5 @@
     "terminal session I/O, SSH/database connections and settings save mutations were not exercised",
     "long-session memory/GC behavior and scrolling inside expanded keyword groups were not benchmarked",
     "expanded/collapsed keyword editing interactions are covered by unit specs, not mutated on real config"
-  ],
-  "beforeFixReport": "report-before-fix.json",
-  "fixDescription": "Restored terminal settings wiring to local grouped keyword form (keywords-form-local.jsx); upstream merge had reverted the import to the dead host keywords-form.jsx, mounting 221 flat Form.List rows.",
-  "comparisonToBeforeFix": {
-    "firstMountTerminalFirstFrameMs": {
-      "before": 959.6,
-      "after": 133.6,
-      "speedup": 7.18
-    },
-    "warmedTerminalFirstFrameMsAvg": {
-      "before": 798.85,
-      "after": 97.35,
-      "speedup": 8.21
-    },
-    "warmedTerminalFirstFrameMsByRound": {
-      "before": [
-        915.9,
-        681.8
-      ],
-      "after": [
-        105.6,
-        89.1
-      ]
-    },
-    "warmedOtherTabsFirstFrameMsAvg": {
-      "before": {
-        "round1": 89.25,
-        "round2": 56.24999999999999
-      },
-      "after": {
-        "round1": 59.150000000000006,
-        "round2": 66.5
-      }
-    },
-    "terminalDom": {
-      "legacyKeywordRows": {
-        "before": 221,
-        "after": 0
-      },
-      "localGroupedKeywordForm": {
-        "before": false,
-        "after": true
-      },
-      "panelScrollHeightPx": {
-        "before": 10418,
-        "after": 2427
-      }
-    }
-  },
-  "verification": {
-    "probe": [
-      "real local config snapshot loaded in isolated HOME/XDG/DATA/TMP/Electron userData",
-      "CDP real mouse clicks switched settings tabs (common/terminal/AI/shortcuts/passwords/sshKeys)",
-      "first-frame and click-handler timings recorded per tab across first mount + 2 warmed rounds",
-      "keyword form mount uses local grouped UI (collapsed; no 221-row legacy form)",
-      "font list and keyword A/B isolation completed without renderer exceptions"
-    ],
-    "notVerified": [
-      "terminal session I/O, SSH/database connections and settings save mutations were not exercised",
-      "long-session memory/GC behavior and scrolling inside expanded keyword groups were not benchmarked",
-      "expanded/collapsed keyword editing interactions are covered by unit specs, not mutated on real config"
-    ],
-    "compile": "PATH=/home/dp25/.local/opt/node-v24.22.3/bin:$PATH npm run compile -> exit 0",
-    "unitCi": {
-      "node": "/home/dp25/.local/opt/node-v24.22.3/bin/node (v24.22.3)",
-      "tests": 7915,
-      "pass": 7908,
-      "fail": 0,
-      "cancelled": 0,
-      "skipped": 7
-    },
-    "decoupleGuard": "node src/build/bin/decouple-guard.js --mounts --direction -> mounts 17/17, downstream 0 violations"
-  }
+  ]
 }

@@ -512,6 +512,8 @@ async function main () {
   const metrics = {}
   let homeDir = null
   let tmpDir = null
+  let profileDir = null
+  let xdgDir = null
   let xvfb = null
   let electron = null
   let cdp = null
@@ -520,6 +522,16 @@ async function main () {
   rmDisplayLock(DISPLAY)
   homeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'electerm-modal-scroll-home-'))
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'electerm-modal-scroll-tmp-'))
+  // Chromium userData 也隔离：单实例 socket（single-instance.js 的
+  // XDG_RUNTIME_DIR/userData/run/electerm-instance.sock）与 Chromium SingletonSocket
+  // 都落在这里。只隔离 HOME 时，宿主上正在跑的真实 electerm 会通过
+  // XDG_RUNTIME_DIR 的 socket 抢走启动权，测试实例 app.quit() → 找不到 page target。
+  profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'electerm-modal-scroll-profile-'))
+  // XDG_RUNTIME_DIR 也要隔离：single-instance.js 的 getSocketPath 优先取
+  // XDG_RUNTIME_DIR/run/electerm-instance.sock。不隔离时测试实例会连上宿主上
+  // 正在跑的真实 electerm 的 socket，把启动权让出去后 app.quit()，
+  // 表现为「找不到渲染进程 page target」。
+  xdgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'electerm-modal-scroll-xdg-'))
 
   const cleanup = () => {
     if (electron && electron.pid) {
@@ -533,6 +545,8 @@ async function main () {
     rmDisplayLock(DISPLAY)
     if (homeDir) fs.rmSync(homeDir, { recursive: true, force: true })
     if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true })
+    if (profileDir) fs.rmSync(profileDir, { recursive: true, force: true })
+    if (xdgDir) fs.rmSync(xdgDir, { recursive: true, force: true })
   }
 
   try {
@@ -545,6 +559,7 @@ async function main () {
       DISPLAY,
       HOME: homeDir,
       TMPDIR: tmpDir,
+      XDG_RUNTIME_DIR: xdgDir,
       DISABLE_GPU: '1',
       DISABLE_GPU_SANDBOX: '1'
     }
@@ -555,6 +570,7 @@ async function main () {
     electron = spawn(BIN, [
       'work/app/app.js',
       '--remote-debugging-port=' + PORT,
+      `--user-data-dir=${profileDir}`,
       '--no-sandbox', '--disable-gpu-sandbox', '--in-process-gpu',
       '--window-size=1680,1050'
     ], {
