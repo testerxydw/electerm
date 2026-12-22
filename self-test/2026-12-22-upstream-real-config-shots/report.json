@@ -1,0 +1,1263 @@
+{
+  "label": "upstream-real-config",
+  "root": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm",
+  "commit": "0282c7d13f318feb5467a7a08fff971ae46adb8b",
+  "sourceProfile": "/home/dp25/.config/electerm/users/default_user",
+  "out": "/media/dp25/DATA/deb/fcitx5-deb/github/electerm/self-test/2026-12-22-upstream-real-config-shots",
+  "checks": {
+    "realProfileInventory": {
+      "bookmarks": 90,
+      "groups": 17,
+      "quickCommands": 71,
+      "themes": 2,
+      "byType": {
+        "ssh": 61,
+        "database": 25,
+        "rdp": 1,
+        "vnc": 1,
+        "local": 2
+      },
+      "byDbType": {
+        "mysql": 14,
+        "redis": 11
+      }
+    },
+    "realProfileLoaded": true,
+    "selectedBookmarks": {
+      "sshSelected": true,
+      "ssh": {
+        "id": "w3LL2lB",
+        "authType": "password",
+        "hasPassword": true,
+        "hasKey": false
+      },
+      "databaseSelected": true,
+      "databaseType": "mysql",
+      "sqlCapable": true
+    },
+    "databaseClientAvailable": true,
+    "layoutGeometry": {
+      "tabs": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 1679,
+          "height": 36,
+          "right": 1679,
+          "bottom": 36
+        },
+        "position": "relative",
+        "zIndex": "12",
+        "display": "block",
+        "overflow": "hidden"
+      },
+      "tabsInner": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 1285,
+          "height": 35,
+          "right": 1285,
+          "bottom": 35
+        },
+        "position": "relative",
+        "zIndex": "2",
+        "display": "flex",
+        "overflow": "scroll hidden"
+      },
+      "firstTab": {
+        "rect": {
+          "x": 6,
+          "y": 3,
+          "width": 200,
+          "height": 32,
+          "right": 206,
+          "bottom": 35
+        },
+        "position": "relative",
+        "zIndex": "1",
+        "display": "inline-flex",
+        "overflow": "visible"
+      },
+      "sidebar": {
+        "rect": {
+          "x": 0,
+          "y": 36,
+          "width": 50,
+          "height": 1013,
+          "right": 50,
+          "bottom": 1049
+        },
+        "position": "absolute",
+        "zIndex": "100",
+        "display": "flex",
+        "overflow": "visible"
+      },
+      "menu": {
+        "rect": {
+          "x": 11,
+          "y": 42,
+          "width": 28,
+          "height": 28,
+          "right": 39,
+          "bottom": 70
+        },
+        "position": "static",
+        "zIndex": "auto",
+        "display": "flex",
+        "overflow": "visible"
+      },
+      "layoutWrap": {
+        "rect": {
+          "x": 50,
+          "y": 0,
+          "width": 1629,
+          "height": 1019,
+          "right": 1679,
+          "bottom": 1019
+        },
+        "position": "absolute",
+        "zIndex": "auto",
+        "display": "block",
+        "overflow": "visible"
+      },
+      "firstPane": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 1679,
+          "height": 1019,
+          "right": 1679,
+          "bottom": 1019
+        },
+        "position": "absolute",
+        "zIndex": "auto",
+        "display": "block",
+        "overflow": "hidden"
+      },
+      "tabCount": 1,
+      "firstTabVsSidebarOverlap": 0,
+      "firstTabVsMenuOverlap": 0,
+      "tabsVsSidebarOverlap": 0,
+      "firstTabOffscreenLeft": 0,
+      "tabsOffscreenLeft": 0,
+      "topLeftHitTests": [
+        {
+          "x": 0,
+          "y": 4,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 4,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 12,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 12,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 20,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 20,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 20,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 30,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 30,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 30,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 34,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 34,
+          "tag": "div",
+          "className": "tabs-inner",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 34,
+          "tag": "div",
+          "className": "tab-w3LL2lB tab active active-all tab-last success",
+          "insideFirstTab": true,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 16,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 20,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 28,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 32,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 36,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 40,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 38,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 38,
+          "tag": "div",
+          "className": "terminal-control fix",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 38,
+          "tag": "div",
+          "className": "terminal-control fix",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 38,
+          "tag": "div",
+          "className": "session-conn-info fleft",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 38,
+          "tag": "div",
+          "className": "session-conn-info fleft",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 0,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 4,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 8,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 12,
+          "y": 48,
+          "tag": "button",
+          "className": "menu-control",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": true
+        },
+        {
+          "x": 16,
+          "y": 48,
+          "tag": "button",
+          "className": "menu-control",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": true
+        },
+        {
+          "x": 20,
+          "y": 48,
+          "tag": "button",
+          "className": "menu-control",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": true
+        },
+        {
+          "x": 24,
+          "y": 48,
+          "tag": "button",
+          "className": "menu-control",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": true
+        },
+        {
+          "x": 28,
+          "y": 48,
+          "tag": "button",
+          "className": "menu-control",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": true
+        },
+        {
+          "x": 32,
+          "y": 48,
+          "tag": "button",
+          "className": "menu-control",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": true
+        },
+        {
+          "x": 36,
+          "y": 48,
+          "tag": "button",
+          "className": "menu-control",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": true
+        },
+        {
+          "x": 40,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 44,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 48,
+          "y": 48,
+          "tag": "div",
+          "className": "sidebar-bar btns",
+          "insideFirstTab": false,
+          "insideSidebar": true,
+          "insideMenu": false
+        },
+        {
+          "x": 52,
+          "y": 48,
+          "tag": "div",
+          "className": "terminal-control fix",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 56,
+          "y": 48,
+          "tag": "div",
+          "className": "terminal-control fix",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 60,
+          "y": 48,
+          "tag": "div",
+          "className": "session-conn-info fleft",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        },
+        {
+          "x": 64,
+          "y": 48,
+          "tag": "div",
+          "className": "session-conn-info fleft",
+          "insideFirstTab": false,
+          "insideSidebar": false,
+          "insideMenu": false
+        }
+      ]
+    },
+    "tabAvoidsSidebar": true,
+    "firstTabFullyVisible": true,
+    "realSshRoundTrip": true,
+    "realDatabaseReadonlyQuery": {
+      "ok": true,
+      "resultCount": 1
+    },
+    "realDatabaseRoundTrip": true,
+    "settingsPanel": {
+      "panelTextLen": 620,
+      "navCount": 8,
+      "terminalClicked": true,
+      "recordToggles": 3,
+      "rendered": true
+    },
+    "settingsPanelRendered": true,
+    "noRendererExceptions": true
+  },
+  "screenshots": [
+    "01-upstream-real-profile-startup.png",
+    "02-upstream-tab-sidebar-clearance.png",
+    "03-upstream-top-left-detail.png",
+    "04-upstream-real-ssh-cleared.png",
+    "05-upstream-real-database-readonly.png",
+    "06-upstream-real-settings-panel.png"
+  ],
+  "pageErrorCount": 0,
+  "isolation": {
+    "runRoot": "/tmp/electerm-upstream-real-config-IQLZL8",
+    "dataPath": "/tmp/electerm-upstream-real-config-IQLZL8/data",
+    "electronUserData": "/tmp/electerm-upstream-real-config-IQLZL8/electron-profile",
+    "copied": [
+      "electerm.db",
+      "storage-key.enc",
+      ".ssh/known_hosts (public host keys only)",
+      ".ssh 身份文件（3 个，仅复制不读取）"
+    ],
+    "sshAgent": "inherited (socket only, no key material)",
+    "startupConfig": "isolated synthetic config; restore and auto-run disabled",
+    "clearedFromCopy": [
+      "lastStates",
+      "autoRunWidgets",
+      "triggers"
+    ]
+  }
+}
