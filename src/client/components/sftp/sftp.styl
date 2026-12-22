@@ -74,7 +74,8 @@
   &:nth-child(even)
     .sftp-file-prop
       background var(--surface-2)
-  &:hover
+  // A touch can leave :hover on a row the finger passed over.
+  .loaded:not(.is-touch-device) &:hover
     .sftp-file-prop
       background-color var(--hover-bg)
       color var(--text)
@@ -197,6 +198,8 @@
   min-height 0
 .sftp-item
   &.sftp-dragover
+    outline 2px solid var(--primary)
+    outline-offset -2px
     .sftp-file-prop
       background var(--primary) !important
       color var(--text) !important

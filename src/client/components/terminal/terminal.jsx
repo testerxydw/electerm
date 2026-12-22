@@ -451,6 +451,7 @@ class Term extends Component {
         zIndex: 10,
         backgroundColor: this.getTerminalBackgroundOverride() || undefined
       },
+      'data-touch-drop': 'file',
       onDrop: this.onDrop,
       onContextMenu: this.onContextMenuInner,
       onTouchStart: this.onTouchStart,

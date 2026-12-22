@@ -52,6 +52,9 @@ import BatchOpRunner from '../batch-op/batch-op-runner'
 import UnixTimestampTooltip from '../terminal/unix-timestamp-tooltip'
 import ImportProgress from '../common/import-progress.jsx'
 import { pick } from 'lodash-es'
+import deepCopy from 'json-deep-copy'
+import { installTouchDrag } from '../../common/touch-drag.js'
+import './touch-drag.styl'
 import './wrapper.styl'
 import TerminalInfo from '../terminal-info/terminal-info-entry'
 import ShortcutBarEntry from '../terminal/shortcut-bar-entry'
@@ -88,6 +91,8 @@ const InfoModal = lazy(() => import('../sidebar/info-modal.jsx'))
 const Opacity = lazy(() => import('../common/opacity'))
 
 export default auto(function Index (props) {
+  useEffect(installTouchDrag, [])
+
   useEffect(() => {
     const { store } = props
     window.addEventListener('resize', store.onResize)
