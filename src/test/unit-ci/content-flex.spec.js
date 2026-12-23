@@ -187,7 +187,7 @@ describe('T3b-c: RDP 的 fit 缩放链不经过中间包装层', () => {
 
   test('rdp-session-local.jsx：画布是 SessionShell 的直接子节点（反向：包装层回来）', () => {
     const src = load(RDP_JSX)
-    const tail = src.slice(src.indexOf('overlay={this.renderCredPrompt()}'))
+    const tail = src.slice(src.indexOf('overlay={this.renderCredPrompt() || this.renderTransferPanel()}'))
     const canvasAt = tail.indexOf("<canvas\n          className='rdp-canvas'")
     assert.ok(canvasAt > 0, '画布仍在 SessionShell 子节点位置')
     assert.doesNotMatch(tail.slice(0, canvasAt), /<div/, 'SessionShell 与画布之间又插了包装层')

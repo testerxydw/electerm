@@ -26,18 +26,18 @@ describe('RDP 下载：无远端文件时的提示接线', () => {
   test('点击在灰态给出可见提示，不再静默调 downloadFiles', () => {
     const body = slice(src, 'handleDownloadButtonClick = () => {', 'handlePasteEvent =')
     assert.ok(
-      body.includes('if (!this.fileTransfer.hasRemoteFiles)'),
-      '灰态分支缺失：判据要与 file-transfer 的门同源（hasRemoteFiles）'
+      body.includes("f.status === 'ready' || f.status === 'error'"),
+      '灰态分支缺失：判据要与 file-transfer 的门同源（可下载状态）'
     )
     assert.ok(body.includes('message.info(this.downloadHint()'), '灰态点击必须给出可见提示')
-    const guard = body.indexOf('hasRemoteFiles)')
+    const guard = body.indexOf('if (!files.length)')
     const call = body.indexOf('this.fileTransfer.downloadFiles()')
-    assert.ok(call > guard, '没有先挡住灰态就发起下载')
+    assert.ok(guard > -1 && call > guard, '没有先挡住灰态就发起下载')
   })
 
   test('hover 与点击共用同一句提示文案', () => {
     // tooltip 的取值在 renderDisplayItems 里（重连图标交给了共享壳，显示控件也在这段）
-    const render = slice(src, 'const uploadTitle =', '  render () {')
+    const render = slice(src, 'const uploadTitle =', '  renderTransferPanel = () => {')
     assert.ok(render.includes('hasRemoteFiles'), 'tooltip 未按灰/亮分流')
     assert.ok(render.includes('this.downloadHint()'), 'tooltip 没有复用提示方法')
     assert.ok(render.includes("window.translate('rdpDownloadCount')"), '亮态 tooltip 缺少文件数')
@@ -54,18 +54,35 @@ describe('RDP 下载：无远端文件时的提示接线', () => {
     assert.ok(dlBtn[0].includes('rdp-download-disabled'), '灰态样式类缺失')
     assert.ok(dlBtn[0].includes('rdp-download-flash'), '可用态样式类缺失')
     assert.ok(dlBtn[0].includes('hasRemoteFiles ?'), '灰态样式没有绑到 hasRemoteFiles')
-    const cb = slice(src, 'setStateChangeCallback((state) => {', 'const fileTransferExtensions')
-    assert.ok(cb.includes('hasRemoteFiles: state.hasRemoteFiles'), '状态回调漏了 hasRemoteFiles')
-    assert.ok(cb.includes('downloadCount: state.pendingDownloads.size'), '状态回调漏了 downloadCount')
+    const cb = slice(src, 'new FileTransferManager(', 'const fileTransferExtensions')
+    assert.ok(cb.includes('hasRemoteFiles: files.length > 0'), '状态回调漏了 hasRemoteFiles')
+    assert.ok(cb.includes('downloadCount: files.length'), '状态回调漏了 downloadCount')
+    assert.ok(
+      cb.includes("f.status === 'ready' || f.status === 'error'"),
+      '状态回调判据没和主逻辑同源'
+    )
     assert.ok(!src.includes('downloadBtnDisabled'), '遗留了没人读的 downloadBtnDisabled 状态')
   })
 
   test('主逻辑侧的空清单门保持不变（点击不会发起空请求）', () => {
     const ft = read(TRANSFER)
-    const dl = slice(ft, 'downloadFiles () {', 'formatFileSize (bytes)')
-    assert.ok(dl.includes('if (this.pendingDownloads.size === 0)'), '空清单门被移除')
-    const avail = slice(ft, 'createFilesAvailableCallback (Extension)', 'createFileContentsRequestCallback')
-    assert.ok(avail.includes('this.hasRemoteFiles = files && files.length > 0'), 'hasRemoteFiles 没有由远端事件驱动')
+    const dl = slice(ft, 'async downloadFiles (index) {', 'cancelDownload () {')
+    assert.ok(
+      dl.includes("const files = selection.filter(f => f.status === 'ready' || f.status === 'error')"),
+      '可下载清单过滤被移除'
+    )
+    assert.ok(dl.includes('if (!files.length) return'), '空清单门被移除')
+    const avail = slice(ft, 'createExtensions () {', 'invoke (name, value) {')
+    assert.ok(
+      avail.includes("new Extension('files_available_callback'"),
+      'files_available_callback 未注册'
+    )
+    assert.ok(avail.includes('this.remoteFiles(files, id)'), '远端文件事件没有驱动下载清单')
+    const remote = slice(ft, 'remoteFiles (files, clipDataId) {', 'async requestContents')
+    assert.ok(
+      remote.includes('this.downloads = (files || []).map'),
+      '下载清单没有由远端事件驱动'
+    )
   })
 
   test('提示文案要说出该做什么（复制文件），且中英各一份', () => {

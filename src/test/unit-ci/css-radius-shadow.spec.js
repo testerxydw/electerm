@@ -37,7 +37,10 @@ const UPSTREAM_VERBATIM = new Set([
   // 文件（3px 圆角上游原文），d83a7d157 重写树拖放（.dnd-inside 2px 指示环上游
   // 原文）。token 化是本地设计规范，不回写上游宿主（§12 B 类逐字保留）
   'components/ai/agent-tool-pre.styl',
-  'components/tree-list/tree-list.styl'
+  'components/tree-list/tree-list.styl',
+  // 2026-12-22 上游 8eaafcd3f 触摸拖拽：新增文件，5px 圆角 + 裸 rgba 阴影为
+  // 上游原文，token 化不回写上游宿主（§12 B 类逐字保留）
+  'components/main/touch-drag.styl'
 ])
 
 // border-radius 允许形式：

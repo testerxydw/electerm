@@ -113,11 +113,13 @@ export default class SessionShell extends PureComponent {
   getFloatProps = () => {
     const {
       fullscreen,
-      onSendCtrlAltDel
+      onSendCtrlAltDel,
+      onFileTransfer
     } = this.props
     return {
       isFullScreen: !!fullscreen,
-      onSendCtrlAltDel
+      onSendCtrlAltDel,
+      onFileTransfer
     }
   }
 

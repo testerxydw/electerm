@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "upstreamBase": "00e223b9c7f9ba1f1adf8091552bfe08aea4d5eb",
-  "note": "整文件 fork 后回归上游基线的宿主文件清单。每个 path 都是「本地实现已经搬走、这里只剩上游原文」的宿主：它的 sha256 必须同时等于 (1) 工作区实际内容 和 (2) 上游基线 9fdfa9c51 的同名文件。改了宿主就必须从本清单移除并重新分类，而不是把 sha256 改成新值继续留在这里 —— 后者会让 ForkedUpstream 的排除理由变成一句空话。本地实现在同目录的 localFile 里，不在本清单（它不是「必须等于上游」的那一类）。只应用字段：path / localFile / sha256 / forkedBy；不存 bytes / lines 之类派生值 —— 派生值一旦没人断言就会悄悄漂，这正是本清单要消灭的那类问题。forkedBy 写「引入这个 -local 的 commit」；当这一步和登记发生在同一个 commit 里时（提交无法引用自己的 hash），写字面量 <本 commit>，取真 hash 用 git log --diff-filter=A -1 -- <localFile>。（2026-12-17 上游合并 9fdfa9c51（v6.6.6）后再次刷新：footer-entry.jsx / layout.jsx / attach-addon-custom.js / highlight-addon.js / term-search.jsx 被 upstream 重写，sha256 同步为新上游原文，本地实现仍留在各自的 -local 文件）（2026-12-19 上游合并 ff55b9f15 后再次刷新：agent.js / layout.jsx 被 upstream 重写，sha256 同步为新上游原文，本地实现仍留在各自的 -local 文件）（2026-12-20 上游合并 00e223b9c 后再次刷新：agent.js / layout.jsx / attach-addon-custom.js 被 upstream 重写，sha256 同步为新上游原文，本地实现仍留在各自的 -local 文件）",
+  "upstreamBase": "9264c2a176ec2b0df6b24e64d68b4bbb42cde30b",
+  "note": "整文件 fork 后回归上游基线的宿主文件清单。每个 path 都是「本地实现已经搬走、这里只剩上游原文」的宿主：它的 sha256 必须同时等于 (1) 工作区实际内容 和 (2) 上游基线 9fdfa9c51 的同名文件。改了宿主就必须从本清单移除并重新分类，而不是把 sha256 改成新值继续留在这里 —— 后者会让 ForkedUpstream 的排除理由变成一句空话。本地实现在同目录的 localFile 里，不在本清单（它不是「必须等于上游」的那一类）。只应用字段：path / localFile / sha256 / forkedBy；不存 bytes / lines 之类派生值 —— 派生值一旦没人断言就会悄悄漂，这正是本清单要消灭的那类问题。forkedBy 写「引入这个 -local 的 commit」；当这一步和登记发生在同一个 commit 里时（提交无法引用自己的 hash），写字面量 <本 commit>，取真 hash 用 git log --diff-filter=A -1 -- <localFile>。（2026-12-17 上游合并 9fdfa9c51（v6.6.6）后再次刷新：footer-entry.jsx / layout.jsx / attach-addon-custom.js / highlight-addon.js / term-search.jsx 被 upstream 重写，sha256 同步为新上游原文，本地实现仍留在各自的 -local 文件）（2026-12-19 上游合并 ff55b9f15 后再次刷新：agent.js / layout.jsx 被 upstream 重写，sha256 同步为新上游原文，本地实现仍留在各自的 -local 文件）（2026-12-20 上游合并 00e223b9c 后再次刷新：agent.js / layout.jsx / attach-addon-custom.js 被 upstream 重写，sha256 同步为新上游原文，本地实现仍留在各自的 -local 文件）（2026-12-22 上游合并 9264c2a17 后再次刷新：rdp-session.jsx 被 upstream 重写为剪贴板文件传输面板，sha256 同步为新上游原文，本地实现仍留在 rdp-session-local.jsx 并同步新传输 API）",
   "files": [
     {
       "path": "src/client/common/keyword-presets.js",
@@ -39,9 +39,9 @@
     {
       "path": "src/client/components/rdp/rdp-session.jsx",
       "localFile": "src/client/components/rdp/rdp-session-local.jsx",
-      "sha256": "644b2de2df619eebe094b989d62932867a8d093787099e044f692b19ade1efd4",
+      "sha256": "249f3e9671d1daec465758bc36b3f169bb8897acc79fc0ed377e9d19395461d5",
       "forkedBy": "1d4814c22",
-      "refreshedBy": "7b64bbf3-merge"
+      "refreshedBy": "9264c2a17-merge"
     },
     {
       "path": "src/client/components/setting-panel/keywords-form.jsx",

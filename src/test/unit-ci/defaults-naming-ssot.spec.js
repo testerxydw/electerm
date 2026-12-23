@@ -35,6 +35,10 @@ const SSOT_SENTINELS = [
 //   · src/app/widgets/widget-local-ftp-server.js:17 = 'ftppass' 上游 568835e3d（2026-11-18）
 // 都是「识别旧版默认密码并提示更换」的兼容判定，不是新默认值；两个 widget
 // 互不引用，串成一个共享常量只会让 SSH widget 认得 FTP 的密码（跨组件语义污染）。
+// CHUNK_SIZE（2026-12-22 登记，2 个不同值 / 2 处定义）：两个协议各自的传输块大小：
+//   · src/app/server/zmodem.js:917 = 64 * 1024   ZMODEM 文件数据读取块
+//   · src/client/components/rdp/file-transfer.js:12 = 256 * 1024  RDP 剪贴板文件分片
+// 上游 6e49403cc 重写 RDP 文件传输后引入第二份；量级不同且分属不同协议，合并会改行为。
 
 /** 复用盘点脚本的 --json 输出，不重复实现扫描；脚本本身由 inventory spec 独立复算锁住。 */
 function conflicts () {

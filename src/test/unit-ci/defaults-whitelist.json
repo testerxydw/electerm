@@ -13,6 +13,7 @@
   "domainFilePattern": "-(?:constants|const|limits|limit|defaults|protocol)\\.js$|^(?:constants|default-setting|term-flow|theme-defaults)\\.js$",
   "namingConflictNames": [
     "CHAR_W",
+    "CHUNK_SIZE",
     "DEFAULT_MAX_BYTES",
     "DEFAULT_MAX_ROWS",
     "ENC_PREFIX",

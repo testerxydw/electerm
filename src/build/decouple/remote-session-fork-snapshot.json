@@ -14,10 +14,10 @@
     "rdp": {
       "localFile": "src/client/components/rdp/rdp-session-local.jsx",
       "upstreamFile": "src/client/components/rdp/rdp-session.jsx",
-      "sha256": "cb248ef0c34d800e9bb07dde9b1f747be7a02cd32e792c542a905f5f74be9aca",
-      "bytes": 36028,
-      "lines": 1112,
-      "refreshNote": "2026-12-03 上游 7b64bbf3 合并：applyProfile→applyProfileToTabs 同步"
+      "sha256": "2a92e52f9e51b889c80bf28cda495d7b234d450a44336a8e7b88a48f271c4744",
+      "bytes": 36769,
+      "lines": 1117,
+      "refreshNote": "2026-12-22 上游 9264c2a17 合并：rdp-session-local.jsx 同步新 FileTransferManager API + FileTransferPanel，保留本地下载提示/顶栏条目契约"
     },
     "spice": {
       "localFile": "src/client/components/spice/spice-session-local.jsx",

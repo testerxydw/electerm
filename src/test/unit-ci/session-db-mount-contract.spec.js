@@ -32,6 +32,7 @@ const ROOT = path.join(__dirname, '../../..')
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8')
 
 const HOST = read('src/client/components/session/session.jsx')
+const DROP = read('src/client/components/tabs/on-tab-drop.js')
 const MOUNT = read('src/client/components/database/db-session-mount.jsx')
 const SNAPSHOT = JSON.parse(read('src/build/decouple/session-db-mount-snapshot.json'))
 
@@ -167,10 +168,12 @@ describe('P1-8 契约③：B 类改动逐字留在宿主（T3 flex 重构主体�
   })
 
   test('autoClosePaneIfEmpty 追加 + broadcastInput store 化 + telnet S1', () => {
+    // 2026-12-22 上游 8eaafcd3f 把拖页签逻辑从 session.jsx 迁到 on-tab-drop.js，
+    // 本地 autoClosePaneIfEmpty 追加随之落在新宿主；行为与兼容守卫保持不变
     assert.match(
-      HOST,
-      /window\.store\.autoClosePaneIfEmpty\(Number\(fromBatch\)\)/,
-      'autoClosePaneIfEmpty 追加不在'
+      DROP,
+      /if \(otherPane && store\.autoClosePaneIfEmpty\) \{\s*\n\s*store\.autoClosePaneIfEmpty\(Number\(fromBatch\)\)/,
+      'autoClosePaneIfEmpty 追加不在（应在 tabs/on-tab-drop.js 且带存在性守卫）'
     )
     assert.match(
       HOST,

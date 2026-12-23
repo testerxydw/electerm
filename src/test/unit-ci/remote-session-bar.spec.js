@@ -141,7 +141,9 @@ describe('顶栏接线（N1）', () => {
     assert.match(shell, /^ {2}\.anticon\n\s+font-size 16px/m, '图标字号走后代选择器')
     assert.match(shell, /\.ant-select-arrow \.anticon\n\s+\.ant-select-suffix \.anticon\n\s+font-size inherit/)
     const rdpStyl = read('src/client/components/rdp/rdp.styl')
-    assert.doesNotMatch(rdpStyl, /font-size/, '字号该由共享壳给，不该各端自己写')
+    const transferBtn = rdpStyl.slice(0, rdpStyl.indexOf('.rdp-file-panel'))
+    assert.ok(transferBtn.includes('.rdp-file-transfer-btn'), '找不到顶栏图标样式段')
+    assert.doesNotMatch(transferBtn, /font-size/, '字号该由共享壳给，顶栏图标不该自己写')
   })
 })
 
