@@ -1,5 +1,5 @@
 import { Component, createRef } from 'react'
-import { refs } from '../common/ref'
+import { filesRef, refs } from '../common/ref'
 import generate from '../../common/uid'
 import { ftpListTimeSortKey } from '../../common/file-modify-time-sort'
 import { createDirectoryView, adjacentFile } from './directory-view'
@@ -11,7 +11,7 @@ import clone from '../../common/to-simple-obj'
 import { some, pick, debounce } from 'lodash-es'
 import FileSection from './file-item'
 import { createRemoteEditors } from './remote-editors'
-import resolve from '../../common/resolve'
+import { fileEntryPath, parentDirectory } from '../../common/resolve'
 import wait from '../../common/wait'
 import { handleErr } from '../../common/fetch'
 import {
@@ -33,7 +33,7 @@ import Client from '../../common/sftp'
 import ListTable, { minSftpHeight } from './list-table-ui'
 import deepCopy from 'json-deep-copy'
 import isValidPath from '../../common/is-valid-path'
-import normalizeRemotePath from '../../common/normalize-remote-path'
+import normalizeRemotePath, { normalizeRemoteCwd } from '../../common/normalize-remote-path'
 import { formatConnInfo } from '../../common/remote-display'
 import { LoadingOutlined, ReloadOutlined } from '@ant-design/icons'
 import * as owner from './owner-list'
@@ -52,6 +52,7 @@ export default class Sftp extends Component {
       id: props.id || generate(),
       selectedFiles: new Set(),
       selectedType: '',
+      searchType: null,
       lastClickedFile: null,
       onEditFile: false,
       ...this.defaultState(),
@@ -206,10 +207,30 @@ export default class Sftp extends Component {
     return (currentBatchTabId === tab.id && (pane === paneMap.fileManager || sshSftpSplitView)) || isFtp
   }
 
-  updateKeyword = (keyword, type) => {
-    this.setState({
-      [`${type}Keyword`]: keyword
+  filterInputs = { local: createRef(), remote: createRef() }
+
+  focusFilter = () => {
+    if (this.state.onEditFile || this.onDelete) return
+    const type = this.getShortcutTarget(this.focusedType || this.hoverType)
+    this.setState({ searchType: type }, () => {
+      const input = this.filterInputs[type].current
+      input?.focus()
+      input?.select()
     })
+  }
+
+  onFilterFocus = type => {
+    // A second click may still be waiting to start inline rename.
+    const id = this.state.lastClickedFile?.id
+    if (id) filesRef.get('file-' + id)?.cancelClickRename()
+    if (this.state.searchType !== type) this.setState({ searchType: type })
+  }
+
+  closeFilter = type => {
+    this.setState(prev => ({
+      [`${type}Keyword`]: '',
+      searchType: prev.searchType === type ? null : prev.searchType
+    }))
   }
 
   // Side (local/remote) the mouse is currently over; used by type-to-filter
@@ -223,9 +244,9 @@ export default class Sftp extends Component {
     return this.props.hideLocal && this.shouldRenderRemote()
   }
 
-  getShortcutTarget = hoverType => {
+  getShortcutTarget = preferredType => {
     if (this.remoteOnly) return typeMap.remote
-    return hoverType || this.state.lastClickedFile?.type || typeMap.local
+    return preferredType || this.state.lastClickedFile?.type || typeMap.local
   }
 
   // Type-to-filter: plain keystrokes edit the keyword of the hovered
@@ -240,27 +261,19 @@ export default class Sftp extends Component {
     }
     const type = this.getShortcutTarget(this.hoverType)
     const prop = `${type}Keyword`
-    let edit
-    if (e.key === 'Backspace') {
-      if (!this.state[prop]) {
-        return false
-      }
-      edit = k => k.slice(0, -1)
-    } else if (e.key === 'Escape') {
-      if (!this.state[prop]) {
-        return false
-      }
-      edit = () => ''
+    if (e.key === 'Escape') {
+      if (!this.state[prop] && this.state.searchType !== type) return false
+      this.closeFilter(type)
+    } else if (e.key === 'Backspace') {
+      if (!this.state[prop]) return false
+      this.setState(prev => ({ [prop]: prev[prop].slice(0, -1) }))
     } else if (e.key.length === 1) {
-      edit = k => k + e.key
+      this.setState(prev => ({ [prop]: prev[prop] + e.key }))
     } else {
       return false
     }
     e.preventDefault()
     e.stopPropagation()
-    this.setState(prev => ({
-      [prop]: edit(prev[prop] || '')
-    }))
     return true
   }
 
@@ -284,7 +297,8 @@ export default class Sftp extends Component {
     }
     // A newer cwd supersedes the first remote request even before either pane loads.
     if (cwd && (this.state.inited || this.requests.remote)) {
-      this.listDirectory(this.shouldRenderRemote() ? typeMap.remote : typeMap.local, { path: cwd })
+      const remote = this.shouldRenderRemote()
+      this.listDirectory(remote ? typeMap.remote : typeMap.local, { path: remote ? normalizeRemoteCwd(cwd) : cwd })
     }
   }
 
@@ -372,8 +386,8 @@ export default class Sftp extends Component {
   selectPrev = type => this.moveSelection(type, -1)
 
   localDel = async (file) => {
-    const { name, isDirectory, path } = file
-    const p = resolve(path, name)
+    const { isDirectory } = file
+    const p = fileEntryPath(file)
     if (!window.et.isWebApp && this.props.config.moveLocalFilesToTrash !== false) {
       return window.pre.runGlobalAsync('trashItem', p).catch(window.store.onError)
     }
@@ -382,12 +396,12 @@ export default class Sftp extends Component {
   }
 
   remoteDel = async (file) => {
-    const { name, isDirectory, path } = file
+    const { isDirectory } = file
     const { sftp } = this
     const func = isDirectory
       ? sftp.rmdir
       : sftp.rm
-    const p = resolve(path, name)
+    const p = fileEntryPath(file)
     return func(p).then(() => file).catch(error => { window.store.onError(error) })
   }
 
@@ -595,7 +609,7 @@ export default class Sftp extends Component {
 
   initRemoteAll = async (path) => {
     await Promise.all([
-      this.remoteList(false, path),
+      this.remoteList(false, normalizeRemoteCwd(path)),
       this.remoteListOwner().catch(e => console.debug('remoteListOwner error:', e))
     ])
   }
@@ -872,7 +886,7 @@ export default class Sftp extends Component {
     }
     await Promise.all(symbols.map(async file => {
       try {
-        const target = await getRemoteFileInfo(client, resolve(path, file.name))
+        const target = await getRemoteFileInfo(client, fileEntryPath(file))
         links.set(file, { ...file, isSymbolicLink: true, isDirectory: target.isDirectory })
       } catch {
         links.set(file, null)
@@ -915,17 +929,17 @@ export default class Sftp extends Component {
   // per entry" path against an older server (electerm-web can serve a frontend
   // that is newer than its backend).
   getLocalList = async (localPath) => {
+    const entryPath = name => fileEntryPath({ type: typeMap.local, path: localPath, name })
     if (window.fs.readdirStatAsync) {
       const list = await window.fs.readdirStatAsync(localPath)
       return list.map(d =>
-        getLocalFileInfoFromStat(resolve(localPath, d.name), d)
+        getLocalFileInfoFromStat(entryPath(d.name), d)
       )
     }
     const names = await window.fs.readdirAsync(localPath)
     const results = await Promise.all(
       names.map(name => {
-        const p = resolve(localPath, name)
-        return getLocalFileInfo(p).catch(console.log)
+        return getLocalFileInfo(entryPath(name)).catch(console.log)
       })
     )
     return results.filter(Boolean)
@@ -959,7 +973,9 @@ export default class Sftp extends Component {
         client = await this.connectRemote()
         if (!client) return
         if (!returnList && this.requests[type] !== request) return
-        request.path = normalizeRemotePath(request.path || this.props.tab.startDirectory || await this.getPwd(client))
+        // Panel paths already contain literal directory entries. Reinterpreting
+        // /C:\notes here would change a Unix filename on navigation or refresh.
+        request.path ||= normalizeRemotePath(this.props.tab.startDirectory) || normalizeRemoteCwd(await this.getPwd(client))
       } else {
         request.path ||= (!home && this.getCwdLocal()) || this.getLocalHome()
       }
@@ -1085,7 +1101,11 @@ export default class Sftp extends Component {
     }
     if (changed || navigate) {
       update[pathKey + 'Temp'] = path
-      update[type + 'Keyword'] = ''
+      // Find may already be in use while the first listing is loading.
+      if (current) {
+        update[type + 'Keyword'] = ''
+        if (this.state.searchType === type) update.searchType = null
+      }
     }
     const visible = this.getFileList(type, files, update[type + 'Keyword'], update.remoteServerOrder)
     const replace = !!((current && changed) || requestedItem)
@@ -1216,7 +1236,7 @@ export default class Sftp extends Component {
     const nt = n + 'Temp'
     let np = await this.parsePath(type, this.state[nt])
     if (type === typeMap.remote) {
-      np = normalizeRemotePath(np)
+      if (np !== this.state[n]) np = normalizeRemotePath(np)
     } else if (np.length > 1 && np.endsWith('/')) {
       // Strip trailing slash except for root path and Windows drive roots
       if (!/^[a-zA-Z]:\/$/.test(np)) {
@@ -1234,7 +1254,7 @@ export default class Sftp extends Component {
   goParent = (type) => {
     const path = this.state[type + 'Path']
     if (path) {
-      const parent = resolve(path, '..')
+      const parent = parentDirectory(path, type)
       if (parent !== path) this.navigate(type, parent)
     }
   }
@@ -1322,7 +1342,7 @@ export default class Sftp extends Component {
   }
 
   getPathUid = (type, type1, currentPath = this.state[type + 'Path']) => {
-    const parentPath = resolve(currentPath, '..')
+    const parentPath = parentDirectory(currentPath, type)
     const { id } = this.props.tab
     return `${type1}-${parentPath}-${id}-${type}`
   }
@@ -1333,7 +1353,7 @@ export default class Sftp extends Component {
     if (typeof currentPath !== 'string') {
       return null
     }
-    const parentPath = resolve(currentPath, '..')
+    const parentPath = parentDirectory(currentPath, type)
     // Don't render parent item if we're at the root
     if (parentPath === currentPath) {
       return null
@@ -1420,6 +1440,11 @@ export default class Sftp extends Component {
     // 改看本节 DOM 实测高（无 props.height 可比，用控制条高度近似：
     // 实测高低于两行控件 + 一行文件即认为容不下列表）。
     const scrollSection = !this.props.isFtp && this.sectionTooShort(type)
+    const keyword = this.state[type + 'Keyword']
+    const showFilter = !!keyword || this.state.searchType === type
+    // A file row may receive a click without taking DOM focus. Moving the
+    // mouse afterwards should only affect plain type-to-filter.
+    const focusSide = () => { this.focusedType = type }
     const listProps = {
       store: window.store,
       id,
@@ -1440,7 +1465,8 @@ export default class Sftp extends Component {
       sortDirection: this.state[`sortDirection.${type}`],
       width,
       path: this.state[type + 'Path'],
-      keyword: this.state[type + 'Keyword'],
+      keyword,
+      showFilter,
       showHidden: this.state[type + 'ShowHiddenFile'],
       reveal: this.state.selectedFiles.has(this.state[type + 'Reveal']?.id) ? this.state[type + 'Reveal'] : undefined,
       loadMore: type === typeMap.remote && this.state.remoteCursor && !loading &&
@@ -1481,6 +1507,8 @@ export default class Sftp extends Component {
         className={`sftp-section sftp-${type}-section tw-${type}`}
         key={type}
         onMouseEnter={() => this.onMouseEnterSection(type)}
+        onPointerDownCapture={focusSide}
+        onFocusCapture={focusSide}
       >
         <Spin spinning={loading}>
           <div className='pd1 sftp-panel'>
@@ -1490,11 +1518,15 @@ export default class Sftp extends Component {
             <AddressBar
               {...addrProps}
             />
-            <KeywordBar
-              keyword={this.state[`${type}Keyword`]}
-              type={type}
-              updateKeyword={this.updateKeyword}
-            />
+            {showFilter && (
+              <KeywordBar
+                inputRef={this.filterInputs[type]}
+                keyword={keyword}
+                onFocus={() => this.onFilterFocus(type)}
+                onChange={value => this.setState({ [type + 'Keyword']: value })}
+                onClose={() => this.closeFilter(type)}
+              />
+            )}
             <div
               className={`file-list ${type} relative`}
             >

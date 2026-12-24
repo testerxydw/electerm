@@ -101,7 +101,7 @@ describe('G5 镜像弹层：接线契约', () => {
     assert.match(gate, /!!this\.props\.sftp/)
     assert.match(gate, /!this\.props\.isFtp/)
     // 源目录 = 右键那项本身，目标默认落到远端当前目录
-    assert.match(src, /dir: resolve\(file\.path, file\.name\)/)
+    assert.match(src, /dir: fileEntryPath\(file\)/)
     assert.match(src, /remotePath,/)
     assert.match(src, /onDone: \(\) => this\.props\.remoteList\(\)/)
   })

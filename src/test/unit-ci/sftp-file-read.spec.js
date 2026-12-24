@@ -8,15 +8,26 @@ const vm = require('node:vm')
 
 const ROOT = path.join(__dirname, '../../..')
 const FILE_READ = path.join(ROOT, 'src/client/components/sftp/file-read.js')
+const RESOLVE = path.join(ROOT, 'src/client/common/resolve.js')
 
 function load () {
   const src = fs.readFileSync(FILE_READ, 'utf8')
+  const resolveSrc = fs.readFileSync(RESOLVE, 'utf8')
   const pick = name => {
     const m = src.match(new RegExp('(?:export )?const ' + name + ' = [\\s\\S]*?\\n\\}'))
     assert.ok(m, name + ' definition not found')
     return m[0].replace(/^export /, '')
   }
+  const pickResolve = name => {
+    const m = resolveSrc.match(new RegExp(
+      'export (?:const|function) ' + name + '(?: =| \\()[\\s\\S]*?\\n\\}'
+    ))
+    assert.ok(m, name + ' definition not found in resolve.js')
+    return m[0].replace(/^export /, '')
+  }
   const code = [
+    pickResolve('isWslDistroRoot'),
+    pickResolve('fileSeparator'),
     pick('getFileExt'),
     pick('toIsDirectory'),
     pick('getFolderFromFilePath')

@@ -349,6 +349,7 @@ class Term extends Component {
     this.searchAddon = null
     this.fitAddon = null
     this.cmdAddon = null
+    this.keywordAddon = null
     this.serializeAddon = null
     this.imageAddon = null
     this.webglAddon = null

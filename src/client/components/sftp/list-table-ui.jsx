@@ -126,7 +126,8 @@ export default class FileListTable extends Component {
   componentDidUpdate (prevProps) {
     const { reveal, fileList, path } = this.props
     const filterChanged = prevProps.keyword !== this.props.keyword
-    const reposition = filterChanged || prevProps.height !== this.props.height
+    const reposition = filterChanged || prevProps.height !== this.props.height ||
+      prevProps.showFilter !== this.props.showFilter
     if (prevProps.path !== path || (reveal && (prevProps.reveal !== reveal || reposition))) {
       this.revealItem()
     } else if (prevProps.sortProp !== this.props.sortProp || prevProps.sortDirection !== this.props.sortDirection ||
@@ -170,6 +171,13 @@ export default class FileListTable extends Component {
         // Virtualized rows may not be mounted yet. Use the row offset after
         // scrolling the list to also reveal it within the outer section.
         const section = content.closest('.sftp-section')
+        // In very short cells the caret and the selected row may not fit
+        // together. Plain type-to-filter keeps the row in view instead.
+        const filter = section.querySelector('.sftp-keyword-bar input:focus')
+        if (filter) {
+          filter.scrollIntoView({ block: 'nearest' })
+          return
+        }
         const offset = content.getBoundingClientRect().top - section.getBoundingClientRect().top
         const y = offset + top - content.scrollTop
         if (y < 0) section.scrollTop += y

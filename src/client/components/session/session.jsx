@@ -245,6 +245,12 @@ export default class SessionWrapper extends Component {
     return this.props.width
   }
 
+  get terminalVisible () {
+    const { pane, sshSftpSplitView, type } = this.props.tab
+    if (type === terminalFtpType) return false
+    return pane === paneMap.terminal || (sshSftpSplitView && this.canSplitView())
+  }
+
   renderTerminals = () => {
     const {
       sessionOptions,
@@ -254,7 +260,7 @@ export default class SessionWrapper extends Component {
       tab
     } = this.props
     const {
-      pane, type, sshSftpSplitView
+      pane, type
     } = tab
     if (type === terminalDatabaseType) {
       return <DbSessionMount tab={tab} width={this.getWidth()} />
@@ -331,6 +337,8 @@ export default class SessionWrapper extends Component {
     if (type === terminalFtpType) {
       const ftpProps = {
         ...this.props,
+        // Standalone FTP has a tab strip but no terminal control bar.
+        height: this.props.height - this.props.tabsHeight,
         ...pick(this, [
           'onChangePane',
           'setCwd'
@@ -344,10 +352,7 @@ export default class SessionWrapper extends Component {
       )
     }
 
-    const cls = pane === paneMap.terminal ||
-      (sshSftpSplitView && this.canSplitView())
-      ? 'terms-box'
-      : 'terms-box hide'
+    const cls = this.terminalVisible ? 'terms-box' : 'terms-box hide'
     // 本地 T4-b：终端内容区尺寸由 flex/CSS 决定（.term-wrap 定位 inset 0），
     // 不再用 JS 计算的 width/height 传参；上游 41e2502ca 起仍走内联 px，不吸收。
     const logName = sanitizeFilename(`${tab.title ? tab.title + '_' : ''}${tab.host ? tab.host + '_' : ''}${tab.id}`)
